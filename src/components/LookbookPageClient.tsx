@@ -8,7 +8,7 @@ import CatalogExplorerPanel from "@/components/CatalogExplorerPanel";
 
 export default function LookbookPageClient() {
   const [viewMode, setViewMode] = useState<"sets" | "catalog">("sets");
-  const [skuCount, setSkuCount] = useState<number>(610);
+  const [skuCount, setSkuCount] = useState<number>(888);
 
   useEffect(() => {
     fetch("/api/catalog?limit=1")
@@ -55,7 +55,7 @@ export default function LookbookPageClient() {
             </button>
           </div>
           <span className="hidden sm:inline text-[11px] font-mono text-emerald-800 font-semibold">
-            100% Foto Produk E-Commerce Asli · 0% Gambar AI Generate
+            24 Brand Resmi Indonesia (2025/2026) · 0% Gambar AI · Link Toko Resmi
           </span>
         </div>
       </div>

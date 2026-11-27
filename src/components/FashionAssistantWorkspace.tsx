@@ -811,13 +811,21 @@ export default function FashionAssistantWorkspace({
                                 className="p-3 sm:px-4 flex items-center gap-3 hover:bg-[#FAF8F5]/60 transition-colors"
                               >
                                 {/* Packshot Thumbnail */}
-                                <div className="w-14 h-16 rounded-xl bg-white border border-[#181A18]/12 overflow-hidden shrink-0 flex items-center justify-center p-0.5">
+                                <div
+                                  className={`w-14 h-16 rounded-xl bg-white border border-[#181A18]/12 overflow-hidden shrink-0 flex items-center justify-center ${
+                                    item.category === "sepatu" || item.category === "aksesoris" ? "p-1" : ""
+                                  }`}
+                                >
                                   <img
                                     src={item.imageUrl || "/fallback-garment.svg"}
                                     alt={item.name}
                                     loading="lazy"
                                     decoding="async"
-                                    className="w-full h-full object-contain"
+                                    className={`w-full h-full ${
+                                      item.category === "sepatu" || item.category === "aksesoris"
+                                        ? "object-contain"
+                                        : "object-cover object-top"
+                                    }`}
                                     onError={(e) => {
                                       e.currentTarget.onerror = null;
                                       e.currentTarget.src = "/fallback-garment.svg";
@@ -881,6 +889,18 @@ export default function FashionAssistantWorkspace({
                                           Tukar ({altPos}/{alts.length})
                                         </span>
                                       </button>
+                                    )}
+
+                                    {!item.isOwnedItem && item.brandUrl && !item.brandUrl.includes("shopee.co.id") && (
+                                      <a
+                                        href={item.brandUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-2 py-1 rounded-lg bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-[10px] font-mono font-bold inline-flex items-center gap-0.5 transition-colors"
+                                      >
+                                        <span>Toko</span>
+                                        <ArrowUpRight className="w-3 h-3" />
+                                      </a>
                                     )}
 
                                     {!item.isOwnedItem && item.shopeeUrl && (

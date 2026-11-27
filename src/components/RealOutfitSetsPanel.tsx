@@ -33,6 +33,8 @@ export interface RealLookbookPiece {
   priceRp: number;
   priceLabel: string;
   imageUrl: string;
+  productUrl?: string;
+  shopeeQuery?: string;
   shopeeUrl: string;
   source: string;
 }
@@ -81,7 +83,7 @@ function mapPiecesToStudioItems(
     pinNumber: idx + 1,
     brand: it.brand,
     dupeBrand: it.brand,
-    officialUrl: it.shopeeUrl || "https://shopee.co.id",
+    officialUrl: it.productUrl || it.shopeeUrl || "https://shopee.co.id",
     officialPriceStr: it.priceLabel,
     name: it.name,
     material: it.material,
@@ -91,8 +93,8 @@ function mapPiecesToStudioItems(
     price: it.priceRp,
     priceStr: it.priceLabel,
     imageUrl: it.imageUrl,
-    shopeeQuery: `${it.brand} ${it.name}`,
-    tokopediaQuery: `${it.brand} ${it.name}`,
+    shopeeQuery: it.shopeeQuery || `${it.brand} ${it.name}`,
+    tokopediaQuery: it.shopeeQuery || `${it.brand} ${it.name}`,
     note: `${it.brand} · ${it.material}`,
     gender: genderMode === "pria" ? "male" : "female",
     modest: genderMode === "hijab",
@@ -189,17 +191,17 @@ export default function RealOutfitSetsPanel() {
           <div className="inline-flex flex-wrap items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-wider">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>100% Foto Produk Asli · 0% Gambar AI</span>
+              <span>24 Brand Resmi Indonesia · 0% Gambar AI</span>
             </span>
             <span className="text-[#181A18]/50">
-              · {sets.length} Setelan Multi-Kepingan dari Katalog Nyata
+              · {sets.length} Setelan Modern 2025/2026 &amp; Link Toko Resmi
             </span>
           </div>
           <h1 className="font-serif text-2xl sm:text-4xl font-normal text-[#181A18] tracking-tight">
-            Lookbook Setelan Utama Nyata ({filtered.length} Set)
+            Lookbook Setelan Brand Indonesia ({filtered.length} Set)
           </h1>
           <p className="text-xs sm:text-sm text-[#181A18]/65 max-w-2xl">
-            Setiap setelan dirakit langsung dari kepingan produk e-commerce asli (Atasan, Bawahan, Hijab/Outer, Sepatu) dengan total harga Rupiah riil. Klik kartu mana pun untuk melihat rincian tiap item, Mix &amp; Match di Chat AI, atau Virtual Try-On.
+            Setiap setelan dikurasi dari katalog resmi brand Indonesia modern (Livehaf, Thenblank, The Executive, Manzone, Lozy Hijab, Cottonink, This Is April, Cloxvox, Prabu, dll.) dengan foto asli, harga Rupiah riil, dan tautan langsung ke Toko Resmi maupun Shopee Indonesia.
           </p>
         </div>
 
@@ -261,9 +263,9 @@ export default function RealOutfitSetsPanel() {
             className="h-9 px-3 rounded-xl bg-white border border-[#181A18]/20 text-xs font-medium text-[#181A18] outline-none cursor-pointer"
           >
             <option value={0}>Semua Budget Set</option>
-            <option value={450000}>≤ Rp 450.000 / Set</option>
-            <option value={650000}>≤ Rp 650.000 / Set</option>
-            <option value={850000}>≤ Rp 850.000 / Set</option>
+            <option value={800000}>≤ Rp 800.000 / Set</option>
+            <option value={1500000}>≤ Rp 1.500.000 / Set</option>
+            <option value={2500000}>≤ Rp 2.500.000 / Set</option>
           </select>
 
           {hasFilter && (
@@ -327,27 +329,34 @@ export default function RealOutfitSetsPanel() {
                           pieces.length <= 3 ? "grid-cols-3" : "grid-cols-2"
                         }`}
                       >
-                        {pieces.slice(0, 4).map((p) => (
-                          <div
-                            key={p.id}
-                            className="relative aspect-[4/5] rounded-xl bg-white border border-[#181A18]/8 overflow-hidden flex items-center justify-center p-1.5"
-                          >
-                            <img
-                              src={p.imageUrl}
-                              alt={p.name}
-                              loading="lazy"
-                              decoding="async"
-                              className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = "/fallback-garment.svg";
-                              }}
-                            />
-                            <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#181A18]/80 text-white text-[8px] font-mono uppercase">
-                              {CAT_LABELS[p.category] || p.category}
-                            </span>
-                          </div>
-                        ))}
+                        {pieces.slice(0, 4).map((p) => {
+                          const isAccessoryOrShoe = p.category === "sepatu" || p.category === "aksesoris";
+                          return (
+                            <div
+                              key={p.id}
+                              className={`relative aspect-[4/5] rounded-xl bg-white border border-[#181A18]/8 overflow-hidden flex items-center justify-center ${
+                                isAccessoryOrShoe ? "p-2" : ""
+                              }`}
+                            >
+                              <img
+                                src={p.imageUrl}
+                                alt={p.name}
+                                loading="lazy"
+                                decoding="async"
+                                className={`w-full h-full ${
+                                  isAccessoryOrShoe ? "object-contain" : "object-cover object-top"
+                                } group-hover:scale-[1.03] transition-transform duration-500`}
+                                onError={(e) => {
+                                  e.currentTarget.onerror = null;
+                                  e.currentTarget.src = "/fallback-garment.svg";
+                                }}
+                              />
+                              <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#181A18]/80 text-white text-[8px] font-mono uppercase">
+                                {CAT_LABELS[p.category] || p.category}
+                              </span>
+                            </div>
+                          );
+                        })}
                       </div>
 
                       <div className="absolute top-3.5 left-3.5 flex items-center gap-1.5">
@@ -487,11 +496,19 @@ export default function RealOutfitSetsPanel() {
                     key={item.id}
                     className="p-3 rounded-2xl bg-white border border-[#181A18]/10 flex items-center gap-3.5"
                   >
-                    <div className="w-16 h-20 rounded-xl bg-white border border-[#181A18]/10 overflow-hidden shrink-0 flex items-center justify-center p-1">
+                    <div
+                      className={`w-16 h-20 rounded-xl bg-white border border-[#181A18]/10 overflow-hidden shrink-0 flex items-center justify-center ${
+                        item.category === "sepatu" || item.category === "aksesoris" ? "p-1" : ""
+                      }`}
+                    >
                       <img
                         src={item.imageUrl}
                         alt={item.name}
-                        className="w-full h-full object-contain"
+                        className={`w-full h-full ${
+                          item.category === "sepatu" || item.category === "aksesoris"
+                            ? "object-contain"
+                            : "object-cover object-top"
+                        }`}
                       />
                     </div>
                     <div className="flex-1 min-w-0 space-y-0.5">
@@ -520,16 +537,31 @@ export default function RealOutfitSetsPanel() {
                       <span className="font-mono text-xs font-bold text-[#181A18]">
                         {item.priceLabel}
                       </span>
-                      <a
-                        href={item.shopeeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackAffiliateClick("shopee", `${item.brand} ${item.name}`, "outfit_card")}
-                        className="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-orange-200 text-[10px] font-mono font-bold inline-flex items-center gap-0.5 transition-colors"
-                      >
-                        <span>Shopee</span>
-                        <ArrowUpRight className="w-3 h-3" />
-                      </a>
+                      <div className="flex items-center gap-1">
+                        {item.productUrl && !item.productUrl.includes("shopee.co.id") && (
+                          <a
+                            href={item.productUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2 py-1 rounded-lg bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-[10px] font-mono font-bold inline-flex items-center gap-0.5 transition-colors"
+                          >
+                            <span>Toko Resmi</span>
+                            <ArrowUpRight className="w-3 h-3" />
+                          </a>
+                        )}
+                        <a
+                          href={item.shopeeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() =>
+                            trackAffiliateClick("shopee", item.shopeeQuery || `${item.brand} ${item.name}`, "outfit_card")
+                          }
+                          className="px-2 py-1 rounded-lg bg-orange-50 hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-orange-200 text-[10px] font-mono font-bold inline-flex items-center gap-0.5 transition-colors"
+                        >
+                          <span>Shopee</span>
+                          <ArrowUpRight className="w-3 h-3" />
+                        </a>
+                      </div>
                     </div>
                   </div>
                 ))}

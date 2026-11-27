@@ -27,8 +27,8 @@ const PAGE_LIMIT = 24;
 
 export default function CatalogExplorerPanel() {
   const [items, setItems] = useState<RagCatalogSku[]>([]);
-  const [totalCatalog, setTotalCatalog] = useState<number>(594);
-  const [embeddedCount, setEmbeddedCount] = useState<number>(594);
+  const [totalCatalog, setTotalCatalog] = useState<number>(888);
+  const [embeddedCount, setEmbeddedCount] = useState<number>(888);
   const [matchedCount, setMatchedCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -228,13 +228,21 @@ export default function CatalogExplorerPanel() {
                 className="group bg-white border border-[#181A18]/10 hover:border-[#181A18]/35 rounded-2xl overflow-hidden flex flex-col justify-between transition-all shadow-2xs"
               >
                 <div>
-                  <div className="relative aspect-[4/5] w-full bg-white overflow-hidden flex items-center justify-center p-2 border-b border-[#181A18]/6">
+                  <div
+                    className={`relative aspect-[4/5] w-full bg-white overflow-hidden flex items-center justify-center border-b border-[#181A18]/6 ${
+                      sku.category === "sepatu" || sku.category === "aksesoris" ? "p-2" : ""
+                    }`}
+                  >
                     <img
                       src={sku.imageUrl || "/fallback-garment.svg"}
                       alt={sku.name}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
+                      className={`w-full h-full ${
+                        sku.category === "sepatu" || sku.category === "aksesoris"
+                          ? "object-contain"
+                          : "object-cover object-top"
+                      } group-hover:scale-[1.03] transition-transform duration-500`}
                       onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = "/fallback-garment.svg";
@@ -243,12 +251,12 @@ export default function CatalogExplorerPanel() {
                     <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#181A18]/85 text-[#FAF8F5] text-[9px] font-mono font-bold uppercase tracking-wider max-w-[125px] truncate">
                       {sku.brand}
                     </span>
-                    <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-white/90 border border-[#181A18]/15 text-[#181A18]/75 text-[8px] font-mono font-semibold uppercase">
-                      {sku.source === "real_shopee_indonesia"
+                    <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-white/90 border border-[#181A18]/15 text-[#181A18]/80 text-[8px] font-mono font-semibold uppercase">
+                      {sku.source === "official_indonesian_brand"
+                        ? "Brand Resmi ID"
+                        : sku.source === "real_shopee_indonesia"
                         ? "Shopee ID Real"
-                        : sku.source === "verified_official_35"
-                        ? "Official ID"
-                        : "Retail Packshot"}
+                        : "Official ID"}
                     </span>
                     {sku.hijabFriendly && sku.gender !== "pria" && (
                       <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-900/85 text-emerald-50 text-[8px] font-mono font-bold uppercase">
@@ -286,25 +294,40 @@ export default function CatalogExplorerPanel() {
                   </div>
                 </div>
 
-                {/* Action Footer: Mix & Match in AI Chat + Shopee */}
-                <div className="p-3 pt-0 flex items-center gap-1.5">
+                {/* Action Footer: Mix & Match in AI Chat + Official Store + Shopee */}
+                <div className="p-3 pt-0 flex flex-col gap-1.5">
                   <Link
                     href={`/?q=${mixPrompt}`}
-                    className="flex-1 h-8 px-2.5 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-[10px] font-bold inline-flex items-center justify-center gap-1 transition-colors"
+                    className="w-full h-8 px-2.5 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-[10px] font-bold inline-flex items-center justify-center gap-1 transition-colors"
                   >
                     <Sparkles className="w-3 h-3" />
                     <span>Mix &amp; Match AI</span>
                   </Link>
-                  <a
-                    href={sku.shopeeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackAffiliateClick("shopee", `${sku.brand} ${sku.name}`, "outfit_card")}
-                    className="h-8 px-2.5 rounded-xl bg-orange-50 hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-orange-200 text-[10px] font-mono font-bold inline-flex items-center gap-0.5 transition-colors"
-                  >
-                    <span>Shopee</span>
-                    <ArrowUpRight className="w-3 h-3" />
-                  </a>
+                  <div className="flex items-center gap-1.5">
+                    {sku.productUrl && !sku.productUrl.includes("shopee.co.id") && (
+                      <a
+                        href={sku.productUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 h-7 px-2 rounded-lg bg-[#EFECE6] hover:bg-[#181A18] text-[#181A18] hover:text-white text-[10px] font-mono font-bold inline-flex items-center justify-center gap-0.5 transition-colors"
+                      >
+                        <span>Toko Resmi</span>
+                        <ArrowUpRight className="w-3 h-3" />
+                      </a>
+                    )}
+                    <a
+                      href={sku.shopeeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackAffiliateClick("shopee", sku.shopeeQuery || `${sku.brand} ${sku.name}`, "outfit_card")
+                      }
+                      className="flex-1 h-7 px-2 rounded-lg bg-orange-50 hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-orange-200 text-[10px] font-mono font-bold inline-flex items-center justify-center gap-0.5 transition-colors"
+                    >
+                      <span>Shopee</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </a>
+                  </div>
                 </div>
               </article>
             );

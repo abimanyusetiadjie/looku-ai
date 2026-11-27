@@ -257,7 +257,7 @@ export default function AboutPage() {
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10">
             <div className="text-xs text-sand-300 font-mono">
-              Sumber Dataset: Fashion Product Images (Aggarwal, 2019) · Shopee ID Real · 35 Official ID SKUs
+              Sumber Dataset: 24 Official Indonesian Fashion Brands (Livehaf, Manzone, The Executive, Erigo, Thenblank, Cottonink, Lozy Hijab, Heaven Lights, Cloxvox, Prabu, dll.) · 2025/2026
             </div>
             <Link
               href="/"

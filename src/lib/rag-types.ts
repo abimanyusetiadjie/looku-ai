@@ -24,10 +24,13 @@ export interface RagCatalogSku {
   vibes: string[];
   skinTones: Array<"fair" | "light" | "medium" | "tan" | "deep">;
   imageUrl: string;
+  productUrl?: string;
+  shopeeQuery?: string;
   shopeeUrl: string;
   rating: number;
   soldCount: number;
   source:
+    | "official_indonesian_brand"
     | "verified_official_35"
     | "real_shopee_indonesia"
     | "real_fashion_packshots"

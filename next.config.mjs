@@ -112,7 +112,7 @@ const nextConfig = {
       },
     ];
     return [
-      { source: "/catalog-real/:path*", headers: immutableImageHeaders },
+      { source: "/catalog-id/:path*", headers: immutableImageHeaders },
       { source: "/looks/:path*", headers: immutableImageHeaders },
       { source: "/parts/:path*", headers: immutableImageHeaders },
       { source: "/products/:path*", headers: immutableImageHeaders },

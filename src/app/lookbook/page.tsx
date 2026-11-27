@@ -9,12 +9,12 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Lookbook Setelan Utama Real (24 Set) & Katalog 610 SKU Nyata",
+  title: "Lookbook Setelan Brand Indonesia (24 Set) & Katalog 888 SKU Nyata",
   description:
-    "Jelajahi 24 setelan utama dan 610 SKU kepingan fashion e-commerce nyata (0% gambar AI) untuk Pria, Wanita, dan Hijab Modest di look.u (LookU), lengkap dengan harga Rupiah riil, Mix & Match Chat AI, dan Virtual Try-On.",
+    "Jelajahi 24 setelan utama dan 888 SKU kepingan fashion 2025/2026 dari 24 brand resmi Indonesia (0% gambar AI) untuk Pria, Wanita, dan Hijab Modest di look.u (LookU), lengkap dengan harga Rupiah riil, link Toko Resmi, Mix & Match Chat AI, dan Virtual Try-On.",
   path: "/lookbook",
-  ogTitle: "Lookbook Setelan Real & Katalog 610 SKU",
-  ogVibe: "100% Foto Produk E-Commerce Asli · 0% Gambar AI",
+  ogTitle: "Lookbook Brand Indonesia & Katalog 888 SKU",
+  ogVibe: "24 Brand Resmi Indonesia (2025/2026) · 0% Gambar AI",
   ogTone: "Hybrid RAG & Virtual Try-On look.u",
   keywords: [
     "looku katalog",
@@ -40,9 +40,9 @@ function buildLookbookCollectionSchema() {
     "@type": "CollectionPage",
     "@id": `${SITE_URL}/lookbook#collection`,
     url: `${SITE_URL}/lookbook`,
-    name: "Lookbook Setelan Utama Real & Katalog 610 SKU — look.u (LookU)",
+    name: "Lookbook Setelan Brand Indonesia & Katalog 888 SKU — look.u (LookU)",
     description:
-      "Koleksi 24 setelan utama multi-kepingan dan 610 SKU produk fashion e-commerce nyata (Pria, Wanita, dan Hijab Modest) dengan 0% gambar generatif AI.",
+      "Koleksi 24 setelan utama multi-kepingan dan 888 SKU produk fashion resmi 2025/2026 dari 24 brand Indonesia (Pria, Wanita, dan Hijab Modest) dengan 0% gambar generatif AI.",
     inLanguage: "id-ID",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {

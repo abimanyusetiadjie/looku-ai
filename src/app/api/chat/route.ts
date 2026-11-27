@@ -64,20 +64,24 @@ function formatRp(amount: number): string {
 }
 
 function skuToOutfitItem(sku: RagScoredSku): OutfitItem {
+  const cleanQuery = sku.shopeeQuery || `${sku.brand} ${sku.name}`;
   return {
     category: sku.category,
     skuId: sku.id,
     name: sku.name,
     brand: sku.brand,
-    isOfficialBrand: sku.source === "verified_official_35" || sku.source === "shopee_brand_matrix",
+    isOfficialBrand:
+      sku.source === "official_indonesian_brand" ||
+      sku.source === "verified_official_35" ||
+      sku.source === "shopee_brand_matrix",
     material: sku.material,
     color: sku.colorName,
     colorHex: sku.colorHex,
     estimatedPrice: formatRp(sku.priceRp),
-    shopeeQuery: `${sku.brand} ${sku.name}`,
-    tokopediaQuery: `${sku.brand} ${sku.name}`,
+    shopeeQuery: cleanQuery,
+    tokopediaQuery: cleanQuery,
     shopeeUrl: sku.shopeeUrl,
-    brandUrl: sku.shopeeUrl,
+    brandUrl: sku.productUrl || sku.shopeeUrl,
     imageUrl: sku.imageUrl,
   };
 }

@@ -62,21 +62,31 @@ function saveCheckpoint(skus, vectorsMap) {
 
 async function embedBatchWithRetry(apiKey, texts) {
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${EMBED_MODEL}:batchEmbedContents?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          requests: texts.map((text) => ({
-            model: `models/${EMBED_MODEL}`,
-            taskType: "RETRIEVAL_DOCUMENT",
-            content: { parts: [{ text }] },
-            outputDimensionality: EMBED_DIMS,
-          })),
-        }),
+    let res;
+    try {
+      res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${EMBED_MODEL}:batchEmbedContents?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            requests: texts.map((text) => ({
+              model: `models/${EMBED_MODEL}`,
+              taskType: "RETRIEVAL_DOCUMENT",
+              content: { parts: [{ text }] },
+              outputDimensionality: EMBED_DIMS,
+            })),
+          }),
+        }
+      );
+    } catch (netErr) {
+      if (attempt < MAX_RETRIES) {
+        console.log(`⏳ Koneksi terputus (${netErr.message}), mencoba ulang dalam 5 detik (attempt ${attempt}/${MAX_RETRIES})...`);
+        await sleep(5000);
+        continue;
       }
-    );
+      throw netErr;
+    }
 
     if (res.ok) {
       const data = await res.json();
@@ -85,8 +95,11 @@ async function embedBatchWithRetry(apiKey, texts) {
 
     const errText = await res.text();
     if (res.status === 429 && attempt < MAX_RETRIES) {
+      if (/PerDay/i.test(errText)) {
+        throw new Error(`Daily embedding quota reached: ${errText.slice(0, 180)}`);
+      }
       const delayMatch = errText.match(/"retryDelay"\s*:\s*"(\d+)s"/);
-      const waitSec = delayMatch ? Math.min(90, parseInt(delayMatch[1], 10) + 3) : 62;
+      const waitSec = delayMatch ? Math.min(75, parseInt(delayMatch[1], 10) + 2) : 62;
       console.log(`⏳ Rate limit Gemini (429), menunggu ${waitSec} detik sebelum lanjut batch berikutnya (attempt ${attempt}/${MAX_RETRIES})...`);
       await sleep(waitSec * 1000);
       continue;
