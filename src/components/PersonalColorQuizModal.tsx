@@ -394,10 +394,10 @@ export default function PersonalColorQuizModal({
                 </div>
                 <div>
                   <h2 className="font-serif font-bold text-lg sm:text-2xl text-[#181A18] leading-tight">
-                    Diagnosa Warna &amp; Bahan Tropis
+                    Diagnosa Personal Color &amp; Gaya
                   </h2>
                   <p className="text-xs sm:text-sm font-mono text-sand-500 uppercase tracking-wider mt-0.5">
-                    Domisili • Rona Nusantara • 3 Warna Favorit
+                    Aktivitas • Rona Nusantara • 3 Warna Favorit
                   </p>
                 </div>
               </div>
@@ -822,9 +822,9 @@ export default function PersonalColorQuizModal({
                       </div>
                     </div>
 
-                    {/* Aturan Pakai Tropis */}
+                    {/* Panduan Styling Personal */}
                     <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed">
-                      💡 <b>Aturan Pakai Tropis:</b> {summary.stylingRule}
+                      💡 <b>Panduan Styling Personal:</b> {summary.stylingRule}
                     </div>
                   </div>
 

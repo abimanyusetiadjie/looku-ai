@@ -1,38 +1,38 @@
 import type { Metadata } from "next";
+import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 
-export const metadata: Metadata = {
-  title: "Tes Personal Color Kulit Nusantara Online Gratis | look.u",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Kuesioner Riset Usability (SUS) & Validasi AI Fashion Assistant",
   description:
-    "Ikuti kuis personal color 60 detik untuk mengenali undertone kulitmu (Warm Autumn, Cool Summer, Neutral). Temukan palet warna pakaian terbaik yang mencerahkan wajah tanpa gerah.",
-  alternates: {
-    canonical: "https://looku.site/kuesioner",
-  },
+    "Berikan evaluasi pengalaman penggunaan look.u (LookU) melalui instrumen System Usability Scale (SUS) dan validasi akurasi rekomendasi Hybrid RAG, Mix & Match, serta Personal Color AI.",
+  path: "/kuesioner",
+  ogTitle: "Kuesioner Riset SUS & Validasi AI",
+  ogVibe: "Evaluasi Usability & Kualitas Rekomendasi",
+  ogTone: "Riset Fashion-Tech look.u (LookU)",
   keywords: [
-    "tes personal color indonesia",
-    "kuis undertone kulit",
-    "warna baju sawo matang",
-    "personal color quiz gratis",
+    "kuesioner riset looku",
+    "evaluasi sus look.u",
+    "riset fashion tech ai indonesia",
   ],
-  openGraph: {
-    title: "Tes Personal Color Kulit Nusantara Online Gratis | look.u",
-    description: "Kenali undertone kulitmu dan dapatkan palet warna pakaian yang paling cocok.",
-    url: "https://looku.site/kuesioner",
-    siteName: "look.u",
-    images: [
-      {
-        url: "/api/og?title=Tes+Personal+Color+Nusantara&vibe=Temukan+Warna+Busana+Terbaikmu",
-        width: 1200,
-        height: 630,
-        alt: "Personal Color Test look.u",
-      },
-    ],
-  },
-};
+});
+
+const kuesionerBreadcrumbSchema = buildBreadcrumbSchema([
+  { name: "Beranda look.u", path: "/" },
+  { name: "Kuesioner Riset SUS", path: "/kuesioner" },
+]);
 
 export default function KuesionerLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(kuesionerBreadcrumbSchema) }}
+      />
+      {children}
+    </>
+  );
 }

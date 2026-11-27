@@ -1,41 +1,63 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { getClientIp, rateLimitDistributed } from "@/lib/rate-limit";
+import { sanitizePlainText } from "@/lib/security";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 export async function POST(req: NextRequest) {
   try {
     const ip = getClientIp(req);
-    const limit = rateLimit(`telem:${ip}`, { limit: 120, windowMs: 60 * 1000 });
+    const limit = await rateLimitDistributed(`telem:${ip}`, {
+      limit: 120,
+      windowMs: 60 * 1000,
+    });
 
     if (!limit.success) {
       return NextResponse.json({ status: "rate_limited" }, { status: 429 });
     }
 
-    const payload = await req.json();
+    const payload = await req.json().catch(() => null);
+    if (!payload || typeof payload !== "object") {
+      return NextResponse.json({ error: "Payload tidak valid." }, { status: 400 });
+    }
 
-    if (!payload.event) {
+    const eventName = sanitizePlainText(payload.event, 80);
+    if (!eventName) {
       return NextResponse.json({ error: "Event type is required." }, { status: 400 });
     }
 
-    // If Supabase is configured, record into telemetry_events table
+    let persisted = false;
     if (isSupabaseConfigured && supabase) {
       try {
-        await supabase.from("telemetry_events").insert([
+        const metadataJson =
+          payload.metadata && typeof payload.metadata === "object"
+            ? JSON.parse(JSON.stringify(payload.metadata).slice(0, 2000))
+            : {};
+
+        const { error } = await supabase.from("telemetry_events").insert([
           {
-            event_name: payload.event,
-            session_id: payload.sessionId || "anonymous",
-            url: payload.url || "",
-            metadata: payload.metadata || {},
-            created_at: payload.timestamp || new Date().toISOString(),
+            event_name: eventName,
+            session_id: sanitizePlainText(payload.sessionId, 64) || "anonymous",
+            url: sanitizePlainText(payload.url, 300),
+            metadata: metadataJson,
+            created_at:
+              typeof payload.timestamp === "string" ? payload.timestamp : new Date().toISOString(),
           },
         ]);
+        persisted = !error;
+        if (error) {
+          console.warn("Telemetry insert warning:", error.message);
+        }
       } catch (dbError) {
-        console.warn("Failed to write event to Supabase:", dbError);
+        console.warn("Failed to write telemetry event to Supabase:", dbError);
       }
     }
 
-    return NextResponse.json({ success: true, recorded: payload.event });
+    return NextResponse.json({ success: true, persisted, recorded: eventName });
   } catch (error) {
-    return NextResponse.json({ success: false }, { status: 200 });
+    console.error("Telemetry API error:", error);
+    return NextResponse.json(
+      { success: false, error: "Gagal memproses telemetry event." },
+      { status: 500 }
+    );
   }
 }

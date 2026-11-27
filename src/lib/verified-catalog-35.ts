@@ -23,7 +23,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "76% Viskosa (Rayon), 24% Poliester Daur Ulang",
     "price_official": 399000,
     "product_url": "https://www.uniqlo.com/id/id/products/E464798-000/00",
-    "image_url": "/products/prod_real_01.jpg",
+    "image_url": "/products/prod_real_01.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -40,7 +40,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "76% Viskosa (Rayon), 24% Poliester",
     "price_official": 399000,
     "product_url": "https://www.uniqlo.com/id/id/products/E489228-000/00",
-    "image_url": "/products/prod_real_02.jpg",
+    "image_url": "/products/prod_real_02.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -57,7 +57,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "76% Viskosa (Rayon), 24% Poliester",
     "price_official": 399000,
     "product_url": "https://www.uniqlo.com/id/id/products/E475647-000/01",
-    "image_url": "/products/prod_real_03.jpg",
+    "image_url": "/products/prod_real_03.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -74,7 +74,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "100% Lena (Premium European Linen)",
     "price_official": 599000,
     "product_url": "https://www.uniqlo.com/id/id/products/E475647-000/00",
-    "image_url": "/products/prod_real_04.jpg",
+    "image_url": "/products/prod_real_04.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -92,7 +92,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "100% Lena (Premium Linen)",
     "price_official": 599000,
     "product_url": "https://www.uniqlo.com/id/id/products/E483869-000/01",
-    "image_url": "/products/prod_real_05.jpg",
+    "image_url": "/products/prod_real_05.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -110,7 +110,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "62% Viskosa (Rayon), 33% Lena (Linen), 5% Nilon",
     "price_official": 399000,
     "product_url": "https://www.uniqlo.com/id/id/products/E475655-000/00",
-    "image_url": "/products/prod_real_06.jpg",
+    "image_url": "/products/prod_real_06.webp",
     "suitable_for": [
       "Campus",
       "Weekend"
@@ -126,7 +126,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Linen Rayon Blend (Viskosa & Lena)",
     "price_official": 349000,
     "product_url": "https://www.uniqlo.com/id/id/products/E483883-000/00",
-    "image_url": "/products/prod_real_07.jpg",
+    "image_url": "/products/prod_real_07.webp",
     "suitable_for": [
       "Campus",
       "Weekend"
@@ -142,7 +142,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Linen Rayon Blend",
     "price_official": 399000,
     "product_url": "https://www.uniqlo.com/id/id/products/E489228-000/00",
-    "image_url": "/products/prod_real_08.jpg",
+    "image_url": "/products/prod_real_08.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -159,7 +159,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Cotton Linen Blend",
     "price_official": 399000,
     "product_url": "https://www.uniqlo.com/id/id/products/E482483-000/01",
-    "image_url": "/products/prod_real_09.jpg",
+    "image_url": "/products/prod_real_09.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -177,7 +177,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Cotton Linen Blend",
     "price_official": 399000,
     "product_url": "https://www.uniqlo.com/id/id/products/E482483-000/01",
-    "image_url": "/products/prod_real_10.jpg",
+    "image_url": "/products/prod_real_10.webp",
     "suitable_for": [
       "Campus",
       "Weekend"
@@ -193,7 +193,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Rayon 70%, Polyester 30% (Light Weight)",
     "price_official": 379000,
     "product_url": "https://cottonink.co.id/products/yellow-thami",
-    "image_url": "/products/prod_real_11.jpg",
+    "image_url": "/products/prod_real_11.webp",
     "suitable_for": [
       "Office",
       "Weekend",
@@ -210,7 +210,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Rayon 70%, Polyester 30% (Light Weight)",
     "price_official": 329000,
     "product_url": "https://cottonink.co.id/products/navy-jemima",
-    "image_url": "/products/prod_real_12.jpg",
+    "image_url": "/products/prod_real_12.webp",
     "suitable_for": [
       "Office",
       "Weekend",
@@ -227,7 +227,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Rayon Blend (Smooth Lightweight Fabric)",
     "price_official": 429000,
     "product_url": "https://cottonink.co.id/products/off-white-embroidery-nadra",
-    "image_url": "/products/prod_real_13.jpg",
+    "image_url": "/products/prod_real_13.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -244,7 +244,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Soft & Breathable Rayon and Lyocell Blend",
     "price_official": 329000,
     "product_url": "https://cottonink.co.id/products/black-fawnia",
-    "image_url": "/products/prod_real_14.jpg",
+    "image_url": "/products/prod_real_14.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -262,7 +262,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Rayon Lyocell (Light Weight)",
     "price_official": 229000,
     "product_url": "https://cottonink.co.id/products/off-white-weekend-blouse",
-    "image_url": "/products/prod_real_15.jpg",
+    "image_url": "/products/prod_real_15.webp",
     "suitable_for": [
       "Campus",
       "Weekend"
@@ -278,7 +278,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Premium Voal (Breathable & Sweat-Absorbent)",
     "price_official": 99000,
     "product_url": "https://lozy.id/collections/voal-square-hijab",
-    "image_url": "/products/prod_real_16.jpg",
+    "image_url": "/products/prod_real_16.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -296,7 +296,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Basic Voal Ringan",
     "price_official": 69000,
     "product_url": "https://lozy.id/collections/voal-square-hijab",
-    "image_url": "/products/prod_real_17.jpg",
+    "image_url": "/products/prod_real_17.webp",
     "suitable_for": [
       "Campus",
       "Weekend",
@@ -313,7 +313,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "100% Tencel Fiber",
     "price_official": 179000,
     "product_url": "https://lozy.id/collections/tencel-collection",
-    "image_url": "/products/prod_real_18.jpg",
+    "image_url": "/products/prod_real_18.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -331,7 +331,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Voal Lasercut",
     "price_official": 99000,
     "product_url": "https://lozy.id/collections/voal-square-hijab",
-    "image_url": "/products/prod_real_19.jpg",
+    "image_url": "/products/prod_real_19.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -348,7 +348,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Premium Voile Buttonscarves",
     "price_official": 295000,
     "product_url": "https://www.buttonscarves.com/collections/bs-basic-voal",
-    "image_url": "/products/prod_real_20.jpg",
+    "image_url": "/products/prod_real_20.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -366,7 +366,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Premium Voile",
     "price_official": 395000,
     "product_url": "https://www.buttonscarves.com/collections/scarves",
-    "image_url": "/products/prod_real_21.jpg",
+    "image_url": "/products/prod_real_21.webp",
     "suitable_for": [
       "Office",
       "Weekend",
@@ -383,7 +383,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Premium Voile",
     "price_official": 475000,
     "product_url": "https://www.buttonscarves.com/collections/scarves",
-    "image_url": "/products/prod_real_22.jpg",
+    "image_url": "/products/prod_real_22.webp",
     "suitable_for": [
       "Office",
       "Weekend"
@@ -399,7 +399,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Premium Voile",
     "price_official": 495000,
     "product_url": "https://www.buttonscarves.com/collections/scarves",
-    "image_url": "/products/prod_real_23.jpg",
+    "image_url": "/products/prod_real_23.webp",
     "suitable_for": [
       "Office",
       "Weekend",
@@ -416,7 +416,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Premium Hi-Voal (Scented Technology)",
     "price_official": 75000,
     "product_url": "https://shopee.co.id/zaskiameccaofficial",
-    "image_url": "/products/prod_real_24.jpg",
+    "image_url": "/products/prod_real_24.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -434,7 +434,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Voal Premium Saudi Upgraded",
     "price_official": 59000,
     "product_url": "https://shopee.co.id/zaskiameccaofficial",
-    "image_url": "/products/prod_real_25.jpg",
+    "image_url": "/products/prod_real_25.webp",
     "suitable_for": [
       "Campus",
       "Weekend",
@@ -451,7 +451,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "85% Tencel, 15% Polyester",
     "price_official": 489000,
     "product_url": "https://kamiidea.com/products/solene-loose-tunic-beige",
-    "image_url": "/products/prod_real_26.jpg",
+    "image_url": "/products/prod_real_26.webp",
     "suitable_for": [
       "Office",
       "Weekend",
@@ -468,7 +468,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Premium Venoza Twill",
     "price_official": 795000,
     "product_url": "https://shopee.co.id/search?keyword=RiaMiranda%20Ecru%20Chaize%20Sleeveless%20Tunic",
-    "image_url": "/products/prod_real_27.jpg",
+    "image_url": "/products/prod_real_27.webp",
     "suitable_for": [
       "Office",
       "Weekend"
@@ -484,7 +484,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Fine Rayon Cotton (Serat Katun Diagonal)",
     "price_official": 189000,
     "product_url": "https://thenblank.com/products/casual-shirt-honey",
-    "image_url": "/products/prod_real_28.jpg",
+    "image_url": "/products/prod_real_28.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -502,7 +502,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Fine Rayon Cotton",
     "price_official": 189000,
     "product_url": "https://thenblank.com/products/casual-shirt-bisque",
-    "image_url": "/products/prod_real_29.jpg",
+    "image_url": "/products/prod_real_29.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -520,7 +520,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "High Quality Cotton Drill",
     "price_official": 189000,
     "product_url": "https://thenblank.com/products/chino-pants-sand",
-    "image_url": "/products/prod_real_30.jpg",
+    "image_url": "/products/prod_real_30.webp",
     "suitable_for": [
       "Campus",
       "Office",
@@ -538,7 +538,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "100% Rayon",
     "price_official": 118000,
     "product_url": "https://erigostore.co.id/products/erigo-short-shirt-rayon-lavrenti-white",
-    "image_url": "/products/prod_real_31.jpg",
+    "image_url": "/products/prod_real_31.webp",
     "suitable_for": [
       "Campus",
       "Weekend"
@@ -554,7 +554,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "100% Rayon",
     "price_official": 118000,
     "product_url": "https://erigostore.co.id/products/erigo-short-shirt-rayon-jazlyn-black",
-    "image_url": "/products/prod_real_32.jpg",
+    "image_url": "/products/prod_real_32.webp",
     "suitable_for": [
       "Campus",
       "Weekend"
@@ -570,7 +570,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "AIRism (Poliester, Elastan, Kupro dengan UV Protection)",
     "price_official": 199000,
     "product_url": "https://www.uniqlo.com/id/id/products/E456261-000/00",
-    "image_url": "/products/prod_real_33.jpg",
+    "image_url": "/products/prod_real_33.webp",
     "suitable_for": [
       "Campus",
       "Weekend",
@@ -587,7 +587,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Non-Stretch Breathable Cotton Denim",
     "price_official": 175500,
     "product_url": "https://jiniso.id/products/kulot-highwaist-jeans-778-relax",
-    "image_url": "/products/prod_real_34.jpg",
+    "image_url": "/products/prod_real_34.webp",
     "suitable_for": [
       "Campus",
       "Weekend",
@@ -604,7 +604,7 @@ export const VERIFIED_PRODUCTS_35_RAW: VerifiedProductRecord[] = [
     "material": "Lightweight Woven Cotton Blend",
     "price_official": 102216,
     "product_url": "https://shopatvelvet.com/",
-    "image_url": "/products/prod_real_35.jpg",
+    "image_url": "/products/prod_real_35.webp",
     "suitable_for": [
       "Campus",
       "Office",

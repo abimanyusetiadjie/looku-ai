@@ -181,7 +181,7 @@ export default function Footer() {
         {/* Bottom Colophon & Legal Links */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-sand-500">
           <div>
-            © {new Date().getFullYear()} LOOK.U (LOOKU.AI). ALL RIGHTS RESERVED.
+            © {new Date().getFullYear()} LOOK.U (LOOKU.SITE). ALL RIGHTS RESERVED.
           </div>
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
             <Link href="/privacy" className="hover:text-sand-600 transition-colors">
@@ -194,11 +194,6 @@ export default function Footer() {
             <span>•</span>
             <Link href="/about" className="hover:text-sand-600 transition-colors">
               Tentang Kami
-            </Link>
-            <span>•</span>
-            <Link href="/admin" className="text-sand-500 hover:text-amber-600 transition-colors flex items-center gap-1 font-mono">
-              <span>🔐</span>
-              <span>Admin Portal</span>
             </Link>
             <span>•</span>
             <span className="text-terracotta-400 font-bold">IKLIM TROPIS 33°C</span>

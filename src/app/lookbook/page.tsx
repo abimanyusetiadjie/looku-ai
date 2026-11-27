@@ -1,58 +1,83 @@
-"use client";
-import Navbar from "@/components/Navbar";
+import fs from "node:fs";
+import path from "node:path";
+import type { Metadata } from "next";
+import LookbookPageClient from "@/components/LookbookPageClient";
+import {
+  SITE_URL,
+  buildBreadcrumbSchema,
+  buildPageMetadata,
+} from "@/lib/seo-config";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import dynamic from "next/dynamic";
-import { ArrowLeft, Search, Filter, Sparkles, Heart, Share2, ArrowUpRight, Compass } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import TrendingFeed from "@/components/TrendingFeed";
+export const metadata: Metadata = buildPageMetadata({
+  title: "Lookbook Setelan Utama Real (24 Set) & Katalog 610 SKU Nyata",
+  description:
+    "Jelajahi 24 setelan utama dan 610 SKU kepingan fashion e-commerce nyata (0% gambar AI) untuk Pria, Wanita, dan Hijab Modest di look.u (LookU), lengkap dengan harga Rupiah riil, Mix & Match Chat AI, dan Virtual Try-On.",
+  path: "/lookbook",
+  ogTitle: "Lookbook Setelan Real & Katalog 610 SKU",
+  ogVibe: "100% Foto Produk E-Commerce Asli · 0% Gambar AI",
+  ogTone: "Hybrid RAG & Virtual Try-On look.u",
+  keywords: [
+    "looku katalog",
+    "look.u lookbook",
+    "katalog fashion e-commerce nyata",
+    "mix and match ootd",
+    "ootd hijab casual",
+    "rekomendasi ootd kuliah dan kantor",
+    "outfit pria smart casual",
+    "ai fashion assistant indonesia",
+  ],
+});
 
-import { OOTDRecommendation } from "@/lib/types";
-import { useRouter } from "next/navigation";
+function buildLookbookCollectionSchema() {
+  let sets: any[] = [];
+  try {
+    const p = path.join(process.cwd(), "data", "real-lookbook-sets.json");
+    if (fs.existsSync(p)) sets = JSON.parse(fs.readFileSync(p, "utf8"));
+  } catch {}
 
-// Dynamic Code-Splitting
-const StoryShareModal = dynamic(() => import("@/components/StoryShareModal"), { ssr: false });
-const OOTDChallengeSection = dynamic(() => import("@/components/OOTDChallengeSection"), { ssr: false });
-
-export default function LookbookPage() {
-  const router = useRouter();
-  const [storyOutfit, setStoryOutfit] = useState<OOTDRecommendation | null>(null);
-
-  const handleSelectLook = (payload: any) => {
-    // Navigate directly to Studio with the selected look ID
-    const lookId = payload?.lookId || payload?.id;
-    if (lookId) {
-      router.push(`/studio?look=${encodeURIComponent(lookId)}`);
-    } else {
-      router.push("/studio");
-    }
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${SITE_URL}/lookbook#collection`,
+    url: `${SITE_URL}/lookbook`,
+    name: "Lookbook Setelan Utama Real & Katalog 610 SKU — look.u (LookU)",
+    description:
+      "Koleksi 24 setelan utama multi-kepingan dan 610 SKU produk fashion e-commerce nyata (Pria, Wanita, dan Hijab Modest) dengan 0% gambar generatif AI.",
+    inLanguage: "id-ID",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: sets.length,
+      itemListElement: sets.map((set, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: set.title,
+        url: `${SITE_URL}/lookbook`,
+        image: set.heroImage?.startsWith("http") ? set.heroImage : `${SITE_URL}${set.heroImage || "/fallback-garment.svg"}`,
+        description: `${set.subtitle} • ${set.vibe} (${set.priceLabel})`,
+      })),
+    },
   };
-
-  return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] pb-20 md:pb-0">
-      {/* Desktop Top Navbar (Hidden on mobile so Search Bar docks directly at the top like Instagram Explore) */}
-      <div className="hidden md:block">
-        <Navbar />
-      </div>
-      {/* Main Content Area */}
-      <main className="flex-1 w-full">
-        {/* Full Interactive Trending Feed Component */}
-        <TrendingFeed isStandalone={true} onSelectLook={handleSelectLook} />
-      </main>
-
-      {/* Docked Native Bottom Navigation Bar */}
-      
-
-      {/* Story Share Modal */}
-      {storyOutfit && (
-        <StoryShareModal
-          outfit={storyOutfit}
-          onClose={() => setStoryOutfit(null)}
-        />
-      )}
-    </div>
-  );
 }
 
+const lookbookBreadcrumbSchema = buildBreadcrumbSchema([
+  { name: "Asisten AI look.u", path: "/" },
+  { name: "Lookbook & Katalog Nyata", path: "/lookbook" },
+]);
 
+export default function LookbookPage() {
+  const collectionSchema = buildLookbookCollectionSchema();
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(lookbookBreadcrumbSchema) }}
+      />
+      <LookbookPageClient />
+    </>
+  );
+}

@@ -94,7 +94,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
       const res = await fetch(dataUrl);
       const blob = await res.blob();
       const file = new File([blob], `looku-ootd-${outfit.id.slice(-4)}.png`, { type: "image/png" });
-      const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/?look=${outfit.id}` : `https://looku.ai/?look=${outfit.id}`;
+      const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/?look=${outfit.id}` : `https://looku.site/?look=${outfit.id}`;
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
@@ -120,7 +120,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
 
   const handleCopyLink = async () => {
     try {
-      const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/?look=${outfit.id}` : `https://looku.ai/?look=${outfit.id}`;
+      const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/?look=${outfit.id}` : `https://looku.site/?look=${outfit.id}`;
       const shareText = `${outfit.title}\n"${outfit.tagline}"\n\n• Atasan: ${outfit.items[0]?.name || "-"}\n• Bawahan: ${outfit.items[1]?.name || "-"}\n\nLihat kurasi di: ${shareUrl}`;
       await navigator.clipboard.writeText(shareText);
       setCopied(true);
@@ -273,7 +273,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
 
                   {/* Whispered Minimal Footer */}
                   <div className="flex items-center justify-between text-[8px] font-mono text-[#1E201E]/40 pt-1 border-t border-[#E8DFD1]">
-                    <span>LOOKU.AI</span>
+                    <span>LOOKU.SITE</span>
                     <span>CURATED IN JAKARTA</span>
                   </div>
                 </div>
@@ -343,7 +343,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
 
                   {/* Footer Colophon */}
                   <div className="flex items-center justify-between text-[8px] font-mono text-white/35 pt-1 border-t border-white/10">
-                    <span>LOOKU.AI / STUDIO</span>
+                    <span>LOOKU.SITE / STUDIO</span>
                     <span>#LOOK-{outfit.id.slice(-4).toUpperCase()}</span>
                   </div>
                 </div>
@@ -421,7 +421,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
 
                 {/* Footer Reference */}
                 <div className="flex items-center justify-between border-t border-neutral-300 pt-2 text-[9px] font-mono text-neutral-500 uppercase tracking-widest">
-                  <span>looku.ai/?look={outfit.id}</span>
+                  <span>looku.site/?look={outfit.id}</span>
                   <span>Curated Architecture</span>
                 </div>
               </div>

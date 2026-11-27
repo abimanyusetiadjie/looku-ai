@@ -165,13 +165,11 @@ export async function deleteChallengeEntry(id: string) {
   return { success: true };
 }
 
-import { FASHION_CATALOG_300, FashionCatalogItem } from './presets';
+import type { FashionCatalogItem } from './presets';
 
 // ==========================================
 // FASHION CATALOG & SEARCH
 // ==========================================
-
-export const EMBEDDED_FASHION_CATALOG: FashionCatalogItem[] = FASHION_CATALOG_300;
 
 export async function searchFashionCatalog(filters: { category?: string; skinTone?: string; query?: string; gender?: string; brandTier?: string }) {
   if (isSupabaseConfigured) {
@@ -185,8 +183,9 @@ export async function searchFashionCatalog(filters: { category?: string; skinTon
     if (!error && data && data.length > 0) return data as FashionCatalogItem[];
   }
 
-  // Fallback to local catalog
-  return EMBEDDED_FASHION_CATALOG.filter(item => {
+  // Lazy fallback to local catalog so auth-only routes (/profile, /admin) don't bundle full catalog
+  const { FASHION_CATALOG_300 } = await import('./presets');
+  return FASHION_CATALOG_300.filter(item => {
     if (filters.category && filters.category !== 'Semua' && item.category !== filters.category) return false;
     if (filters.brandTier && filters.brandTier !== 'Semua' && item.brandTier !== filters.brandTier) return false;
     if (filters.gender && filters.gender !== 'Semua' && item.gender !== filters.gender && item.gender !== 'unisex') return false;
@@ -221,29 +220,39 @@ export async function signInWithGoogle() {
 }
 
 export async function getCurrentUser() {
-  if (isSupabaseConfigured) {
-    const { data: { user } } = await supabase!.auth.getUser();
-    return user;
+  if (!isSupabaseConfigured || !supabase) return null;
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    return user || null;
+  } catch {
+    return null;
   }
-  return { id: 'mock-user' };
 }
 
 export async function syncLocalWardrobeToCloud(outfits: any[]) {
-  if (!isSupabaseConfigured) return false;
+  if (!isSupabaseConfigured || !supabase) return false;
   const user = await getCurrentUser();
   if (!user) return false;
 
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
   for (const outfit of outfits) {
-    await supabase!.from('outfits').upsert({
-      id: outfit.id,
+    const record: Record<string, any> = {
       user_id: user.id,
-      photo_url: outfit.image || '',
-      description: outfit.title,
-      color_palette: outfit.colorPalette,
+      photo_url: outfit.heroImage || outfit.image || '',
+      description: outfit.title || 'Outfit Look.u',
+      color_palette: outfit.colorPalette || [],
       notes: outfit.notes || '',
-      category: outfit.category || 'Lookbook',
+      category: outfit.overallVibe || outfit.category || 'Lookbook',
       items: outfit.items || []
-    });
+    };
+    if (outfit.id && uuidRegex.test(String(outfit.id))) {
+      record.id = outfit.id;
+    }
+    const { error } = await supabase.from('outfits').upsert(record);
+    if (error) {
+      console.warn('Wardrobe upsert warning:', error.message);
+    }
   }
   return true;
 }
@@ -342,4 +351,64 @@ export async function syncLocalCalendarToCloud(calendarData: any) {
   }, { onConflict: 'user_id' });
 
   return !error;
+}
+
+export async function getRealWaitlistCount(): Promise<number | null> {
+  if (!isSupabaseConfigured || !supabase) return null;
+  try {
+    const { count, error } = await supabase
+      .from('waitlist_subscribers')
+      .select('*', { count: 'exact', head: true });
+    if (error || typeof count !== 'number') return null;
+    return count;
+  } catch {
+    return null;
+  }
+}
+
+export async function recordAffiliateClickToDb(record: {
+  platform: string;
+  query: string;
+  itemName: string;
+  source: string;
+  timestamp?: string;
+}) {
+  if (!isSupabaseConfigured || !supabase) return { success: false, persisted: false };
+  const { error } = await supabase.from('affiliate_clicks').insert([
+    {
+      platform: record.platform,
+      query: record.query,
+      item_name: record.itemName,
+      source: record.source,
+      created_at: record.timestamp || new Date().toISOString(),
+    },
+  ]);
+  if (error) {
+    return { success: false, persisted: false, error: error.message };
+  }
+  return { success: true, persisted: true };
+}
+
+export async function saveKuesionerResponse(payload: {
+  susAnswers: Record<number, number>;
+  susScore: number;
+  validationAnswers: Record<number, number>;
+  validationAvg: number;
+  feedback?: string;
+}) {
+  if (!isSupabaseConfigured || !supabase) return { success: false, persisted: false };
+  const { error } = await supabase.from('kuesioner_responses').insert([
+    {
+      sus_answers: payload.susAnswers,
+      sus_score: payload.susScore,
+      validation_answers: payload.validationAnswers,
+      validation_avg: payload.validationAvg,
+      feedback: payload.feedback || null,
+      created_at: new Date().toISOString(),
+    },
+  ]);
+  if (error) {
+    return { success: false, persisted: false, error: error.message };
+  }
+  return { success: true, persisted: true };
 }

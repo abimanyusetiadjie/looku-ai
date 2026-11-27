@@ -92,6 +92,7 @@ export default function SavedLooksDrawer({
     setSavedOutfits(updated);
     if (typeof window !== "undefined") {
       localStorage.setItem("looku_saved_outfits", JSON.stringify(updated));
+      window.dispatchEvent(new Event("looku_saved_updated"));
     }
     await updateCloudWardrobeItem(id, { description: editTitle, notes: editNotes });
     setEditingId(null);
@@ -146,6 +147,7 @@ export default function SavedLooksDrawer({
         setSavedOutfits(newMerged);
         if (typeof window !== "undefined") {
           localStorage.setItem("looku_saved_outfits", JSON.stringify(newMerged));
+          window.dispatchEvent(new Event("looku_saved_updated"));
         }
       }
 
@@ -163,7 +165,7 @@ export default function SavedLooksDrawer({
   const handleShareWhatsApp = (outfit: OOTDRecommendation) => {
     const text = `🧥 *${outfit.title}* - Kurasi look.u AI\n"${outfit.tagline}"\n\n✨ *Items:*\n${outfit.items
       .map((i) => `• ${i.name} (${i.color})`)
-      .join("\n")}\n\n💡 *Tips:* ${outfit.stylingTip || "Gunakan bahan katun rayon/linen yang adem."}\n\nCoba outfit kamu di https://looku.ai`;
+      .join("\n")}\n\n💡 *Tips:* ${outfit.stylingTip || "Gunakan bahan katun rayon/linen yang adem."}\n\nCoba outfit kamu di https://looku.site`;
 
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   };
@@ -177,7 +179,7 @@ export default function SavedLooksDrawer({
             `${idx + 1}. ✨ *${o.title}*\n"${o.tagline}"\n`
         )
         .join("\n") +
-      `\nCoba outfit kamu di https://looku.ai`;
+      `\nCoba outfit kamu di https://looku.site`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   };
 

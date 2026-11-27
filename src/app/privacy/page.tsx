@@ -1,17 +1,30 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, Camera, Database, EyeOff, Lock, RefreshCw } from "lucide-react";
+import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 
-export const metadata = {
-  title: "Kebijakan Privasi • look.u AI",
-  description: "Kebijakan privasi dan perlindungan data pengguna look.u AI Studio OOTD.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Kebijakan Privasi",
+  description:
+    "Kebijakan privasi, keamanan foto kamera Virtual Try-On, dan perlindungan data pengguna platform look.u (LookU) di looku.site.",
+  path: "/privacy",
+});
+
+const privacyBreadcrumb = buildBreadcrumbSchema([
+  { name: "Beranda look.u", path: "/" },
+  { name: "Kebijakan Privasi", path: "/privacy" },
+]);
 
 export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(privacyBreadcrumb) }}
+      />
       {/* Header Bar */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#E8DFD1]">
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-[#E8DFD1]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link
             href="/"
@@ -132,7 +145,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc pl-5 space-y-1.5 text-sand-600">
               <li>Menghentikan akses kamera sewaktu-waktu melalui pengaturan peramban.</li>
               <li>Mengosongkan seluruh data cache dan lemari tersimpan secara mandiri dalam 1-klik.</li>
-              <li>Menghubungi tim editorial kami untuk pertanyaan terkait privasi melalui <code>privacy@looku.ai</code>.</li>
+              <li>Menghubungi tim editorial kami untuk pertanyaan terkait privasi melalui <code>privacy@looku.site</code>.</li>
             </ul>
           </section>
         </div>

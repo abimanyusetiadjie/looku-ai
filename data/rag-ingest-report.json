@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-11-27T09:18:51.024Z",
+  "zeroAiGeneratedCatalogImages": true,
+  "rawSourcesScanned": {
+    "verified_official_35_indonesian": 35,
+    "real_shopee_indonesia_listings": 18,
+    "real_fashion_product_images_myntra": 578,
+    "external_shopee_csv_rows": 0
+  },
+  "duplicatesRemoved": 21,
+  "spamTitlesCleaned": 9,
+  "deadUrlsFiltered": 9,
+  "uniqueImageUrls": 575,
+  "finalSkuCount": 610,
+  "byCategory": {
+    "atasan": 254,
+    "outer_hijab": 94,
+    "bawahan": 126,
+    "sepatu": 94,
+    "aksesoris": 42
+  },
+  "byGender": {
+    "wanita": 351,
+    "unisex": 9,
+    "pria": 250
+  },
+  "bySource": {
+    "verified_official_35": 35,
+    "real_shopee_indonesia": 18,
+    "real_fashion_packshots": 557
+  },
+  "uniqueBrands": 151,
+  "priceRangeRp": {
+    "min": 23000,
+    "max": 825000,
+    "median": 169000
+  }
+}

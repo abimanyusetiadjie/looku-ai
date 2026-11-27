@@ -1,6 +1,94 @@
-import { OOTDRecommendation, TrendingLook } from "./types";
+import { OOTDRecommendation, TrendingLook, VisualSourceType } from "./types";
 import { PRESET_OOTD_COLLECTION, FASHION_CATALOG_300, FashionCatalogItem, TRENDING_LOOKS_FEED, ALL_LOOKS_DATABASE } from "./presets";
 import { getAffiliateStats, AffiliateStats } from "./affiliate";
+
+export interface HybridLayerInfo {
+  layer: VisualSourceType;
+  tierNumber: 1 | 2 | 3;
+  shortLabel: string;
+  fullLabel: string;
+  subLabel: string;
+  verifiedItemCount: number;
+  totalItemCount: number;
+}
+
+/**
+ * Classifies a Lookbook entry into the 3-Layer Hybrid Architecture:
+ * - Layer 1 ("editorial_ai"): Product-conditioned AI editorial visual backed by verified SKUs
+ * - Layer 2 ("real_packshot"): Official brand packshot / studio catalog visual
+ * - Layer 3 ("real_ootd"): Real human / street OOTD photography (Ground Truth Validation Set)
+ */
+export function resolveLookHybridLayer(look: TrendingLook): HybridLayerInfo {
+  const items = look.outfit?.items || [];
+  const totalItemCount = items.length || 3;
+  const verifiedItemCount = items.filter((it) =>
+    Boolean(
+      it &&
+        (it.isOfficialBrand ||
+          it.skuId ||
+          (it.imageUrl && it.imageUrl.startsWith("/products/")) ||
+          (it.imageUrl && it.imageUrl.startsWith("/parts/")) ||
+          (it.shopeeUrl && !it.shopeeUrl.endsWith("shopee.co.id")))
+    )
+  ).length || totalItemCount;
+
+  const explicit = look.visualSource || look.outfit?.visualSource;
+  const img = (look.image || look.outfit?.heroImage || "").trim();
+
+  let layer: VisualSourceType = "editorial_ai";
+  if (explicit === "real_ootd" || explicit === "editorial_ai" || explicit === "real_packshot") {
+    layer = explicit;
+  } else if (
+    img.startsWith("/products/") ||
+    img.includes("image.uniqlo.com") ||
+    img.includes("susercontent.com")
+  ) {
+    layer = "real_packshot";
+  } else if (
+    img.startsWith("https://images.unsplash.com") ||
+    img.startsWith("https://i.pinimg.com") ||
+    img.includes("/real_ootd_") ||
+    look.tag?.toUpperCase().includes("REAL OOTD")
+  ) {
+    layer = "real_ootd";
+  } else {
+    layer = "editorial_ai";
+  }
+
+  if (layer === "real_ootd") {
+    return {
+      layer: "real_ootd",
+      tierNumber: 3,
+      shortLabel: "Real OOTD · Ground Truth",
+      fullLabel: "Lapis 3 · Foto OOTD Nyata (Ground Truth Validation)",
+      subLabel: `${verifiedItemCount}/${totalItemCount} SKU Terverifikasi`,
+      verifiedItemCount,
+      totalItemCount,
+    };
+  }
+
+  if (layer === "real_packshot") {
+    return {
+      layer: "real_packshot",
+      tierNumber: 2,
+      shortLabel: "Katalog Resmi · Real SKU",
+      fullLabel: "Lapis 2 · Foto Katalog & Packshot Brand Resmi",
+      subLabel: `${verifiedItemCount}/${totalItemCount} Packshot Asli`,
+      verifiedItemCount,
+      totalItemCount,
+    };
+  }
+
+  return {
+    layer: "editorial_ai",
+    tierNumber: 1,
+    shortLabel: "Editorial Visual · SKU Terverifikasi",
+    fullLabel: "Lapis 1 · Product-Conditioned AI Editorial + SKU Asli",
+    subLabel: `${verifiedItemCount}/${totalItemCount} Packshot Asli`,
+    verifiedItemCount,
+    totalItemCount,
+  };
+}
 
 export interface AISettingsConfig {
   temperature: number;
@@ -175,7 +263,7 @@ export function getAllAdminLookbook(): TrendingLook[] {
   }
 
   try {
-    const DATASET_VERSION_KEY = "looku_dataset_v38_catalog_first_synthesis";
+    const DATASET_VERSION_KEY = "looku_dataset_v39_hybrid_3layer_architecture";
     const currentVer = localStorage.getItem("looku_dataset_version");
     if (currentVer !== DATASET_VERSION_KEY) {
       localStorage.removeItem("looku_custom_lookbook");
@@ -334,30 +422,66 @@ export function parseCsvToTrendingLooks(csvText: string): TrendingLook[] {
     const skinTone = getCol(cols, "skintone", "skintonerecommendation") || "Sawo Matang & Kuning Langsat";
     const isGoldenRaw = getCol(cols, "isgolden", "isgoldensignature").toUpperCase();
     const isGolden = isGoldenRaw === "TRUE" || isGoldenRaw === "1" || isGoldenRaw === "YES";
+    const rawVisualSource = getCol(cols, "visualsource", "visual_source", "layer").toLowerCase();
+    const visualSource: VisualSourceType | undefined =
+      rawVisualSource === "real_ootd" || rawVisualSource === "real" || rawVisualSource === "lapis3"
+        ? "real_ootd"
+        : rawVisualSource === "real_packshot" || rawVisualSource === "packshot" || rawVisualSource === "lapis2"
+        ? "real_packshot"
+        : rawVisualSource === "editorial_ai" || rawVisualSource === "ai" || rawVisualSource === "lapis1"
+        ? "editorial_ai"
+        : undefined;
 
-    const topName = getCol(cols, "top_name", "topname") || "Atasan Katun Berpori";
-    const topMaterial = getCol(cols, "top_material", "topmaterial") || "Katun Poplin Breathable";
-    const topPrice = getCol(cols, "top_price", "topprice") || "Rp 120.000";
-    const topShopee = getCol(cols, "top_shopee_url", "topshopeeurl") || undefined;
-    const topImg = getCol(cols, "top_image_url", "topimageurl") || undefined;
+    const catalogPool = getAllAdminCatalog();
+    const findSku = (skuIdRaw: string) => {
+      if (!skuIdRaw) return undefined;
+      const clean = skuIdRaw.trim().toLowerCase();
+      return catalogPool.find((c) => c.id.toLowerCase() === clean);
+    };
 
-    const btmName = getCol(cols, "bottom_name", "bottomname") || "Bawahan Loose Sejuk";
-    const btmMaterial = getCol(cols, "bottom_material", "bottommaterial") || "Rayon Twill / Katun";
-    const btmPrice = getCol(cols, "bottom_price", "bottomprice") || "Rp 95.000";
-    const btmShopee = getCol(cols, "bottom_shopee_url", "bottomshopeeurl") || undefined;
-    const btmImg = getCol(cols, "bottom_image_url", "bottomimageurl") || undefined;
+    const topSku = findSku(getCol(cols, "top_sku_id", "topskuid"));
+    const topName = getCol(cols, "top_name", "topname") || topSku?.name || "Atasan Katun Berpori";
+    const topMaterial = getCol(cols, "top_material", "topmaterial") || topSku?.material || "Katun Poplin Breathable";
+    const topPrice =
+      getCol(cols, "top_price", "topprice") ||
+      (topSku?.marketValidation?.estimatedPrice
+        ? `Rp ${Number(topSku.marketValidation.estimatedPrice).toLocaleString("id-ID")}`
+        : "Rp 120.000");
+    const topShopee = getCol(cols, "top_shopee_url", "topshopeeurl") || topSku?.brandUrl || undefined;
+    const topImg = getCol(cols, "top_image_url", "topimageurl") || topSku?.imageUrl || undefined;
 
-    const outerName = getCol(cols, "outer_name", "outername") || "Hijab / Layer Ringan";
-    const outerMaterial = getCol(cols, "outer_material", "outermaterial") || "Voal Ultrafine / Katun";
-    const outerPrice = getCol(cols, "outer_price", "outerprice") || "Rp 45.000";
-    const outerShopee = getCol(cols, "outer_shopee_url", "outershopeeurl") || undefined;
-    const outerImg = getCol(cols, "outer_image_url", "outerimageurl") || undefined;
+    const btmSku = findSku(getCol(cols, "bottom_sku_id", "bottomskuid"));
+    const btmName = getCol(cols, "bottom_name", "bottomname") || btmSku?.name || "Bawahan Loose Sejuk";
+    const btmMaterial = getCol(cols, "bottom_material", "bottommaterial") || btmSku?.material || "Rayon Twill / Katun";
+    const btmPrice =
+      getCol(cols, "bottom_price", "bottomprice") ||
+      (btmSku?.marketValidation?.estimatedPrice
+        ? `Rp ${Number(btmSku.marketValidation.estimatedPrice).toLocaleString("id-ID")}`
+        : "Rp 95.000");
+    const btmShopee = getCol(cols, "bottom_shopee_url", "bottomshopeeurl") || btmSku?.brandUrl || undefined;
+    const btmImg = getCol(cols, "bottom_image_url", "bottomimageurl") || btmSku?.imageUrl || undefined;
 
-    const shoesName = getCol(cols, "shoes_name", "shoesname") || "Alas Kaki Nyaman";
-    const shoesMaterial = getCol(cols, "shoes_material", "shoesmaterial") || "Canvas / Breathable Sole";
-    const shoesPrice = getCol(cols, "shoes_price", "shoesprice") || "Rp 85.000";
-    const shoesShopee = getCol(cols, "shoes_shopee_url", "shoesshopeeurl") || undefined;
-    const shoesImg = getCol(cols, "shoes_image_url", "shoesimageurl") || undefined;
+    const outerSku = findSku(getCol(cols, "outer_sku_id", "outerskuid"));
+    const outerName = getCol(cols, "outer_name", "outername") || outerSku?.name || "Hijab / Layer Ringan";
+    const outerMaterial = getCol(cols, "outer_material", "outermaterial") || outerSku?.material || "Voal Ultrafine / Katun";
+    const outerPrice =
+      getCol(cols, "outer_price", "outerprice") ||
+      (outerSku?.marketValidation?.estimatedPrice
+        ? `Rp ${Number(outerSku.marketValidation.estimatedPrice).toLocaleString("id-ID")}`
+        : "Rp 45.000");
+    const outerShopee = getCol(cols, "outer_shopee_url", "outershopeeurl") || outerSku?.brandUrl || undefined;
+    const outerImg = getCol(cols, "outer_image_url", "outerimageurl") || outerSku?.imageUrl || undefined;
+
+    const shoesSku = findSku(getCol(cols, "shoes_sku_id", "shoesskuid"));
+    const shoesName = getCol(cols, "shoes_name", "shoesname") || shoesSku?.name || "Alas Kaki Nyaman";
+    const shoesMaterial = getCol(cols, "shoes_material", "shoesmaterial") || shoesSku?.material || "Canvas / Breathable Sole";
+    const shoesPrice =
+      getCol(cols, "shoes_price", "shoesprice") ||
+      (shoesSku?.marketValidation?.estimatedPrice
+        ? `Rp ${Number(shoesSku.marketValidation.estimatedPrice).toLocaleString("id-ID")}`
+        : "Rp 85.000");
+    const shoesShopee = getCol(cols, "shoes_shopee_url", "shoesshopeeurl") || shoesSku?.brandUrl || undefined;
+    const shoesImg = getCol(cols, "shoes_image_url", "shoesimageurl") || shoesSku?.imageUrl || undefined;
 
     const rawHero = getCol(cols, "heroimage", "image");
     const heroImage = rawHero || topImg || btmImg || "";
@@ -366,10 +490,13 @@ export function parseCsvToTrendingLooks(csvText: string): TrendingLook[] {
     const items = [
       {
         category: "atasan" as const,
+        skuId: topSku?.id,
+        brand: topSku?.brand,
+        isOfficialBrand: Boolean(topSku),
         name: topName,
         material: topMaterial,
-        color: "Neutral",
-        colorHex: "#EAE5DF",
+        color: topSku?.colorName || "Neutral",
+        colorHex: topSku?.colorHex || "#EAE5DF",
         estimatedPrice: topPrice,
         shopeeQuery: topName,
         tokopediaQuery: topName,
@@ -378,10 +505,13 @@ export function parseCsvToTrendingLooks(csvText: string): TrendingLook[] {
       },
       {
         category: "bawahan" as const,
+        skuId: btmSku?.id,
+        brand: btmSku?.brand,
+        isOfficialBrand: Boolean(btmSku),
         name: btmName,
         material: btmMaterial,
-        color: "Sand",
-        colorHex: "#D5C8B8",
+        color: btmSku?.colorName || "Sand",
+        colorHex: btmSku?.colorHex || "#D5C8B8",
         estimatedPrice: btmPrice,
         shopeeQuery: btmName,
         tokopediaQuery: btmName,
@@ -390,10 +520,13 @@ export function parseCsvToTrendingLooks(csvText: string): TrendingLook[] {
       },
       {
         category: "outer_hijab" as const,
+        skuId: outerSku?.id,
+        brand: outerSku?.brand,
+        isOfficialBrand: Boolean(outerSku),
         name: outerName,
         material: outerMaterial,
-        color: "Soft Tint",
-        colorHex: "#C2B29F",
+        color: outerSku?.colorName || "Soft Tint",
+        colorHex: outerSku?.colorHex || "#C2B29F",
         estimatedPrice: outerPrice,
         shopeeQuery: outerName,
         tokopediaQuery: outerName,
@@ -402,10 +535,13 @@ export function parseCsvToTrendingLooks(csvText: string): TrendingLook[] {
       },
       {
         category: "sepatu" as const,
+        skuId: shoesSku?.id,
+        brand: shoesSku?.brand,
+        isOfficialBrand: Boolean(shoesSku),
         name: shoesName,
         material: shoesMaterial,
-        color: "Clean White",
-        colorHex: "#FFFFFF",
+        color: shoesSku?.colorName || "Clean White",
+        colorHex: shoesSku?.colorHex || "#FFFFFF",
         estimatedPrice: shoesPrice,
         shopeeQuery: shoesName,
         tokopediaQuery: shoesName,
@@ -425,6 +561,7 @@ export function parseCsvToTrendingLooks(csvText: string): TrendingLook[] {
       image: heroImage,
       likes: 650 + ((rowIdx * 43) % 450),
       isGoldenSignature: isGolden,
+      visualSource,
       shopeeUrl,
       outfit: {
         id,
@@ -446,6 +583,7 @@ export function parseCsvToTrendingLooks(csvText: string): TrendingLook[] {
         items,
         createdAt: new Date().toISOString(),
         isGoldenSignature: isGolden,
+        visualSource,
         heroImage,
         shopeeUrl,
       },
@@ -467,18 +605,22 @@ export function exportLookbookToCsv(looks: TrendingLook[]): string {
     "priceRange",
     "skinTone",
     "isGolden",
+    "visualSource",
     "heroImage",
     "shopeeUrl",
+    "top_sku_id",
     "top_name",
     "top_material",
     "top_price",
     "top_shopee_url",
     "top_image_url",
+    "bottom_sku_id",
     "bottom_name",
     "bottom_material",
     "bottom_price",
     "bottom_shopee_url",
     "bottom_image_url",
+    "outer_sku_id",
     "outer_name",
     "outer_material",
     "outer_price",
@@ -503,6 +645,7 @@ export function exportLookbookToCsv(looks: TrendingLook[]): string {
     const btm = items.find((i) => i.category === "bawahan") || items[1] || ({} as any);
     const outer = items.find((i) => i.category === "outer_hijab") || items[2] || ({} as any);
     const shoes = items.find((i) => i.category === "sepatu") || items[3] || ({} as any);
+    const hybrid = resolveLookHybridLayer(l);
 
     return [
       escapeCol(l.id),
@@ -513,18 +656,22 @@ export function exportLookbookToCsv(looks: TrendingLook[]): string {
       escapeCol(l.priceRange),
       escapeCol(l.skinToneRecommendation),
       escapeCol(l.isGoldenSignature ? "TRUE" : "FALSE"),
+      escapeCol(hybrid.layer),
       escapeCol(l.image || l.outfit?.heroImage),
       escapeCol(l.shopeeUrl || l.outfit?.shopeeUrl),
+      escapeCol(top.skuId || ""),
       escapeCol(top.name),
       escapeCol(top.material),
       escapeCol(top.estimatedPrice),
       escapeCol(top.shopeeUrl),
       escapeCol(top.imageUrl),
+      escapeCol(btm.skuId || ""),
       escapeCol(btm.name),
       escapeCol(btm.material),
       escapeCol(btm.estimatedPrice),
       escapeCol(btm.shopeeUrl),
       escapeCol(btm.imageUrl),
+      escapeCol(outer.skuId || ""),
       escapeCol(outer.name),
       escapeCol(outer.material),
       escapeCol(outer.estimatedPrice),

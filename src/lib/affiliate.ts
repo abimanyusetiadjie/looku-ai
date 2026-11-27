@@ -79,10 +79,23 @@ export function trackAffiliateClick(
       timestamp: new Date().toISOString(),
     };
 
-    // Simpan maksimal 100 klik terakhir
+    // Simpan maksimal 100 klik terakhir secara lokal untuk analitik cepat
     const updated = [record, ...clicks].slice(0, 100);
     localStorage.setItem("looku_affiliate_clicks", JSON.stringify(updated));
     window.dispatchEvent(new Event("looku_affiliate_click_recorded"));
+
+    // Kirim secara non-blocking ke backend agar tercatat di Supabase
+    const payload = JSON.stringify(record);
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      navigator.sendBeacon("/api/affiliate", new Blob([payload], { type: "application/json" }));
+    } else {
+      fetch("/api/affiliate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
+    }
   } catch (err) {
     console.error("Gagal mencatat klik affiliate:", err);
   }

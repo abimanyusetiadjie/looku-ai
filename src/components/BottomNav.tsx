@@ -1,12 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { Home, Search, Sparkles, User } from "lucide-react";
-import { motion } from "framer-motion";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 export default function BottomNav() {
-  const router = useRouter();
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<string>("home");
   const [savedCount, setSavedCount] = useState<number>(0);
@@ -43,34 +42,34 @@ export default function BottomNav() {
     updateCount();
     window.addEventListener("storage", updateCount);
     window.addEventListener("looku_saved_updated", updateCount);
-    const interval = setInterval(updateCount, 1500);
     return () => {
       window.removeEventListener("storage", updateCount);
       window.removeEventListener("looku_saved_updated", updateCount);
-      clearInterval(interval);
     };
   }, []);
 
-  const handleNavClick = (tabId: string, href: string) => {
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    tabId: string
+  ) => {
     setActiveTab(tabId);
     if (tabId === "home" && pathname === "/") {
+      e.preventDefault();
       window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
     }
-    router.push(href);
   };
 
   const navItems = [
-    { id: "home", label: "BERANDA", icon: Home, href: "/" },
-    { id: "search", label: "LOOKBOOK", icon: Search, href: "/lookbook" },
-    { id: "studio", label: "STUDIO", icon: Sparkles, href: "/studio" },
+    { id: "home", label: "ASISTEN AI", icon: Home, href: "/" },
+    { id: "search", label: "KATALOG", icon: Search, href: "/lookbook" },
+    { id: "studio", label: "TRY-ON", icon: Sparkles, href: "/studio" },
     { id: "profile", label: "LEMARI", icon: User, href: "/profile", badge: savedCount },
   ];
 
   return (
     <nav
       aria-label="Navigasi Utama"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 w-full select-none pointer-events-auto bg-white/95 backdrop-blur-md border-t border-[#E8DFD1] shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 w-full select-none pointer-events-auto bg-white border-t border-[#E8DFD1] shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
     >
       <div className="flex items-center justify-around h-[52px] w-full max-w-md mx-auto px-2">
         {navItems.map((item) => {
@@ -78,17 +77,17 @@ export default function BottomNav() {
           const Icon = item.icon;
 
           return (
-            <button
+            <Link
               key={item.id}
-              onClick={() => handleNavClick(item.id, item.href)}
+              href={item.href}
+              prefetch={true}
+              onClick={(e) => handleNavClick(e, item.id)}
               aria-label={item.label}
+              aria-current={isActive ? "page" : undefined}
               className="flex items-center justify-center flex-1 h-full relative"
             >
               <div className="relative flex flex-col items-center justify-center">
-                <motion.div
-                  whileTap={{ scale: 0.85 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                >
+                <div className="transition-transform duration-150 active:scale-85">
                   <Icon
                     className={`w-[22px] h-[22px] transition-all duration-200 ${
                       isActive ? "text-[#181A18]" : "text-[#181A18]/40"
@@ -96,7 +95,7 @@ export default function BottomNav() {
                     strokeWidth={isActive ? 2.5 : 1.5}
                     fill="none"
                   />
-                </motion.div>
+                </div>
 
                 {/* Instagram-style In-Menu Notification / Saved Badge */}
                 {item.badge !== undefined && item.badge > 0 && (
@@ -106,13 +105,10 @@ export default function BottomNav() {
                 )}
 
                 {isActive && (
-                  <motion.div
-                    layoutId="bottom-nav-active-dot"
-                    className="w-1.5 h-1.5 bg-terracotta-500 rounded-full mt-1"
-                  />
+                  <div className="w-1.5 h-1.5 bg-terracotta-500 rounded-full mt-1 transition-all duration-200" />
                 )}
               </div>
-            </button>
+            </Link>
           );
         })}
       </div>

@@ -9,7 +9,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Earthy Minimalist",
     "skinToneRecommendation": "Sawo Matang & Kuning Langsat (Warm Autumn)",
     "priceRange": "Rp 1.112.500 / Set",
-    "image": "/looks/look_hijab_white_linen_denim.jpg",
+    "image": "/looks/look_hijab_white_linen_denim.webp",
     "likes": 1420,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -29,7 +29,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Warna Broken White dan Biru Denim menonjolkan rona hangat kulit Sawo Matang dan Kuning Langsat secara natural.",
       "whyItWorks": "Bahan 100% linen Eropa dan katun denim non-stretch berpori mikro menyerap keringat seketika, adem di cuaca kampus 33\u00b0C.",
       "stylingTip": "Tuck-in kemeja linen ke dalam celana denim Jiniso dan kenakan voal square taupe dengan lipatan tegak di dahi.",
-      "heroImage": "/looks/look_hijab_white_linen_denim.jpg",
+      "heroImage": "/looks/look_hijab_white_linen_denim.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -56,7 +56,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 99.000",
           "shopeeQuery": "Lozy Hijab Nala Voal Square",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Lozy%20Hijab%20Nala%20Voal%20Square",
-          "imageUrl": "/parts/part_look_real_h01_outer.jpg",
+          "imageUrl": "/parts/part_look_real_h01_outer.webp",
           "brandUrl": "https://shopee.co.id/lozyhijabofficial",
           "isOfficialBrand": true
         },
@@ -70,7 +70,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 599.000",
           "shopeeQuery": "Uniqlo Kemeja Premium Linen Wanita",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Uniqlo%20Kemeja%20Premium%20Linen%20Wanita",
-          "imageUrl": "/parts/part_look_real_h01_top.jpg",
+          "imageUrl": "/parts/part_look_real_h01_top.webp",
           "brandUrl": "https://www.uniqlo.com/id/id/products/E475647-000/00",
           "isOfficialBrand": true
         },
@@ -84,7 +84,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 175.500",
           "shopeeQuery": "JINISO Kulot Highwaist Jeans 778 RELAX",
           "shopeeUrl": "https://shopee.co.id/search?keyword=JINISO%20Kulot%20Highwaist%20Jeans%20778%20RELAX",
-          "imageUrl": "/parts/part_look_real_h01_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_h01_bottom.webp",
           "brandUrl": "https://shopee.co.id/jiniso.id",
           "isOfficialBrand": true
         },
@@ -98,7 +98,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 239.000",
           "shopeeQuery": "Patrobas Equip Low White Canvas",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Patrobas%20Equip%20Low%20White",
-          "imageUrl": "/parts/shoe_white_sneakers.jpg",
+          "imageUrl": "/parts/shoe_white_sneakers.webp",
           "brandUrl": "https://shopee.co.id/patrobasofficial",
           "isOfficialBrand": true
         }
@@ -113,7 +113,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Warm Sunset Sawo Matang",
     "skinToneRecommendation": "Sawo Matang & Tan Eksotis (Warm Autumn)",
     "priceRange": "Rp 1.072.000 / Set",
-    "image": "/looks/look_hijab_mustard_chino.jpg",
+    "image": "/looks/look_hijab_mustard_chino.webp",
     "likes": 1289,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -133,7 +133,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Kuning mustard hangat dan krem pasir menghidupkan rona keemasan kulit sawo matang.",
       "whyItWorks": "Kain katun rayon twill berserat dingin dipadu chino katun lentur memberi kenyamanan maksimal 33\u00b0C.",
       "stylingTip": "Padukan dengan hijab voal warna sand dan sepatu slip-on mocca untuk mobilitas sore.",
-      "heroImage": "/looks/look_hijab_mustard_chino.jpg",
+      "heroImage": "/looks/look_hijab_mustard_chino.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -160,7 +160,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 85.000",
           "shopeeQuery": "Lozy Hijab Theya Voal Square",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Lozy%20Hijab%20Theya%20Voal%20Square",
-          "imageUrl": "/parts/part_look_real_h02_outer.jpg",
+          "imageUrl": "/parts/part_look_real_h02_outer.webp",
           "brandUrl": "https://shopee.co.id/lozyhijabofficial",
           "isOfficialBrand": true
         },
@@ -174,7 +174,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 349.000",
           "shopeeQuery": "Cottonink Kemeja Wanita Thami",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Cottonink%20Kemeja%20Thami",
-          "imageUrl": "/parts/part_look_real_h02_top.jpg",
+          "imageUrl": "/parts/part_look_real_h02_top.webp",
           "brandUrl": "https://shopee.co.id/cottonink",
           "isOfficialBrand": true
         },
@@ -188,7 +188,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 379.000",
           "shopeeQuery": "Thenblank Chino Pants Sand",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Thenblank%20Chino%20Pants%20Sand",
-          "imageUrl": "/parts/part_look_real_h02_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_h02_bottom.webp",
           "brandUrl": "https://shopee.co.id/thenblank",
           "isOfficialBrand": true
         },
@@ -202,7 +202,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 259.000",
           "shopeeQuery": "Patrobas Cloud Slip On Mocca",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Patrobas%20Cloud%20Slip%20On",
-          "imageUrl": "/parts/shoe_cream_sneakers.jpg",
+          "imageUrl": "/parts/shoe_cream_sneakers.webp",
           "brandUrl": "https://shopee.co.id/patrobasofficial",
           "isOfficialBrand": true
         }
@@ -217,7 +217,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Airy Semi-Formal",
     "skinToneRecommendation": "Kuning Langsat & Putih Gading (Light Spring)",
     "priceRange": "Rp 1.012.000 / Set",
-    "image": "/looks/look_powder_blue_hijab.jpg",
+    "image": "/looks/look_powder_blue_hijab.webp",
     "likes": 1150,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -237,7 +237,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Nuansa biru pastel dan putih gading memberi kesan cerah dan segar.",
       "whyItWorks": "Kain berpori udara tinggi dengan draping anggun yang tidak menjiplak tubuh.",
       "stylingTip": "Gunakan inner putih sejuk dan padukan dengan mules loafers krem untuk kesan jenjang.",
-      "heroImage": "/looks/look_powder_blue_hijab.jpg",
+      "heroImage": "/looks/look_powder_blue_hijab.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -264,7 +264,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 295.000",
           "shopeeQuery": "Buttonscarves Voal Square Ice Blue",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Buttonscarves%20Voal%20Square",
-          "imageUrl": "/parts/part_look_real_h03_outer.jpg",
+          "imageUrl": "/parts/part_look_real_h03_outer.webp",
           "brandUrl": "https://shopee.co.id/buttonscarves",
           "isOfficialBrand": true
         },
@@ -278,7 +278,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 329.000",
           "shopeeQuery": "Thenblank Flowy Outer Powder Blue",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Thenblank%20Outer%20Wanita",
-          "imageUrl": "/parts/part_look_real_h03_top.jpg",
+          "imageUrl": "/parts/part_look_real_h03_top.webp",
           "brandUrl": "https://shopee.co.id/thenblank",
           "isOfficialBrand": true
         },
@@ -292,7 +292,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 289.000",
           "shopeeQuery": "Shopatvelvet PT-01 White Wide Pants",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Shopatvelvet%20PT-01%20White%20Wide%20Pants",
-          "imageUrl": "/parts/part_look_real_h03_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_h03_bottom.webp",
           "brandUrl": "https://shopee.co.id/shopatvelvet",
           "isOfficialBrand": true
         },
@@ -306,7 +306,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 299.000",
           "shopeeQuery": "Pointed Mules Loafers Ivory Cream Wanita",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Pointed%20Mules%20Loafers%20Wanita",
-          "imageUrl": "/parts/shoe_cream_mules.jpg",
+          "imageUrl": "/parts/shoe_cream_mules.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         }
@@ -321,7 +321,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Fresh Botanical Minimalist",
     "skinToneRecommendation": "Sawo Matang & Kuning Langsat (Universal)",
     "priceRange": "Rp 1.026.000 / Set",
-    "image": "/looks/look_hijab_sage_white_pants.jpg",
+    "image": "/looks/look_hijab_sage_white_pants.webp",
     "likes": 1580,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -341,7 +341,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Warna sage muted meredam kesan kusam pada kulit sawo matang di bawah terik matahari.",
       "whyItWorks": "100% serat alami katun dan linen dengan sirkulasi udara mikro tanpa rasa gerah.",
       "stylingTip": "Gunakan voal segiempat lasercut warna cream dengan kacamata berbingkai tipis.",
-      "heroImage": "/looks/look_hijab_sage_white_pants.jpg",
+      "heroImage": "/looks/look_hijab_sage_white_pants.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -368,7 +368,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 99.000",
           "shopeeQuery": "Lozy Hijab Haraa Voal Cream",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Lozy%20Hijab%20Haraa%20Voal",
-          "imageUrl": "/parts/part_look_real_h04_outer.jpg",
+          "imageUrl": "/parts/part_look_real_h04_outer.webp",
           "brandUrl": "https://shopee.co.id/lozyhijabofficial",
           "isOfficialBrand": true
         },
@@ -382,7 +382,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 399.000",
           "shopeeQuery": "Cottonink Atasan Sage Green",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Cottonink%20Sage%20Green",
-          "imageUrl": "/parts/part_look_real_h04_top.jpg",
+          "imageUrl": "/parts/part_look_real_h04_top.webp",
           "brandUrl": "https://shopee.co.id/cottonink",
           "isOfficialBrand": true
         },
@@ -396,7 +396,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 289.000",
           "shopeeQuery": "Shopatvelvet PT-01 White Wide Pants",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Shopatvelvet%20PT-01%20White%20Wide%20Pants",
-          "imageUrl": "/parts/part_look_real_h04_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_h04_bottom.webp",
           "brandUrl": "https://shopee.co.id/shopatvelvet",
           "isOfficialBrand": true
         },
@@ -410,7 +410,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 239.000",
           "shopeeQuery": "Patrobas Equip Low Off White",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Patrobas%20Equip%20Low",
-          "imageUrl": "/parts/shoe_white_sneakers.jpg",
+          "imageUrl": "/parts/shoe_white_sneakers.webp",
           "brandUrl": "https://shopee.co.id/patrobasofficial",
           "isOfficialBrand": true
         }
@@ -425,7 +425,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Smart Executive Modest",
     "skinToneRecommendation": "Sawo Matang & Kuning Langsat (Deep Autumn)",
     "priceRange": "Rp 1.176.000 / Set",
-    "image": "/looks/look_hijab_navy_sand_chino.jpg",
+    "image": "/looks/look_hijab_navy_sand_chino.webp",
     "likes": 1390,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -445,7 +445,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Biru navy pekat memberi kontras tajam yang menegaskan garis wajah secara berkelas.",
       "whyItWorks": "Kombinasi katun rayon twill dan chino drill menjamin kerapian tanpa rasa gerah.",
       "stylingTip": "Draping pashmina tencel ke salah satu bahu dan kenakan jam tangan kulit cokelat tua.",
-      "heroImage": "/looks/look_hijab_navy_sand_chino.jpg",
+      "heroImage": "/looks/look_hijab_navy_sand_chino.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -472,7 +472,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 129.000",
           "shopeeQuery": "Lozy Hijab Ten Shawl Milo Tencel",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Lozy%20Hijab%20Ten%20Shawl",
-          "imageUrl": "/parts/part_look_real_h05_outer.jpg",
+          "imageUrl": "/parts/part_look_real_h05_outer.webp",
           "brandUrl": "https://shopee.co.id/lozyhijabofficial",
           "isOfficialBrand": true
         },
@@ -486,7 +486,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 349.000",
           "shopeeQuery": "Cottonink Blouse Navy Jemima",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Cottonink%20Blouse%20Jemima",
-          "imageUrl": "/parts/part_look_real_h05_top.jpg",
+          "imageUrl": "/parts/part_look_real_h05_top.webp",
           "brandUrl": "https://shopee.co.id/cottonink",
           "isOfficialBrand": true
         },
@@ -500,7 +500,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 379.000",
           "shopeeQuery": "Thenblank Chino Pants Sand",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Thenblank%20Chino%20Pants%20Sand",
-          "imageUrl": "/parts/part_look_real_h05_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_h05_bottom.webp",
           "brandUrl": "https://shopee.co.id/thenblank",
           "isOfficialBrand": true
         },
@@ -514,7 +514,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 319.000",
           "shopeeQuery": "Patrobas Ivan Loafer Dark Brown",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Patrobas%20Ivan%20Loafer",
-          "imageUrl": "/parts/shoe_brown_loafers.jpg",
+          "imageUrl": "/parts/shoe_brown_loafers.webp",
           "brandUrl": "https://shopee.co.id/patrobasofficial",
           "isOfficialBrand": true
         }
@@ -529,7 +529,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Editorial Minimalist",
     "skinToneRecommendation": "Sawo Matang & Kuning Langsat (Warm Autumn)",
     "priceRange": "Rp 1.276.000 / Set",
-    "image": "/looks/look_cream_mandarin_linen.jpg",
+    "image": "/looks/look_cream_mandarin_linen.webp",
     "likes": 1410,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -549,7 +549,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Palet pasir hangat sangat harmonis menyatu dengan warna kulit sawo matang nusantara.",
       "whyItWorks": "Kain linen rami yang sangat sejuk menyerap hawa panas 33\u00b0C dengan sirkulasi terbuka.",
       "stylingTip": "Gulung lengan kemeja 1 lipatan dan kenakan kalung rantai tipis emas muda.",
-      "heroImage": "/looks/look_cream_mandarin_linen.jpg",
+      "heroImage": "/looks/look_cream_mandarin_linen.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -576,7 +576,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 399.000",
           "shopeeQuery": "Uniqlo Kemeja Linen Kerah Terbuka",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Uniqlo%20Kemeja%20Linen%20Kerah%20Terbuka",
-          "imageUrl": "/parts/part_look_real_w01_top.jpg",
+          "imageUrl": "/parts/part_look_real_w01_top.webp",
           "brandUrl": "https://www.uniqlo.com/id/id/products/E483883-000/00",
           "isOfficialBrand": true
         },
@@ -590,7 +590,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 379.000",
           "shopeeQuery": "Thenblank Chino Pants Sand",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Thenblank%20Chino%20Pants%20Sand",
-          "imageUrl": "/parts/part_look_real_w01_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_w01_bottom.webp",
           "brandUrl": "https://shopee.co.id/thenblank",
           "isOfficialBrand": true
         },
@@ -604,7 +604,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 219.000",
           "shopeeQuery": "Shopatvelvet Knit Cardigan Cream",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Shopatvelvet%20Cardigan",
-          "imageUrl": "/parts/part_look_real_w01_outer.jpg",
+          "imageUrl": "/parts/part_look_real_w01_outer.webp",
           "brandUrl": "https://shopee.co.id/shopatvelvet",
           "isOfficialBrand": true
         },
@@ -618,7 +618,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 279.000",
           "shopeeQuery": "Penny Loafers Wanita Mocca Tan",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Penny%20Loafers%20Wanita",
-          "imageUrl": "/parts/shoe_brown_loafers.jpg",
+          "imageUrl": "/parts/shoe_brown_loafers.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         }
@@ -633,7 +633,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Soft Feminine Weekend",
     "skinToneRecommendation": "Sawo Matang & Kuning Langsat (Soft Autumn)",
     "priceRange": "Rp 1.012.500 / Set",
-    "image": "/looks/look_dusty_rose_linen.jpg",
+    "image": "/looks/look_dusty_rose_linen.webp",
     "likes": 1330,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -653,7 +653,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Rona dusty rose memberi efek rona merah pipi alami pada kulit wanita tropis.",
       "whyItWorks": "Kain rayon bordir sejuk tidak memicu keringat berlebih saat jalan-jalan siang.",
       "stylingTip": "Setengah tuck-in di bagian depan untuk memperlihatkan lekuk pinggang secara santai.",
-      "heroImage": "/looks/look_dusty_rose_linen.jpg",
+      "heroImage": "/looks/look_dusty_rose_linen.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -680,7 +680,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 329.000",
           "shopeeQuery": "Cottonink Nadra Embroidery Shirt",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Cottonink%20Nadra%20Shirt",
-          "imageUrl": "/parts/part_look_real_w02_top.jpg",
+          "imageUrl": "/parts/part_look_real_w02_top.webp",
           "brandUrl": "https://shopee.co.id/cottonink",
           "isOfficialBrand": true
         },
@@ -694,7 +694,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 175.500",
           "shopeeQuery": "JINISO Kulot Highwaist Jeans 778 RELAX",
           "shopeeUrl": "https://shopee.co.id/search?keyword=JINISO%20Kulot%20Highwaist%20Jeans%20778%20RELAX",
-          "imageUrl": "/parts/part_look_real_w02_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_w02_bottom.webp",
           "brandUrl": "https://shopee.co.id/jiniso.id",
           "isOfficialBrand": true
         },
@@ -708,7 +708,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 119.000",
           "shopeeQuery": "Totebag Kanvas Estetik Wanita",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Totebag%20Kanvas%20Estetik",
-          "imageUrl": "/parts/part_look_real_w02_outer.jpg",
+          "imageUrl": "/parts/part_look_real_w02_outer.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         },
@@ -722,7 +722,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 189.000",
           "shopeeQuery": "Sandal Tali Strappy Nude Slide Wanita",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Sandal%20Strappy%20Wanita",
-          "imageUrl": "/parts/shoe_strappy_sandals.jpg",
+          "imageUrl": "/parts/shoe_strappy_sandals.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         }
@@ -737,7 +737,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Tropical Vacation & Cafe",
     "skinToneRecommendation": "Sawo Matang & Tan Eksotis (Deep Warm)",
     "priceRange": "Rp 926.000 / Set",
-    "image": "/looks/look_coral_summer_dress.jpg",
+    "image": "/looks/look_coral_summer_dress.webp",
     "likes": 1490,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -757,7 +757,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Warna coral hangat dan terakota memancarkan kilau eksotis kulit sawo matang di bawah sinar matahari.",
       "whyItWorks": "Kain katun rayon diagonal ringan yang melayang lembut saat diterpa angin sepoi-sepoi.",
       "stylingTip": "Tambahkan kacamata hitam frame tortoiseshell dan topi anyaman jerami.",
-      "heroImage": "/looks/look_coral_summer_dress.jpg",
+      "heroImage": "/looks/look_coral_summer_dress.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -784,7 +784,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 299.000",
           "shopeeQuery": "Thenblank Casual Shirt Honey Terracotta",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Thenblank%20Casual%20Shirt",
-          "imageUrl": "/parts/part_look_real_w03_top.jpg",
+          "imageUrl": "/parts/part_look_real_w03_top.webp",
           "brandUrl": "https://shopee.co.id/thenblank",
           "isOfficialBrand": true
         },
@@ -798,7 +798,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 289.000",
           "shopeeQuery": "Shopatvelvet PT-01 White Wide Pants",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Shopatvelvet%20PT-01%20White%20Wide%20Pants",
-          "imageUrl": "/parts/part_look_real_w03_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_w03_bottom.webp",
           "brandUrl": "https://shopee.co.id/shopatvelvet",
           "isOfficialBrand": true
         },
@@ -812,7 +812,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 89.000",
           "shopeeQuery": "Topi Pantai Fedora Anyaman Jerami",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Topi%20Pantai%20Anyaman",
-          "imageUrl": "/parts/part_look_real_w03_outer.jpg",
+          "imageUrl": "/parts/part_look_real_w03_outer.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         },
@@ -826,7 +826,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 249.000",
           "shopeeQuery": "Espadrilles Sandal Slide Wanita",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Espadrilles%20Sandal%20Wanita",
-          "imageUrl": "/parts/shoe_cream_mules.jpg",
+          "imageUrl": "/parts/shoe_cream_mules.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         }
@@ -841,7 +841,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Artistic Minimalist",
     "skinToneRecommendation": "Kuning Langsat & Sawo Matang (Cool Winter)",
     "priceRange": "Rp 1.116.000 / Set",
-    "image": "/looks/look_black_ruffle_dress.jpg",
+    "image": "/looks/look_black_ruffle_dress.webp",
     "likes": 1270,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -861,7 +861,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Kontras monokrom tajam memberikan ketegasan kontur wajah yang artistik.",
       "whyItWorks": "Kain rayon lyocell hitam pekat yang tetap dingin dan bersirkulasi udara lancar.",
       "stylingTip": "Padukan dengan boots chelsea kulit dan tas bahu minimalis hitam.",
-      "heroImage": "/looks/look_black_ruffle_dress.jpg",
+      "heroImage": "/looks/look_black_ruffle_dress.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -888,7 +888,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 299.000",
           "shopeeQuery": "Cottonink Black Fawnia Oversized Shirt",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Cottonink%20Black%20Fawnia",
-          "imageUrl": "/parts/part_look_real_w04_top.jpg",
+          "imageUrl": "/parts/part_look_real_w04_top.webp",
           "brandUrl": "https://shopee.co.id/cottonink",
           "isOfficialBrand": true
         },
@@ -902,7 +902,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 289.000",
           "shopeeQuery": "Shopatvelvet PT-01 White Wide Pants",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Shopatvelvet%20PT-01%20White%20Wide%20Pants",
-          "imageUrl": "/parts/part_look_real_w04_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_w04_bottom.webp",
           "brandUrl": "https://shopee.co.id/shopatvelvet",
           "isOfficialBrand": true
         },
@@ -916,7 +916,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 179.000",
           "shopeeQuery": "Shoulder Bag Hitam Minimalis Wanita",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Shoulder%20Bag%20Hitam%20Wanita",
-          "imageUrl": "/parts/part_look_real_w04_outer.jpg",
+          "imageUrl": "/parts/part_look_real_w04_outer.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         },
@@ -930,7 +930,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 349.000",
           "shopeeQuery": "Chelsea Ankle Boots Wanita Hitam",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Chelsea%20Boots%20Wanita",
-          "imageUrl": "/parts/shoe_black_boots.jpg",
+          "imageUrl": "/parts/shoe_black_boots.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         }
@@ -945,7 +945,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Parisian Casual Jakarta",
     "skinToneRecommendation": "Universal (Sawo Matang, Kuning Langsat, Fair)",
     "priceRange": "Rp 838.500 / Set",
-    "image": "/looks/look_wanita_offwhite_denim.jpg",
+    "image": "/looks/look_wanita_offwhite_denim.webp",
     "likes": 1620,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -965,7 +965,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Kombinasi putih gading dan denim medium adalah formula paling aman untuk segala rona kulit.",
       "whyItWorks": "Bahan katun rayon ringan dan denim non-stretch berpori memastikan kenyamanan seharian penuh.",
       "stylingTip": "Masukkan kemeja ke dalam celana dan lengkapi dengan ikat pinggang kulit vintage warna cokelat.",
-      "heroImage": "/looks/look_wanita_offwhite_denim.jpg",
+      "heroImage": "/looks/look_wanita_offwhite_denim.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -992,7 +992,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 279.000",
           "shopeeQuery": "Cottonink Weekend Blouse Off White",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Cottonink%20Weekend%20Blouse",
-          "imageUrl": "/parts/part_look_real_w05_top.jpg",
+          "imageUrl": "/parts/part_look_real_w05_top.webp",
           "brandUrl": "https://shopee.co.id/cottonink",
           "isOfficialBrand": true
         },
@@ -1006,7 +1006,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 175.500",
           "shopeeQuery": "JINISO Kulot Highwaist Jeans 778 RELAX",
           "shopeeUrl": "https://shopee.co.id/search?keyword=JINISO%20Kulot%20Highwaist%20Jeans%20778%20RELAX",
-          "imageUrl": "/parts/part_look_real_w05_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_w05_bottom.webp",
           "brandUrl": "https://shopee.co.id/jiniso.id",
           "isOfficialBrand": true
         },
@@ -1020,7 +1020,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 65.000",
           "shopeeQuery": "Ikat Pinggang Vintage Kulit Wanita",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Ikat%20Pinggang%20Vintage%20Wanita",
-          "imageUrl": "/parts/part_look_real_w05_outer.jpg",
+          "imageUrl": "/parts/part_look_real_w05_outer.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         },
@@ -1034,7 +1034,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 319.000",
           "shopeeQuery": "Patrobas Ivan Loafer Brown",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Patrobas%20Ivan%20Loafer",
-          "imageUrl": "/parts/shoe_brown_loafers.jpg",
+          "imageUrl": "/parts/shoe_brown_loafers.webp",
           "brandUrl": "https://shopee.co.id/patrobasofficial",
           "isOfficialBrand": true
         }
@@ -1049,7 +1049,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Relaxed Summer 33\u00b0C",
     "skinToneRecommendation": "Sawo Matang & Tan Eksotis (Warm Autumn)",
     "priceRange": "Rp 813.000 / Set",
-    "image": "/looks/look_pria_white_resort_chino.jpg",
+    "image": "/looks/look_pria_white_resort_chino.webp",
     "likes": 1540,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -1069,7 +1069,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Kemeja putih resort collar dan bawahan pasir hangat kontras elegan dengan kulit sawo matang pria Indonesia.",
       "whyItWorks": "Kain 100% rayon dingin memiliki pendinginan alami dan sirkulasi angin bebas di area dada.",
       "stylingTip": "Buka 1 kancing atas kemeja dan kenakan sneakers kanvas putih tanpa kaus kaki terlihat (no-show socks).",
-      "heroImage": "/looks/look_pria_white_resort_chino.jpg",
+      "heroImage": "/looks/look_pria_white_resort_chino.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -1096,7 +1096,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 140.000",
           "shopeeQuery": "Erigo Short Shirt Rayon Lavrenti White",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Erigo%20Short%20Shirt%20Rayon",
-          "imageUrl": "/parts/part_look_real_p01_top.jpg",
+          "imageUrl": "/parts/part_look_real_p01_top.webp",
           "brandUrl": "https://shopee.co.id/erigostore",
           "isOfficialBrand": true
         },
@@ -1110,7 +1110,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 379.000",
           "shopeeQuery": "Thenblank Chino Pants Sand",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Thenblank%20Chino%20Pants%20Sand",
-          "imageUrl": "/parts/part_look_real_p01_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_p01_bottom.webp",
           "brandUrl": "https://shopee.co.id/thenblank",
           "isOfficialBrand": true
         },
@@ -1124,7 +1124,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 55.000",
           "shopeeQuery": "Kaos Polos Putih Cotton Combed 30s",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Kaos%20Polos%20Putih%20Cotton%20Combed",
-          "imageUrl": "/parts/part_look_real_p01_outer.jpg",
+          "imageUrl": "/parts/part_look_real_p01_outer.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         },
@@ -1138,7 +1138,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 239.000",
           "shopeeQuery": "Patrobas Equip Low White Canvas",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Patrobas%20Equip%20Low%20White",
-          "imageUrl": "/parts/shoe_white_sneakers.jpg",
+          "imageUrl": "/parts/shoe_white_sneakers.webp",
           "brandUrl": "https://shopee.co.id/patrobasofficial",
           "isOfficialBrand": true
         }
@@ -1153,7 +1153,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Masculine Urban Mobility",
     "skinToneRecommendation": "Sawo Matang & Kuning Langsat (Deep Autumn)",
     "priceRange": "Rp 1.062.000 / Set",
-    "image": "/looks/look_pria_charcoal_caramel.jpg",
+    "image": "/looks/look_pria_charcoal_caramel.webp",
     "likes": 1395,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -1173,7 +1173,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Kombinasi warna charcoal dan karamel mempertegas rahang dan garis tubuh pria nusantara.",
       "whyItWorks": "Bahan katun kanvas twill ringan melindungi dari angin sore tanpa menahan panas.",
       "stylingTip": "Kenakan sneakers vulcanized hitam dan tas selempang kanvas kecil.",
-      "heroImage": "/looks/look_pria_charcoal_caramel.jpg",
+      "heroImage": "/looks/look_pria_charcoal_caramel.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -1200,7 +1200,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 379.000",
           "shopeeQuery": "Thenblank Harrington Jacket Charcoal",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Thenblank%20Harrington%20Jacket",
-          "imageUrl": "/parts/part_look_real_p02_outer.jpg",
+          "imageUrl": "/parts/part_look_real_p02_outer.webp",
           "brandUrl": "https://shopee.co.id/thenblank",
           "isOfficialBrand": true
         },
@@ -1214,7 +1214,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 75.000",
           "shopeeQuery": "Erigo T-Shirt Cotton Combed Charcoal",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Erigo%20T-Shirt%20Charcoal",
-          "imageUrl": "/parts/part_look_real_p02_top.jpg",
+          "imageUrl": "/parts/part_look_real_p02_top.webp",
           "brandUrl": "https://shopee.co.id/erigostore",
           "isOfficialBrand": true
         },
@@ -1228,7 +1228,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 379.000",
           "shopeeQuery": "Thenblank Chino Pants Caramel",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Thenblank%20Chino%20Pants%20Caramel",
-          "imageUrl": "/parts/part_look_real_p02_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_p02_bottom.webp",
           "brandUrl": "https://shopee.co.id/thenblank",
           "isOfficialBrand": true
         },
@@ -1242,7 +1242,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 229.000",
           "shopeeQuery": "Ventela Public Low Black Natural",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Ventela%20Public%20Low%20Black%20Natural",
-          "imageUrl": "/parts/shoe_black_sneakers.jpg",
+          "imageUrl": "/parts/shoe_black_sneakers.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         }
@@ -1257,7 +1257,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Creative Executive Meeting",
     "skinToneRecommendation": "Sawo Matang & Kuning Langsat (Warm Autumn)",
     "priceRange": "Rp 1.596.000 / Set",
-    "image": "/looks/look_pria_camel_blazer.jpg",
+    "image": "/looks/look_pria_camel_blazer.webp",
     "likes": 1670,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -1277,7 +1277,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Warna camel hangat mengangkat wibawa pria berkulit sawo matang tanpa kesan kaku.",
       "whyItWorks": "Rajutan katun berpori memungkinkan pelepasan panas tubuh saat berpindah dari ruangan ber-AC ke luar ruangan.",
       "stylingTip": "Gulung sedikit lengan blazer dan kenakan penny loafers cokelat tua.",
-      "heroImage": "/looks/look_pria_camel_blazer.jpg",
+      "heroImage": "/looks/look_pria_camel_blazer.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -1304,7 +1304,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 699.000",
           "shopeeQuery": "The Executive Knit Blazer Camel Pria",
           "shopeeUrl": "https://shopee.co.id/search?keyword=The%20Executive%20Knit%20Blazer%20Pria",
-          "imageUrl": "/parts/part_look_real_p03_outer.jpg",
+          "imageUrl": "/parts/part_look_real_p03_outer.webp",
           "brandUrl": "https://shopee.co.id/theexecutiveofficial",
           "isOfficialBrand": true
         },
@@ -1318,7 +1318,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 199.000",
           "shopeeQuery": "Uniqlo Kaos Supima Putih Pria",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Uniqlo%20Kaos%20Supima%20Pria",
-          "imageUrl": "/parts/part_look_real_p03_top.jpg",
+          "imageUrl": "/parts/part_look_real_p03_top.webp",
           "brandUrl": "https://www.uniqlo.com/id/id",
           "isOfficialBrand": true
         },
@@ -1332,7 +1332,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 379.000",
           "shopeeQuery": "Thenblank Chino Pants Sand",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Thenblank%20Chino%20Pants%20Sand",
-          "imageUrl": "/parts/part_look_real_p03_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_p03_bottom.webp",
           "brandUrl": "https://shopee.co.id/thenblank",
           "isOfficialBrand": true
         },
@@ -1346,7 +1346,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 319.000",
           "shopeeQuery": "Patrobas Ivan Loafer Brown",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Patrobas%20Ivan%20Loafer",
-          "imageUrl": "/parts/shoe_brown_loafers.jpg",
+          "imageUrl": "/parts/shoe_brown_loafers.webp",
           "brandUrl": "https://shopee.co.id/patrobasofficial",
           "isOfficialBrand": true
         }
@@ -1361,7 +1361,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "Clean Contemporary Seoul-Jakarta",
     "skinToneRecommendation": "Kuning Langsat & Sawo Matang (Light Spring)",
     "priceRange": "Rp 1.292.000 / Set",
-    "image": "/looks/look_pria_beige_vest.jpg",
+    "image": "/looks/look_pria_beige_vest.webp",
     "likes": 1460,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -1381,7 +1381,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Warna oat beige menyeimbangkan rona kulit cerah maupun sawo matang.",
       "whyItWorks": "Kain rajut berpori terbuka yang memberi gaya layering tanpa menyebabkan kegerahan.",
       "stylingTip": "Biarkan kemeja tidak dimasukkan untuk siluet rileks perkotaan modern.",
-      "heroImage": "/looks/look_pria_beige_vest.jpg",
+      "heroImage": "/looks/look_pria_beige_vest.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -1408,7 +1408,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 229.000",
           "shopeeQuery": "Thenblank Cotton Knit Vest Pria",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Thenblank%20Knit%20Vest",
-          "imageUrl": "/parts/part_look_real_p04_outer.jpg",
+          "imageUrl": "/parts/part_look_real_p04_outer.webp",
           "brandUrl": "https://shopee.co.id/thenblank",
           "isOfficialBrand": true
         },
@@ -1422,7 +1422,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 399.000",
           "shopeeQuery": "Uniqlo Kemeja Katun Linen Pendek Putih",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Uniqlo%20Kemeja%20Katun%20Linen%20Pendek",
-          "imageUrl": "/parts/part_look_real_p04_top.jpg",
+          "imageUrl": "/parts/part_look_real_p04_top.webp",
           "brandUrl": "https://www.uniqlo.com/id/id",
           "isOfficialBrand": true
         },
@@ -1436,7 +1436,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 289.000",
           "shopeeQuery": "Shopatvelvet Black Tailored Trousers",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Shopatvelvet%20Celana%20Panjang%20Hitam",
-          "imageUrl": "/parts/part_look_real_p04_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_p04_bottom.webp",
           "brandUrl": "https://shopee.co.id/shopatvelvet",
           "isOfficialBrand": true
         },
@@ -1450,7 +1450,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 375.000",
           "shopeeQuery": "Brodo Derby Shoes Pria Hitam",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Brodo%20Derby%20Shoes%20Pria",
-          "imageUrl": "/parts/shoe_black_derby.jpg",
+          "imageUrl": "/parts/shoe_black_derby.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         }
@@ -1465,7 +1465,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
     "vibe": "SCBD Boardroom Professional",
     "skinToneRecommendation": "Sawo Matang & Kuning Langsat (Deep Winter)",
     "priceRange": "Rp 2.056.000 / Set",
-    "image": "/looks/look_pria_navy_suit.jpg",
+    "image": "/looks/look_pria_navy_suit.webp",
     "likes": 1780,
     "isGoldenSignature": true,
     "is_verified": true,
@@ -1485,7 +1485,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
       "skinToneMatch": "Warna navy gelap memberi siluet tegas yang elegan untuk presentasi resmi di depan juri/investor.",
       "whyItWorks": "Campuran bahan katun poplin halus dan furing breathable menjaga kenyamanan di ruang ber-AC.",
       "stylingTip": "Kenakan dasi rajut navy bertekstur atau kenakan kerah terbuka rapi tanpa dasi.",
-      "heroImage": "/looks/look_pria_navy_suit.jpg",
+      "heroImage": "/looks/look_pria_navy_suit.webp",
       "createdAt": "2026-10-29T00:00:00.000Z",
       "colorPalette": [
         {
@@ -1512,7 +1512,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 899.000",
           "shopeeQuery": "The Executive Jas Blazer Pria Navy",
           "shopeeUrl": "https://shopee.co.id/search?keyword=The%20Executive%20Jas%20Pria%20Navy",
-          "imageUrl": "/parts/part_look_real_p05_outer.jpg",
+          "imageUrl": "/parts/part_look_real_p05_outer.webp",
           "brandUrl": "https://shopee.co.id/theexecutiveofficial",
           "isOfficialBrand": true
         },
@@ -1526,7 +1526,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 329.000",
           "shopeeQuery": "The Executive Kemeja Putih Polos Pria",
           "shopeeUrl": "https://shopee.co.id/search?keyword=The%20Executive%20Kemeja%20Putih%20Pria",
-          "imageUrl": "/parts/part_look_real_p05_top.jpg",
+          "imageUrl": "/parts/part_look_real_p05_top.webp",
           "brandUrl": "https://shopee.co.id/theexecutiveofficial",
           "isOfficialBrand": true
         },
@@ -1540,7 +1540,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 429.000",
           "shopeeQuery": "The Executive Celana Bahan Navy Pria",
           "shopeeUrl": "https://shopee.co.id/search?keyword=The%20Executive%20Celana%20Bahan%20Navy",
-          "imageUrl": "/parts/part_look_real_p05_bottom.jpg",
+          "imageUrl": "/parts/part_look_real_p05_bottom.webp",
           "brandUrl": "https://shopee.co.id/theexecutiveofficial",
           "isOfficialBrand": true
         },
@@ -1554,7 +1554,7 @@ export const REAL_SIGNATURE_LOOKS_28: TrendingLook[] = [
           "estimatedPrice": "Rp 399.000",
           "shopeeQuery": "Brodo Oxford Formal Pria Hitam",
           "shopeeUrl": "https://shopee.co.id/search?keyword=Brodo%20Oxford%20Formal%20Pria",
-          "imageUrl": "/parts/shoe_black_derby.jpg",
+          "imageUrl": "/parts/shoe_black_derby.webp",
           "brandUrl": "https://shopee.co.id",
           "isOfficialBrand": false
         }

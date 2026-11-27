@@ -115,7 +115,7 @@ export default function WeeklyOutfitCalendar({
       text += `🧥 ${outfit.title}\n\n`;
     });
 
-    text += `Rencanakan outfitmu di https://looku.ai`;
+    text += `Rencanakan outfitmu di https://looku.site`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   };
 

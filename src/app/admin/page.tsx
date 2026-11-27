@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import AdminLoginView from "@/components/admin/AdminLoginView";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Lock,
@@ -32,7 +33,7 @@ import {
   Star,
   Link as LinkIcon
 } from "lucide-react";
-import { OOTDRecommendation, OutfitItem, TrendingLook } from "@/lib/types";
+import { OOTDRecommendation, OutfitItem, TrendingLook, VisualSourceType } from "@/lib/types";
 import { FashionCatalogItem } from "@/lib/presets";
 import { 
   getAllAdminPresets, 
@@ -54,15 +55,14 @@ import {
   parseCsvToTrendingLooks,
   getAdminDashboardMetrics,
   AdminDashboardMetrics,
-  validateLookbookItem
+  validateLookbookItem,
+  resolveLookHybridLayer
 } from "@/lib/cms-store";
 import { isSupabaseConfigured, supabaseUrl } from "@/lib/supabase";
 import Toast, { ToastMessage } from "@/components/Toast";
 
 export default function AdminCMSPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [pinInput, setPinInput] = useState("");
-  const [pinError, setPinError] = useState(false);
   const [activeTab, setActiveTab] = useState<"lookbook" | "presets" | "catalog" | "ai" | "database">("lookbook");
   const [metrics, setMetrics] = useState<AdminDashboardMetrics | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -152,14 +152,26 @@ export default function AdminCMSPage() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  // Check existing session on mount
+  // Check existing HttpOnly session cookie on server
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const auth = sessionStorage.getItem("looku_admin_authenticated");
-      if (auth === "true") {
-        setIsAuthenticated(true);
-      }
-    }
+    let active = true;
+    fetch("/api/admin/auth", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        setIsAuthenticated(Boolean(data?.authenticated));
+      })
+      .catch(() => {
+        if (active) setIsAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setCheckingAuth(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const refreshAllData = () => {
@@ -189,32 +201,13 @@ export default function AdminCMSPage() {
     }
   }, [isAuthenticated]);
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Default PIN: looku2026 or admin
-    if (pinInput.trim() === "looku2026" || pinInput.trim() === "admin") {
-      setIsAuthenticated(true);
-      sessionStorage.setItem("looku_admin_authenticated", "true");
-      setPinError(false);
-      addToast({
-        title: "Akses Diberikan",
-        description: "Selamat datang di Atelier Fashion CMS Dashboard.",
-        type: "success",
-      });
-    } else {
-      setPinError(true);
-      addToast({
-        title: "PIN Salah",
-        description: "Gunakan PIN default: looku2026",
-        type: "error",
-      });
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/auth", { method: "DELETE" });
+    } catch {
+      // Proceed with local lock even if request fails
     }
-  };
-
-  const handleLogout = () => {
     setIsAuthenticated(false);
-    sessionStorage.removeItem("looku_admin_authenticated");
-    setPinInput("");
   };
 
   // ==========================================
@@ -245,10 +238,10 @@ export default function AdminCMSPage() {
     const isPria = (randomTop.name || "").toLowerCase().includes("pria") || (randomTop.brand || "").toLowerCase().includes("erigo") || (randomTop.name || "").toLowerCase().includes("lavrenti") || (randomTop.name || "").toLowerCase().includes("jazlyn");
 
     const heroImages = isPria 
-      ? ["/looks/look_pria_white_resort_chino.jpg", "/looks/look_pria_charcoal_caramel.jpg", "/looks/look_pria_camel_blazer.jpg", "/looks/look_pria_beige_vest.jpg", "/looks/look_pria_navy_suit.jpg"]
+      ? ["/looks/look_pria_white_resort_chino.webp", "/looks/look_pria_charcoal_caramel.webp", "/looks/look_pria_camel_blazer.webp", "/looks/look_pria_beige_vest.webp", "/looks/look_pria_navy_suit.webp"]
       : isHijab
-      ? ["/looks/look_hijab_white_linen_denim.jpg", "/looks/look_hijab_mustard_chino.jpg", "/looks/look_hijab_navy_sand_chino.jpg", "/looks/look_hijab_sage_white_pants.jpg", "/looks/look_powder_blue_hijab.jpg"]
-      : ["/looks/look_cream_mandarin_linen.jpg", "/looks/look_dusty_rose_linen.jpg", "/looks/look_coral_summer_dress.jpg", "/looks/look_black_ruffle_dress.jpg", "/looks/look_wanita_offwhite_denim.jpg"];
+      ? ["/looks/look_hijab_white_linen_denim.webp", "/looks/look_hijab_mustard_chino.webp", "/looks/look_hijab_navy_sand_chino.webp", "/looks/look_hijab_sage_white_pants.webp", "/looks/look_powder_blue_hijab.webp"]
+      : ["/looks/look_cream_mandarin_linen.webp", "/looks/look_dusty_rose_linen.webp", "/looks/look_coral_summer_dress.webp", "/looks/look_black_ruffle_dress.webp", "/looks/look_wanita_offwhite_denim.webp"];
 
     const selectedImage = heroImages[Math.floor(Math.random() * heroImages.length)];
     const topClean = randomTop.name.split("-").pop()?.trim().replace(/\(.*?\)/g, "").trim() || randomTop.name;
@@ -276,8 +269,8 @@ export default function AdminCMSPage() {
       isGoldenSignature: true,
       is_verified: true,
       is_published: true,
-      likes: Math.floor(1000 + Math.random() * 1500),
-      likesCount: Math.floor(1000 + Math.random() * 1500),
+      likes: 0,
+      likesCount: 0,
       outfit: {
         id: `rec_${newId}`,
         title: lookTitle,
@@ -306,7 +299,7 @@ export default function AdminCMSPage() {
             estimatedPrice: `Rp ${topPrice.toLocaleString("id-ID")}`,
             shopeeQuery: `${randomTop.brand || ""} ${randomTop.name}`,
             shopeeUrl: randomTop.brandUrl || "https://shopee.co.id",
-            imageUrl: randomTop.imageUrl || `/products/${randomTop.id}.jpg`,
+            imageUrl: randomTop.imageUrl || `/products/${randomTop.id}.webp`,
             brand: randomTop.brand || "Brand Resmi",
           },
           {
@@ -318,7 +311,7 @@ export default function AdminCMSPage() {
             estimatedPrice: `Rp ${btmPrice.toLocaleString("id-ID")}`,
             shopeeQuery: `${randomBottom.brand || ""} ${randomBottom.name}`,
             shopeeUrl: randomBottom.brandUrl || "https://shopee.co.id",
-            imageUrl: randomBottom.imageUrl || `/products/${randomBottom.id}.jpg`,
+            imageUrl: randomBottom.imageUrl || `/products/${randomBottom.id}.webp`,
             brand: randomBottom.brand || "Brand Resmi",
           },
           {
@@ -330,7 +323,7 @@ export default function AdminCMSPage() {
             estimatedPrice: `Rp ${(randomOuter ? outPrice : 69000).toLocaleString("id-ID")}`,
             shopeeQuery: randomOuter ? `${randomOuter.brand || ""} ${randomOuter.name}` : "voal square lasercut nude sand",
             shopeeUrl: randomOuter ? randomOuter.brandUrl : "https://shopee.co.id",
-            imageUrl: randomOuter ? (randomOuter.imageUrl || `/products/${randomOuter.id}.jpg`) : "/products/prod_real_16.jpg",
+            imageUrl: randomOuter ? (randomOuter.imageUrl || `/products/${randomOuter.id}.webp`) : "/products/prod_real_16.webp",
             brand: randomOuter ? (randomOuter.brand || "Lozy Hijab") : "Lozy Hijab",
           },
           {
@@ -530,7 +523,7 @@ export default function AdminCMSPage() {
       color: found.colorName || "Netral",
       colorHex: found.colorHex || "#D5C7B7",
       estimatedPrice: formattedPrice,
-      imageUrl: found.imageUrl || found.image || `/products/${found.id}.jpg`,
+      imageUrl: found.imageUrl || found.image || `/products/${found.id}.webp`,
       shopeeUrl: found.brandUrl || found.productUrl || "",
       shopeeQuery: `${found.brand || ""} ${found.name}`,
       isOfficialBrand: true,
@@ -596,8 +589,10 @@ export default function AdminCMSPage() {
     e.preventDefault();
     if (!editingLook) return;
 
+    const resolvedLayer = editingLook.visualSource || resolveLookHybridLayer(editingLook).layer;
     const lookToSave: TrendingLook = {
       ...editingLook,
+      visualSource: resolvedLayer,
       outfit: {
         ...(editingLook.outfit || ({} as any)),
         id: editingLook.outfit?.id || `rec_${editingLook.id}`,
@@ -614,6 +609,7 @@ export default function AdminCMSPage() {
           false,
         skinToneMatch: editingLook.skinToneRecommendation,
         isGoldenSignature: editingLook.isGoldenSignature,
+        visualSource: resolvedLayer,
         heroImage: editingLook.image,
         shopeeUrl: editingLook.shopeeUrl,
         items: editingLook.outfit?.items || [],
@@ -1004,9 +1000,12 @@ export default function AdminCMSPage() {
     if (!matchesSearch) return false;
 
     const isVerifiedAndPublished = look.is_verified !== false && look.is_published !== false;
+    const hybrid = resolveLookHybridLayer(look);
     if (lookbookCategoryFilter === "verified") return isVerifiedAndPublished;
     if (lookbookCategoryFilter === "draft") return !isVerifiedAndPublished;
     if (lookbookCategoryFilter === "Semua") return true;
+    if (lookbookCategoryFilter === "editorial_ai") return hybrid.layer === "editorial_ai";
+    if (lookbookCategoryFilter === "real_ootd") return hybrid.layer === "real_ootd";
     if (lookbookCategoryFilter === "golden") return look.isGoldenSignature || look.outfit?.isGoldenSignature;
     if (lookbookCategoryFilter === "shopee") {
       return Boolean(look.shopeeUrl || look.outfit?.items?.some((it) => it.shopeeUrl));
@@ -1058,82 +1057,31 @@ export default function AdminCMSPage() {
   // ==========================================
   // RENDER LOGIN GATE IF NOT AUTHENTICATED
   // ==========================================
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F4] text-[#1A1714] flex items-center justify-center p-6">
+        <div className="text-xs font-mono uppercase tracking-widest text-[#70685F]">
+          Memverifikasi Sesi Atelier...
+        </div>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 flex flex-col justify-between p-6">
-        <header className="max-w-4xl mx-auto w-full flex items-center justify-between">
-          <Link href="/" className="font-serif italic font-bold text-2xl text-[#181A18] flex items-baseline">
-            look<span className="text-terracotta-500 not-italic">.</span>u
-            <span className="font-mono text-[9px] not-italic ml-2 uppercase font-bold text-sand-500 tracking-wider">
-              CMS Login
-            </span>
-          </Link>
-          <Link href="/" className="text-xs font-bold text-sand-500 hover:text-charcoal-900 flex items-center gap-1">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Beranda</span>
-          </Link>
-        </header>
-
-        <main className="max-w-md mx-auto w-full py-12 space-y-6">
-          <div className="p-8 rounded-3xl bg-white border border-[#E8DFD1] shadow-tactile text-center space-y-6">
-            <div className="w-14 h-14 rounded-2xl bg-charcoal-900 text-white flex items-center justify-center mx-auto shadow-md">
-              <Lock className="w-6 h-6 text-amber-400" />
-            </div>
-
-            <div className="space-y-1.5">
-              <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-terracotta-600">
-                ATELIER MANAGEMENT PORTAL
-              </span>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-charcoal-900">
-                Akses CMS Database
-              </h1>
-              <p className="text-xs text-sand-500">
-                Masukkan PIN Admin untuk mengelola formula OOTD, katalog 300+ produk, dan tuning AI.
-              </p>
-            </div>
-
-            <form onSubmit={handleLogin} className="space-y-4 text-left">
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-mono font-bold uppercase text-charcoal-900">
-                  PIN Keamanan Admin:
-                </label>
-                <input
-                  type="password"
-                  value={pinInput}
-                  onChange={(e) => {
-                    setPinInput(e.target.value);
-                    setPinError(false);
-                  }}
-                  placeholder="Masukkan PIN Akses Admin"
-                  className="w-full px-4 py-3 rounded-xl bg-sand-50 border border-sand-300 text-sm text-charcoal-900 font-mono focus:outline-none focus:border-terracotta-500 transition-colors"
-                />
-                {pinError && (
-                  <p className="text-[11px] text-rose-500 font-mono">
-                    PIN akses salah. Hubungi administrator internal.
-                  </p>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-3.5 px-4 rounded-xl bg-charcoal-900 hover:bg-terracotta-500 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md"
-              >
-                <Unlock className="w-4 h-4" />
-                <span>Buka Dashboard CMS ➔</span>
-              </button>
-            </form>
-
-            <div className="p-3 bg-sand-50 rounded-xl border border-sand-200 text-left text-xs text-[#5C554E] leading-relaxed">
-              🔒 <b>Akses Penguji &amp; Kurator:</b> Masukkan PIN <code className="bg-sand-200 text-charcoal-900 font-bold px-1.5 py-0.5 rounded font-mono">admin</code> atau <code className="bg-sand-200 text-charcoal-900 font-bold px-1.5 py-0.5 rounded font-mono">looku2026</code>.
-            </div>
-          </div>
-        </main>
-
-        <footer className="text-center font-mono text-xs text-sand-500">
-          LOOK.U ATELIER CMS • SECURE FASHION REPOSITORY
-        </footer>
+      <>
+        <AdminLoginView
+          onSuccess={() => {
+            setIsAuthenticated(true);
+            addToast({
+              title: "Akses Diberikan",
+              description: "Selamat datang di Atelier Fashion CMS Dashboard.",
+              type: "success",
+            });
+          }}
+        />
         <Toast toasts={toasts} onDismiss={removeToast} />
-      </div>
+      </>
     );
   }
 
@@ -1333,7 +1281,7 @@ export default function AdminCMSPage() {
             {activeTab === "lookbook" && (
               <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href="/audit-katalog-looku.csv"
+                  href="/api/admin/audit-csv"
                   download="AUDIT_KATALOG_322_LOOKU.csv"
                   className="py-2.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-2xs"
                   title="Unduh Spreadsheet Hasil Audit 322 Item Katalog Look.u"
@@ -1463,6 +1411,8 @@ export default function AdminCMSPage() {
               <div className="flex flex-wrap items-center gap-1.5">
                 {[
                   { id: "verified", label: `✅ Verified & Tayang (${lookbookItems.filter((l) => l.is_verified !== false && l.is_published !== false).length})` },
+                  { id: "editorial_ai", label: `✦ Lapis 1 Editorial + SKU (${lookbookItems.filter((l) => resolveLookHybridLayer(l).layer === "editorial_ai").length})` },
+                  { id: "real_ootd", label: `📸 Lapis 3 Real OOTD (${lookbookItems.filter((l) => resolveLookHybridLayer(l).layer === "real_ootd").length})` },
                   { id: "draft", label: `⏸️ Draft Disembunyikan (${lookbookItems.filter((l) => l.is_verified === false || l.is_published === false).length})` },
                   { id: "Semua", label: `Semua (${lookbookItems.length})` },
                   { id: "hijab", label: "🧕 Hijab & Modest" },
@@ -1492,6 +1442,7 @@ export default function AdminCMSPage() {
                 const shopeeItemsCount = (look.outfit?.items || []).filter((it) => Boolean(it.shopeeUrl)).length;
                 const hasShopee = Boolean(look.shopeeUrl || shopeeItemsCount > 0);
                 const isGolden = Boolean(look.isGoldenSignature || look.outfit?.isGoldenSignature);
+                const hybridInfo = resolveLookHybridLayer(look);
 
                 return (
                   <div
@@ -1515,12 +1466,20 @@ export default function AdminCMSPage() {
                         />
 
                         {/* Top Badges */}
-                        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
-                          <span className="px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-xs text-white text-[9px] font-mono font-bold uppercase tracking-wider">
-                            {look.tag || "LOOK"}
+                        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none gap-1">
+                          <span
+                            className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase tracking-wider truncate ${
+                              hybridInfo.layer === "real_ootd"
+                                ? "bg-emerald-900/90 text-emerald-50"
+                                : "bg-black/75 text-white"
+                            }`}
+                          >
+                            {hybridInfo.layer === "real_ootd"
+                              ? "📸 Lapis 3 · Real OOTD"
+                              : "✦ Lapis 1 · Editorial + SKU"}
                           </span>
                           {isGolden && (
-                            <span className="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[9px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 shadow-xs">
+                            <span className="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[9px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 shadow-xs shrink-0">
                               ⭐ GOLDEN
                             </span>
                           )}
@@ -1790,7 +1749,7 @@ export default function AdminCMSPage() {
                   ? `Rp ${Number(rawMin).toLocaleString("id-ID")}`
                   : `Rp ${Number(rawMin).toLocaleString("id-ID")} - ${Number(rawMax).toLocaleString("id-ID")}`;
                 const brand = item.brandName || item.brand || "Brand Resmi";
-                const displayImg = item.image || item.imageUrl || `/products/${item.id}.jpg`;
+                const displayImg = item.image || item.imageUrl || `/products/${item.id}.webp`;
                 const shopeeUrl = item.productUrl || item.brandUrl || "";
 
                 return (
@@ -2061,7 +2020,7 @@ export default function AdminCMSPage() {
                   <span className="text-[11px] text-sand-500">atau tempel teks CSV/JSON langsung pada kolom di bawah:</span>
                 </div>
                 <a
-                  href="/audit-katalog-looku.csv"
+                  href="/api/admin/audit-csv"
                   download="AUDIT_KATALOG_322_LOOKU.csv"
                   className="py-2.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-2xs"
                   title="Unduh Spreadsheet Hasil Audit 322 Item Katalog Look.u"
@@ -2329,7 +2288,25 @@ export default function AdminCMSPage() {
                     />
                   </div>
 
-                  <div className="flex items-center gap-3 pt-4">
+                  <div className="space-y-1">
+                    <label className="font-bold font-mono">Layer Arsitektur Hybrid (Sumber Visual):</label>
+                    <select
+                      value={editingLook.visualSource || resolveLookHybridLayer(editingLook).layer}
+                      onChange={(e) =>
+                        setEditingLook({
+                          ...editingLook,
+                          visualSource: e.target.value as VisualSourceType,
+                        })
+                      }
+                      className="w-full p-2.5 rounded-xl bg-sand-50 border border-sand-300 font-mono font-bold text-charcoal-900"
+                    >
+                      <option value="editorial_ai">✦ Lapis 1 · Editorial Visual · SKU Terverifikasi (AI Product-Conditioned)</option>
+                      <option value="real_ootd">📸 Lapis 3 · Real OOTD · Ground Truth (Foto Manusia Nyata)</option>
+                      <option value="real_packshot">🏷️ Lapis 2 · Packshot / Katalog Resmi</option>
+                    </select>
+                  </div>
+
+                  <div className="flex items-center gap-3 sm:col-span-2 pt-1">
                     <label className="flex items-center gap-2 cursor-pointer select-none">
                       <input
                         type="checkbox"
@@ -2370,7 +2347,7 @@ export default function AdminCMSPage() {
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
                         <label className="font-bold font-mono">
-                          URL Foto Model (Pinterest / Uniqlo / Google / Unsplash):
+                          Path Lokal (.webp) atau URL Foto Model (Unsplash / Pinterest / Uniqlo):
                         </label>
                         <button
                           type="button"
@@ -2384,11 +2361,11 @@ export default function AdminCMSPage() {
                         </button>
                       </div>
                       <input
-                        type="url"
+                        type="text"
                         required
                         value={editingLook.image}
                         onChange={(e) => handleImageUrlChange(e.target.value)}
-                        placeholder="https://i.pinimg.com/... atau https://image.uniqlo.com/... atau link halaman produk Uniqlo"
+                        placeholder="/looks/foto_ootd_baru.webp atau https://images.unsplash.com/..."
                         className="w-full p-2.5 rounded-xl bg-sand-50 border border-sand-300 font-mono text-[11px]"
                       />
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -2566,11 +2543,11 @@ export default function AdminCMSPage() {
 
                         <div className="space-y-1 pt-1">
                           <label className="text-[10px] font-mono font-bold text-charcoal-900 flex items-center justify-between">
-                            <span>📸 URL Gambar CDN Item Satuan (Opsional - Uniqlo/Pinterest/Unsplash):</span>
+                            <span>📸 Path Lokal (/products/*.webp) atau URL Gambar CDN Item Satuan:</span>
                             <span className="text-[9px] text-emerald-700 font-normal">Kosongkan = Pakai Auto Packshot Studio Bersih</span>
                           </label>
                           <input
-                            type="url"
+                            type="text"
                             value={it.imageUrl || ""}
                             onChange={(e) => {
                               const updated = [...(editingLook.outfit?.items || [])];
@@ -2580,7 +2557,7 @@ export default function AdminCMSPage() {
                                 outfit: { ...(editingLook.outfit as any), items: updated },
                               });
                             }}
-                            placeholder="https://image.uniqlo.com/... (Kosongkan jika ingin otomatis dari kamus packshot)"
+                            placeholder="/products/prod_real_01.webp atau https://image.uniqlo.com/..."
                             className="w-full p-2 rounded-lg bg-white border border-sand-300 font-mono text-[10px]"
                           />
                         </div>
@@ -2940,14 +2917,14 @@ export default function AdminCMSPage() {
                     />
                   </div>
                   <input
-                    type="url"
+                    type="text"
                     value={editingCatalogItem.image || editingCatalogItem.imageUrl || ""}
                     onChange={(e) => setEditingCatalogItem({ 
                       ...editingCatalogItem, 
                       image: e.target.value,
                       imageUrl: e.target.value 
                     })}
-                    placeholder="https://down-id.img.susercontent.com/... atau URL foto produk"
+                    placeholder="/products/prod_real_01.webp atau https://down-id.img.susercontent.com/..."
                     className="flex-1 p-2.5 rounded-xl bg-sand-50 border border-sand-300 font-mono text-[11px]"
                   />
                 </div>

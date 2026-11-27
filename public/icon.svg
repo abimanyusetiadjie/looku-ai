@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="look.u (LookU) logo">
+  <defs>
+    <linearGradient id="terracotta" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D97757" />
+      <stop offset="100%" stop-color="#B85636" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#terracotta)" />
+  <rect x="28" y="28" width="456" height="456" rx="100" fill="none" stroke="#FAF8F5" stroke-opacity="0.22" stroke-width="6" />
+  <text
+    x="224"
+    y="376"
+    text-anchor="middle"
+    font-family="Georgia, 'Playfair Display', 'Times New Roman', serif"
+    font-style="italic"
+    font-weight="700"
+    font-size="340"
+    fill="#FAF8F5"
+  >l</text>
+  <circle cx="330" cy="342" r="34" fill="#FAF8F5" />
+</svg>

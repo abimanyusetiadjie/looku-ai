@@ -1,17 +1,30 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, FileText, Scale, ShoppingCart, Sparkles, AlertCircle } from "lucide-react";
+import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 
-export const metadata = {
-  title: "Syarat & Ketentuan • look.u AI",
-  description: "Syarat dan ketentuan penggunaan platform kurasi busana look.u AI.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Syarat & Ketentuan Layanan",
+  description:
+    "Syarat dan ketentuan penggunaan platform kurasi busana AI, Personal Color, dan Virtual Try-On look.u (LookU) di looku.site.",
+  path: "/terms",
+});
+
+const termsBreadcrumb = buildBreadcrumbSchema([
+  { name: "Beranda look.u", path: "/" },
+  { name: "Syarat & Ketentuan", path: "/terms" },
+]);
 
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(termsBreadcrumb) }}
+      />
       {/* Header Bar */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#E8DFD1]">
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-[#E8DFD1]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link
             href="/"

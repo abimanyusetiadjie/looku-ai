@@ -122,7 +122,7 @@ export default function LiveCameraModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#181A18]/85 backdrop-blur-md overflow-hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#181A18]/85 overflow-hidden"
     >
       <motion.div
         initial={{ scale: 0.94, opacity: 0, y: 20 }}
@@ -204,7 +204,7 @@ export default function LiveCameraModal({
                   <span>[ FACE & BODY GUIDE ]</span>
                   <span className="text-emerald-400">● LIVE</span>
                 </div>
-                <div className="bg-black/75 backdrop-blur-md rounded-xl p-2.5 text-center border border-emerald-500/30 shadow-lg">
+                <div className="bg-black/75 rounded-xl p-2.5 text-center border border-emerald-500/30 shadow-lg">
                   <p className="text-[10px] text-white font-medium flex items-center justify-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                     <span><b>Zero-Storage Guarantee:</b> Foto hanya dianalisis di RAM browser &amp; otomatis terhapus seketika.</span>
@@ -212,10 +212,10 @@ export default function LiveCameraModal({
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <div className="text-center text-[10px] font-mono text-white/90 bg-black/60 p-2 rounded-lg backdrop-blur-md border border-white/10">
+                <div className="text-center text-[10px] font-mono text-white/90 bg-black/60 p-2 rounded-lg border border-white/10">
                   💡 Tips: Kamu juga bisa mengarahkan kamera ke baju yang digantung atau ditaruh di kasur (flatlay).
                 </div>
-                <div className="text-center text-[10px] font-mono text-white/70 bg-black/40 py-1 rounded-md backdrop-blur-xs">
+                <div className="text-center text-[10px] font-mono text-white/70 bg-black/40 py-1 rounded-md">
                   Posisikan wajah & badan di dalam bingkai
                 </div>
               </div>

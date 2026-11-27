@@ -1,160 +1,82 @@
-"use client";
+import type { Metadata } from "next";
+import StudioPageClient from "@/components/StudioPageClient";
+import {
+  SITE_URL,
+  buildBreadcrumbSchema,
+  buildPageMetadata,
+} from "@/lib/seo-config";
 
-import React, { useState, useEffect } from "react";
-import dynamic from "next/dynamic";
-import Navbar from "@/components/Navbar";
-import StudioView from "@/components/StudioView";
-import Toast, { ToastMessage } from "@/components/Toast";
-import { OOTDRecommendation } from "@/lib/types";
-import { PRESET_OOTD_COLLECTION, resolveLookForStudio } from "@/lib/presets";
+export const metadata: Metadata = buildPageMetadata({
+  title: "Atelier Mix & Match Studio, Color Lab & Virtual Try-On",
+  description:
+    "Racik padu padan atasan, bawahan, outer/hijab, dan alas kaki di Atelier Studio look.u (LookU). Uji Personal Color 5 spektrum kulit Nusantara di Color Draping Lab dan coba outfit secara virtual lewat AI Try-On.",
+  path: "/studio",
+  ogTitle: "Atelier Mix & Match Studio & Color Lab",
+  ogVibe: "Visual Mix & Match + Virtual Try-On AI",
+  ogTone: "Color Draping Lab Kulit Nusantara",
+  keywords: [
+    "studio ootd ai looku",
+    "look.u studio",
+    "personal color draping lab indonesia",
+    "virtual try on baju online gratis",
+    "mix and match outfit ai",
+    "paduan warna kulit sawo matang",
+  ],
+});
 
-// Dynamic Code-Splitting for Heavy Modals & Offscreen Widgets
-const SavedLooksDrawer = dynamic(() => import("@/components/SavedLooksDrawer"), { ssr: false });
-const StoryShareModal = dynamic(() => import("@/components/StoryShareModal"), { ssr: false });
-const GenerationHistoryModal = dynamic(() => import("@/components/GenerationHistoryModal"), { ssr: false });
-const WeeklyOutfitCalendar = dynamic(() => import("@/components/WeeklyOutfitCalendar"), { ssr: false });
-const PWAInstallBanner = dynamic(() => import("@/components/PWAInstallBanner"), { ssr: false });
+const studioHowToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "Cara Mix & Match Outfit dan Virtual Try-On di look.u (LookU) Studio",
+  description:
+    "Panduan langkah demi langkah meracik padu padan pakaian, mencocokkan Personal Color kulit Nusantara, dan mencoba setelan lewat AI Virtual Try-On di looku.site.",
+  inLanguage: "id-ID",
+  totalTime: "PT2M",
+  step: [
+    {
+      "@type": "HowToStep",
+      position: 1,
+      name: "Pilih Mode Gaya & Siluet",
+      text: "Buka Atelier Studio di looku.site/studio dan pilih mode busana (Hijab Modest, Wanita, atau Pria) serta vibe yang diinginkan.",
+    },
+    {
+      "@type": "HowToStep",
+      position: 2,
+      name: "Kunci & Padukan Item Pakaian",
+      text: "Acak atau pilih Atasan, Bawahan, Outer/Hijab, dan Sepatu dari katalog lokal & resmi hingga menemukan kombinasi harmonis.",
+    },
+    {
+      "@type": "HowToStep",
+      position: 3,
+      name: "Uji Personal Color di Color Draping Lab",
+      text: "Bandingkan kecocokan warna busana dengan spektrum warna kulit Nusantara (Putih Gading, Kuning Langsat, Sawo Matang, Eksotis, Deep Bronze).",
+    },
+    {
+      "@type": "HowToStep",
+      position: 4,
+      name: "Coba Setelan lewat AI Virtual Try-On",
+      text: "Unggah foto untuk melihat visualisasi setelan secara virtual, lalu simpan ke Lemari Digital atau buka tautan belanja Shopee.",
+    },
+  ],
+};
+
+const studioBreadcrumbSchema = buildBreadcrumbSchema([
+  { name: "Beranda look.u", path: "/" },
+  { name: "Atelier Studio AI", path: "/studio" },
+]);
 
 export default function StudioPage() {
-  const [initialLookId, setInitialLookId] = useState<string | null>(null);
-  const [currentOutfit, setCurrentOutfit] = useState<OOTDRecommendation | null>(() => 
-    PRESET_OOTD_COLLECTION["kuliah_hijab_panas_hemat"] || null
-  );
-  const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [storyOutfitToExport, setStoryOutfitToExport] = useState<OOTDRecommendation | null>(null);
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-  const [toasts, setToasts] = useState<ToastMessage[]>([]);
-
-  // Deep-Link URL query handler on initial mount
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const vibe = params.get("vibe");
-      const look = params.get("look");
-      if (vibe) {
-        setInitialLookId(vibe);
-      } else if (look) {
-        setInitialLookId(look);
-        const resolved = resolveLookForStudio(look);
-        if (resolved) {
-          setCurrentOutfit(resolved.outfit);
-        } else if (PRESET_OOTD_COLLECTION[look]) {
-          setCurrentOutfit(PRESET_OOTD_COLLECTION[look]);
-        }
-      }
-    }
-  }, []);
-
-  // Listen for Chatbot / Widget load to studio events
-  useEffect(() => {
-    const handleLoadToStudio = (e: Event) => {
-      const customEvent = e as CustomEvent<OOTDRecommendation>;
-      if (customEvent.detail) {
-        setCurrentOutfit(customEvent.detail);
-        addToast({
-          title: "Outfit Dimuat ke Studio!",
-          description: customEvent.detail.title,
-          type: "curate",
-        });
-      }
-    };
-
-    window.addEventListener("looku_load_outfit_to_studio", handleLoadToStudio);
-    return () => {
-      window.removeEventListener("looku_load_outfit_to_studio", handleLoadToStudio);
-    };
-  }, []);
-
-  const addToast = (toast: Omit<ToastMessage, "id">) => {
-    const id = Date.now().toString();
-    setToasts((prev) => [...prev, { ...toast, id }]);
-  };
-
-  const handleSaveOutfit = (outfit: OOTDRecommendation) => {
-    setCurrentOutfit(outfit);
-    addToast({
-      title: "Tersimpan di Lemari",
-      description: `${outfit.title} berhasil disimpan & siap dijadwalkan.`,
-      type: "success",
-    });
-  };
-
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-white">
-      {/* Desktop Top Navbar (Hidden on Mobile to keep 100dvh studio fit) */}
-      <div className="hidden md:block">
-        <Navbar 
-          onOpenHistory={() => setIsHistoryOpen(true)}
-          onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
-        />
-      </div>
-
-      {/* Main Studio Workstation (StyleHint Edition) */}
-      <main className="flex-1 w-full flex flex-col items-center">
-        <StudioView 
-          initialLookId={initialLookId}
-          onSaveOutfit={handleSaveOutfit}
-        />
-
-        {/* Desktop-Only Weekly Planner Accordion */}
-        {currentOutfit && (
-          <div className="hidden md:block w-full max-w-6xl mx-auto px-6 lg:px-8 mt-6 pb-20 border-t border-neutral-200 pt-6">
-            <button
-              type="button"
-              onClick={() => setIsCalendarOpen(!isCalendarOpen)}
-              className="w-full py-3.5 px-5 bg-white hover:bg-neutral-50 border border-neutral-200 rounded-xl text-neutral-800 font-mono font-medium text-xs uppercase tracking-wider flex items-center justify-between shadow-2xs transition-all"
-            >
-              <span>Jadwalkan OOTD Ini ke Kalender Mingguan</span>
-              <span className="text-neutral-500 font-medium">
-                {isCalendarOpen ? "Tutup ▲" : "Buka Kalender ▼"}
-              </span>
-            </button>
-
-            {isCalendarOpen && (
-              <div className="mt-4">
-                <WeeklyOutfitCalendar
-                  currentOutfit={currentOutfit}
-                  onSelectDayOutfit={(outfit) => setCurrentOutfit(outfit)}
-                />
-              </div>
-            )}
-          </div>
-        )}
-      </main>
-
-      {/* Saved Looks Drawer (Loaded on Demand) */}
-      {isSavedDrawerOpen && (
-        <SavedLooksDrawer
-          isOpen={isSavedDrawerOpen}
-          onClose={() => setIsSavedDrawerOpen(false)}
-          onSelectOutfit={(outfit) => setCurrentOutfit(outfit)}
-          onExportStory={(outfit) => setStoryOutfitToExport(outfit)}
-        />
-      )}
-
-      {/* Story Share Modal */}
-      {storyOutfitToExport && (
-        <StoryShareModal
-          outfit={storyOutfitToExport}
-          onClose={() => setStoryOutfitToExport(null)}
-        />
-      )}
-
-      {/* Generation History Modal */}
-      {isHistoryOpen && (
-        <GenerationHistoryModal
-          isOpen={isHistoryOpen}
-          onClose={() => setIsHistoryOpen(false)}
-          onSelectOutfit={(outfit) => setCurrentOutfit(outfit)}
-        />
-      )}
-
-      {/* PWA Install Banner */}
-      <PWAInstallBanner />
-
-      {/* Toast Feedback Messages */}
-      <Toast toasts={toasts} onDismiss={(id) => setToasts(t => t.filter(x => x.id !== id))} />
-    </div>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(studioHowToSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(studioBreadcrumbSchema) }}
+      />
+      <StudioPageClient />
+    </>
   );
 }

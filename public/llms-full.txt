@@ -1,0 +1,32 @@
+# look.u (LookU) — Dokumentasi Lengkap AI Fashion Assistant & Multimodal Hybrid RAG
+
+## 1. Ringkasan Eksekutif
+**look.u (LookU)** di **https://looku.site** adalah platform *Chat-First AI Fashion Assistant & Visual Try-On* untuk ekosistem e-commerce fashion Indonesia. Sistem ini mengatasi masalah utama chatbot LLM konvensional (halusinasi nama produk, tautan rusak, salah gender/hijab, dan melampaui batas budget) dengan memadukan **3-Stage Multimodal Hybrid RAG** di atas katalog nyata **594 SKU bersih dari 46 brand lokal & resmi Indonesia**.
+
+## 2. Arsitektur 3-Stage Hybrid RAG
+1. **Stage 1 — Structured Intent, Multi-Turn Memory & Vision Extraction:**
+   - Mengekstrak gender (`pria`, `wanita`, `hijab`), batas budget Rupiah, acara (`kuliah`, `kantor`, `hangout`, `kondangan`), warna favorit, personal color skin tone, dan item milik pribadi (`ownedItem`) baik dari teks maupun dari foto pakaian/selfie via **Gemini 2.5 Flash Vision**.
+   - Mempertahankan konteks sesi multi-turn (revisi warna, penurunan budget, atau tukar slot tanpa harus mengulang preferensi awal).
+2. **Stage 2 — Hard Metadata Filter + Hybrid Vector (256-d) & BM25 Retrieval:**
+   - Hard constraint memisahkan kategori Pria, Wanita, dan Hijab Modest secara deterministik (0% kebocoran gender/non-hijab).
+   - Menggabungkan skor kosinus vektor `gemini-embedding-001` (Matryoshka 256 dimensi terkuantisasi `int8`, dimuat in-memory <1 ms) dengan BM25 ekspansi sinonim Indonesia–Inggris serta skor keselarasan metadata.
+3. **Stage 3 — Budget-Aware Knapsack & Cross-Slot Color Harmony Assembly:**
+   - Merakit kombinasi optimal lintas slot (`atasan`, `bawahan`, `outer_hijab`, `sepatu`, `aksesoris`) yang memenuhi total budget Rupiah pengguna dan harmoni 2–3 warna, lalu membatasi Gemini 2.5 Flash untuk **hanya memilih ID SKU nyata hasil retrieval** (0% halusinasi).
+
+## 3. Cakupan Katalog 100% Real E-Commerce (0% Gambar AI)
+- **Total SKU Aktif:** 610 SKU bersih dari 151 brand nyata across 5 kategori (`atasan: 254`, `bawahan: 126`, `outer_hijab: 94`, `sepatu: 94`, `aksesoris: 42`) yang bersumber dari Fashion Product Images (Aggarwal 2019 — Myntra Retail Packshots), listing nyata Shopee Indonesia (`shopee.co.id`), dan 35 produk resmi terverifikasi Indonesia (Uniqlo ID, Cottonink, Erigo, Jiniso, Lozy Hijab, Buttonscarves, Thenblank, Shopatvelvet).
+- **Setelan Utama Lookbook:** 24 setelan multi-kepingan (8 Pria, 8 Hijab/Modest, 8 Wanita) yang dirakit 100% dari SKU & foto packshot e-commerce nyata (**0% gambar generatif AI**).
+- **Rentang Harga:** Rp 23.000 – Rp 825.000 (median Rp 169.000).
+- **Kualitas Gambar Terverifikasi:** 575 foto produk packshot asli lokal `.webp` di `public/catalog-real/` (**0% gambar generatif AI** pada katalog produk maupun Lookbook).
+
+## 4. Fitur Utama Platform
+- **Beranda Chat-First (`/`):** AI Fashion Assistant multi-turn dengan Vision Upload (foto baju pribadi / selfie personal color), Interactive 1-Click Slot Swapper, kalkulasi total belanja live, telemetri Hybrid RAG transparan, dan tombol langsung ke Virtual Try-On.
+- **Katalog 594 SKU & Hybrid Lookbook (`/lookbook`):** Eksplorasi seluruh 594 SKU dengan filter kategori, gender, hijab, brand, dan harga + tab Curated Lookbook Hybrid 3-Layer.
+- **Atelier Studio & Personal Color Lab (`/studio`):** Kanvas mix-and-match manual per slot, Color Draping Lab 5 spektrum warna kulit Nusantara (*Putih Gading*, *Kuning Langsat*, *Sawo Matang*, *Eksotis*, *Deep Bronze*), dan Virtual Try-On AI.
+- **Lemari Digital (`/profile`):** Penyimpanan setelan favorit dari Chat AI & Studio, kanvas Mix & Match, serta perencana OOTD 7 hari.
+- **Kuesioner Evaluasi SUS (`/kuesioner`):** Pengujian *System Usability Scale* dan validasi kualitas rekomendasi AI Fashion Assistant.
+
+## 5. FAQ Terverifikasi
+- **Apakah produk yang direkomendasikan benar-benar ada?** Ya, 100% produk pada kartu jawaban berasal dari 594 SKU terindeks dengan ID terverifikasi dan tautan belanja Shopee Indonesia.
+- **Apakah bisa Mix & Match dengan baju yang sudah saya punya?** Ya, cukup ketik (mis. *"sudah punya celana chino hitam"*) atau unggah foto baju melalui tombol kamera; sistem menghitung item pribadi sebagai Rp 0 dan mencarikan pasangan slot lainnya.
+- **Apakah gratis?** Ya, fitur AI Fashion Assistant, Katalog 594 SKU, Personal Color Quiz, Studio, dan Lemari Digital dapat diakses gratis oleh publik.

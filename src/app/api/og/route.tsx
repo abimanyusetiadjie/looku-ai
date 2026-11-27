@@ -6,9 +6,9 @@ export const runtime = "edge";
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const title = searchParams.get("title") || "Formula OOTD Tropis 33°C";
-    const vibe = searchParams.get("vibe") || "Earthy Minimalist & Breathable";
-    const tone = searchParams.get("tone") || "Harmoni Personal Color Nusantara";
+    const title = searchParams.get("title") || "AI Fashion Assistant & Visual Try-On";
+    const vibe = searchParams.get("vibe") || "Hybrid RAG 594 SKU · Zero Hallucination";
+    const tone = searchParams.get("tone") || "Vision Mix & Match · Personal Color Nusantara";
 
     return new ImageResponse(
       (
@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
                 letterSpacing: "1px",
               }}
             >
-              ☀️ UJI IKLIM 33°C ADEM
+              HYBRID RAG · REAL CATALOG
             </div>
           </div>
 
@@ -84,8 +84,8 @@ export async function GET(req: NextRequest) {
                 textTransform: "uppercase",
               }}
             >
-              <span>✦</span>
-              <span>KURASI STYLIST PRIBADI</span>
+              <span>*</span>
+              <span>AI FASHION ASSISTANT &amp; VISUAL TRY-ON</span>
             </div>
 
             <div
@@ -118,7 +118,7 @@ export async function GET(req: NextRequest) {
                   borderRadius: "12px",
                 }}
               >
-                Vibe: {vibe}
+                {vibe}
               </span>
               <span
                 style={{
@@ -147,9 +147,9 @@ export async function GET(req: NextRequest) {
               color: "#A89582",
             }}
           >
-            <div>looku.ai • Racik OOTD Harianmu Bebas Gerah</div>
+            <div>looku.site • look.u (LookU) — AI Fashion Assistant &amp; Visual Try-On</div>
             <div style={{ color: "#BA5D38", fontWeight: "700", letterSpacing: "1px" }}>
-              100% KATUN RAYON & LINEN ADEM
+              0% HALLUCINATION · 46 BRAND LOKAL &amp; RESMI
             </div>
           </div>
         </div>

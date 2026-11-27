@@ -206,3 +206,105 @@ ALTER TABLE public.weekly_calendar_plans ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users can view own calendar plan." ON public.weekly_calendar_plans FOR SELECT USING (auth.uid() = user_id);
 CREATE POLICY "Users can insert own calendar plan." ON public.weekly_calendar_plans FOR INSERT WITH CHECK (auth.uid() = user_id);
 CREATE POLICY "Users can update own calendar plan." ON public.weekly_calendar_plans FOR UPDATE USING (auth.uid() = user_id);
+
+-- ==========================================
+-- PRODUCTION EXTENSION TABLES (TAHAP A & C)
+-- ==========================================
+
+-- Ensure cloud wardrobe columns exist on public.outfits
+ALTER TABLE public.outfits ADD COLUMN IF NOT EXISTS notes TEXT;
+ALTER TABLE public.outfits ADD COLUMN IF NOT EXISTS category TEXT DEFAULT 'Lookbook';
+ALTER TABLE public.outfits ADD COLUMN IF NOT EXISTS items JSONB DEFAULT '[]'::jsonb;
+
+-- Allow authenticated users to update their own saved outfits notes/metadata
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE tablename = 'outfits' AND policyname = 'Users can update own outfits.'
+  ) THEN
+    CREATE POLICY "Users can update own outfits." ON public.outfits FOR UPDATE USING (auth.uid() = user_id);
+  END IF;
+END $$;
+
+-- Table: telemetry_events (UX & AI usage tracking)
+CREATE TABLE IF NOT EXISTS public.telemetry_events (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    event_name TEXT NOT NULL,
+    session_id TEXT DEFAULT 'anonymous',
+    url TEXT,
+    metadata JSONB DEFAULT '{}'::jsonb,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+ALTER TABLE public.telemetry_events ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow anonymous telemetry inserts." ON public.telemetry_events FOR INSERT WITH CHECK (true);
+
+-- Table: affiliate_clicks (Monetization & CTR tracking)
+CREATE TABLE IF NOT EXISTS public.affiliate_clicks (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    platform TEXT NOT NULL,
+    query TEXT NOT NULL,
+    item_name TEXT NOT NULL,
+    source TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+ALTER TABLE public.affiliate_clicks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow affiliate click inserts." ON public.affiliate_clicks FOR INSERT WITH CHECK (true);
+
+-- Table: kuesioner_responses (SUS & AI validation research persistence)
+CREATE TABLE IF NOT EXISTS public.kuesioner_responses (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    sus_answers JSONB NOT NULL,
+    sus_score NUMERIC(5,2),
+    validation_answers JSONB NOT NULL,
+    validation_avg NUMERIC(4,2),
+    feedback TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+ALTER TABLE public.kuesioner_responses ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow kuesioner response inserts." ON public.kuesioner_responses FOR INSERT WITH CHECK (true);
+
+-- Table & RPC: Distributed Serverless Rate Limiting
+CREATE TABLE IF NOT EXISTS public.rate_limits (
+    key_name TEXT PRIMARY KEY,
+    hits INTEGER NOT NULL DEFAULT 1,
+    reset_at TIMESTAMP WITH TIME ZONE NOT NULL
+);
+
+ALTER TABLE public.rate_limits ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION public.check_rate_limit(
+    p_key TEXT,
+    p_max_requests INTEGER,
+    p_window_seconds INTEGER
+)
+RETURNS TABLE(allowed BOOLEAN, remaining INTEGER, reset_epoch BIGINT) AS $$
+DECLARE
+    v_now TIMESTAMP WITH TIME ZONE := timezone('utc'::text, now());
+    v_reset TIMESTAMP WITH TIME ZONE;
+    v_hits INTEGER;
+BEGIN
+    DELETE FROM public.rate_limits WHERE reset_at < v_now - INTERVAL '1 hour';
+
+    INSERT INTO public.rate_limits (key_name, hits, reset_at)
+    VALUES (p_key, 1, v_now + make_interval(secs => p_window_seconds))
+    ON CONFLICT (key_name) DO UPDATE
+    SET
+        hits = CASE
+            WHEN public.rate_limits.reset_at <= v_now THEN 1
+            ELSE public.rate_limits.hits + 1
+        END,
+        reset_at = CASE
+            WHEN public.rate_limits.reset_at <= v_now THEN v_now + make_interval(secs => p_window_seconds)
+            ELSE public.rate_limits.reset_at
+        END
+    RETURNING public.rate_limits.hits, public.rate_limits.reset_at INTO v_hits, v_reset;
+
+    RETURN QUERY SELECT
+        (v_hits <= p_max_requests),
+        GREATEST(0, p_max_requests - v_hits),
+        FLOOR(EXTRACT(EPOCH FROM v_reset))::BIGINT;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { 
@@ -20,10 +21,11 @@ import {
   RotateCcw 
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import LiveCameraModal from "./LiveCameraModal";
 import { useWeather } from "@/hooks/useWeather";
 import { OOTDRecommendation, OutfitItem, ChatOutfitCard } from "@/lib/types";
 import { trackAffiliateClick } from "@/lib/affiliate";
+
+const LiveCameraModal = dynamic(() => import("./LiveCameraModal"), { ssr: false });
 
 interface Message {
   id: string;
@@ -38,22 +40,22 @@ interface Message {
 const DEFAULT_WELCOME_MSG: Message = {
   id: "msg_welcome",
   sender: "stylist",
-  text: "Selamat datang di Look.u Concierge. Saya asisten gaya pribadi kamu untuk iklim tropis Indonesia.\n\nTanyakan kurasi pakaian adem berdasarkan cuaca, acara harian, atau unggah foto selfie/baju untuk analisis undertone seketika.",
+  text: "Selamat datang di Look.u AI Fashion Assistant. Saya siap membantumu merakit padu-padan pakaian dari 594 SKU nyata brand lokal & resmi.\n\nTanyakan outfit berdasarkan acara, gaya, dan batas budget — atau unggah foto baju/selfie untuk Mix & Match dan analisis warna seketika.",
   outfitMatch: {
     id: "look_real_h04",
     presetKey: "look_real_h04",
     title: "Cottonink Sage Linen & Shop At Velvet Culottes",
     subtitle: "SIGNATURE LOOK · EARTHY MINIMALIST",
-    tagline: "Kemeja linen sage green dengan kulot katun tenun broken white yang adem dan santun.",
+    tagline: "Kemeja linen sage green dengan kulot katun tenun broken white yang rapi, modern, dan santun.",
     fabricNote: "Linen Euro Premium & Katun Tenun",
-    image: "/looks/look_hijab_sage_white_pants.jpg",
+    image: "/looks/look_hijab_sage_white_pants.webp",
     swatches: [
       { name: "Sage Olive", hex: "#7A8471" },
       { name: "Broken White", hex: "#FAF8F5" },
       { name: "Nude Taupe", hex: "#B8A99A" },
     ],
     priceRange: "Rp 230.000 - Rp 340.000",
-    climateBadge: "AIRY TROPICAL · OPTIMAL 33°C",
+    climateBadge: "RAG VERIFIED · 594 SKU",
     studioParam: "look_real_h04",
     itemsSummary: "Kemeja Linen Sage + Kulot Tenun Broken White + Voal Nude",
     items: [
@@ -71,8 +73,8 @@ const DEFAULT_WELCOME_MSG: Message = {
       },
       {
         category: "bawahan",
-        name: "Wide Pants Katun Tenun Breathable (Broken White)",
-        material: "Katun Tenun Berpori Mikro",
+        name: "Wide Pants Katun Tenun (Broken White)",
+        material: "Katun Tenun Premium",
         color: "Broken White",
         colorHex: "#FAF8F5",
         estimatedPrice: "Rp 145.000 - Rp 185.000",
@@ -84,7 +86,7 @@ const DEFAULT_WELCOME_MSG: Message = {
       {
         category: "outer_hijab",
         name: "Nala Voal Square Lasercut (Nude Sand)",
-        material: "Ultrafine Voal Breathable",
+        material: "Ultrafine Voal Cotton",
         color: "Nude Sand Taupe",
         colorHex: "#B8A99A",
         estimatedPrice: "Rp 45.000 - Rp 65.000",
@@ -96,7 +98,7 @@ const DEFAULT_WELCOME_MSG: Message = {
       {
         category: "sepatu",
         name: "Pointed Mules Loafers Kulit (Ivory Cream)",
-        material: "Vegan Leather Breathable",
+        material: "Soft Vegan Leather",
         color: "Ivory Cream",
         colorHex: "#F2EBE1",
         estimatedPrice: "Rp 120.000 - Rp 160.000",
@@ -107,19 +109,19 @@ const DEFAULT_WELCOME_MSG: Message = {
     ],
   },
   followUps: [
-    "Lihat Komponen Pakaian",
-    "Kuliah Adem 29°C",
-    "Ngantor SCBD Breathable",
-    "Buka di Studio AI ↗",
+    "Outfit kuliah hijab budget 450rb",
+    "Outfit kerja pria smart casual",
+    "Mix & match celana chino hitam",
+    "Kondangan wanita warna sage",
   ],
   timestamp: "Baru saja",
 };
 
-export default function FloatingChatbot() {
+export default function FloatingChatbot({ initialOpen = false }: { initialOpen?: boolean } = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const { weather } = useWeather();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(initialOpen);
   const [inputMessage, setInputMessage] = useState("");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -213,7 +215,7 @@ export default function FloatingChatbot() {
                 subtitle: m.outfitMatch.subtitle || "LOOK.U EDITORIAL",
                 tagline: m.outfitMatch.tagline || "",
                 fabricNote: m.outfitMatch.fabricNote || "Linen & Katun Rayon",
-                image: m.outfitMatch.image || "/looks/look_hijab_sage_white_pants.jpg",
+                image: m.outfitMatch.image || "/looks/look_hijab_sage_white_pants.webp",
                 swatches: Array.isArray(m.outfitMatch.swatches) ? m.outfitMatch.swatches : [],
                 priceRange: m.outfitMatch.priceRange || "Rp 210.000 - Rp 350.000",
                 climateBadge: m.outfitMatch.climateBadge || "AIRY TROPICAL · OPTIMAL 33°C",
@@ -419,7 +421,7 @@ export default function FloatingChatbot() {
       const stylistMsg: Message = {
         id: `sty_${Date.now()}`,
         sender: "stylist",
-        text: data.reply || "Berikut kurasi setelan tropis yang paling sesuai dengan kebutuhanmu:",
+        text: data.reply || "Berikut rekomendasi padu-padan dari katalog LookU yang sesuai dengan kebutuhanmu:",
         outfitMatch: data.outfitMatch,
         followUps: data.followUps,
         timestamp: "Baru saja",
@@ -432,7 +434,7 @@ export default function FloatingChatbot() {
       const fallbackMsg: Message = {
         id: `sty_${Date.now()}`,
         sender: "stylist",
-        text: "Koneksi agak lambat, namun AI tetap merekomendasikan Katun Linen Crinkle + Kulot Loose broken white sebagai paduan anti-gerah nomor 1 hari ini.",
+        text: "Koneksi agak lambat, coba kirim ulang pesanmu untuk memuat rekomendasi langsung dari katalog 594 SKU LookU.",
         timestamp: "Baru saja",
       };
       saveMessagesToLocal([...updatedMessages, fallbackMsg]);
@@ -442,13 +444,13 @@ export default function FloatingChatbot() {
   };
 
   const quickScenarios = [
-    "Kuliah Hijab Adem 29°C",
-    "Ngantor SCBD Breathable",
-    "Hangout Kafe Senopati",
-    "Pria Smart Casual",
-    "Kondangan Sutra Elegan",
-    "Old Money Coastal",
-    "Streetwear Blok M",
+    "Kuliah Hijab Budget 450rb",
+    "Kantor Pria Smart Casual",
+    "Mix & Match Chino Hitam",
+    "Hangout Streetwear 500rb",
+    "Kondangan Wanita Elegan",
+    "Kemeja Putih Kuliah",
+    "Outfit Sawo Matang",
   ];
 
   return (
@@ -483,7 +485,7 @@ export default function FloatingChatbot() {
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setIsOpen(true)}
                 aria-label="Konsultasi AI Stylist"
-                className="hidden sm:flex h-10 px-4 bg-[#181A18] hover:bg-neutral-800 text-[#FAF8F5] shadow-lg hover:shadow-xl items-center gap-2.5 transition-all border border-white/20 rounded-full group cursor-pointer backdrop-blur-sm"
+                className="hidden sm:flex h-10 px-4 bg-[#181A18] hover:bg-neutral-800 text-[#FAF8F5] shadow-lg hover:shadow-xl items-center gap-2.5 transition-all border border-white/20 rounded-full group cursor-pointer"
               >
                 <div className="relative flex items-center justify-center">
                   <Sparkles className="w-3.5 h-3.5 text-cream-200 group-hover:rotate-12 transition-transform duration-300" />
@@ -529,7 +531,7 @@ export default function FloatingChatbot() {
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                   </div>
                   <p className="text-[9px] uppercase tracking-[0.2em] text-[#181A18]/50 mt-0.5 font-mono">
-                    Gemini AI · Tropical Styling Engine
+                    Gemini AI · Hybrid RAG 594 SKU
                   </p>
                 </div>
               </div>
@@ -978,11 +980,13 @@ export default function FloatingChatbot() {
       </AnimatePresence>
 
       {/* Live Camera Viewfinder Modal */}
-      <LiveCameraModal
-        isOpen={isLiveCameraOpen}
-        onClose={() => setIsLiveCameraOpen(false)}
-        onCapture={handleCaptureFromLiveCamera}
-      />
+      {isLiveCameraOpen && (
+        <LiveCameraModal
+          isOpen={isLiveCameraOpen}
+          onClose={() => setIsLiveCameraOpen(false)}
+          onCapture={handleCaptureFromLiveCamera}
+        />
+      )}
     </>
   );
 }

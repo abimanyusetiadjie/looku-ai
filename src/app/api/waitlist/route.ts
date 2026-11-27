@@ -1,10 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 import { WaitlistEntry } from "@/lib/types";
-import { saveWaitlistToDatabase } from "@/lib/supabase";
+import { getRealWaitlistCount, saveWaitlistToDatabase } from "@/lib/supabase";
 import { isValidEmail, isValidPhone, sanitizePlainText, isHoneypotTriggered } from "@/lib/security";
+import { getClientIp, rateLimitDistributed } from "@/lib/rate-limit";
+
+export async function GET() {
+  const totalWaitlist = await getRealWaitlistCount();
+  return NextResponse.json(
+    { totalWaitlist },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limit = await rateLimitDistributed(`waitlist:${ip}`, {
+      limit: 10,
+      windowMs: 60 * 60 * 1000,
+    });
+    if (!limit.success) {
+      return NextResponse.json(
+        { error: "Terlalu banyak pendaftaran dari IP ini. Silakan coba lagi nanti." },
+        { status: 429 }
+      );
+    }
+
     const body: WaitlistEntry & { hp_field?: string } = await req.json();
 
     // 1. Anti-Bot Honeypot Defense
@@ -12,7 +33,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: true,
         message: "Berhasil terdaftar ke Early Access!",
-        totalWaitlist: 154,
+        totalWaitlist: null,
       });
     }
 
@@ -41,18 +62,17 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
     };
 
-    // Save directly to Supabase database
     const dbResult = await saveWaitlistToDatabase(newEntry);
     if (!dbResult.success && dbResult.error) {
       console.warn("DB save warning:", dbResult.error);
     }
 
-    console.log("🎉 New Early Access Waitlist Signup persisted:", newEntry);
+    const realCount = await getRealWaitlistCount();
 
     return NextResponse.json({
       success: true,
       message: "Berhasil terdaftar ke Early Access!",
-      totalWaitlist: 154, // Live VIP Counter
+      totalWaitlist: realCount,
     });
   } catch (error) {
     console.error("API /api/waitlist error:", error);

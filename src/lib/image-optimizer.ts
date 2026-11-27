@@ -51,5 +51,90 @@ export function getOptimizedImageUrl(
     }
   }
 
+  // 3. Uniqlo CDN Optimization (already serves resized JPEG/WebP by width param)
+  if (trimmed.includes("image.uniqlo.com")) {
+    try {
+      const urlObj = new URL(trimmed);
+      const targetWidth =
+        preset === "thumbnail"
+          ? 400
+          : preset === "feed"
+          ? 600
+          : preset === "detail"
+          ? 800
+          : 1000;
+      const existingWidth = Number(urlObj.searchParams.get("width") || "0");
+      if (!existingWidth || existingWidth > targetWidth) {
+        urlObj.searchParams.set("width", String(targetWidth));
+      }
+      return urlObj.toString();
+    } catch {
+      return trimmed;
+    }
+  }
+
   return trimmed;
+}
+
+const PRE_OPTIMIZED_LOCAL_WEBP_RE = /^\/(?:looks|parts|products)\/.*\.webp(?:\?.*)?$/i;
+
+/**
+ * External image CDNs that already perform fast edge resizing & WebP/AVIF negotiation
+ * via getOptimizedImageUrl(), so proxying them through /_next/image only adds an extra
+ * server roundtrip and transcoding queue delay on menu navigation.
+ */
+const DIRECT_CDN_HOSTS = new Set([
+  "images.unsplash.com",
+  "i.pinimg.com",
+  "image.uniqlo.com",
+]);
+
+const OPTIMIZABLE_HOSTS = new Set([
+  "assets.myntassets.com",
+  "cf.shopee.co.id",
+  "down-id.img.susercontent.com",
+  "down-bs-id.img.susercontent.com",
+  "images.tokopedia.net",
+  "drive.google.com",
+  "lh3.googleusercontent.com",
+  "cottonink.co.id",
+  "lozy.id",
+  "buttonscarves.com",
+  "www.buttonscarves.com",
+  "kamiidea.com",
+  "static-id.zacdn.com",
+  "thenblank.com",
+  "erigostore.co.id",
+  "jiniso.id",
+  "shopatvelvet.com",
+]);
+
+/**
+ * Checks whether Next.js <Image> should route through /_next/image.
+ * Returns false (direct load, zero transcoding queue) for:
+ * - Pre-sized local .webp assets in /looks, /parts, /products
+ * - Edge-optimized external CDNs (Unsplash, Pinterest, Uniqlo)
+ * - SVGs, data URIs, blob URIs, and arbitrary non-whitelisted hosts
+ */
+export function canUseNextImageOptimization(src?: string | null): boolean {
+  if (!src || typeof src !== "string") return false;
+  const trimmed = src.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("data:") || trimmed.startsWith("blob:")) return false;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    if (trimmed.endsWith(".svg") || PRE_OPTIMIZED_LOCAL_WEBP_RE.test(trimmed)) {
+      return false;
+    }
+    return true;
+  }
+  try {
+    const { hostname } = new URL(trimmed);
+    if (DIRECT_CDN_HOSTS.has(hostname) || hostname.endsWith(".pinimg.com")) {
+      return false;
+    }
+    if (OPTIMIZABLE_HOSTS.has(hostname)) return true;
+  } catch {
+    return false;
+  }
+  return false;
 }

@@ -1,73 +1,115 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
-import FloatingChatbot from "@/components/FloatingChatbot";
 import BottomNav from "@/components/BottomNav";
-import ResearchBanner from "@/components/ResearchBanner";
-import SplashScreen from "@/components/SplashScreen";
 import ImageFallbackGuard from "@/components/ImageFallbackGuard";
+import ChatbotLauncher from "@/components/ChatbotLauncher";
+import {
+  BRAND_DISPLAY,
+  BRAND_NAME,
+  SITE_URL,
+  buildRootStructuredData,
+} from "@/lib/seo-config";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-jakarta",
-  weight: ["300", "400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair",
-  weight: ["400", "500", "600", "700", "800", "900"],
   style: ["normal", "italic"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
   themeColor: "#FAF8F5",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://looku.site"),
-  alternates: {
-    canonical: "https://looku.site",
+  metadataBase: new URL(SITE_URL),
+  applicationName: BRAND_DISPLAY,
+  title: {
+    default: "look.u (LookU) — AI Fashion Assistant, Mix & Match 594 SKU & Virtual Try-On",
+    template: `%s | ${BRAND_DISPLAY}`,
   },
-  title: "look.u — Personal Stylist AI & Kurasi OOTD Tropis 33°C",
   description:
-    "Kurasi paduan outfit adem di cuaca tropis 33°C, ramah hijab dan modest fashion, analisis personal color kulit Nusantara, terhubung langsung ke Shopee & Tokopedia.",
+    "look.u (LookU) adalah AI Fashion Assistant Indonesia berbasis Hybrid RAG (594 SKU brand lokal & resmi) untuk konsultasi mix & match OOTD, ramah hijab & pria, Vision AI, dan Virtual Try-On.",
   manifest: "/manifest.webmanifest",
+  authors: [{ name: "look.u (LookU) Atelier", url: SITE_URL }],
+  creator: BRAND_DISPLAY,
+  publisher: BRAND_DISPLAY,
+  category: "fashion",
+  alternates: {
+    canonical: SITE_URL,
+    languages: {
+      "id-ID": SITE_URL,
+      "x-default": SITE_URL,
+    },
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: ["/favicon.ico"],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   verification: {
     google: "google5df4851d5f05a8bc",
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "look.u",
+    title: BRAND_NAME,
   },
   keywords: [
+    "looku",
     "look.u",
+    "LookU",
     "looku.site",
-    "Looku AI",
-    "OOTD AI Indonesia",
-    "Personal Color Quiz Indonesia",
-    "Outfit Kuliah Hijab",
-    "Baju Adem 33 Derajat",
-    "Rekomendasi Outfit Tropis",
-    "Fashion Stylist AI Sawo Matang",
-    "Shopee Mall Fashion",
-    "Tokopedia Official Fashion",
+    "looku ai",
+    "look.u AI",
+    "LookU Indonesia",
+    "Personal Stylist AI Indonesia",
+    "AI Fashion Assistant Indonesia",
+    "Hybrid RAG Fashion E-Commerce",
+    "Virtual Try-On Baju AI",
+    "Personal Color Analysis Indonesia",
+    "Mix and Match Outfit AI",
+    "Rekomendasi Outfit Kuliah Hijab",
+    "Rekomendasi Outfit Kerja Pria",
+    "Modest Fashion Indonesia",
   ],
   openGraph: {
-    title: "look.u AI — Kurasi OOTD Harian Tropis 33°C & Ramah Hijab",
-    description: "Bebas bingung pilih baju tiap pagi. Racik formula pakaian adem & personal color dalam 10 detik.",
-    url: "https://looku.site",
-    siteName: "look.u AI",
+    title: "look.u (LookU) — AI Fashion Assistant, Hybrid RAG & Visual Try-On",
+    description:
+      "Asisten styling fashion AI percakapan multi-turn berbasis Hybrid RAG katalog nyata e-commerce, Vision Mix & Match, Personal Color Nusantara, dan Virtual Try-On di looku.site.",
+    url: SITE_URL,
+    siteName: BRAND_DISPLAY,
     images: [
       {
         url: "/api/og",
         width: 1200,
         height: 630,
-        alt: "look.u AI Editorial Lookbook",
+        alt: "look.u (LookU) — AI Fashion Assistant & Hybrid RAG Visual Try-On",
       },
     ],
     type: "website",
@@ -75,89 +117,21 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "look.u AI — Kurasi OOTD Harian Tropis 33°C",
-    description: "Bebas bingung pilih baju tiap pagi. Racik formula pakaian adem dalam 10 detik.",
+    title: "look.u (LookU) — AI Fashion Assistant & Hybrid RAG",
+    description:
+      "Racik OOTD adem 33°C, cek Personal Color kulit Nusantara, dan coba pakaian lewat AI Virtual Try-On di looku.site.",
     images: ["/api/og"],
+  },
+  other: {
+    "geo.region": "ID",
+    "geo.placename": "Indonesia",
+    "geo.position": "-6.2088;106.8456",
+    ICBM: "-6.2088, 106.8456",
+    "content-language": "id-ID",
   },
 };
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://looku.site/#website",
-      "url": "https://looku.site",
-      "name": "look.u",
-      "alternateName": ["look.u AI", "Looku Fashion Tech"],
-      "description": "Personal Stylist AI & Kurasi OOTD Tropis 33°C Ramah Hijab",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://looku.site/lookbook?q={search_term_string}",
-        "query-input": "required name=search_term_string",
-      },
-    },
-    {
-      "@type": "Organization",
-      "@id": "https://looku.site/#organization",
-      "name": "look.u AI",
-      "url": "https://looku.site",
-      "logo": "https://looku.site/api/og",
-      "description": "Platform riset fashion-tech personal stylist cerdas cuaca tropis Nusantara.",
-      "sameAs": ["https://github.com/abimanyusetiadjie/looku-ai"],
-    },
-    {
-      "@type": "WebApplication",
-      "@id": "https://looku.site/#webapp",
-      "name": "look.u Personal Stylist AI",
-      "applicationCategory": "LifestyleApplication",
-      "operatingSystem": "All",
-      "browserRequirements": "Requires JavaScript. Requires HTML5.",
-      "url": "https://looku.site",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "IDR",
-      },
-      "featureList": [
-        "Kurasi 300+ Formula OOTD Tropis 33°C",
-        "Personal Color Analysis Kulit Nusantara",
-        "Visual Search AI Kamera Galeri",
-        "Deep-Link Belanja Shopee & Tokopedia Official",
-      ],
-    },
-    {
-      "@type": "FAQPage",
-      "@id": "https://looku.site/#faq",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Apa itu look.u AI?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "look.u adalah platform kurasi gaya berbusana berbasis AI yang dirancang khusus untuk kenyamanan iklim tropis 33°C, ramah hijab dan modest fashion, dengan algoritma personal color kulit Nusantara.",
-          },
-        },
-        {
-          "@type": "Question",
-          "name": "Bagaimana cara kerja analisis Personal Color di look.u?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Pengguna dapat mengikuti kuis interaktif atau mengunggah foto untuk mendeteksi warna kulit (Warm Autumn, Cool Summer, Sawo Matang, Kuning Langsat) guna mencocokkan palet warna busana yang membuat wajah tampak segar berseri.",
-          },
-        },
-        {
-          "@type": "Question",
-          "name": "Apakah pakaian yang direkomendasikan dapat langsung dibeli?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Ya, setiap pakaian terkurasi dilengkapi tautan langsung ke official store marketplace Shopee dan Tokopedia dengan estimasi harga transparan.",
-          },
-        },
-      ],
-    },
-  ],
-};
+const rootStructuredData = buildRootStructuredData();
 
 export default function RootLayout({
   children,
@@ -168,19 +142,23 @@ export default function RootLayout({
     <html lang="id" className={`${jakarta.variable} ${playfair.variable} scroll-smooth`}>
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
+        <link
+          rel="alternate"
+          type="text/plain"
+          title="look.u (LookU) LLMs & AI Search Context"
+          href={`${SITE_URL}/llms.txt`}
+        />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(rootStructuredData) }}
         />
       </head>
       <body className="font-sans antialiased bg-[#FAF8F5] text-[#181A18]">
-        <SplashScreen />
         <ImageFallbackGuard />
         {children}
-        {/* Floating AI Stylist Chatbot */}
+        {/* Click-to-Load AI Stylist Chatbot Launcher */}
         <BottomNav />
-        <FloatingChatbot />
-        <ResearchBanner />
+        <ChatbotLauncher />
       </body>
     </html>
   );

@@ -1,0 +1,1998 @@
+[
+  {
+    "id": "real_set_p01",
+    "title": "Executive Interview Smart Formal",
+    "subtitle": "KANTOR & WAWANCARA · PRIA",
+    "gender": "pria",
+    "occasion": "kantor",
+    "vibe": "Smart Formal",
+    "skinTone": "Semua Rona Kulit Nusantara",
+    "styleNote": "Kemeja berkerah dipadukan celana bahan tailored, blazer struktur, dan sepatu formal untuk kesan profesional saat interview atau presentasi.",
+    "totalPriceRp": 712000,
+    "priceLabel": "Rp 712.000",
+    "swatches": [
+      {
+        "name": "Deep Navy",
+        "hex": "#1F2E46"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      },
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      }
+    ],
+    "heroImage": "/catalog-real/real_15970.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0001",
+        "category": "atasan",
+        "name": "Turtle Check Men Navy Blue Shirt",
+        "brand": "Turtle",
+        "colorName": "Deep Navy",
+        "colorHex": "#1F2E46",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 115000,
+        "priceLabel": "Rp 115.000",
+        "imageUrl": "/catalog-real/real_15970.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Turtle%20Turtle%20Check%20Men%20Navy%20Blue%20Shirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0343",
+        "category": "bawahan",
+        "name": "Genesis Men Solid Black Trouser",
+        "brand": "Genesis",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 179000,
+        "priceLabel": "Rp 179.000",
+        "imageUrl": "/catalog-real/real_16610.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Genesis%20Genesis%20Men%20Solid%20Black%20Trouser",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0545",
+        "category": "outer_hijab",
+        "name": "Scullers Men Stripes White Sweaters",
+        "brand": "Scullers",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Soft Cotton Knit",
+        "priceRp": 149000,
+        "priceLabel": "Rp 149.000",
+        "imageUrl": "/catalog-real/real_11175.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Scullers%20Scullers%20Men%20Stripes%20White%20Sweaters",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0019",
+        "category": "sepatu",
+        "name": "Buckaroo Men Flores Black Formal Shoes",
+        "brand": "Buckaroo",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Faux / Genuine Leather & Rubber Sole",
+        "priceRp": 269000,
+        "priceLabel": "Rp 269.000",
+        "imageUrl": "/catalog-real/real_9036.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Buckaroo%20Buckaroo%20Men%20Flores%20Black%20Formal%20Shoes",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_p02",
+    "title": "Campus Clean Denim Minimalist",
+    "subtitle": "KULIAH HARIAN · PRIA",
+    "gender": "pria",
+    "occasion": "kuliah",
+    "vibe": "Casual Clean",
+    "skinTone": "Sawo Matang & Kuning Langsat",
+    "styleNote": "Paduan kemeja kasual pria, celana denim potongan rapi, dan sneakers untuk mobilitas kuliah seharian.",
+    "totalPriceRp": 616000,
+    "priceLabel": "Rp 616.000",
+    "swatches": [
+      {
+        "name": "Deep Navy",
+        "hex": "#1F2E46"
+      },
+      {
+        "name": "Soft Denim Blue",
+        "hex": "#6F8FAF"
+      },
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      }
+    ],
+    "heroImage": "/catalog-real/real_37812.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0022",
+        "category": "atasan",
+        "name": "John Players Men Navy Blue Shirt",
+        "brand": "John Players",
+        "colorName": "Deep Navy",
+        "colorHex": "#1F2E46",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 139000,
+        "priceLabel": "Rp 139.000",
+        "imageUrl": "/catalog-real/real_37812.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=John%20Players%20John%20Players%20Men%20Navy%20Blue%20Shirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0002",
+        "category": "bawahan",
+        "name": "Peter England Men Party Blue Jeans",
+        "brand": "Peter England",
+        "colorName": "Soft Denim Blue",
+        "colorHex": "#6F8FAF",
+        "material": "100% Cotton Denim",
+        "priceRp": 179000,
+        "priceLabel": "Rp 179.000",
+        "imageUrl": "/catalog-real/real_39386.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Peter%20England%20Peter%20England%20Men%20Party%20Blue%20Jeans",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0036",
+        "category": "sepatu",
+        "name": "Nike Men's Incinerate MSL White Blue Shoe",
+        "brand": "Nike",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 159000,
+        "priceLabel": "Rp 159.000",
+        "imageUrl": "/catalog-real/real_3168.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Nike%20Nike%20Men's%20Incinerate%20MSL%20White%20Blue%20Shoe",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0033",
+        "category": "aksesoris",
+        "name": "Maxima Ssteele Men Off White Watch",
+        "brand": "Maxima",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Alloy / Fashion Material",
+        "priceRp": 139000,
+        "priceLabel": "Rp 139.000",
+        "imageUrl": "/catalog-real/real_23278.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Maxima%20Maxima%20Ssteele%20Men%20Off%20White%20Watch",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_p03",
+    "title": "Mahasiswa Hemat Ready-to-Wear",
+    "subtitle": "BUDGET HEMAT ≤ 420RB · PRIA",
+    "gender": "pria",
+    "occasion": "kuliah",
+    "vibe": "Casual Clean",
+    "skinTone": "Semua Rona Kulit Nusantara",
+    "styleNote": "Setelan 3 kepingan inti paling ekonomis namun tetap rapi dan kontras warnanya untuk kuliah maupun kerja santai.",
+    "totalPriceRp": 347000,
+    "priceLabel": "Rp 347.000",
+    "swatches": [
+      {
+        "name": "Stone Grey",
+        "hex": "#8B8E90"
+      },
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      }
+    ],
+    "heroImage": "/catalog-real/real_1855.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0006",
+        "category": "atasan",
+        "name": "Inkfruit Mens Chain Reaction T-shirt",
+        "brand": "Inkfruit",
+        "colorName": "Stone Grey",
+        "colorHex": "#8B8E90",
+        "material": "100% Cotton Combed",
+        "priceRp": 79000,
+        "priceLabel": "Rp 79.000",
+        "imageUrl": "/catalog-real/real_1855.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Inkfruit%20Inkfruit%20Mens%20Chain%20Reaction%20T-shirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0458",
+        "category": "bawahan",
+        "name": "Deni Yo Men White Jeans",
+        "brand": "Deni",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "100% Cotton Denim",
+        "priceRp": 109000,
+        "priceLabel": "Rp 109.000",
+        "imageUrl": "/catalog-real/real_30453.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Deni%20Deni%20Yo%20Men%20White%20Jeans",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0051",
+        "category": "sepatu",
+        "name": "Vans Men Classic Slip-On Purple & Black Shoes",
+        "brand": "Vans",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Breathable Canvas & Vulcanized Rubber",
+        "priceRp": 159000,
+        "priceLabel": "Rp 159.000",
+        "imageUrl": "/catalog-real/real_29570.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Vans%20Vans%20Men%20Classic%20Slip-On%20Purple%20%26%20Black%20Shoes",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_p04",
+    "title": "Weekend Coffee Streetwear Layer",
+    "subtitle": "HANGOUT KAFE · PRIA",
+    "gender": "pria",
+    "occasion": "hangout",
+    "vibe": "Streetwear",
+    "skinTone": "Sawo Matang & Tan Eksotis",
+    "styleNote": "Layering jaket outer di atas kaos basic dengan bawahan gelap dan sneakers untuk gaya hangout kota yang effortless.",
+    "totalPriceRp": 572000,
+    "priceLabel": "Rp 572.000",
+    "swatches": [
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      },
+      {
+        "name": "Sage Olive",
+        "hex": "#7A8471"
+      }
+    ],
+    "heroImage": "/catalog-real/real_7352.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0077",
+        "category": "atasan",
+        "name": "Tantra Men's Whatever Purple T-shirt",
+        "brand": "Tantra",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "100% Cotton Combed",
+        "priceRp": 99000,
+        "priceLabel": "Rp 99.000",
+        "imageUrl": "/catalog-real/real_7352.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Tantra%20Tantra%20Men's%20Whatever%20Purple%20T-shirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0459",
+        "category": "bawahan",
+        "name": "Peter England Men Black Jeans",
+        "brand": "Peter England",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "100% Cotton Denim",
+        "priceRp": 135000,
+        "priceLabel": "Rp 135.000",
+        "imageUrl": "/catalog-real/real_39388.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Peter%20England%20Peter%20England%20Men%20Black%20Jeans",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0136",
+        "category": "outer_hijab",
+        "name": "Nike Men Casual Olive Jacket",
+        "brand": "Nike",
+        "colorName": "Sage Olive",
+        "colorHex": "#7A8471",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 139000,
+        "priceLabel": "Rp 139.000",
+        "imageUrl": "/catalog-real/real_18201.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Nike%20Nike%20Men%20Casual%20Olive%20Jacket",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0098",
+        "category": "sepatu",
+        "name": "Converse Unisex Black Shoes",
+        "brand": "Converse",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Breathable Canvas & Vulcanized Rubber",
+        "priceRp": 199000,
+        "priceLabel": "Rp 199.000",
+        "imageUrl": "/catalog-real/real_44510.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Converse%20Converse%20Unisex%20Black%20Shoes",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_p05",
+    "title": "Smart Casual Startup Office",
+    "subtitle": "KANTOR SMART CASUAL · PRIA",
+    "gender": "pria",
+    "occasion": "kantor",
+    "vibe": "Earthy Minimalist",
+    "skinTone": "Sawo Matang & Kuning Langsat",
+    "styleNote": "Alternatif kantor modern tanpa jas berat: kemeja bersih + celana tailored + sepatu rapi + aksesori fungsional.",
+    "totalPriceRp": 616000,
+    "priceLabel": "Rp 616.000",
+    "swatches": [
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      },
+      {
+        "name": "Caramel Terracotta",
+        "hex": "#A86443"
+      }
+    ],
+    "heroImage": "/catalog-real/shopee_26810084735.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_shopee_010",
+        "category": "atasan",
+        "name": "T SHIRT DEARTH VOL.1",
+        "brand": "Shopee ID Seller",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Alloy / Fashion Material",
+        "priceRp": 99000,
+        "priceLabel": "Rp 99.000",
+        "imageUrl": "/catalog-real/shopee_26810084735.webp",
+        "shopeeUrl": "https://shopee.co.id/T-SHIRT-DEARTH-VOL.1-i.389948348.26810084735",
+        "source": "real_shopee_indonesia"
+      },
+      {
+        "id": "sku_real_0450",
+        "category": "bawahan",
+        "name": "Palm Tree Kids Boy Solid Brown Trousers",
+        "brand": "Palm",
+        "colorName": "Caramel Terracotta",
+        "colorHex": "#A86443",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 169000,
+        "priceLabel": "Rp 169.000",
+        "imageUrl": "/catalog-real/real_13248.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Palm%20Palm%20Tree%20Kids%20Boy%20Solid%20Brown%20Trousers",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0123",
+        "category": "sepatu",
+        "name": "Arrow Men Brown Formal Shoes",
+        "brand": "Arrow",
+        "colorName": "Caramel Terracotta",
+        "colorHex": "#A86443",
+        "material": "Faux / Genuine Leather & Rubber Sole",
+        "priceRp": 269000,
+        "priceLabel": "Rp 269.000",
+        "imageUrl": "/catalog-real/real_45604.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Arrow%20Arrow%20Men%20Brown%20Formal%20Shoes",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0066",
+        "category": "aksesoris",
+        "name": "Peter England Unisex Orange Sleeve Bag",
+        "brand": "Peter England",
+        "colorName": "Caramel Terracotta",
+        "colorHex": "#A86443",
+        "material": "Alloy / Fashion Material",
+        "priceRp": 79000,
+        "priceLabel": "Rp 79.000",
+        "imageUrl": "/catalog-real/real_39524.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Peter%20England%20Peter%20England%20Unisex%20Orange%20Sleeve%20Bag",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_p06",
+    "title": "Evening Gala & Kondangan Modern",
+    "subtitle": "KONDANGAN & FORMAL · PRIA",
+    "gender": "pria",
+    "occasion": "kondangan",
+    "vibe": "Smart Formal",
+    "skinTone": "Semua Rona Kulit Nusantara",
+    "styleNote": "Kombinasi formal gelap-terang klasik dengan sepatu kulit untuk acara resepsi, wisuda, atau makan malam resmi.",
+    "totalPriceRp": 1086000,
+    "priceLabel": "Rp 1.086.000",
+    "swatches": [
+      {
+        "name": "Deep Navy",
+        "hex": "#1F2E46"
+      },
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      }
+    ],
+    "heroImage": "/catalog-real/real_16335.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0204",
+        "category": "atasan",
+        "name": "Peter England Men Stripes Navy Blue Shirt",
+        "brand": "Peter England",
+        "colorName": "Deep Navy",
+        "colorHex": "#1F2E46",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 289000,
+        "priceLabel": "Rp 289.000",
+        "imageUrl": "/catalog-real/real_16335.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Peter%20England%20Peter%20England%20Men%20Stripes%20Navy%20Blue%20Shirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0477",
+        "category": "bawahan",
+        "name": "Indian Terrain Men Laffer Off-White Trousers",
+        "brand": "Indian",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 279000,
+        "priceLabel": "Rp 279.000",
+        "imageUrl": "/catalog-real/real_9892.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Indian%20Indian%20Terrain%20Men%20Laffer%20Off-White%20Trousers",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0309",
+        "category": "outer_hijab",
+        "name": "U.S. Polo Assn. Men Solid Charcoal Sweater",
+        "brand": "U.S. Polo",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Soft Cotton Knit",
+        "priceRp": 249000,
+        "priceLabel": "Rp 249.000",
+        "imageUrl": "/catalog-real/real_19822.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=U.S.%20Polo%20U.S.%20Polo%20Assn.%20Men%20Solid%20Charcoal%20Sweater",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0039",
+        "category": "sepatu",
+        "name": "Clarks Men Hang Work Leather Black Formal Shoes",
+        "brand": "Clarks",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Faux / Genuine Leather & Rubber Sole",
+        "priceRp": 269000,
+        "priceLabel": "Rp 269.000",
+        "imageUrl": "/catalog-real/real_10268.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Clarks%20Clarks%20Men%20Hang%20Work%20Leather%20Black%20Formal%20Shoes",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_p07",
+    "title": "Earthy Polo & Trousers Relaxed",
+    "subtitle": "WEEKEND & BRUNCH · PRIA",
+    "gender": "pria",
+    "occasion": "hangout",
+    "vibe": "Earthy Minimalist",
+    "skinTone": "Sawo Matang & Tan Eksotis",
+    "styleNote": "Polo berkerah rapi dipadukan warna bumi netral untuk tampilan dewasa dan santai di akhir pekan.",
+    "totalPriceRp": 496000,
+    "priceLabel": "Rp 496.000",
+    "swatches": [
+      {
+        "name": "Caramel Terracotta",
+        "hex": "#A86443"
+      },
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      }
+    ],
+    "heroImage": "/catalog-real/real_12197.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0108",
+        "category": "atasan",
+        "name": "Basics Men Orange Polo T-shirt",
+        "brand": "Basics",
+        "colorName": "Caramel Terracotta",
+        "colorHex": "#A86443",
+        "material": "100% Cotton Combed",
+        "priceRp": 119000,
+        "priceLabel": "Rp 119.000",
+        "imageUrl": "/catalog-real/real_12197.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Basics%20Basics%20Men%20Orange%20Polo%20T-shirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0453",
+        "category": "bawahan",
+        "name": "Scullers Men Beige Trousers",
+        "brand": "Scullers",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 109000,
+        "priceLabel": "Rp 109.000",
+        "imageUrl": "/catalog-real/real_27614.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Scullers%20Scullers%20Men%20Beige%20Trousers",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0076",
+        "category": "sepatu",
+        "name": "Gliders Men Brown Leather Sandals",
+        "brand": "Gliders",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Faux / Genuine Leather & Rubber Sole",
+        "priceRp": 129000,
+        "priceLabel": "Rp 129.000",
+        "imageUrl": "/catalog-real/real_35587.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Gliders%20Gliders%20Men%20Brown%20Leather%20Sandals",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0138",
+        "category": "aksesoris",
+        "name": "Fastrack Unisex Brown Sunglasses",
+        "brand": "Fastrack",
+        "colorName": "Caramel Terracotta",
+        "colorHex": "#A86443",
+        "material": "Alloy / Fashion Material",
+        "priceRp": 139000,
+        "priceLabel": "Rp 139.000",
+        "imageUrl": "/catalog-real/real_8784.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Fastrack%20Fastrack%20Unisex%20Brown%20Sunglasses",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_p08",
+    "title": "Monochrome Urban Layering",
+    "subtitle": "HANGOUT MALAM · PRIA",
+    "gender": "pria",
+    "occasion": "hangout",
+    "vibe": "Casual Clean",
+    "skinTone": "Putih Gading & Kuning Langsat",
+    "styleNote": "Palet monokrom abu-hitam-putih yang bersih dengan outer rajut ringan untuk acara sore hingga malam.",
+    "totalPriceRp": 746000,
+    "priceLabel": "Rp 746.000",
+    "swatches": [
+      {
+        "name": "Stone Grey",
+        "hex": "#8B8E90"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      }
+    ],
+    "heroImage": "/catalog-real/real_53759.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0005",
+        "category": "atasan",
+        "name": "Puma Men Grey T-shirt",
+        "brand": "Puma",
+        "colorName": "Stone Grey",
+        "colorHex": "#8B8E90",
+        "material": "100% Cotton Combed",
+        "priceRp": 189000,
+        "priceLabel": "Rp 189.000",
+        "imageUrl": "/catalog-real/real_53759.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Puma%20Puma%20Men%20Grey%20T-shirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0238",
+        "category": "bawahan",
+        "name": "HIghlander Men Grey Trousers",
+        "brand": "Highlander",
+        "colorName": "Stone Grey",
+        "colorHex": "#8B8E90",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 179000,
+        "priceLabel": "Rp 179.000",
+        "imageUrl": "/catalog-real/real_31440.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Highlander%20HIghlander%20Men%20Grey%20Trousers",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0542",
+        "category": "outer_hijab",
+        "name": "United Colors Of Benetton Men Heavy Winter Grey Sweaters",
+        "brand": "United Colors",
+        "colorName": "Stone Grey",
+        "colorHex": "#8B8E90",
+        "material": "Soft Cotton Knit",
+        "priceRp": 219000,
+        "priceLabel": "Rp 219.000",
+        "imageUrl": "/catalog-real/real_11529.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=United%20Colors%20United%20Colors%20Of%20Benetton%20Men%20Heavy%20Winter%20Grey%20Sweate",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0172",
+        "category": "sepatu",
+        "name": "Globalite Men Black Sparta Shoes",
+        "brand": "Globalite",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Breathable Canvas & Vulcanized Rubber",
+        "priceRp": 159000,
+        "priceLabel": "Rp 159.000",
+        "imageUrl": "/catalog-real/real_44747.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Globalite%20Globalite%20Men%20Black%20Sparta%20Shoes",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_h01",
+    "title": "Modest Campus Earthy Clean",
+    "subtitle": "KULIAH HARIAN · HIJAB MODEST",
+    "gender": "hijab",
+    "occasion": "kuliah",
+    "vibe": "Earthy Minimalist",
+    "skinTone": "Sawo Matang & Kuning Langsat",
+    "styleNote": "Atasan modest lengan panjang dipadukan celana longgar, hijab voal/scarf senada, dan flatshoes nyaman untuk kelas seharian.",
+    "totalPriceRp": 436000,
+    "priceLabel": "Rp 436.000",
+    "swatches": [
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      },
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      }
+    ],
+    "heroImage": "/catalog-real/real_20311.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0366",
+        "category": "atasan",
+        "name": "Jealous 21 Women Printed White Tunic",
+        "brand": "Jealous",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 115000,
+        "priceLabel": "Rp 115.000",
+        "imageUrl": "/catalog-real/real_20311.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Jealous%20Jealous%2021%20Women%20Printed%20White%20Tunic",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0410",
+        "category": "bawahan",
+        "name": "Elle Women Khaki Trousers",
+        "brand": "Elle",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 169000,
+        "priceLabel": "Rp 169.000",
+        "imageUrl": "/catalog-real/real_57137.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Elle%20Elle%20Women%20Khaki%20Trousers",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_shopee_001",
+        "category": "outer_hijab",
+        "name": "Fadsya Hijab - Paris Jadul // Paris Premium // Segi Empat Paris Polos",
+        "brand": "Shopee ID Seller",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "100% Cotton Combed",
+        "priceRp": 23000,
+        "priceLabel": "Rp 23.000",
+        "imageUrl": "/catalog-real/shopee_27609825445.webp",
+        "shopeeUrl": "https://shopee.co.id/Fadsya-Hijab---Paris-Jadul-//-Paris-Premium-//-Segi-Empat-Paris-Polos-i.896751395.27609825445",
+        "source": "real_shopee_indonesia"
+      },
+      {
+        "id": "sku_real_0106",
+        "category": "sepatu",
+        "name": "Inc 5 Women Casual Maroon Sandals",
+        "brand": "Inc",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Breathable Canvas & Vulcanized Rubber",
+        "priceRp": 129000,
+        "priceLabel": "Rp 129.000",
+        "imageUrl": "/catalog-real/real_13045.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Inc%20Inc%205%20Women%20Casual%20Maroon%20Sandals",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_h02",
+    "title": "Mahasiswi Hijab Hemat ≤ 400rb",
+    "subtitle": "BUDGET HEMAT · HIJAB MODEST",
+    "gender": "hijab",
+    "occasion": "kuliah",
+    "vibe": "Casual Clean",
+    "skinTone": "Semua Rona Kulit Nusantara",
+    "styleNote": "4 kepingan modest lengkap (atasan, bawahan, hijab, sepatu) dengan total belanja sangat terjangkau di bawah Rp 400.000.",
+    "totalPriceRp": 357900,
+    "priceLabel": "Rp 357.900",
+    "swatches": [
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      },
+      {
+        "name": "Stone Grey",
+        "hex": "#8B8E90"
+      }
+    ],
+    "heroImage": "/catalog-real/real_2288.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0056",
+        "category": "atasan",
+        "name": "Nike Women Black T-shirt",
+        "brand": "Nike",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "100% Cotton Combed",
+        "priceRp": 99000,
+        "priceLabel": "Rp 99.000",
+        "imageUrl": "/catalog-real/real_2288.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Nike%20Nike%20Women%20Black%20T-shirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0388",
+        "category": "bawahan",
+        "name": "Jealous 21 Women Black Jeans",
+        "brand": "Jealous",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "100% Cotton Denim",
+        "priceRp": 109000,
+        "priceLabel": "Rp 109.000",
+        "imageUrl": "/catalog-real/real_26994.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Jealous%20Jealous%2021%20Women%20Black%20Jeans",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0370",
+        "category": "outer_hijab",
+        "name": "Allen Solly Woman Grey Scarf",
+        "brand": "Allen Solly",
+        "colorName": "Stone Grey",
+        "colorHex": "#8B8E90",
+        "material": "Ultrafine Voal / Cotton Viscose Blend",
+        "priceRp": 95000,
+        "priceLabel": "Rp 95.000",
+        "imageUrl": "/catalog-real/real_35092.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Allen%20Solly%20Allen%20Solly%20Woman%20Grey%20Scarf",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_shopee_018",
+        "category": "sepatu",
+        "name": "WINOD - Tyra Flatshoes / Sepatu Kantor Wanita / Sepatu Kerja Wanita / Sepatu Hitam Wanita",
+        "brand": "WINOD",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 54900,
+        "priceLabel": "Rp 54.900",
+        "imageUrl": "/catalog-real/shopee_12317309346.webp",
+        "shopeeUrl": "https://shopee.co.id/WINOD---Tyra-Flatshoes-/-Sepatu-Kantor-Wanita-/-Sepatu-Kerja-Wanita-/-Sepatu-Hitam-Wanita-i.83657496.12317309346",
+        "source": "real_shopee_indonesia"
+      }
+    ]
+  },
+  {
+    "id": "real_set_h03",
+    "title": "Smart Office Hijab Executive",
+    "subtitle": "KANTOR & MEETING · HIJAB MODEST",
+    "gender": "hijab",
+    "occasion": "kantor",
+    "vibe": "Smart Formal",
+    "skinTone": "Semua Rona Kulit Nusantara",
+    "styleNote": "Siluet kantor rapi ramah hijab dengan kombinasi navy-putih-sand yang profesional untuk meeting maupun sidang.",
+    "totalPriceRp": 376925,
+    "priceLabel": "Rp 376.925",
+    "swatches": [
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      },
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      }
+    ],
+    "heroImage": "/catalog-real/shopee_20828111937.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_shopee_008",
+        "category": "atasan",
+        "name": "Knit Emira Cardy Premium / kardi korea top",
+        "brand": "Shopee ID Seller",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Soft Cotton Knit",
+        "priceRp": 80425,
+        "priceLabel": "Rp 80.425",
+        "imageUrl": "/catalog-real/shopee_20828111937.webp",
+        "shopeeUrl": "https://shopee.co.id/Knit-Emira-Cardy-Premium-/-kardi-korea-top-i.421121286.20828111937",
+        "source": "real_shopee_indonesia"
+      },
+      {
+        "id": "sku_shopee_013",
+        "category": "bawahan",
+        "name": "Aysilla_Factory - ORO PANTS - Celana Loose Pants Trouser Wanita Highwaist",
+        "brand": "Shopee ID Seller",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 78500,
+        "priceLabel": "Rp 78.500",
+        "imageUrl": "/catalog-real/shopee_29854564069.webp",
+        "shopeeUrl": "https://shopee.co.id/Aysilla_Factory---ORO-PANTS---Celana-Loose-Pants-Trouser-Wanita-Highwaist-i.601605914.29854564069",
+        "source": "real_shopee_indonesia"
+      },
+      {
+        "id": "sku_real_0494",
+        "category": "outer_hijab",
+        "name": "Femella Women White & Black Scarf",
+        "brand": "Femella",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Ultrafine Voal / Cotton Viscose",
+        "priceRp": 59000,
+        "priceLabel": "Rp 59.000",
+        "imageUrl": "/catalog-real/real_47671.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Femella%20Femella%20Women%20White%20%26%20Black%20Scarf",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0062",
+        "category": "sepatu",
+        "name": "Crocs Dora Boots Pink Sandals",
+        "brand": "Crocs",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Faux / Genuine Leather & Rubber Sole",
+        "priceRp": 159000,
+        "priceLabel": "Rp 159.000",
+        "imageUrl": "/catalog-real/real_8574.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Crocs%20Crocs%20Dora%20Boots%20Pink%20Sandals",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_h04",
+    "title": "Kondangan Modest Dusty Rose",
+    "subtitle": "KONDANGAN & PESTA · HIJAB MODEST",
+    "gender": "hijab",
+    "occasion": "kondangan",
+    "vibe": "Korean Soft",
+    "skinTone": "Putih Gading & Kuning Langsat",
+    "styleNote": "Tunik anggun dipadukan rok flowy, pashmina lembut, dan heels rendah untuk undangan pernikahan atau wisuda.",
+    "totalPriceRp": 598000,
+    "priceLabel": "Rp 598.000",
+    "swatches": [
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      },
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      },
+      {
+        "name": "Dusty Rose",
+        "hex": "#C89D9C"
+      }
+    ],
+    "heroImage": "/catalog-real/real_28690.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0034",
+        "category": "atasan",
+        "name": "W Women Printed Beige Kurta",
+        "brand": "W",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 219000,
+        "priceLabel": "Rp 219.000",
+        "imageUrl": "/catalog-real/real_28690.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=W%20W%20Women%20Printed%20Beige%20Kurta",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0404",
+        "category": "bawahan",
+        "name": "Palm Tree Girls Sp Jace Sko White Skirts",
+        "brand": "Palm",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Flowy Crepe / Rayon Blend",
+        "priceRp": 135000,
+        "priceLabel": "Rp 135.000",
+        "imageUrl": "/catalog-real/real_10000.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Palm%20Palm%20Tree%20Girls%20Sp%20Jace%20Sko%20White%20Skirts",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0246",
+        "category": "outer_hijab",
+        "name": "Fabindia Women Lavender Dupatta",
+        "brand": "Fabindia",
+        "colorName": "Dusty Rose",
+        "colorHex": "#C89D9C",
+        "material": "Ultrafine Voal / Cotton Viscose Blend",
+        "priceRp": 115000,
+        "priceLabel": "Rp 115.000",
+        "imageUrl": "/catalog-real/real_50842.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Fabindia%20Fabindia%20Women%20Lavender%20Dupatta",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0326",
+        "category": "sepatu",
+        "name": "Catwalk Women Casual Beige Flats",
+        "brand": "Catwalk",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Breathable Canvas & Vulcanized Rubber",
+        "priceRp": 129000,
+        "priceLabel": "Rp 129.000",
+        "imageUrl": "/catalog-real/real_14365.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Catwalk%20Catwalk%20Women%20Casual%20Beige%20Flats",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_h05",
+    "title": "Weekend Coffee Modest Denim",
+    "subtitle": "HANGOUT KAFE · HIJAB MODEST",
+    "gender": "hijab",
+    "occasion": "hangout",
+    "vibe": "Casual Clean",
+    "skinTone": "Sawo Matang & Tan Eksotis",
+    "styleNote": "Kombinasi denim rileks dan atasan longgar santun dengan pashmina ringan untuk ngopi santai akhir pekan.",
+    "totalPriceRp": 487000,
+    "priceLabel": "Rp 487.000",
+    "swatches": [
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      },
+      {
+        "name": "Soft Denim Blue",
+        "hex": "#6F8FAF"
+      },
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      }
+    ],
+    "heroImage": "/catalog-real/real_58513.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0068",
+        "category": "atasan",
+        "name": "Tonga Women Maroon Top",
+        "brand": "Tonga",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 169000,
+        "priceLabel": "Rp 169.000",
+        "imageUrl": "/catalog-real/real_58513.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Tonga%20Tonga%20Women%20Maroon%20Top",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0393",
+        "category": "bawahan",
+        "name": "Jealous 21 Women Washed Blue Jeans",
+        "brand": "Jealous",
+        "colorName": "Soft Denim Blue",
+        "colorHex": "#6F8FAF",
+        "material": "100% Cotton Denim",
+        "priceRp": 109000,
+        "priceLabel": "Rp 109.000",
+        "imageUrl": "/catalog-real/real_26993.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Jealous%20Jealous%2021%20Women%20Washed%20Blue%20Jeans",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_shopee_004",
+        "category": "outer_hijab",
+        "name": "pasmina turkey shawl",
+        "brand": "Shopee ID Seller",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Ultrafine Voal / Cotton Viscose Blend",
+        "priceRp": 50000,
+        "priceLabel": "Rp 50.000",
+        "imageUrl": "/catalog-real/shopee_25635374202.webp",
+        "shopeeUrl": "https://shopee.co.id/pasmina-turkey-shawl-i.519231016.25635374202",
+        "source": "real_shopee_indonesia"
+      },
+      {
+        "id": "sku_real_0132",
+        "category": "sepatu",
+        "name": "Portia Women White Flats",
+        "brand": "Portia",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 159000,
+        "priceLabel": "Rp 159.000",
+        "imageUrl": "/catalog-real/real_47539.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Portia%20Portia%20Women%20White%20Flats",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_h06",
+    "title": "Terracotta Warm Autumn Modest",
+    "subtitle": "HANGOUT & GALLERY · HIJAB MODEST",
+    "gender": "hijab",
+    "occasion": "hangout",
+    "vibe": "Earthy Minimalist",
+    "skinTone": "Sawo Matang & Deep Bronze",
+    "styleNote": "Palet terracotta hangat yang membuat kulit sawo matang tampak cerah alami dengan siluet longgar yang nyaman.",
+    "totalPriceRp": 497000,
+    "priceLabel": "Rp 497.000",
+    "swatches": [
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      },
+      {
+        "name": "Caramel Terracotta",
+        "hex": "#A86443"
+      },
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      }
+    ],
+    "heroImage": "/catalog-real/real_33214.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0569",
+        "category": "atasan",
+        "name": "Sepia Women Printed Black & Green Tunic",
+        "brand": "Sepia",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 119000,
+        "priceLabel": "Rp 119.000",
+        "imageUrl": "/catalog-real/real_33214.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Sepia%20Sepia%20Women%20Printed%20Black%20%26%20Green%20Tunic",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0082",
+        "category": "bawahan",
+        "name": "United Colors of Benetton Women Denim Black Jeans",
+        "brand": "United Colors",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "100% Cotton Denim",
+        "priceRp": 179000,
+        "priceLabel": "Rp 179.000",
+        "imageUrl": "/catalog-real/real_11520.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=United%20Colors%20United%20Colors%20of%20Benetton%20Women%20Denim%20Black%20Jeans",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0069",
+        "category": "outer_hijab",
+        "name": "Femella Women Brown Scarf",
+        "brand": "Femella",
+        "colorName": "Caramel Terracotta",
+        "colorHex": "#A86443",
+        "material": "Ultrafine Voal / Cotton Viscose Blend",
+        "priceRp": 79000,
+        "priceLabel": "Rp 79.000",
+        "imageUrl": "/catalog-real/real_25947.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Femella%20Femella%20Women%20Brown%20Scarf",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_shopee_002",
+        "category": "sepatu",
+        "name": "Maroua Sandal",
+        "brand": "NAOOMI",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 120000,
+        "priceLabel": "Rp 120.000",
+        "imageUrl": "/catalog-real/shopee_26107382433.webp",
+        "shopeeUrl": "https://shopee.co.id/Maroua-Sandal-i.1093460977.26107382433",
+        "source": "real_shopee_indonesia"
+      }
+    ]
+  },
+  {
+    "id": "real_set_h07",
+    "title": "Monochrome Minimalist Hijab",
+    "subtitle": "KULIAH & WFC · HIJAB MODEST",
+    "gender": "hijab",
+    "occasion": "kuliah",
+    "vibe": "Casual Clean",
+    "skinTone": "Semua Rona Kulit Nusantara",
+    "styleNote": "Gaya monokrom abadi yang mudah di-mix-and-match kembali dengan isi lemari harian.",
+    "totalPriceRp": 642000,
+    "priceLabel": "Rp 642.000",
+    "swatches": [
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      },
+      {
+        "name": "Stone Grey",
+        "hex": "#8B8E90"
+      },
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      }
+    ],
+    "heroImage": "/catalog-real/real_10408.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0152",
+        "category": "atasan",
+        "name": "United Colors of Benetton Women Solid Black Tops",
+        "brand": "United Colors",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 169000,
+        "priceLabel": "Rp 169.000",
+        "imageUrl": "/catalog-real/real_10408.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=United%20Colors%20United%20Colors%20of%20Benetton%20Women%20Solid%20Black%20Tops",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0292",
+        "category": "bawahan",
+        "name": "Allen Solly Woman Grey Jeggings",
+        "brand": "Allen Solly",
+        "colorName": "Stone Grey",
+        "colorHex": "#8B8E90",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 179000,
+        "priceLabel": "Rp 179.000",
+        "imageUrl": "/catalog-real/real_41134.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Allen%20Solly%20Allen%20Solly%20Woman%20Grey%20Jeggings",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0497",
+        "category": "outer_hijab",
+        "name": "Femella Women Printed Off White Scarf",
+        "brand": "Femella",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Ultrafine Voal / Cotton Viscose",
+        "priceRp": 95000,
+        "priceLabel": "Rp 95.000",
+        "imageUrl": "/catalog-real/real_33992.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Femella%20Femella%20Women%20Printed%20Off%20White%20Scarf",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0293",
+        "category": "sepatu",
+        "name": "Rocia Women Black Sandals",
+        "brand": "Rocia",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 199000,
+        "priceLabel": "Rp 199.000",
+        "imageUrl": "/catalog-real/real_45391.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Rocia%20Rocia%20Women%20Black%20Sandals",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_h08",
+    "title": "Hijab Formal Silk & Voal",
+    "subtitle": "RESEPSI & ACARA RESMI · HIJAB",
+    "gender": "hijab",
+    "occasion": "kondangan",
+    "vibe": "Smart Formal",
+    "skinTone": "Sawo Matang & Kuning Langsat",
+    "styleNote": "Pilihan resmi bernuansa elegan untuk acara keluarga, lamaran, maupun gala formal.",
+    "totalPriceRp": 622000,
+    "priceLabel": "Rp 622.000",
+    "swatches": [
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      },
+      {
+        "name": "Dusty Rose",
+        "hex": "#C89D9C"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      }
+    ],
+    "heroImage": "/catalog-real/real_30833.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0146",
+        "category": "atasan",
+        "name": "Fabindia Women Beige Kurta",
+        "brand": "Fabindia",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 115000,
+        "priceLabel": "Rp 115.000",
+        "imageUrl": "/catalog-real/real_30833.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Fabindia%20Fabindia%20Women%20Beige%20Kurta",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0415",
+        "category": "bawahan",
+        "name": "ONLY Women Pink Skirt",
+        "brand": "ONLY",
+        "colorName": "Dusty Rose",
+        "colorHex": "#C89D9C",
+        "material": "Flowy Crepe / Rayon Blend",
+        "priceRp": 169000,
+        "priceLabel": "Rp 169.000",
+        "imageUrl": "/catalog-real/real_32591.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=ONLY%20ONLY%20Women%20Pink%20Skirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0495",
+        "category": "outer_hijab",
+        "name": "Allen Solly Women Pink Scarf",
+        "brand": "Allen Solly",
+        "colorName": "Dusty Rose",
+        "colorHex": "#C89D9C",
+        "material": "Ultrafine Voal / Cotton Viscose",
+        "priceRp": 69000,
+        "priceLabel": "Rp 69.000",
+        "imageUrl": "/catalog-real/real_35097.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Allen%20Solly%20Allen%20Solly%20Women%20Pink%20%20Scarf",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0059",
+        "category": "sepatu",
+        "name": "Rocia Women Black Flats",
+        "brand": "Rocia",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 269000,
+        "priceLabel": "Rp 269.000",
+        "imageUrl": "/catalog-real/real_54118.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Rocia%20Rocia%20Women%20Black%20Flats",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_w01",
+    "title": "Smart Tailored Corporate Chic",
+    "subtitle": "KANTOR & PRESENTASI · WANITA",
+    "gender": "wanita",
+    "occasion": "kantor",
+    "vibe": "Smart Formal",
+    "skinTone": "Semua Rona Kulit Nusantara",
+    "styleNote": "Blouse bersih dipadukan celana tailored, outer blazer, dan sepatu formal untuk kesan tegas dan rapi di kantor.",
+    "totalPriceRp": 656000,
+    "priceLabel": "Rp 656.000",
+    "swatches": [
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      }
+    ],
+    "heroImage": "/catalog-real/shopee_18754780734.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_shopee_015",
+        "category": "atasan",
+        "name": "savalia | Yurra Top | Atasan lengan panjang off shoulder knit sabrina 104",
+        "brand": "Shopee ID Seller",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Alloy / Fashion Material",
+        "priceRp": 79000,
+        "priceLabel": "Rp 79.000",
+        "imageUrl": "/catalog-real/shopee_18754780734.webp",
+        "shopeeUrl": "https://shopee.co.id/savalia-|-Yurra-Top-|-Atasan-lengan-panjang-off-shoulder-knit-sabrina-104-i.97556424.18754780734",
+        "source": "real_shopee_indonesia"
+      },
+      {
+        "id": "sku_real_0364",
+        "category": "bawahan",
+        "name": "Scullers For Her Black Trousers",
+        "brand": "Scullers",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 229000,
+        "priceLabel": "Rp 229.000",
+        "imageUrl": "/catalog-real/real_27908.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Scullers%20Scullers%20For%20Her%20Black%20Trousers",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0528",
+        "category": "outer_hijab",
+        "name": "Scullers For Her Charcoal Blazer",
+        "brand": "Scullers",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 149000,
+        "priceLabel": "Rp 149.000",
+        "imageUrl": "/catalog-real/real_27846.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Scullers%20Scullers%20For%20Her%20Charcoal%20Blazer",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0073",
+        "category": "sepatu",
+        "name": "Rocia Women Black Shoes",
+        "brand": "Rocia",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 199000,
+        "priceLabel": "Rp 199.000",
+        "imageUrl": "/catalog-real/real_34455.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Rocia%20Rocia%20Women%20Black%20Shoes",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_w02",
+    "title": "Campus Clean Denim Everyday",
+    "subtitle": "KULIAH HARIAN · WANITA",
+    "gender": "wanita",
+    "occasion": "kuliah",
+    "vibe": "Casual Clean",
+    "skinTone": "Sawo Matang & Kuning Langsat",
+    "styleNote": "Setelan kuliah anti-ribet: atasan ringan, celana jeans nyaman, flatshoes, dan tote bag muat laptop.",
+    "totalPriceRp": 512099,
+    "priceLabel": "Rp 512.099",
+    "swatches": [
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      },
+      {
+        "name": "Soft Denim Blue",
+        "hex": "#6F8FAF"
+      }
+    ],
+    "heroImage": "/catalog-real/shopee_24883650354.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_shopee_017",
+        "category": "atasan",
+        "name": "Baju kemeja polos kombinasi brukat coquette pita (Aby shirt)",
+        "brand": "Shopee ID Seller",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Alloy / Fashion Material",
+        "priceRp": 178199,
+        "priceLabel": "Rp 178.199",
+        "imageUrl": "/catalog-real/shopee_24883650354.webp",
+        "shopeeUrl": "https://shopee.co.id/Baju-kemeja-polos-kombinasi-brukat-coquette-pita-(Aby-shirt)-i.104547853.24883650354",
+        "source": "real_shopee_indonesia"
+      },
+      {
+        "id": "sku_real_0394",
+        "category": "bawahan",
+        "name": "Denizen Women Blue Jeans",
+        "brand": "Denizen",
+        "colorName": "Soft Denim Blue",
+        "colorHex": "#6F8FAF",
+        "material": "100% Cotton Denim",
+        "priceRp": 135000,
+        "priceLabel": "Rp 135.000",
+        "imageUrl": "/catalog-real/real_51499.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Denizen%20Denizen%20Women%20Blue%20Jeans",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0351",
+        "category": "sepatu",
+        "name": "Carlton London Women Casual Gold Sandals",
+        "brand": "Carlton",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Breathable Canvas & Vulcanized Rubber",
+        "priceRp": 129000,
+        "priceLabel": "Rp 129.000",
+        "imageUrl": "/catalog-real/real_13557.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Carlton%20Carlton%20London%20Women%20Casual%20Gold%20Sandals",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_shopee_009",
+        "category": "aksesoris",
+        "name": "KRUKURI - Tas Tote Bag Canvas Premium - Dara",
+        "brand": "KRUKURI",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Heavyweight Canvas / Nylon",
+        "priceRp": 69900,
+        "priceLabel": "Rp 69.900",
+        "imageUrl": "/catalog-real/shopee_19322637658.webp",
+        "shopeeUrl": "https://shopee.co.id/KRUKURI---Tas-Tote-Bag-Canvas-Premium---Dara-i.505611240.19322637658",
+        "source": "real_shopee_indonesia"
+      }
+    ]
+  },
+  {
+    "id": "real_set_w03",
+    "title": "Mahasiswi Casual Hemat ≤ 420rb",
+    "subtitle": "BUDGET HEMAT · WANITA",
+    "gender": "wanita",
+    "occasion": "kuliah",
+    "vibe": "Casual Clean",
+    "skinTone": "Semua Rona Kulit Nusantara",
+    "styleNote": "3 kepingan inti dengan harga mahasiswa yang tetap serasi warnanya untuk aktivitas kampus setiap hari.",
+    "totalPriceRp": 271999,
+    "priceLabel": "Rp 271.999",
+    "swatches": [
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      },
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      }
+    ],
+    "heroImage": "/catalog-real/real_27870.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0166",
+        "category": "atasan",
+        "name": "Scullers For Her Women White Striped Shirt",
+        "brand": "Scullers",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 115000,
+        "priceLabel": "Rp 115.000",
+        "imageUrl": "/catalog-real/real_27870.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Scullers%20Scullers%20For%20Her%20Women%20White%20Striped%20Shirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0398",
+        "category": "bawahan",
+        "name": "Elle Women Black Trousers",
+        "brand": "Elle",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 109000,
+        "priceLabel": "Rp 109.000",
+        "imageUrl": "/catalog-real/real_57136.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Elle%20Elle%20Women%20Black%20Trousers",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_shopee_011",
+        "category": "sepatu",
+        "name": "sepatu wanita mary jane gesper pita 3 cm",
+        "brand": "Shopee ID Seller",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 47999,
+        "priceLabel": "Rp 47.999",
+        "imageUrl": "/catalog-real/shopee_27201995666.webp",
+        "shopeeUrl": "https://shopee.co.id/sepatu-wanita-mary-jane-gesper-pita-3-cm-i.15654233.27201995666",
+        "source": "real_shopee_indonesia"
+      }
+    ]
+  },
+  {
+    "id": "real_set_w04",
+    "title": "Korean Soft Brunch Cardigan",
+    "subtitle": "HANGOUT KAFE · WANITA",
+    "gender": "wanita",
+    "occasion": "hangout",
+    "vibe": "Korean Soft",
+    "skinTone": "Putih Gading & Kuning Langsat",
+    "styleNote": "Paduan cardigan rajut lembut, rok A-line, dan flatshoes pastel untuk agenda brunch dan foto di kafe.",
+    "totalPriceRp": 736000,
+    "priceLabel": "Rp 736.000",
+    "swatches": [
+      {
+        "name": "Dusty Rose",
+        "hex": "#C89D9C"
+      },
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      }
+    ],
+    "heroImage": "/catalog-real/real_26960.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0008",
+        "category": "atasan",
+        "name": "Jealous 21 Women Purple Shirt",
+        "brand": "Jealous",
+        "colorName": "Dusty Rose",
+        "colorHex": "#C89D9C",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 169000,
+        "priceLabel": "Rp 169.000",
+        "imageUrl": "/catalog-real/real_26960.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Jealous%20Jealous%2021%20Women%20Purple%20Shirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0440",
+        "category": "bawahan",
+        "name": "Forever New Women Coral Check Grey Skirts",
+        "brand": "Forever",
+        "colorName": "Dusty Rose",
+        "colorHex": "#C89D9C",
+        "material": "Flowy Crepe / Rayon Blend",
+        "priceRp": 169000,
+        "priceLabel": "Rp 169.000",
+        "imageUrl": "/catalog-real/real_8498.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Forever%20Forever%20New%20Women%20Coral%20Check%20Grey%20Skirts",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0383",
+        "category": "outer_hijab",
+        "name": "Arrow Woman Ester Purple Sweater",
+        "brand": "Arrow",
+        "colorName": "Dusty Rose",
+        "colorHex": "#C89D9C",
+        "material": "Soft Cotton Knit",
+        "priceRp": 199000,
+        "priceLabel": "Rp 199.000",
+        "imageUrl": "/catalog-real/real_18725.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Arrow%20Arrow%20Woman%20Ester%20Purple%20Sweater",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0328",
+        "category": "sepatu",
+        "name": "HM Women Golden Sandals",
+        "brand": "HM",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 199000,
+        "priceLabel": "Rp 199.000",
+        "imageUrl": "/catalog-real/real_57002.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=HM%20HM%20Women%20Golden%20Sandals",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_w05",
+    "title": "Kondangan Evening Rose Elegance",
+    "subtitle": "KONDANGAN & PESTA · WANITA",
+    "gender": "wanita",
+    "occasion": "kondangan",
+    "vibe": "Korean Soft",
+    "skinTone": "Sawo Matang & Kuning Langsat",
+    "styleNote": "Kombinasi feminin dengan rok panjang, heels elegan, dan handbag terstruktur untuk acara pesta maupun resepsi.",
+    "totalPriceRp": 756000,
+    "priceLabel": "Rp 756.000",
+    "swatches": [
+      {
+        "name": "Dusty Rose",
+        "hex": "#C89D9C"
+      },
+      {
+        "name": "Caramel Terracotta",
+        "hex": "#A86443"
+      },
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      }
+    ],
+    "heroImage": "/catalog-real/real_46247.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0102",
+        "category": "atasan",
+        "name": "Fusion Beats Women Dark Pink Tunic",
+        "brand": "Fusion",
+        "colorName": "Dusty Rose",
+        "colorHex": "#C89D9C",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 139000,
+        "priceLabel": "Rp 139.000",
+        "imageUrl": "/catalog-real/real_46247.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Fusion%20Fusion%20Beats%20Women%20Dark%20Pink%20Tunic",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0437",
+        "category": "bawahan",
+        "name": "Fabindia Women Printed Rust Skirt",
+        "brand": "Fabindia",
+        "colorName": "Caramel Terracotta",
+        "colorHex": "#A86443",
+        "material": "Flowy Crepe / Rayon Blend",
+        "priceRp": 279000,
+        "priceLabel": "Rp 279.000",
+        "imageUrl": "/catalog-real/real_30922.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Fabindia%20Fabindia%20Women%20Printed%20Rust%20Skirt",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0182",
+        "category": "sepatu",
+        "name": "Catwalk Women Gold Heels",
+        "brand": "Catwalk",
+        "colorName": "Caramel Terracotta",
+        "colorHex": "#A86443",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 159000,
+        "priceLabel": "Rp 159.000",
+        "imageUrl": "/catalog-real/real_55635.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Catwalk%20Catwalk%20Women%20Gold%20Heels",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0049",
+        "category": "aksesoris",
+        "name": "French Connection Women Beige Handbag",
+        "brand": "French Connection",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Textured Leather / PU Premium",
+        "priceRp": 179000,
+        "priceLabel": "Rp 179.000",
+        "imageUrl": "/catalog-real/real_42841.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=French%20Connection%20French%20Connection%20Women%20Beige%20Handbag",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_w06",
+    "title": "Urban Denim Jacket Weekend",
+    "subtitle": "STREETWEAR & MALL · WANITA",
+    "gender": "wanita",
+    "occasion": "hangout",
+    "vibe": "Streetwear",
+    "skinTone": "Semua Rona Kulit Nusantara",
+    "styleNote": "Outer jaket kasual di atas atasan kontras dan celana denim untuk jalan sore dan hangout akhir pekan.",
+    "totalPriceRp": 736000,
+    "priceLabel": "Rp 736.000",
+    "swatches": [
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      },
+      {
+        "name": "Soft Denim Blue",
+        "hex": "#6F8FAF"
+      }
+    ],
+    "heroImage": "/catalog-real/real_41098.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0158",
+        "category": "atasan",
+        "name": "Allen Solly Woman Cream Top",
+        "brand": "Allen Solly",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 219000,
+        "priceLabel": "Rp 219.000",
+        "imageUrl": "/catalog-real/real_41098.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Allen%20Solly%20Allen%20Solly%20Woman%20Cream%20Top",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0390",
+        "category": "bawahan",
+        "name": "Jealous 21 Women Black Jegging",
+        "brand": "Jealous",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "100% Cotton Denim",
+        "priceRp": 169000,
+        "priceLabel": "Rp 169.000",
+        "imageUrl": "/catalog-real/real_7193.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Jealous%20Jealous%2021%20Women%20Black%20Jegging",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0530",
+        "category": "outer_hijab",
+        "name": "Forever New Women Stone Cream Jacket",
+        "brand": "Forever",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 219000,
+        "priceLabel": "Rp 219.000",
+        "imageUrl": "/catalog-real/real_6889.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Forever%20Forever%20New%20Women%20Stone%20Cream%20Jacket",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0341",
+        "category": "sepatu",
+        "name": "Timberland Women Femmes Blue Casual Shoes",
+        "brand": "Timberland",
+        "colorName": "Soft Denim Blue",
+        "colorHex": "#6F8FAF",
+        "material": "Breathable Canvas & Vulcanized Rubber",
+        "priceRp": 129000,
+        "priceLabel": "Rp 129.000",
+        "imageUrl": "/catalog-real/real_13362.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Timberland%20Timberland%20Women%20Femmes%20Blue%20Casual%20Shoes",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_w07",
+    "title": "Earthy Minimalist Gallery Walk",
+    "subtitle": "WEEKEND & DATING · WANITA",
+    "gender": "wanita",
+    "occasion": "hangout",
+    "vibe": "Earthy Minimalist",
+    "skinTone": "Sawo Matang & Tan Eksotis",
+    "styleNote": "Warna bumi yang tenang dan berkelas untuk kunjungan galeri, pameran, atau kencan santai.",
+    "totalPriceRp": 592000,
+    "priceLabel": "Rp 592.000",
+    "swatches": [
+      {
+        "name": "Sage Olive",
+        "hex": "#7A8471"
+      },
+      {
+        "name": "Caramel Terracotta",
+        "hex": "#A86443"
+      },
+      {
+        "name": "Warm Sand",
+        "hex": "#D5C7B7"
+      }
+    ],
+    "heroImage": "/catalog-real/real_49653.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0061",
+        "category": "atasan",
+        "name": "Mineral Women Green Top",
+        "brand": "Mineral",
+        "colorName": "Sage Olive",
+        "colorHex": "#7A8471",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 115000,
+        "priceLabel": "Rp 115.000",
+        "imageUrl": "/catalog-real/real_49653.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Mineral%20Mineral%20Women%20Green%20Top",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0128",
+        "category": "bawahan",
+        "name": "ONLY Women Orange Trousers",
+        "brand": "Only",
+        "colorName": "Caramel Terracotta",
+        "colorHex": "#A86443",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 179000,
+        "priceLabel": "Rp 179.000",
+        "imageUrl": "/catalog-real/real_32564.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Only%20ONLY%20Women%20Orange%20Trousers",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0032",
+        "category": "sepatu",
+        "name": "Catwalk Women Leather Brown Flats",
+        "brand": "Catwalk",
+        "colorName": "Caramel Terracotta",
+        "colorHex": "#A86443",
+        "material": "Faux / Genuine Leather & Rubber Sole",
+        "priceRp": 159000,
+        "priceLabel": "Rp 159.000",
+        "imageUrl": "/catalog-real/real_2886.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Catwalk%20Catwalk%20Women%20Leather%20Brown%20Flats",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0003",
+        "category": "aksesoris",
+        "name": "Titan Women Silver Watch",
+        "brand": "Titan",
+        "colorName": "Warm Sand",
+        "colorHex": "#D5C7B7",
+        "material": "Alloy / Fashion Material",
+        "priceRp": 139000,
+        "priceLabel": "Rp 139.000",
+        "imageUrl": "/catalog-real/real_59263.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Titan%20Titan%20Women%20Silver%20Watch",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  },
+  {
+    "id": "real_set_w08",
+    "title": "Monochrome Minimalist Office",
+    "subtitle": "KANTOR SMART CASUAL · WANITA",
+    "gender": "wanita",
+    "occasion": "kantor",
+    "vibe": "Smart Formal",
+    "skinTone": "Semua Rona Kulit Nusantara",
+    "styleNote": "Tampilan bersih monokrom hitam-putih-navy yang mudah dipadukan untuk rutinitas kerja harian.",
+    "totalPriceRp": 566000,
+    "priceLabel": "Rp 566.000",
+    "swatches": [
+      {
+        "name": "Broken White",
+        "hex": "#F4EFE6"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#222423"
+      }
+    ],
+    "heroImage": "/catalog-real/real_40580.webp",
+    "zeroAiImages": true,
+    "items": [
+      {
+        "id": "sku_real_0217",
+        "category": "atasan",
+        "name": "W Women White Top",
+        "brand": "W",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Katun / Rayon Blend Premium",
+        "priceRp": 139000,
+        "priceLabel": "Rp 139.000",
+        "imageUrl": "/catalog-real/real_40580.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=W%20W%20Women%20White%20Top",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0411",
+        "category": "bawahan",
+        "name": "Elle Women Black Etra Slim Fit Trousers",
+        "brand": "Elle",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Cotton Twill / Poly-Viscose Tailored",
+        "priceRp": 219000,
+        "priceLabel": "Rp 219.000",
+        "imageUrl": "/catalog-real/real_57139.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Elle%20Elle%20Women%20Black%20Etra%20Slim%20Fit%20Trousers",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0356",
+        "category": "sepatu",
+        "name": "Carlton London Women Black Heels",
+        "brand": "Carlton",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Synthetic Leather & Cushioned Insole",
+        "priceRp": 129000,
+        "priceLabel": "Rp 129.000",
+        "imageUrl": "/catalog-real/real_15492.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Carlton%20Carlton%20London%20Women%20Black%20Heels",
+        "source": "real_fashion_packshots"
+      },
+      {
+        "id": "sku_real_0011",
+        "category": "aksesoris",
+        "name": "Fossil Women Black Huarache Weave Belt",
+        "brand": "Fossil",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
+        "material": "Textured Leather / PU Premium",
+        "priceRp": 79000,
+        "priceLabel": "Rp 79.000",
+        "imageUrl": "/catalog-real/real_48123.webp",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Fossil%20Fossil%20Women%20Black%20Huarache%20Weave%20Belt",
+        "source": "real_fashion_packshots"
+      }
+    ]
+  }
+]

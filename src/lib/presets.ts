@@ -1550,35 +1550,104 @@ export const SIGNATURE_TRENDING_LOOKS: TrendingLook[] = [
   }
 ];
 
-// Deduplicate feed by image URL and exclude broken image links
-const seenImages = new Set<string>();
-
-// Golden Curated Looks (100% Verified Tropical Set, Zero Extended Synthetic Clones)
-const uniqueSignatureLooks: TrendingLook[] = SIGNATURE_TRENDING_LOOKS.map(look => ({
+// LAYER 1 (15 Setelan): Product-Conditioned AI Editorial Visuals + Verified Local Brand SKUs
+const LAYER1_EDITORIAL_AI_LOOKS: TrendingLook[] = REAL_SIGNATURE_LOOKS_28.map((look) => ({
   ...look,
-  priceRange: look.priceRange.startsWith("Perkiraan")
-    ? look.priceRange
-    : `Perkiraan ${look.priceRange.replace(" / Set", "")}`,
-  isGoldenSignature: true,
-  is_verified: true,
-  is_published: true,
+  visualSource: "editorial_ai",
   outfit: {
     ...look.outfit,
-    isGoldenSignature: true,
+    visualSource: "editorial_ai",
+  },
+}));
+
+// Helper to map a verified SKU from VERIFIED_FASHION_ITEMS_35 into an OutfitItem (Layer 2 Packshot)
+function skuToOutfitItem(
+  skuIndex: number,
+  fallbackCategory: "atasan" | "bawahan" | "outer_hijab" | "sepatu"
+): OutfitItem {
+  const sku = VERIFIED_FASHION_ITEMS_35[skuIndex] || VERIFIED_FASHION_ITEMS_35[0];
+  const priceNum = sku?.marketValidation?.estimatedPrice || 249000;
+  return {
+    category: (sku?.category as any) || fallbackCategory,
+    skuId: sku?.id,
+    name: `${sku?.brand ? sku.brand + " " : ""}${sku?.name || "Verified Garment"}`,
+    brand: sku?.brand || "Official Brand",
+    isOfficialBrand: true,
+    material: sku?.material || "100% Katun Rayon Tropis",
+    color: sku?.colorName || "Earth Neutral",
+    colorHex: sku?.colorHex || "#D5C7B7",
+    estimatedPrice: `Rp ${Number(priceNum).toLocaleString("id-ID")}`,
+    shopeeQuery: `${sku?.brand || ""} ${sku?.name || ""}`.trim(),
+    tokopediaQuery: `${sku?.brand || ""} ${sku?.name || ""}`.trim(),
+    shopeeUrl: sku?.brandUrl || "https://shopee.co.id",
+    brandUrl: sku?.brandUrl,
+    imageUrl: sku?.imageUrl || "/products/prod_real_01.webp",
+  };
+}
+
+// LAYER 3 (6 Setelan): Real OOTD Photography (Ground Truth Validation Set) mapped 1:1 to Layer 2 Verified SKUs
+const GROUND_TRUTH_IDS = new Set([
+  "trend_01",      // Hijab Campus
+  "trend_06",      // Hijab Tailored Vest
+  "trend_05",      // Wanita Coastal Linen
+  "trend_09",      // Wanita Bali Resort
+  "trend_poly_m3", // Pria Boxy Cool-Touch
+  "trend_04",      // Pria Smart Casual Office
+]);
+
+const GROUND_TRUTH_SKU_PAIRS: Record<string, [number, number, number]> = {
+  trend_01: [0, 31, 15],      // Uniqlo Rayon Blouse + Jiniso Culottes + Lozy Voal
+  trend_06: [7, 13, 18],      // Cottonink Vest/Top + Cottonink Slacks + Buttonscarves Voal
+  trend_05: [1, 14, 6],       // Uniqlo Linen Shirt + Cottonink Linen Pants + Uniqlo Outer
+  trend_09: [8, 34, 12],      // Cottonink Resort Top + Shopatvelvet Pants + Cottonink Outer
+  trend_poly_m3: [27, 25, 29],// Erigo Oversized Tee + Thenblank Chino + Erigo Outer
+  trend_04: [4, 24, 28],      // Uniqlo Oxford/Linen + Thenblank Tailored Pants + Erigo Jacket
+};
+
+const LAYER3_REAL_OOTD_LOOKS: TrendingLook[] = SIGNATURE_TRENDING_LOOKS.filter((l) =>
+  GROUND_TRUTH_IDS.has(l.id)
+).map((look) => {
+  const [topIdx, btmIdx, outIdx] = GROUND_TRUTH_SKU_PAIRS[look.id] || [0, 13, 15];
+  const topItem = skuToOutfitItem(topIdx, "atasan");
+  const btmItem = skuToOutfitItem(btmIdx, "bawahan");
+  const outItem = skuToOutfitItem(outIdx, "outer_hijab");
+  const totalRp =
+    (VERIFIED_FASHION_ITEMS_35[topIdx]?.marketValidation?.estimatedPrice || 229000) +
+    (VERIFIED_FASHION_ITEMS_35[btmIdx]?.marketValidation?.estimatedPrice || 219000) +
+    (VERIFIED_FASHION_ITEMS_35[outIdx]?.marketValidation?.estimatedPrice || 129000);
+  const priceFormatted = `Perkiraan Rp ${totalRp.toLocaleString("id-ID")}`;
+
+  return {
+    ...look,
+    priceRange: priceFormatted,
+    visualSource: "real_ootd" as const,
+    isGoldenSignature: false,
     is_verified: true,
     is_published: true,
-  },
-})).filter(look => {
-  if (!look.image) return false;
-  if (seenImages.has(look.image)) return false;
-  seenImages.add(look.image);
-  return true;
+    shopeeUrl: topItem.shopeeUrl,
+    outfit: {
+      ...look.outfit,
+      priceRange: priceFormatted,
+      visualSource: "real_ootd" as const,
+      isGoldenSignature: false,
+      is_verified: true,
+      is_published: true,
+      heroImage: look.image,
+      shopeeUrl: topItem.shopeeUrl,
+      items: [topItem, btmItem, outItem],
+    },
+  };
 });
 
-// REAL SIGNATURE LOOKS: Exactly 28 Authentic Verified Looks (10 Hijab, 10 Wanita, 8 Pria)
-// Direct 1:1 Product Match & Flexible 1-3 Hero Pieces. Zero synthetic modulo clones.
-export const ALL_LOOKS_DATABASE: TrendingLook[] = REAL_SIGNATURE_LOOKS_28;
-export const TRENDING_LOOKS_FEED: TrendingLook[] = REAL_SIGNATURE_LOOKS_28;
+// 3-LAYER HYBRID LOOKBOOK ARCHIVE:
+// - 15 Layer 1 Product-Conditioned AI Editorial Looks
+// - 6 Layer 3 Real OOTD Photography (Ground Truth Validation Set)
+// - All backed by Layer 2 Verified Brand Packshot SKUs (35 SKUs across 11 official brands)
+export const ALL_LOOKS_DATABASE: TrendingLook[] = [
+  ...LAYER1_EDITORIAL_AI_LOOKS,
+  ...LAYER3_REAL_OOTD_LOOKS,
+];
+export const TRENDING_LOOKS_FEED: TrendingLook[] = ALL_LOOKS_DATABASE;
 
 export function generateHeuristicOOTD(pref: UserPreferences): OOTDRecommendation {
   const isFemale = pref.gender !== "male";

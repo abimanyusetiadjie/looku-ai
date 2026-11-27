@@ -32,3 +32,16 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local scratch, thesis documents & temporary generator scripts (kept locally)
+/scratch/
+/LAPORAN CP&TA/
+/LAPORAN_FINAL_BAB_I-V_LOOKU/
+/scratch_laporan_text.txt
+/structure_ta.txt
+/generate_dataset_files.py
+/generate_docx.py
+/public/looku_concept_a_preview.png
+/data/time_epoch.json
+/data/look_u 300 data.csv
+/data/verified-live-images.json

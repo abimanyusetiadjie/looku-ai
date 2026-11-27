@@ -1,9 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion"],
+  },
   images: {
-    formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 86400,
+    formats: ["image/webp"],
+    minimumCacheTTL: 2592000,
     remotePatterns: [
       {
         protocol: "https",
@@ -94,6 +97,88 @@ const nextConfig = {
         hostname: "shopatvelvet.com",
       },
     ],
+  },
+  async headers() {
+    const immutableImageHeaders = [
+      {
+        key: "Cache-Control",
+        value: "public, max-age=31536000, immutable",
+      },
+    ];
+    const assetCacheHeaders = [
+      {
+        key: "Cache-Control",
+        value: "public, max-age=2592000, stale-while-revalidate=31536000",
+      },
+    ];
+    return [
+      { source: "/catalog-real/:path*", headers: immutableImageHeaders },
+      { source: "/looks/:path*", headers: immutableImageHeaders },
+      { source: "/parts/:path*", headers: immutableImageHeaders },
+      { source: "/products/:path*", headers: immutableImageHeaders },
+      { source: "/hero-:path*", headers: assetCacheHeaders },
+      { source: "/fallback-garment.svg", headers: assetCacheHeaders },
+      { source: "/favicon.ico", headers: assetCacheHeaders },
+      { source: "/icon.svg", headers: assetCacheHeaders },
+      { source: "/icon-192.png", headers: assetCacheHeaders },
+      { source: "/icon-512.png", headers: assetCacheHeaders },
+      { source: "/apple-touch-icon.png", headers: assetCacheHeaders },
+      {
+        source: "/llms.txt",
+        headers: [
+          { key: "Content-Type", value: "text/plain; charset=utf-8" },
+          { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/llms-full.txt",
+        headers: [
+          { key: "Content-Type", value: "text/plain; charset=utf-8" },
+          { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/api/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
+      {
+        source: "/mediapipe/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.looku.site" }],
+        destination: "https://looku.site/:path*",
+        permanent: true,
+      },
+      {
+        source: "/lemari",
+        destination: "/profile?tab=wardrobe",
+        permanent: true,
+      },
+      {
+        source: "/mobile",
+        destination: "/",
+        permanent: true,
+      },
+    ];
   },
 };
 

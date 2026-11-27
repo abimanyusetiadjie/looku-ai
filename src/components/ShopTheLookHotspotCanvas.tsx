@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import { OutfitItem } from "@/lib/types";
-import { getOptimizedImageUrl } from "@/lib/image-optimizer";
 import { trackAffiliateClick } from "@/lib/affiliate";
+import OptimizedImage from "./OptimizedImage";
 
 interface ShopTheLookHotspotCanvasProps {
   image: string;
@@ -32,11 +32,6 @@ export default function ShopTheLookHotspotCanvas({
   // Filter items that have real data
   const validItems = (items || []).filter(
     (it) => it && (it.name || it.imageUrl || it.estimatedPrice)
-  );
-
-  // Fallback image handling
-  const [imgSrc, setImgSrc] = useState<string>(
-    image || validItems[0]?.imageUrl || "/fallback-garment.svg"
   );
 
   // Smart coordinates based on fashion category
@@ -108,19 +103,13 @@ export default function ShopTheLookHotspotCanvas({
       className={`relative w-full h-full bg-[#EFECE6] overflow-hidden group select-none ${className}`}
     >
       {/* 100% SATU KESATUAN FOTO MODEL (ASPEK 4:5 VERTIKAL) */}
-      <img
-        src={getOptimizedImageUrl(imgSrc, isModal ? "detail" : "feed")}
+      <OptimizedImage
+        src={image || validItems[0]?.imageUrl}
+        fallbackSrc={validItems[0]?.imageUrl || "/fallback-garment.svg"}
         alt={title}
-        loading={isPriority ? "eager" : "lazy"}
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => {
-          if (validItems[0]?.imageUrl && imgSrc !== validItems[0].imageUrl) {
-            setImgSrc(validItems[0].imageUrl);
-          } else {
-            setImgSrc("/fallback-garment.svg");
-          }
-        }}
+        preset={isModal ? "detail" : "feed"}
+        sizes={isModal ? "(max-width: 768px) 100vw, 520px" : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"}
+        priority={isPriority}
         className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700 ease-out"
       />
 
@@ -141,12 +130,12 @@ export default function ShopTheLookHotspotCanvas({
             className="absolute z-20"
             style={{ top: coords.top, left: coords.left }}
           >
-            {/* Pulsing ring outer */}
+            {/* Ring outer (animasi hanya saat highlight agar tidak menjalankan puluhan animasi paralel di Lookbook grid) */}
             <span
               className={`absolute -inset-1.5 rounded-full bg-white/50 transition-opacity duration-300 pointer-events-none ${
                 isHighlighted
                   ? "animate-ping opacity-90 scale-125"
-                  : "animate-pulse opacity-60 group-hover:opacity-100"
+                  : "opacity-50 group-hover:opacity-90"
               }`}
             />
 
@@ -161,7 +150,7 @@ export default function ShopTheLookHotspotCanvas({
               onMouseEnter={() => setHoveredDotIdx(idx)}
               onMouseLeave={() => setHoveredDotIdx(null)}
               aria-label={`Hotspot produk ${it.name}`}
-              className={`relative z-10 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg backdrop-blur-xs cursor-pointer ${
+              className={`relative z-10 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg cursor-pointer ${
                 isHighlighted || isHovered
                   ? "bg-[#D4A373] text-white scale-125 ring-2 ring-white"
                   : "bg-white/95 text-[#181A18] hover:scale-120 border border-[#181A18]/20"
@@ -232,8 +221,8 @@ export default function ShopTheLookHotspotCanvas({
       {/* FLOATING BADGE: SHOP THE LOOK PILL DI SUDUT KIRI BAWAH */}
       {validItems.length > 0 && (
         <div className="absolute bottom-2.5 left-2.5 z-10 pointer-events-none">
-          <div className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[9px] font-mono tracking-wider flex items-center gap-1.5 border border-white/15 shadow-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D4A373] animate-pulse" />
+          <div className="px-2.5 py-1 rounded-full bg-[#181A18]/80 text-white text-[9px] font-mono tracking-wider flex items-center gap-1.5 border border-white/15 shadow-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D4A373]" />
             <span className="font-semibold uppercase">Shop The Look</span>
             <span className="text-white/60">({validItems.length})</span>
           </div>

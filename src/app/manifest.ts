@@ -2,14 +2,17 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "look.u — AI Stylist & Tropical OOTD Studio",
-    short_name: "look.u AI",
-    description: "Your personal AI stylist untuk daily OOTD yang effortless, adem di cuaca tropis 33°C, ramah hijab & personal color Indonesia.",
+    id: "/",
+    name: "look.u (LookU) — Personal Stylist AI & Tropical OOTD Studio",
+    short_name: "look.u",
+    description:
+      "Personal Stylist AI Indonesia untuk kurasi OOTD adem di cuaca tropis 33°C, analisis personal color kulit Nusantara, ramah hijab, dan Virtual Try-On AI.",
     start_url: "/",
     display: "standalone",
     background_color: "#FAF8F5",
     theme_color: "#FAF8F5",
     orientation: "portrait",
+    lang: "id-ID",
     categories: ["lifestyle", "shopping", "productivity"],
     icons: [
       {
@@ -24,22 +27,27 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/png",
         purpose: "any",
       },
+      {
+        src: "/icon.svg",
+        sizes: "any",
+        type: "image/svg+xml",
+      },
     ],
     shortcuts: [
       {
-        name: "Studio OOTD",
+        name: "Studio OOTD AI",
         url: "/studio",
-        description: "Buka Studio Racik OOTD AI",
+        description: "Buka Atelier Studio Racik OOTD AI & Color Lab",
       },
       {
-        name: "Trending Lookbook",
+        name: "Kurasi Lookbook",
         url: "/lookbook",
-        description: "Lihat 300+ inspirasi gaya harian terpopuler",
+        description: "Jelajahi inspirasi setelan tropis ramah hijab & kasual",
       },
       {
         name: "Profil & Lemari",
         url: "/profile",
-        description: "Akses lemari outfit dan style DNA kamu",
+        description: "Akses lemari kapsul digital dan jadwal OOTD 7-hari",
       },
     ],
   };

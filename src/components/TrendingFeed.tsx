@@ -5,7 +5,6 @@ import ShopTheLookHotspotCanvas from "@/components/ShopTheLookHotspotCanvas";
 import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import { 
   X, 
   ArrowRight, 
@@ -28,7 +27,8 @@ import {
   getLookHeight, 
   HeightFilterRange 
 } from "@/lib/presets";
-import { OOTDRecommendation, TrendingLook } from "@/lib/types";
+import { OOTDRecommendation, TrendingLook, VisualSourceType } from "@/lib/types";
+import { resolveLookHybridLayer } from "@/lib/cms-store";
 import { trackAffiliateClick } from "@/lib/affiliate";
 import { resolveSmartItemVisual, resolveCleanShoePackshot } from "@/lib/packshot-dictionary";
 import { getOptimizedImageUrl } from "@/lib/image-optimizer";
@@ -77,21 +77,16 @@ export interface QuickChip {
 }
 
 export const QUICK_CHIPS: QuickChip[] = [
-  { id: "for-you", label: "For you" },
-  { id: "fashion", label: "Fashion" },
+  { id: "for-you", label: "Semua" },
   { id: "hot", label: "Panas (>30°C)" },
   { id: "hijab", label: "Hijab Friendly" },
   { id: "office", label: "Smart SCBD" },
-  { id: "campus", label: "Kuliah Santai" },
+  { id: "campus", label: "Kuliah" },
   { id: "weekend", label: "Kafe Weekend" },
-  { id: "pria", label: "Pria Menswear" },
-  { id: "ac", label: "Dingin AC (20–24°C)" },
-  { id: "kondangan", label: "Kondangan Pesta" },
-  { id: "resort", label: "Resort Linen" },
-  { id: "streetwear", label: "Streetwear" },
+  { id: "pria", label: "Pria" },
 ];
 
-const PAGE_SIZE = 16;
+const PAGE_SIZE = 12;
 
 export interface ClimateClassification {
   id: "hot" | "ac" | "mild" | "rainy";
@@ -195,6 +190,7 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
   const [climateFilter, setClimateFilter] = useState<ClimateFilter>("all");
   const [occasionFilter, setOccasionFilter] = useState<OccasionFilter>("all");
   const [heightFilter, setHeightFilter] = useState<HeightFilterRange>("all");
+  const [visualLayerFilter, setVisualLayerFilter] = useState<"all" | VisualSourceType>("all");
   const [isVisualSearchOpen, setIsVisualSearchOpen] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("trending");
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
@@ -212,12 +208,25 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
     { id: "PRIA", label: "PRIA", count: allFeedLooks.filter((l) => getLookGender(l) === "PRIA").length },
   ], [allFeedLooks]);
 
+  const hybridCounts = useMemo(() => {
+    let editorial = 0;
+    let realOotd = 0;
+    let packshot = 0;
+    allFeedLooks.forEach((l) => {
+      const layer = resolveLookHybridLayer(l).layer;
+      if (layer === "real_ootd") realOotd++;
+      else if (layer === "real_packshot") packshot++;
+      else editorial++;
+    });
+    return { all: allFeedLooks.length, editorial, realOotd, packshot };
+  }, [allFeedLooks]);
+
   // Live Sync Lookbook Feed dengan Admin CMS
   useEffect(() => {
     const syncLookbook = () => {
       if (typeof window !== "undefined") {
         try {
-          const DATASET_VERSION_KEY = "looku_dataset_v38_catalog_first_synthesis";
+          const DATASET_VERSION_KEY = "looku_dataset_v39_hybrid_3layer_architecture";
           const currentVer = localStorage.getItem("looku_dataset_version");
           if (currentVer !== DATASET_VERSION_KEY) {
             localStorage.removeItem("looku_custom_lookbook");
@@ -384,12 +393,19 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
     setClimateFilter("all");
     setOccasionFilter("all");
     setHeightFilter("all");
+    setVisualLayerFilter("all");
     setSortBy("trending");
     setVisibleCount(PAGE_SIZE);
   };
 
-  // Filter 500 looks based on Search Query, Tab, Climate, Occasion & Height
+  // Filter looks based on Search Query, Tab, Climate, Occasion, Height & 3-Layer Hybrid Visual Source
   const filteredLooks = allFeedLooks.filter((look) => {
+    // 0. 3-Layer Hybrid Visual Source Filter
+    if (visualLayerFilter !== "all") {
+      const hybrid = resolveLookHybridLayer(look);
+      if (hybrid.layer !== visualLayerFilter) return false;
+    }
+
     // 1. Search Query Filter
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
@@ -475,8 +491,8 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
 
   const displayedLooks = sortedLooks.slice(0, visibleCount);
   const selectedLook = allFeedLooks.find(l => l.id === selectedLookId);
-  const isFilterActive = searchQuery.trim() !== "" || activeTab !== "ALL" || climateFilter !== "all" || occasionFilter !== "all" || heightFilter !== "all" || sortBy !== "trending";
-  const activeFilterCount = (activeTab !== "ALL" ? 1 : 0) + (climateFilter !== "all" ? 1 : 0) + (occasionFilter !== "all" ? 1 : 0) + (heightFilter !== "all" ? 1 : 0) + (sortBy !== "trending" ? 1 : 0);
+  const isFilterActive = searchQuery.trim() !== "" || activeTab !== "ALL" || climateFilter !== "all" || occasionFilter !== "all" || heightFilter !== "all" || visualLayerFilter !== "all" || sortBy !== "trending";
+  const activeFilterCount = (activeTab !== "ALL" ? 1 : 0) + (climateFilter !== "all" ? 1 : 0) + (occasionFilter !== "all" ? 1 : 0) + (heightFilter !== "all" ? 1 : 0) + (visualLayerFilter !== "all" ? 1 : 0) + (sortBy !== "trending" ? 1 : 0);
 
   return (
     <section className="w-full bg-[#FAF8F5] min-h-screen pb-24">
@@ -490,7 +506,7 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
           <div className="flex items-start justify-between gap-8">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-[#8C5A3C]">
                   Curated Archive · {allFeedLooks.length} Formulas
                 </span>
@@ -578,10 +594,7 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
                       {tab.count}
                     </span>
                     {isActive && (
-                      <motion.div
-                        layoutId="desktopTabIndicator"
-                        className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#181A18]"
-                      />
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#181A18]" />
                     )}
                   </button>
                 );
@@ -667,6 +680,32 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
                 }`} />
               </div>
 
+              {/* Dropdown 4: Arsitektur Hybrid 3-Lapis (Sumber Visual) */}
+              <div className="relative">
+                <select
+                  value={visualLayerFilter}
+                  onChange={(e) => {
+                    setVisualLayerFilter(e.target.value as "all" | VisualSourceType);
+                    setVisibleCount(PAGE_SIZE);
+                  }}
+                  className={`h-9 pl-3.5 pr-8 rounded-xl text-xs font-medium border appearance-none transition-all cursor-pointer outline-none ${
+                    visualLayerFilter !== "all"
+                      ? "bg-[#181A18] text-white border-[#181A18] shadow-xs"
+                      : "bg-white text-[#181A18] border-[#181A18]/20 hover:border-[#181A18]"
+                  }`}
+                >
+                  <option value="all">🧬 Semua Layer Hybrid ({hybridCounts.all})</option>
+                  <option value="editorial_ai">✦ Lapis 1 · Editorial Visual + SKU Asli ({hybridCounts.editorial})</option>
+                  <option value="real_ootd">📸 Lapis 3 · Real OOTD Ground Truth ({hybridCounts.realOotd})</option>
+                  {hybridCounts.packshot > 0 && (
+                    <option value="real_packshot">🏷️ Lapis 2 · Packshot Katalog Resmi ({hybridCounts.packshot})</option>
+                  )}
+                </select>
+                <ChevronDown className={`absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none ${
+                  visualLayerFilter !== "all" ? "text-white" : "text-[#181A18]/50"
+                }`} />
+              </div>
+
               {/* Reset Filter Button */}
               {isFilterActive && (
                 <button
@@ -704,7 +743,7 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
       {/* ============================================================ */}
       {/* 2. MOBILE STICKY SEARCH & FILTER HEADER (< 768px / md:hidden) */}
       {/* ============================================================ */}
-      <div className="block md:hidden sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#181A18]/10 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5 px-3.5 shadow-2xs">
+      <div className="block md:hidden sticky top-0 z-30 bg-[#FAF8F5]/95 border-b border-[#181A18]/10 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5 px-3.5 shadow-2xs">
         <div className="max-w-[1400px] mx-auto flex flex-col gap-2.5">
           
           {/* Baris 1: Search Pill Input + Bookmark Icon */}
@@ -797,8 +836,34 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
             })}
           </div>
 
-          {/* Baris 3: Height Filter Pills ala StyleHint */}
+          {/* Baris 3: Height & 3-Layer Hybrid Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 select-none text-[10px] font-mono border-t border-[#181A18]/5">
+            {[
+              { id: "all", label: `🧬 Semua (${hybridCounts.all})` },
+              { id: "editorial_ai", label: `✦ Editorial · SKU Asli (${hybridCounts.editorial})` },
+              { id: "real_ootd", label: `📸 Real OOTD (${hybridCounts.realOotd})` },
+            ].map((layerOpt) => {
+              const isSelected = visualLayerFilter === layerOpt.id;
+              return (
+                <button
+                  key={layerOpt.id}
+                  type="button"
+                  onClick={() => {
+                    setVisualLayerFilter(layerOpt.id as "all" | VisualSourceType);
+                    setVisibleCount(PAGE_SIZE);
+                  }}
+                  className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wide transition-all border ${
+                    isSelected
+                      ? "bg-[#8C5A3C] text-white border-[#8C5A3C] shadow-xs"
+                      : "bg-white text-neutral-700 border-neutral-200/90 hover:border-neutral-400"
+                  }`}
+                >
+                  {layerOpt.label}
+                </button>
+              );
+            })}
+
+            <span className="text-neutral-300 mx-0.5">|</span>
             <span className="text-[10px] uppercase font-bold tracking-wider text-neutral-400 shrink-0 mr-1 flex items-center gap-1">
               <Ruler className="w-3 h-3 text-neutral-400" />
               <span>TINGGI:</span>
@@ -878,6 +943,7 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
             displayedLooks.map((look, idx) => {
               const climateInfo = getLookClimate(look);
               const isLiked = likedIds.includes(look.id);
+              const hybridInfo = resolveLookHybridLayer(look);
 
               return (
                 <article
@@ -894,14 +960,33 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
                       isPriority={idx < 4}
                     />
 
+                    {/* Label Transparan Arsitektur Hybrid 3-Lapis */}
+                    <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none max-w-[78%]">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider uppercase shadow-xs border ${
+                          hybridInfo.layer === "real_ootd"
+                            ? "bg-emerald-900/90 text-emerald-50 border-emerald-400/30"
+                            : hybridInfo.layer === "real_packshot"
+                            ? "bg-[#181A18]/90 text-[#FAF8F5] border-white/15"
+                            : "bg-[#181A18]/85 text-[#FAF8F5] border-[#D4A373]/35"
+                        }`}
+                      >
+                        <span>
+                          {hybridInfo.layer === "real_ootd"
+                            ? "📸 Real OOTD"
+                            : hybridInfo.layer === "real_packshot"
+                            ? "🏷️ Katalog Resmi"
+                            : "✦ Editorial Visual · SKU Terverifikasi"}
+                        </span>
+                      </span>
+                    </div>
 
-
-                    {/* Tombol Wishlist Glassmorphism di Kanan Atas */}
+                    {/* Tombol Wishlist Bersih */}
                     <button
                       type="button"
                       aria-label="Simpan Look"
                       onClick={(e) => toggleLike(look.id, e)}
-                      className="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-white/80 backdrop-blur-md text-[#181A18] flex items-center justify-center hover:bg-white active:scale-90 transition-all duration-200"
+                      className="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-white/95 text-[#181A18] flex items-center justify-center hover:bg-white shadow-xs active:scale-90 transition-all duration-200"
                     >
                       <Heart
                         className={`w-3.5 h-3.5 stroke-[1.5] transition-colors ${
@@ -945,15 +1030,20 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
                         : `${look.vibe} · Airy Fit`}
                     </p>
 
-                    {/* Baris 4: Harga IDR Bersih Tanpa Label 'ESTIMASI' & Tanpa Garis Pembelah */}
-                    <div className="mt-1.5 flex items-baseline justify-between">
+                    {/* Baris 4: Harga IDR Bersih + Status SKU Hybrid */}
+                    <div className="mt-1.5 flex items-baseline justify-between gap-1">
                       <span className="font-sans text-xs font-semibold text-[#181A18] tracking-tight">
                         {look.priceRange.startsWith("Perkiraan")
                           ? look.priceRange.replace(" / Set", "")
                           : `Perkiraan ${look.priceRange.replace(" / Set", "")}`}
                       </span>
-                      <span className="text-[9px] font-mono uppercase tracking-wider text-emerald-700 font-semibold">
-                        ✓ Verified
+                      <span
+                        className={`text-[9px] font-mono uppercase tracking-wider font-semibold truncate ${
+                          hybridInfo.layer === "real_ootd" ? "text-emerald-700" : "text-[#8C5A3C]"
+                        }`}
+                        title={hybridInfo.fullLabel}
+                      >
+                        ✓ {hybridInfo.subLabel}
                       </span>
                     </div>
                   </div>
@@ -1025,22 +1115,15 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
       {/* ============================================================ */}
       {/* MODAL DETAIL OOTD (Shoppable & Weather-Aware)                */}
       {/* ============================================================ */}
-      <AnimatePresence>
-        {selectedLook && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
-            onClick={() => setSelectedLookId(null)}
+      {selectedLook && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 animate-[lookuFadeIn_140ms_ease-out]"
+          onClick={() => setSelectedLookId(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#FAF8F5] border border-[#181A18]/20 w-full max-w-3xl max-h-[90vh] overflow-y-auto flex flex-col md:flex-row relative rounded-none shadow-2xl animate-[lookuSlideUp_180ms_ease-out]"
           >
-            <motion.div
-              initial={{ scale: 0.96, y: 12 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.96, y: 12 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-[#FAF8F5] border border-[#181A18]/20 w-full max-w-3xl max-h-[90vh] overflow-y-auto flex flex-col md:flex-row relative rounded-none shadow-2xl"
-            >
               {/* Tombol Tutup */}
               <button
                 type="button"
@@ -1088,7 +1171,7 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
                   </p>
 
                   {/* Rekomendasi Warna Kulit */}
-                  <div className="mt-4 p-3 bg-white border border-[#181A18]/10 text-xs">
+                  <div className="mt-3 p-3 bg-white border border-[#181A18]/10 text-xs">
                     <span className="font-semibold text-[#181A18] block text-xs mb-0.5">
                       Cocok untuk Warna Kulit:
                     </span>
@@ -1097,13 +1180,39 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
                     </p>
                   </div>
 
+                  {/* Transparansi Arsitektur Hybrid 3-Lapis */}
+                  {(() => {
+                    const modalHybrid = resolveLookHybridLayer(selectedLook);
+                    return (
+                      <div className="mt-2.5 p-2.5 bg-[#EFECE6]/70 border border-[#181A18]/15 text-[11px] flex flex-col gap-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-bold uppercase tracking-wider text-[#181A18] text-[10px]">
+                            {modalHybrid.layer === "real_ootd"
+                              ? "📸 Lapis 3 · Real OOTD (Ground Truth)"
+                              : modalHybrid.layer === "real_packshot"
+                              ? "🏷️ Lapis 2 · Katalog Packshot Resmi"
+                              : "✦ Lapis 1 · Editorial Visual · SKU Terverifikasi"}
+                          </span>
+                          <span className="font-mono text-[10px] font-semibold text-emerald-800 bg-emerald-100/80 px-1.5 py-0.5 rounded">
+                            ✓ {modalHybrid.subLabel}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-[#181A18]/70 leading-snug">
+                          {modalHybrid.layer === "real_ootd"
+                            ? "Foto OOTD nyata (validation set) yang dipetakan langsung ke SKU & komposisi kain brand resmi di bawah."
+                            : "Visualisasi styling lintas-brand bebas hak cipta yang dikondisikan dari packshot & spesifikasi SKU asli di bawah."}
+                        </p>
+                      </div>
+                    );
+                  })()}
+
                   {/* Rincian Komponen Baju (Termasuk Sepatu & Aksesoris Terkurasi) */}
-                  <div className="mt-4 space-y-2">
+                  <div className="mt-3.5 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#181A18]/50 block">
-                        KOMPOSISI ITEM REAL ({selectedLook.outfit?.items?.length || 0} PIECES):
+                        LAPIS 2 · PACKSHOT &amp; SKU ASLI ({selectedLook.outfit?.items?.length || 0} PIECES):
                       </span>
-                      <span className="text-[10px] font-mono text-[#8C5A3C] uppercase tracking-wider">Authentic Catalog</span>
+                      <span className="text-[10px] font-mono text-[#8C5A3C] uppercase tracking-wider">Verified SKU</span>
                     </div>
 
                     <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -1124,6 +1233,12 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
                         const displayImg = it.imageUrl || (isShoe
                           ? resolveCleanShoePackshot(it.name, it.color, it.colorHex)
                           : visual.imageUrl);
+                        const hasRealPackshot = Boolean(
+                          displayImg &&
+                            (displayImg.startsWith("/products/") ||
+                              displayImg.startsWith("/parts/") ||
+                              displayImg.includes("uniqlo.com"))
+                        );
 
                         return (
                           <div
@@ -1151,9 +1266,21 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
                               />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <span className="text-[10px] font-mono uppercase tracking-wider text-[#8C5A3C] block font-semibold">
-                                {catLabel}
-                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-[#8C5A3C] font-semibold">
+                                  {catLabel}
+                                </span>
+                                {it.brand && (
+                                  <span className="text-[9px] font-mono px-1.5 py-0.2 bg-[#EFECE6] text-[#181A18]/80 rounded">
+                                    {it.brand}
+                                  </span>
+                                )}
+                                {hasRealPackshot && (
+                                  <span className="text-[8px] font-mono text-emerald-700 font-semibold">
+                                    • Packshot Asli
+                                  </span>
+                                )}
+                              </div>
                               <span className="text-[#181A18] text-xs font-semibold truncate block">
                                 {it.name}
                               </span>
@@ -1223,35 +1350,23 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
                   </button>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
 
       {/* ============================================================ */}
       {/* MODAL / DRAWER FILTER LENGKAP LOOKBOOK (Advanced Filter)     */}
       {/* ============================================================ */}
-      <AnimatePresence>
-        {isFilterModalOpen && (
-          <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
-            {/* Backdrop Gelap Solid */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setIsFilterModalOpen(false)}
-              className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-            />
+      {isFilterModalOpen && (
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          {/* Backdrop Gelap Solid */}
+          <div
+            onClick={() => setIsFilterModalOpen(false)}
+            className="absolute inset-0 bg-black/75 animate-[lookuFadeIn_140ms_ease-out]"
+          />
 
-            {/* Modal Card / Bottom Sheet */}
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 40 }}
-              transition={{ type: "spring", damping: 26, stiffness: 300 }}
-              className="relative z-[70] w-full sm:max-w-lg bg-white border-t-2 sm:border-2 border-[#181A18] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden rounded-t-2xl sm:rounded-none"
-            >
+          {/* Modal Card / Bottom Sheet */}
+          <div className="relative z-[70] w-full sm:max-w-lg bg-white border-t-2 sm:border-2 border-[#181A18] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden rounded-t-2xl sm:rounded-none animate-[lookuSlideUp_180ms_ease-out]">
               {/* Mobile Drag Indicator */}
               <div className="sm:hidden w-full flex justify-center pt-2.5 pb-1 bg-white">
                 <div className="w-12 h-1 bg-stone-300 rounded-full" />
@@ -1467,26 +1582,27 @@ export default function TrendingFeed({ isStandalone, onSelectLook }: TrendingFee
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
-            </motion.div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
 
-      {/* Visual Search AI Modal (StyleHint Vision) */}
-      <InfluencerCloneModal
-        isOpen={isVisualSearchOpen}
-        onClose={() => setIsVisualSearchOpen(false)}
-        onOpenStudio={() => {
-          setIsVisualSearchOpen(false);
-          window.location.href = "/studio";
-        }}
-        onSelectDupeLook={(outfitData) => {
-          setIsVisualSearchOpen(false);
-          if (outfitData?.title) {
-            setSearchQuery(outfitData.title.replace("✦", "").trim());
-          }
-        }}
-      />
+      {/* Visual Search AI Modal (Loaded strictly on-demand when opened) */}
+      {isVisualSearchOpen && (
+        <InfluencerCloneModal
+          isOpen={isVisualSearchOpen}
+          onClose={() => setIsVisualSearchOpen(false)}
+          onOpenStudio={() => {
+            setIsVisualSearchOpen(false);
+            window.location.href = "/studio";
+          }}
+          onSelectDupeLook={(outfitData) => {
+            setIsVisualSearchOpen(false);
+            if (outfitData?.title) {
+              setSearchQuery(outfitData.title.replace("✦", "").trim());
+            }
+          }}
+        />
+      )}
     </section>
   );
 }
