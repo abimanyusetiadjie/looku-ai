@@ -37,7 +37,7 @@ const SET_BLUEPRINTS = [
       "Kombinasi kemeja rapi, celana bahan tailored gelap, blazer berstruktur dari The Executive/Wood, dan sepatu formal kulit Prabu untuk sidang, presentasi, atau wawancara kerja.",
     paletteColors: ["Broken White", "Deep Navy", "Charcoal Black", "Cool Stone Grey"],
     slots: [
-      { category: "atasan", preferSubs: ["shirt"], preferBrands: ["The Executive", "Wood", "Manzone", "Livehaf"], excludeNameRe: /kaos|tee|t-?shirt|hoodie|koko|graphic/i },
+      { category: "atasan", preferSubs: ["shirt"], preferBrands: ["The Executive", "Wood", "Livehaf", "Manzone"], excludeNameRe: /kaos|tee|t-?shirt|hoodie|koko|graphic|wancoy|dennis|tank\b/i },
       { category: "bawahan", preferSubs: ["trousers", "chino"], preferBrands: ["The Executive", "Wood", "Livehaf", "Manzone"], excludeNameRe: /short|cargo|jogger/i },
       { category: "outer_hijab", preferSubs: ["blazer", "outer"], preferBrands: ["The Executive", "Wood"], excludeNameRe: /hoodie|tracksuit|windbreaker|coach|graphic|vest/i },
       { category: "sepatu", preferSubs: ["formal_shoes", "loafers"], preferBrands: ["Prabu", "Nappa Milano"], excludeNameRe: /sandal|slide|running/i },
@@ -126,7 +126,7 @@ const SET_BLUEPRINTS = [
       "Tampilan kantor tanpa kesan kaku: kemeja smart casual Wood/The Executive, celana chino rapi, dan loafers/sneakers kulit minimalis.",
     paletteColors: ["Deep Navy", "Broken White", "Warm Sand Beige", "Cool Stone Grey", "Charcoal Black"],
     slots: [
-      { category: "atasan", preferSubs: ["shirt", "polo"], preferBrands: ["Wood", "The Executive", "Manzone", "Livehaf"], excludeNameRe: /koko|graphic/i },
+      { category: "atasan", preferSubs: ["shirt", "polo"], preferBrands: ["Wood", "The Executive", "Livehaf", "Manzone"], excludeNameRe: /koko|graphic|wancoy|dennis|tank\b/i },
       { category: "bawahan", preferSubs: ["trousers", "chino"], preferBrands: ["Wood", "The Executive", "Livehaf", "Manzone"], excludeNameRe: /cargo|short/i },
       { category: "sepatu", preferSubs: ["loafers", "sneakers", "formal_shoes"], preferBrands: ["Nappa Milano", "Prabu"], excludeNameRe: /sandal|slide/i },
       { category: "aksesoris", preferSubs: ["bag"], preferBrands: ["Torch", "Prabu", "Screamous"], excludeNameRe: /belt/i },

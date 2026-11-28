@@ -311,58 +311,82 @@ export default function RealOutfitSetsPanel() {
               } acara ${set.occasion} dengan budget maksimal ${Math.ceil(set.totalPriceRp / 10000) * 10}rb`
             );
 
+            const heroPiece = pieces[0];
+            const sidePieces = pieces.slice(1, 4);
+            const uniqueBrands = Array.from(new Set(pieces.map((x) => x.brand)));
+
             return (
               <article
                 key={set.id}
-                className="group bg-white border border-[#181A18]/12 hover:border-[#181A18]/40 rounded-2xl overflow-hidden flex flex-col justify-between transition-all shadow-2xs"
+                className="group bg-white border border-[#181A18]/10 hover:border-[#181A18]/40 rounded-3xl overflow-hidden flex flex-col justify-between transition-all shadow-2xs hover:shadow-md"
               >
-                {/* Real Editorial Multi-Piece Bento Collage (0% AI!) */}
+                {/* Asymmetric Editorial Multi-Piece Bento Collage (0% AI!) */}
                 <div>
                   <button
                     type="button"
                     onClick={() => setActiveSet(set)}
                     className="w-full text-left block cursor-pointer"
                   >
-                    <div className="relative bg-[#F7F5F0] p-2.5 border-b border-[#181A18]/8">
-                      <div
-                        className={`grid gap-2 ${
-                          pieces.length <= 3 ? "grid-cols-3" : "grid-cols-2"
-                        }`}
-                      >
-                        {pieces.slice(0, 4).map((p) => {
-                          const isAccessoryOrShoe = p.category === "sepatu" || p.category === "aksesoris";
-                          return (
-                            <div
-                              key={p.id}
-                              className={`relative aspect-[4/5] rounded-xl bg-white border border-[#181A18]/8 overflow-hidden flex items-center justify-center ${
-                                isAccessoryOrShoe ? "p-2" : ""
-                              }`}
-                            >
-                              <img
-                                src={p.imageUrl}
-                                alt={p.name}
-                                loading="lazy"
-                                decoding="async"
-                                className={`w-full h-full ${
-                                  isAccessoryOrShoe ? "object-contain" : "object-cover object-top"
-                                } group-hover:scale-[1.03] transition-transform duration-500`}
-                                onError={(e) => {
-                                  e.currentTarget.onerror = null;
-                                  e.currentTarget.src = "/fallback-garment.svg";
-                                }}
-                              />
-                              <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#181A18]/80 text-white text-[8px] font-mono uppercase">
-                                {CAT_LABELS[p.category] || p.category}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
+                    <div className="relative bg-[#F5F2EB] p-2.5 border-b border-[#181A18]/8 overflow-hidden">
+                      <div className="grid grid-cols-12 grid-rows-1 gap-2 h-[285px] overflow-hidden">
+                        {/* Tall Left Main Editorial Hero Piece */}
+                        {heroPiece && (
+                          <div className="col-span-7 relative h-full min-h-0 rounded-2xl bg-white border border-[#181A18]/8 overflow-hidden">
+                            <img
+                              src={heroPiece.imageUrl}
+                              alt={heroPiece.name}
+                              loading="lazy"
+                              decoding="async"
+                              className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = "/fallback-garment.svg";
+                              }}
+                            />
+                            <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-emerald-900/90 text-emerald-50 text-[8px] font-mono font-bold uppercase tracking-wider shadow-xs">
+                              {pieces.length} Item Nyata
+                            </span>
+                            <span className="absolute bottom-2 left-2 z-10 px-2 py-0.5 rounded-md bg-[#181A18]/85 text-white text-[9px] font-mono font-semibold uppercase">
+                              {heroPiece.brand}
+                            </span>
+                          </div>
+                        )}
 
-                      <div className="absolute top-3.5 left-3.5 flex items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-900/90 text-emerald-50 text-[9px] font-mono font-bold uppercase tracking-wider shadow-xs">
-                          {pieces.length} Foto Produk Asli
-                        </span>
+                        {/* Stacked Right Companion Pieces */}
+                        <div className="col-span-5 h-full min-h-0 flex flex-col gap-2 overflow-hidden">
+                          {sidePieces.map((p) => {
+                            const isAccessoryOrShoe = p.category === "sepatu" || p.category === "aksesoris";
+                            const slotLabel =
+                              p.category === "outer_hijab"
+                                ? set.gender === "hijab"
+                                  ? "Hijab"
+                                  : "Outer"
+                                : CAT_LABELS[p.category] || p.category;
+                            return (
+                              <div
+                                key={p.id}
+                                className="relative flex-1 min-h-0 w-full rounded-xl bg-white border border-[#181A18]/8 overflow-hidden"
+                              >
+                                <img
+                                  src={p.imageUrl}
+                                  alt={p.name}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className={`absolute inset-0 w-full h-full ${
+                                    isAccessoryOrShoe ? "object-contain p-1.5" : "object-cover object-top"
+                                  } group-hover:scale-[1.03] transition-transform duration-500`}
+                                  onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.src = "/fallback-garment.svg";
+                                  }}
+                                />
+                                <span className="absolute bottom-1 left-1 z-10 px-1.5 py-0.5 rounded bg-[#181A18]/80 text-white text-[8px] font-mono uppercase">
+                                  {slotLabel}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
                   </button>
@@ -399,10 +423,10 @@ export default function RealOutfitSetsPanel() {
                       {set.styleNote}
                     </p>
 
-                    <div className="pt-1 flex items-baseline justify-between border-t border-[#181A18]/8">
-                      <div>
-                        <span className="text-[10px] font-mono uppercase text-[#181A18]/45 block">
-                          Total Set ({pieces.length} SKU Nyata)
+                    <div className="pt-1.5 flex items-baseline justify-between border-t border-[#181A18]/8">
+                      <div className="min-w-0 pr-2">
+                        <span className="text-[10px] font-mono text-[#181A18]/50 block truncate">
+                          {uniqueBrands.join(" · ")}
                         </span>
                         <span className="font-mono text-base font-bold text-[#181A18]">
                           {set.priceLabel}
@@ -411,7 +435,7 @@ export default function RealOutfitSetsPanel() {
                       <button
                         type="button"
                         onClick={() => setActiveSet(set)}
-                        className="text-xs font-semibold text-[#8C5A3C] hover:text-[#181A18] underline underline-offset-2 cursor-pointer"
+                        className="text-xs font-semibold text-[#8C5A3C] hover:text-[#181A18] underline underline-offset-2 cursor-pointer shrink-0"
                       >
                         Lihat {pieces.length} Item →
                       </button>

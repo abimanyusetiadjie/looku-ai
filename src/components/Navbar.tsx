@@ -40,10 +40,11 @@ const SKIN_TONE_MAP: Record<string, SkinToneInfo> = {
 };
 
 const NAV_LINKS = [
-  { name: "Asisten AI", href: "/" },
-  { name: "Katalog Nyata", href: "/lookbook" },
-  { name: "Try-On Studio", href: "/studio" },
+  { name: "Beranda", href: "/" },
+  { name: "Lookbook", href: "/lookbook" },
+  { name: "Studio", href: "/studio" },
   { name: "Lemari", href: "/profile?tab=wardrobe" },
+  { name: "Riset AI", href: "/about" },
 ];
 
 export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
@@ -95,9 +96,9 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
       }
     >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20">
-          {/* Desktop Left Navigation — 4 Focused Core Routes */}
-          <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-2 flex-1">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center h-16 sm:h-[72px] gap-4">
+          {/* Desktop Left Navigation — Clean Single-Line Luxury Links */}
+          <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-1 xl:gap-2 min-w-0">
             {NAV_LINKS.map((item) => {
               const isActive = activeTabName === item.name;
               return (
@@ -106,15 +107,15 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   className={
-                    "inline-flex items-center min-h-[44px] px-3 text-[12px] font-sans font-semibold tracking-[0.14em] uppercase transition-colors duration-150 relative group " +
-                    (isActive ? "text-black" : "text-black/55 hover:text-black")
+                    "inline-flex items-center min-h-[44px] px-2.5 xl:px-3 text-[11px] font-sans font-semibold tracking-[0.13em] uppercase whitespace-nowrap shrink-0 transition-colors duration-150 relative group " +
+                    (isActive ? "text-[#181A18]" : "text-[#181A18]/55 hover:text-[#181A18]")
                   }
                 >
                   <span className="relative py-1">
                     {item.name}
                     <span
                       className={
-                        "absolute -bottom-0.5 left-0 right-0 h-[1.5px] bg-black origin-left transition-transform duration-200 " +
+                        "absolute -bottom-0.5 left-0 right-0 h-[1.5px] bg-[#181A18] origin-left transition-transform duration-200 " +
                         (isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")
                       }
                     />
@@ -125,29 +126,29 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
           </nav>
 
           {/* Mobile Menu Button */}
-          <div className="flex lg:hidden flex-1">
+          <div className="flex lg:hidden items-center">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle Menu"
-              className="p-2 -ml-2 text-black active:scale-95 transition-transform"
+              className="p-2 -ml-2 text-[#181A18] active:scale-95 transition-transform"
             >
               {mobileMenuOpen ? <X className="w-5 h-5 stroke-[1.5]" /> : <Menu className="w-5 h-5 stroke-[1.5]" />}
             </button>
           </div>
 
           {/* Center Logo */}
-          <div className="flex justify-center flex-1">
+          <div className="flex justify-center shrink-0 px-2">
             <Link
               href="/"
-              className="font-serif font-medium text-3xl sm:text-4xl tracking-[0.05em] text-black flex items-baseline select-none"
+              className="font-serif font-medium text-3xl sm:text-[34px] tracking-[0.04em] text-[#181A18] flex items-baseline select-none whitespace-nowrap"
             >
               Look<span className="text-terracotta-500 font-bold">.</span>u
             </Link>
           </div>
 
           {/* Right Actions — Streamlined (Personal Color + Quick Wardrobe) */}
-          <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 text-black">
+          <div className="flex items-center justify-end gap-2.5 sm:gap-3 text-[#181A18]">
             {personalColor ? (
               <button
                 type="button"

@@ -8,55 +8,55 @@
     "vibe": "Smart Formal",
     "skinTone": "Semua Rona Kulit Nusantara",
     "styleNote": "Kombinasi kemeja rapi, celana bahan tailored gelap, blazer berstruktur dari The Executive/Wood, dan sepatu formal kulit Prabu untuk sidang, presentasi, atau wawancara kerja.",
-    "totalPriceRp": 2488700,
-    "priceLabel": "Rp 2.488.700",
+    "totalPriceRp": 2368700,
+    "priceLabel": "Rp 2.368.700",
     "swatches": [
+      {
+        "name": "Deep Navy",
+        "hex": "#1F2E46"
+      },
       {
         "name": "Charcoal Black",
         "hex": "#222423"
-      },
-      {
-        "name": "Cool Stone Grey",
-        "hex": "#8D9297"
       },
       {
         "name": "Warm Neutral",
         "hex": "#C9BCA9"
       }
     ],
-    "heroImage": "/catalog-id/id_0085_manzone_10356287013104.webp",
+    "heroImage": "/catalog-id/id_0001_livehaf_10261975531590.webp",
     "zeroAiImages": true,
     "items": [
       {
-        "id": "sku_id_0425",
+        "id": "sku_id_0333",
         "category": "atasan",
-        "name": "MANZONE x Wancoy Rico - Shervin 02 - Kemeja Shanghai Lengan Pendek Pria Comfort Fit - Black",
-        "brand": "Manzone",
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "material": "Premium Cotton",
-        "priceRp": 229900,
-        "priceLabel": "Rp 229.900",
-        "imageUrl": "/catalog-id/id_0085_manzone_10356287013104.webp",
-        "productUrl": "https://manzone.id/products/manzone-x-wancoy-rico-shervin-02-kemeja-shanghai-lengan-pendek-pria-comfort-fit-black",
-        "shopeeQuery": "Manzone x Wancoy Rico Shervin 02 Kemeja",
-        "shopeeUrl": "https://shopee.co.id/search?keyword=Manzone%20x%20Wancoy%20Rico%20Shervin%2002%20Kemeja",
+        "name": "Bukem LS Popal Dark Blue",
+        "brand": "Livehaf",
+        "colorName": "Deep Navy",
+        "colorHex": "#1F2E46",
+        "material": "Soft Rayon Viscose",
+        "priceRp": 109900,
+        "priceLabel": "Rp 109.900",
+        "imageUrl": "/catalog-id/id_0001_livehaf_10261975531590.webp",
+        "productUrl": "https://livehaf.com/products/bukem-ls-popal-dark-blue",
+        "shopeeQuery": "Livehaf Bukem LS Popal Dark Blue",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Livehaf%20Bukem%20LS%20Popal%20Dark%20Blue",
         "source": "official_indonesian_brand"
       },
       {
-        "id": "sku_id_0438",
+        "id": "sku_id_0437",
         "category": "bawahan",
-        "name": "MANZONE - Givano 02 - Celana Panjang Pria - Relaxed Tapered - Grey",
+        "name": "MANZONE - Givano 01 - Celana Panjang Pria - Relaxed Tapered - Black",
         "brand": "Manzone",
-        "colorName": "Cool Stone Grey",
-        "colorHex": "#8D9297",
+        "colorName": "Charcoal Black",
+        "colorHex": "#222423",
         "material": "Soft Rayon Viscose",
         "priceRp": 359900,
         "priceLabel": "Rp 359.900",
-        "imageUrl": "/catalog-id/id_0093_manzone_10371211297008.webp",
-        "productUrl": "https://manzone.id/products/manzone-givano-02-celana-panjang-pria-relaxed-tapered-grey",
-        "shopeeQuery": "Manzone Givano 02 Celana Panjang Pria Relaxed",
-        "shopeeUrl": "https://shopee.co.id/search?keyword=Manzone%20Givano%2002%20Celana%20Panjang%20Pria%20Relaxed",
+        "imageUrl": "/catalog-id/id_0094_manzone_10371193110768.webp",
+        "productUrl": "https://manzone.id/products/manzone-givano-01-celana-panjang-pria-relaxed-tapered-black",
+        "shopeeQuery": "Manzone Givano 01 Celana Panjang Pria Relaxed",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Manzone%20Givano%2001%20Celana%20Panjang%20Pria%20Relaxed",
         "source": "official_indonesian_brand"
       },
       {
@@ -364,8 +364,8 @@
     "vibe": "Smart Formal",
     "skinTone": "Semua Rona Kulit",
     "styleNote": "Kemeja koko modern Manzone/Thenblank dipadukan celana tailored gelap dan sepatu kulit Prabu/Nappa Milano — rapi, santun, dan kontemporer untuk resepsi.",
-    "totalPriceRp": 1418800,
-    "priceLabel": "Rp 1.418.800",
+    "totalPriceRp": 1268800,
+    "priceLabel": "Rp 1.268.800",
     "swatches": [
       {
         "name": "Broken White",
@@ -396,19 +396,19 @@
         "source": "official_indonesian_brand"
       },
       {
-        "id": "sku_id_0437",
+        "id": "sku_id_0446",
         "category": "bawahan",
-        "name": "MANZONE - Givano 01 - Celana Panjang Pria - Relaxed Tapered - Black",
+        "name": "MANZONE - Celana Chino Panjang Pria Relaxed Tapered Cotton Twill Baltuz 01 - Black",
         "brand": "Manzone",
         "colorName": "Charcoal Black",
         "colorHex": "#222423",
-        "material": "Soft Rayon Viscose",
-        "priceRp": 359900,
-        "priceLabel": "Rp 359.900",
-        "imageUrl": "/catalog-id/id_0094_manzone_10371193110768.webp",
-        "productUrl": "https://manzone.id/products/manzone-givano-01-celana-panjang-pria-relaxed-tapered-black",
-        "shopeeQuery": "Manzone Givano 01 Celana Panjang Pria Relaxed",
-        "shopeeUrl": "https://shopee.co.id/search?keyword=Manzone%20Givano%2001%20Celana%20Panjang%20Pria%20Relaxed",
+        "material": "Cotton Twill / Drill",
+        "priceRp": 209900,
+        "priceLabel": "Rp 209.900",
+        "imageUrl": "/catalog-id/id_0079_manzone_10383971320048.webp",
+        "productUrl": "https://manzone.id/products/manzone-celana-chino-panjang-pria-relaxed-tapered-cotton-twill-baltuz-01-black",
+        "shopeeQuery": "Manzone Celana Chino Panjang Pria Relaxed Tapered",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Manzone%20Celana%20Chino%20Panjang%20Pria%20Relaxed%20Tapered",
         "source": "official_indonesian_brand"
       },
       {
@@ -438,12 +438,12 @@
     "vibe": "Smart Casual",
     "skinTone": "Putih Gading & Kuning Langsat",
     "styleNote": "Tampilan kantor tanpa kesan kaku: kemeja smart casual Wood/The Executive, celana chino rapi, dan loafers/sneakers kulit minimalis.",
-    "totalPriceRp": 1873800,
-    "priceLabel": "Rp 1.873.800",
+    "totalPriceRp": 1963800,
+    "priceLabel": "Rp 1.963.800",
     "swatches": [
       {
-        "name": "Warm Sand Beige",
-        "hex": "#D6C5AE"
+        "name": "Broken White",
+        "hex": "#F4EFE6"
       },
       {
         "name": "Cool Stone Grey",
@@ -454,39 +454,39 @@
         "hex": "#222423"
       }
     ],
-    "heroImage": "/catalog-id/id_0087_manzone_10356282786032.webp",
+    "heroImage": "/catalog-id/id_0043_livehaf_7911132725318.webp",
     "zeroAiImages": true,
     "items": [
       {
-        "id": "sku_id_0424",
+        "id": "sku_id_0347",
         "category": "atasan",
-        "name": "MANZONE x Wancoy Rico - Shervin 01 - Kemeja Shanghai Lengan Pendek Pria Comfort Fit - Khaki",
-        "brand": "Manzone",
-        "colorName": "Warm Sand Beige",
-        "colorHex": "#D6C5AE",
-        "material": "Premium Cotton",
-        "priceRp": 229900,
-        "priceLabel": "Rp 229.900",
-        "imageUrl": "/catalog-id/id_0087_manzone_10356282786032.webp",
-        "productUrl": "https://manzone.id/products/manzone-x-wancoy-rico-shervin-01-kemeja-shanghai-lengan-pendek-pria-comfort-fit-khaki",
-        "shopeeQuery": "Manzone x Wancoy Rico Shervin 01 Kemeja",
-        "shopeeUrl": "https://shopee.co.id/search?keyword=Manzone%20x%20Wancoy%20Rico%20Shervin%2001%20Kemeja",
+        "name": "Oversized Twine Shirts Natural",
+        "brand": "Livehaf",
+        "colorName": "Broken White",
+        "colorHex": "#F4EFE6",
+        "material": "Soft Rayon Viscose",
+        "priceRp": 169900,
+        "priceLabel": "Rp 169.900",
+        "imageUrl": "/catalog-id/id_0043_livehaf_7911132725318.webp",
+        "productUrl": "https://livehaf.com/products/oversized-twine-shirts-natural",
+        "shopeeQuery": "Livehaf Oversized Twine Shirts Natural",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Livehaf%20Oversized%20Twine%20Shirts%20Natural",
         "source": "official_indonesian_brand"
       },
       {
-        "id": "sku_id_0443",
+        "id": "sku_id_0438",
         "category": "bawahan",
-        "name": "MANZONE - Celana Chino Panjang Pria Slim Fit Cotton Twill Canet 03 - Grey Light",
+        "name": "MANZONE - Givano 02 - Celana Panjang Pria - Relaxed Tapered - Grey",
         "brand": "Manzone",
         "colorName": "Cool Stone Grey",
         "colorHex": "#8D9297",
-        "material": "Cotton Twill / Drill",
-        "priceRp": 209900,
-        "priceLabel": "Rp 209.900",
-        "imageUrl": "/catalog-id/id_0082_manzone_10379399430384.webp",
-        "productUrl": "https://manzone.id/products/manzone-celana-chino-panjang-pria-slim-fit-cotton-twill-canet-03-grey-light",
-        "shopeeQuery": "Manzone Celana Chino Panjang Pria Cotton Twill",
-        "shopeeUrl": "https://shopee.co.id/search?keyword=Manzone%20Celana%20Chino%20Panjang%20Pria%20Cotton%20Twill",
+        "material": "Soft Rayon Viscose",
+        "priceRp": 359900,
+        "priceLabel": "Rp 359.900",
+        "imageUrl": "/catalog-id/id_0093_manzone_10371211297008.webp",
+        "productUrl": "https://manzone.id/products/manzone-givano-02-celana-panjang-pria-relaxed-tapered-grey",
+        "shopeeQuery": "Manzone Givano 02 Celana Panjang Pria Relaxed",
+        "shopeeUrl": "https://shopee.co.id/search?keyword=Manzone%20Givano%2002%20Celana%20Panjang%20Pria%20Relaxed",
         "source": "official_indonesian_brand"
       },
       {
