@@ -97,28 +97,25 @@ export default function Footer() {
           <div>
             <div className="font-serif font-medium text-3xl tracking-[0.05em] text-charcoal-900 flex items-baseline">Look<span className="text-terracotta-500 font-bold">.</span>u</div>
             <p className="text-xs text-sand-500 mt-1 font-mono tracking-wider">
-              CURATED TROPICAL OOTD & PERSONAL COLOR STUDIO • JAKARTA, INDONESIA
+              MIX &amp; MATCH STUDIO · 888 SKU HYBRID RAG · PERSONAL COLOR NUSANTARA
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 sm:gap-8 text-xs font-semibold tracking-wider uppercase text-sand-600">
             <Link href="/about" className="hover:text-terracotta-600 transition-colors">
-              Tentang look.u
+              Riset &amp; Benchmark
             </Link>
             <Link href="/lookbook" className="hover:text-terracotta-600 transition-colors">
-              Lookbook
+              Katalog 888 SKU
             </Link>
             <Link href="/studio" className="hover:text-terracotta-600 transition-colors">
-              AI Stylist
+              Studio Mix
             </Link>
             <Link href="/profile?tab=wardrobe" className="hover:text-terracotta-600 transition-colors">
               Lemari Koleksi
             </Link>
-            <Link href="/#faq" className="hover:text-terracotta-600 transition-colors">
-              FAQ
-            </Link>
             <Link href="/studio" className="text-terracotta-500 hover:text-terracotta-600 transition-colors">
-              Studio Mode ↗
+              Acak Serasi AI ↗
             </Link>
           </div>
         </div>
@@ -175,7 +172,7 @@ export default function Footer() {
 
         {/* Safe Harbor Legal Aggregator Disclaimer */}
         <div className="py-6 border-b border-sand-300 text-center sm:text-left text-[11px] text-charcoal-700/70 font-sans leading-relaxed select-none">
-          ⚖️ <span className="font-semibold text-charcoal-900">Safe Harbor Aggregator Disclaimer:</span> Look.u adalah platform kurasi AI Personal Stylist independen (Search &amp; Style Aggregator). Seluruh foto, merek dagang, dan nama brand (Uniqlo, H&amp;M, Zara, COS, dll.) adalah hak milik masing-masing pemegang merek yang dilindungi undang-undang. Seluruh tombol transaksi ditujukan langsung ke toko resmi pemilik merek terkait.
+          ⚖️ <span className="font-semibold text-charcoal-900">Safe Harbor Aggregator Disclaimer:</span> Look.u adalah platform kurasi AI Personal Stylist independen (Search &amp; Style Aggregator). Seluruh foto, merek dagang, dan nama brand (The Executive, Livehaf, Manzone, Thenblank, Cottonink, Lozy Hijab, Prabu, dll.) adalah hak milik masing-masing pemegang merek yang dilindungi undang-undang. Seluruh tombol transaksi ditujukan langsung ke toko resmi pemilik merek terkait.
         </div>
 
         {/* Bottom Colophon & Legal Links */}
@@ -196,7 +193,7 @@ export default function Footer() {
               Tentang Kami
             </Link>
             <span>•</span>
-            <span className="text-terracotta-400 font-bold">IKLIM TROPIS 33°C</span>
+            <span className="text-terracotta-400 font-bold">888 SKU · 24 BRAND RESMI</span>
           </div>
         </div>
       </div>

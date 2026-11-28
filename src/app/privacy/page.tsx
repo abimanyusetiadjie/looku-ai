@@ -7,7 +7,7 @@ import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 export const metadata: Metadata = buildPageMetadata({
   title: "Kebijakan Privasi",
   description:
-    "Kebijakan privasi, keamanan foto kamera Virtual Try-On, dan perlindungan data pengguna platform look.u (LookU) di looku.site.",
+    "Kebijakan privasi, keamanan foto Vision Mix & Match, dan perlindungan data pengguna platform look.u (LookU) di looku.site.",
   path: "/privacy",
 });
 

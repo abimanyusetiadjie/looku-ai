@@ -1,7 +1,7 @@
-# look.u (LookU) — Dokumentasi Lengkap AI Fashion Assistant & Multimodal Hybrid RAG
+# look.u (LookU) — Dokumentasi Lengkap Mix & Match Studio, Personal Color Lab & Multimodal Hybrid RAG
 
 ## 1. Ringkasan Eksekutif
-**look.u (LookU)** di **https://looku.site** adalah platform *Chat-First AI Fashion Assistant & Visual Try-On* untuk ekosistem fashion e-commerce Indonesia. Sistem ini mengatasi masalah utama chatbot LLM konvensional (halusinasi nama produk, tautan rusak, salah gender/hijab, dan melampaui batas budget) dengan memadukan **3-Stage Multimodal Hybrid RAG** di atas katalog nyata **888 SKU resmi 2025/2026 dari 24 brand resmi Indonesia**.
+**look.u (LookU)** di **https://looku.site** adalah platform *Mix & Match Studio 4-Slot*, *Personal Color Fit Check Kulit Nusantara*, dan *AI Fashion Stylist* untuk ekosistem fashion e-commerce Indonesia. Sistem ini mengatasi masalah utama chatbot LLM konvensional (halusinasi nama produk, tautan rusak, salah gender/hijab, dan melampaui batas budget) dengan memadukan **3-Stage Multimodal Hybrid RAG** di atas katalog nyata **888 SKU resmi 2025/2026 dari 24 brand resmi Indonesia**.
 
 ## 2. Arsitektur 3-Stage Hybrid RAG
 1. **Stage 1 — Structured Intent, Multi-Turn Memory & Vision Extraction:**
@@ -12,21 +12,22 @@
    - Menggabungkan skor kosinus vektor `gemini-embedding-001` (Matryoshka 256 dimensi terkuantisasi `int8`, dimuat in-memory <1 ms) dengan BM25 ekspansi sinonim Indonesia–Inggris serta skor keselarasan metadata.
 3. **Stage 3 — Budget-Aware Knapsack & Cross-Slot Color Harmony Assembly:**
    - Merakit kombinasi optimal lintas slot (`atasan`, `bawahan`, `outer_hijab`, `sepatu`, `aksesoris`) yang memenuhi total budget Rupiah pengguna dan harmoni warna, lalu membatasi Gemini 2.5 Flash untuk **hanya memilih ID SKU nyata hasil retrieval** (0% halusinasi).
+   - Digunakan pula secara real-time oleh fitur **Acak Serasi AI** (`POST /api/studio/shuffle`) di Studio 4-Slot dengan dukungan `lockedSlots` dan `excludeSkuIds`.
 
 ## 3. Cakupan Katalog 100% Brand Resmi Indonesia (0% Gambar AI)
 - **Total SKU Aktif:** 888 SKU bersih 2025/2026 dari 24 brand resmi Indonesia (*Livehaf, Manzone, The Executive, Wood, Erigo, Screamous, Russ & Co, Prabu, Nappa Milano, Cloxvox, Mills, Lozy Hijab, Heaven Lights, Napocut, Kami Idea, Benang Jarum, Buttonscarves, Zyta Delia, Thenblank, Cottonink, Colorbox, This Is April, Jiniso, Torch*) lintas 5 kategori (`atasan: 367`, `outer_hijab: 193`, `bawahan: 142`, `sepatu: 147`, `aksesoris: 39`).
-- **Setelan Utama Lookbook:** 24 setelan multi-kepingan modern (8 Pria, 8 Hijab/Modest, 8 Wanita) yang dirakit 100% dari katalog resmi Indonesia (**92 foto produk unik, 0% gambar generatif AI**).
 - **Rentang Harga:** Rp 69.000 – Rp 1.499.000 (median Rp 299.000).
 - **Tautan Belanja Terverifikasi:** Setiap produk memiliki **tautan langsung ke halaman produk Toko Resmi** (`https://<brand>/products/<handle>`) serta tautan pencarian bersih **Shopee Indonesia**.
 
 ## 4. Fitur Utama Platform
-- **Beranda Chat-First (`/`):** AI Fashion Assistant multi-turn dengan Vision Upload (foto baju pribadi / selfie personal color), Interactive 1-Click Slot Swapper, kalkulasi total belanja live, telemetri Hybrid RAG transparan, dan tombol langsung ke Virtual Try-On.
-- **Lookbook Brand Indonesia & Katalog 888 SKU (`/lookbook`):** 24 Setelan Utama Real + eksplorasi seluruh 888 SKU dengan filter kategori, gender, hijab, dan harga.
-- **Atelier Studio & Personal Color Lab (`/studio`):** Kanvas mix-and-match manual per slot, Color Draping Lab 5 spektrum warna kulit Nusantara, dan Virtual Try-On AI.
-- **Lemari Digital (`/profile`):** Penyimpanan setelan favorit dari Chat AI & Lookbook, kanvas Mix & Match, serta perencana OOTD 7 hari.
+- **Beranda & AI Fashion Stylist (`/`):** AI Fashion Assistant multi-turn dengan Vision Upload (foto baju pribadi / selfie personal color), Interactive 1-Click Slot Swapper, kalkulasi total belanja live, telemetri Hybrid RAG transparan, dan tombol langsung `Edit di Studio & Cek Warna`.
+- **Studio Mix & Personal Color Lab (`/studio`):** Kanvas Mix & Match 4-Slot dari 888 SKU nyata, Kunci Slot, **Acak Serasi AI** (3-Stage Hybrid RAG <1 ms), **Personal Color Fit Check** untuk 5 spektrum rona kulit Nusantara (Putih Gading, Kuning Langsat, Sawo Matang, Eksotis Tropis, Deep Bronze), **Export Kartu OOTD (PNG)**, dan **Simpan Lemari**.
+- **Katalog Kepingan 888 SKU (`/lookbook`):** Eksplorasi seluruh 888 SKU nyata 24 brand Indonesia (1 kartu = 1 kepingan asli) dengan filter kategori, gender, brand, dan tombol langsung `Pasang di Studio`.
+- **Lemari Digital (`/profile`):** Penyimpanan setelan favorit dari Studio & Chat AI serta perencana OOTD 7 hari.
+- **Riset & Benchmark 4 Arsitektur (`/about`):** Evaluasi empiris 4 arsitektur (Vanilla Gemini 100% Halusinasi vs Naive Keyword vs BM25+Filter vs LookU 3-Stage Hybrid RAG 0% Halusinasi, 100% Gender/Hijab, 100% BudgetFit, 100% ColorHarmony, 0,38 ms).
 - **Kuesioner Evaluasi SUS (`/kuesioner`):** Pengujian *System Usability Scale* dan validasi kualitas rekomendasi AI Fashion Assistant.
 
 ## 5. FAQ Terverifikasi
 - **Apakah produk yang direkomendasikan benar-benar ada?** Ya, 100% produk berasal dari 888 SKU resmi 24 brand Indonesia dengan tautan langsung ke halaman produk Toko Resmi dan pencarian Shopee Indonesia.
 - **Apakah bisa Mix & Match dengan baju yang sudah saya punya?** Ya, cukup ketik (mis. *"sudah punya celana chino hitam"*) atau unggah foto baju melalui tombol kamera; sistem menghitung item pribadi sebagai Rp 0 dan mencarikan pasangan slot lainnya.
-- **Apakah gratis?** Ya, fitur AI Fashion Assistant, Lookbook 24 Set, Katalog 888 SKU, Personal Color Quiz, dan Lemari Digital dapat diakses gratis oleh publik.
+- **Apakah gratis?** Ya, seluruh fitur — Mix & Match Studio 4-Slot, Acak Serasi AI, Personal Color Fit Check, Export Kartu OOTD PNG, AI Fashion Chat, Katalog 888 SKU, dan Lemari Digital — 100% gratis untuk publik.

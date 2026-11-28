@@ -6,9 +6,9 @@ export const runtime = "edge";
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const title = searchParams.get("title") || "AI Fashion Assistant & Visual Try-On";
-    const vibe = searchParams.get("vibe") || "Hybrid RAG 594 SKU · Zero Hallucination";
-    const tone = searchParams.get("tone") || "Vision Mix & Match · Personal Color Nusantara";
+    const title = searchParams.get("title") || "Mix & Match Studio & AI Fashion Stylist";
+    const vibe = searchParams.get("vibe") || "Hybrid RAG 888 SKU · Zero Hallucination";
+    const tone = searchParams.get("tone") || "Personal Color Nusantara · 24 Brand Resmi Indonesia";
 
     return new ImageResponse(
       (
@@ -85,7 +85,7 @@ export async function GET(req: NextRequest) {
               }}
             >
               <span>*</span>
-              <span>AI FASHION ASSISTANT &amp; VISUAL TRY-ON</span>
+              <span>MIX &amp; MATCH STUDIO · HYBRID RAG 888 SKU</span>
             </div>
 
             <div
@@ -147,9 +147,9 @@ export async function GET(req: NextRequest) {
               color: "#A89582",
             }}
           >
-            <div>looku.site • look.u (LookU) — AI Fashion Assistant &amp; Visual Try-On</div>
+            <div>looku.site • look.u (LookU) — Mix &amp; Match Studio &amp; AI Fashion Stylist</div>
             <div style={{ color: "#BA5D38", fontWeight: "700", letterSpacing: "1px" }}>
-              0% HALLUCINATION · 46 BRAND LOKAL &amp; RESMI
+              0% HALLUCINATION · 24 BRAND RESMI INDONESIA
             </div>
           </div>
         </div>

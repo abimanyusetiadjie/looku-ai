@@ -1,16 +1,16 @@
-# look.u (LookU) — Mix & Match Studio, Fal AI Virtual Try-On & Hybrid RAG 888 SKU Brand Resmi Indonesia
+# look.u (LookU) — Mix & Match Studio, Personal Color Lab & Hybrid RAG 888 SKU Brand Resmi Indonesia
 
-> **look.u** (juga ditulis **LookU**, **looku**, **look.u AI**, resmi di **https://looku.site**) adalah platform *Mix & Match Studio*, *Fal AI Virtual Try-On*, dan *AI Fashion Stylist* berbasis **Multimodal Hybrid RAG** (888 SKU produk nyata 2025/2026 dari 24 brand resmi Indonesia, 0% gambar produk generatif AI). Pengguna bebas memilih kepingan atasan, bawahan, hijab/outer, dan sepatu di Studio, mengunci item favorit, klik **Acak Serasi AI** (Smart Shuffle Hybrid RAG <1 ms), konsultasi di Chat AI, atau mencobanya langsung di foto tubuh lewat **Fal AI Virtual Try-On**.
+> **look.u** (juga ditulis **LookU**, **looku**, **look.u AI**, resmi di **https://looku.site**) adalah platform *Mix & Match Studio 4-Slot*, *Personal Color Fit Check Kulit Nusantara*, dan *AI Fashion Stylist* berbasis **3-Stage Multimodal Hybrid RAG** (888 SKU produk nyata 2025/2026 dari 24 brand resmi Indonesia, 0% gambar produk generatif AI). Pengguna bebas memilih kepingan atasan, bawahan, hijab/outer, dan sepatu di Studio, mengunci item favorit, klik **Acak Serasi AI** (Smart Shuffle Hybrid RAG <1 ms), menguji kecocokan warna terhadap 5 rona kulit Nusantara, mengekspor Kartu OOTD (PNG), atau berkonsultasi di Chat AI + Vision Mix & Match.
 
 ## Identitas Resmi & Arsitektur
 - **Nama Resmi:** look.u (LookU)
 - **Domain Resmi:** https://looku.site
-- **Arsitektur Inti:** Mix & Match Studio + Smart Shuffle Hybrid RAG (`POST /api/studio/shuffle`) + 3-Stage Hybrid RAG Chat (Hard Metadata Filter Gender/Hijab + Gemini `gemini-embedding-001` 256-d Vector + BM25 + Budget-Aware Knapsack & Color Harmony Reranking) + Gemini Vision-to-RAG + Specialist VTON API (`fal.ai` FASHN v1.5 / IDM-VTON).
+- **Arsitektur Inti:** Mix & Match Studio 4-Slot + Smart Shuffle Hybrid RAG (`POST /api/studio/shuffle`) + 3-Stage Hybrid RAG Chat (Hard Metadata Filter Gender/Hijab + Gemini `gemini-embedding-001` 256-d Vector + BM25 + Budget-Aware Knapsack & Color Harmony Reranking) + Gemini Vision-to-RAG + Personal Color Fit Check (5 Rona Kulit Nusantara).
 - **Katalog Terindeks:** 888 SKU resmi 2025/2026 dari 24 brand Indonesia (*Livehaf, Manzone, The Executive, Wood, Erigo, Screamous, Russ & Co, Prabu, Nappa Milano, Cloxvox, Mills, Lozy Hijab, Heaven Lights, Napocut, Kami Idea, Benang Jarum, Buttonscarves, Zyta Delia, Thenblank, Cottonink, Colorbox, This Is April, Jiniso, Torch*), rentang harga Rp 69.000 – Rp 1.499.000 (median Rp 299.000).
 
 ## Halaman Utama
 - [Beranda & AI Stylist](https://looku.site): Editorial Hub + AI Fashion Stylist multi-turn dengan Vision Upload, preview kepingan 888 SKU nyata, dan tombol cepat menuju Mix & Match Studio.
-- [Mix & Match + Fal AI Try-On Studio](https://looku.site/studio): Kanvas Mix & Match 4-slot dari 888 SKU nyata, Kunci Slot, Acak Serasi AI (Hybrid RAG), dan Fal AI Virtual Try-On (FASHN v1.5 / IDM-VTON).
+- [Studio Mix & Personal Color Lab](https://looku.site/studio): Kanvas Mix & Match 4-slot dari 888 SKU nyata, Kunci Slot, Acak Serasi AI (Hybrid RAG), Personal Color Fit Check 5 rona kulit Nusantara, dan Export Kartu OOTD (PNG).
 - [Katalog Kepingan 888 SKU](https://looku.site/lookbook): Eksplorasi 888 produk nyata dari 24 brand resmi Indonesia (1 kartu = 1 produk asli) dengan tombol langsung Pasang di Studio, Toko Resmi, & Shopee ID.
 - [Lemari Digital](https://looku.site/profile): Penyimpanan kombinasi favorit dari Studio & Chat AI serta perencana OOTD 7 hari.
 - [Riset & Benchmark 4 Arsitektur](https://looku.site/about): Metodologi 3-Stage Hybrid RAG dan tabel benchmark kuantitatif (100% Grounded, 100% BudgetFit, 100% ColorHarmony, 0% Halusinasi, 0,38 ms).

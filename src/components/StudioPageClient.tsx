@@ -35,7 +35,10 @@ export default function StudioPageClient() {
       </div>
 
       <main className="flex-1 w-full">
-        <MixMatchStudio onNotify={addToast} />
+        <MixMatchStudio
+          onNotify={addToast}
+          onExportStory={(outfit) => setStoryOutfitToExport(outfit)}
+        />
       </main>
 
       <Footer />

@@ -26,19 +26,20 @@ function loadTelemetryReports() {
 }
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Tentang look.u (LookU) — AI Fashion Assistant & Visual Try-On",
+  title: "Riset & Benchmark 4 Arsitektur Hybrid RAG — look.u (LookU)",
   description:
-    "Mengenal visi, arsitektur Multimodal Hybrid RAG 594 SKU, Personal Color kulit Nusantara, dan standar kurasi bebas halusinasi di balik look.u (LookU) di looku.site.",
+    "Metodologi 3-Stage Multimodal Hybrid RAG 888 SKU dari 24 brand resmi Indonesia, Studio Mix & Match, Personal Color kulit Nusantara, dan benchmark kuantitatif bebas halusinasi look.u (LookU).",
   path: "/about",
-  ogTitle: "Tentang look.u (LookU) AI Fashion Assistant",
-  ogVibe: "Hybrid RAG 594 SKU & Vision Mix-and-Match",
+  ogTitle: "Riset & Benchmark 4 Arsitektur Hybrid RAG look.u",
+  ogVibe: "888 SKU · 24 Brand Resmi Indonesia · 0% Halusinasi",
   ogTone: "Jakarta Selatan, Indonesia",
   keywords: [
     "tentang looku",
     "tentang look.u",
     "ai fashion assistant indonesia",
     "looku hybrid rag",
-    "virtual try on indonesia",
+    "benchmark hybrid rag fashion",
+    "mix and match studio indonesia",
   ],
 });
 
@@ -47,9 +48,9 @@ const aboutSchema = {
   "@type": "AboutPage",
   "@id": `${SITE_URL}/about#aboutpage`,
   url: `${SITE_URL}/about`,
-  name: "Tentang look.u (LookU) AI Fashion Assistant",
+  name: "Riset & Benchmark 4 Arsitektur Hybrid RAG look.u (LookU)",
   description:
-    "Visi, arsitektur Multimodal Hybrid RAG 594 SKU, analisis Personal Color kulit Nusantara, dan standar rekomendasi bebas halusinasi look.u (LookU).",
+    "Visi, arsitektur 3-Stage Multimodal Hybrid RAG 888 SKU dari 24 brand resmi Indonesia, analisis Personal Color kulit Nusantara, dan benchmark empiris bebas halusinasi look.u (LookU).",
   inLanguage: "id-ID",
   mainEntity: { "@id": `${SITE_URL}/#organization` },
 };
@@ -119,7 +120,7 @@ export default function AboutPage() {
             Asisten Styling Fashion AI yang Jujur &amp; Berbasis Katalog Nyata.
           </h1>
           <p className="text-sm sm:text-base text-sand-500 max-w-2xl leading-relaxed">
-            <strong>look.u (LookU)</strong> di <span className="font-mono text-charcoal-900">looku.site</span> dibangun untuk menjawab masalah nyata saat memilih pakaian: chatbot AI umum sering mengarang produk fiktif dan meleset dari budget. Kami menggabungkan <strong>Multimodal Hybrid RAG (594 SKU nyata dari 46 brand lokal &amp; resmi)</strong>, Vision Mix &amp; Match, harmoni warna kulit Nusantara, dan Virtual Try-On dalam satu asisten percakapan.
+            <strong>look.u (LookU)</strong> di <span className="font-mono text-charcoal-900">looku.site</span> dibangun untuk menjawab masalah nyata saat memilih pakaian: chatbot AI umum sering mengarang produk fiktif dan meleset dari budget. Kami menggabungkan <strong>3-Stage Multimodal Hybrid RAG (888 SKU nyata 2025/2026 dari 24 brand resmi Indonesia)</strong>, Studio Mix &amp; Match 4-Slot dengan Kunci Slot + Acak Serasi AI, Vision Mix &amp; Match, dan Personal Color Fit Check kulit Nusantara.
           </p>
         </div>
 
@@ -133,7 +134,7 @@ export default function AboutPage() {
               Zero-Hallucination Hybrid RAG
             </h3>
             <p className="text-xs text-sand-500 leading-relaxed">
-              Setiap rekomendasi ditarik langsung dari 594 SKU nyata lewat kombinasi Hard Filter Gender/Hijab, Gemini 256-d Vector Cosine, BM25, dan optimasi budget Rupiah.
+              Setiap rekomendasi ditarik langsung dari 888 SKU nyata lewat kombinasi Hard Filter Gender/Hijab, Gemini 256-d Vector Cosine, BM25, harmoni warna lintas slot, dan optimasi budget Rupiah.
             </p>
           </div>
 
@@ -145,7 +146,7 @@ export default function AboutPage() {
               Vision Mix &amp; Match + Personal Color
             </h3>
             <p className="text-xs text-sand-500 leading-relaxed">
-              Unggah foto baju yang sudah kamu miliki untuk dicarikan pasangannya dari katalog, atau uji 5 spektrum warna kulit Nusantara agar rona wajah tetap cerah &amp; harmonis.
+              Unggah foto baju yang sudah kamu miliki untuk dicarikan pasangannya dari katalog, atau uji 5 spektrum rona kulit Nusantara secara interaktif di Studio agar paduan warna tetap cerah &amp; harmonis.
             </p>
           </div>
 
@@ -154,10 +155,10 @@ export default function AboutPage() {
               <Heart className="w-5 h-5" />
             </div>
             <h3 className="font-serif font-bold text-lg text-charcoal-900">
-              Inklusif &amp; Siap Try-On
+              Studio 4-Slot &amp; Export Kartu OOTD
             </h3>
             <p className="text-xs text-sand-500 leading-relaxed">
-              Mendukung gaya Pria, Wanita, dan Hijab Modest dengan filter ketat, tukar item 1-klik per slot, Virtual Try-On AI, serta tautan langsung ke Shopee Indonesia.
+              Mendukung gaya Pria, Wanita, dan Hijab Modest dengan Kunci Slot, Acak Serasi AI (&lt;1 ms), Export Kartu OOTD PNG, Lemari Digital, serta tautan langsung ke Toko Resmi &amp; Shopee Indonesia.
             </p>
           </div>
         </div>
@@ -181,15 +182,15 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
               <div className="text-[10px] font-mono uppercase text-sand-300">Total SKU Nyata</div>
-              <div className="text-xl font-bold text-white mt-0.5">{ingest?.finalSkuCount ?? 600} SKU</div>
+              <div className="text-xl font-bold text-white mt-0.5">{ingest?.finalSkuCount ?? 888} SKU</div>
             </div>
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
               <div className="text-[10px] font-mono uppercase text-sand-300">Foto Produk Asli</div>
-              <div className="text-xl font-bold text-emerald-400 mt-0.5">{ingest?.uniqueImageUrls ?? 600} WebP</div>
+              <div className="text-xl font-bold text-emerald-400 mt-0.5">{ingest?.uniqueLocalImages ?? ingest?.uniqueImageUrls ?? 888} WebP</div>
             </div>
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-[10px] font-mono uppercase text-sand-300">Brand Nyata</div>
-              <div className="text-xl font-bold text-white mt-0.5">{ingest?.uniqueBrands ?? 100}+</div>
+              <div className="text-[10px] font-mono uppercase text-sand-300">Brand Resmi ID</div>
+              <div className="text-xl font-bold text-white mt-0.5">{ingest?.uniqueBrands ?? 24} Brand</div>
             </div>
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
               <div className="text-[10px] font-mono uppercase text-sand-300">Gambar AI di Katalog</div>

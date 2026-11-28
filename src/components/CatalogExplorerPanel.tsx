@@ -109,7 +109,7 @@ export default function CatalogExplorerPanel() {
             Setiap kartu adalah <strong>1 produk nyata</strong> dari 24 brand resmi Indonesia
             lengkap dengan harga Rupiah riil &amp; link Toko Resmi. Klik{" "}
             <strong>&ldquo;Pasang di Studio&rdquo;</strong> pada item mana pun untuk langsung Mix
-            &amp; Match dan coba Virtual Try-On Fal AI.
+            &amp; Match, Acak Serasi AI, dan uji Personal Color Nusantara.
           </p>
         </div>
 
@@ -141,7 +141,7 @@ export default function CatalogExplorerPanel() {
             className="h-10 px-4 rounded-full bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <Wand2 className="w-3.5 h-3.5 text-[#E6B39A]" />
-            <span>Buka Studio Try-On</span>
+            <span>Buka Studio Mix</span>
           </Link>
         </div>
       </div>
@@ -321,7 +321,7 @@ export default function CatalogExplorerPanel() {
                     className="w-full h-8 px-2.5 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-[10px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Wand2 className="w-3 h-3 text-[#E6B39A]" />
-                    <span>Pasang di Studio &amp; Try-On</span>
+                    <span>Pasang di Studio</span>
                   </Link>
                   <div className="flex items-center gap-1">
                     <Link

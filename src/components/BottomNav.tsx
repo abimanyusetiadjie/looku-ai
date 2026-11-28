@@ -62,7 +62,7 @@ export default function BottomNav() {
   const navItems = [
     { id: "home", label: "ASISTEN AI", icon: Home, href: "/" },
     { id: "search", label: "KATALOG", icon: Search, href: "/lookbook" },
-    { id: "studio", label: "TRY-ON", icon: Sparkles, href: "/studio" },
+    { id: "studio", label: "STUDIO", icon: Sparkles, href: "/studio" },
     { id: "profile", label: "LEMARI", icon: User, href: "/profile", badge: savedCount },
   ];
 

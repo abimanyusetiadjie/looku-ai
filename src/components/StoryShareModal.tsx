@@ -26,8 +26,8 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
   const fallbackHero = "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1000&auto=format&fit=crop&q=85";
   const heroImage = outfit.heroImage || outfit.flatlayImages?.[0] || outfit.items?.[0]?.imageUrl || fallbackHero;
 
-  // Resolve 3 key breakdown packshots for the archive sheet layout
-  const breakdownItems = (outfit.items || []).slice(0, 3).map((item) => {
+  // Resolve key breakdown packshots (ALWAYS prioritize real /catalog-id/ imageUrl first!)
+  const breakdownItems = (outfit.items || []).slice(0, 4).map((item) => {
     const slotMap: Record<string, "top" | "bottom" | "outer" | "shoes"> = {
       atasan: "top",
       bawahan: "bottom",
@@ -36,9 +36,12 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
     };
     const isShoe = item.category === "sepatu";
     const smartVisual = resolveSmartItemVisual(item, slotMap[item.category] || "top", heroImage);
-    const imgUrl = isShoe
+    const hasRealImg = Boolean(item.imageUrl && !item.imageUrl.includes("fallback"));
+    const imgUrl = hasRealImg
+      ? item.imageUrl!
+      : isShoe
       ? resolveCleanShoePackshot(item.name, item.color, item.colorHex)
-      : (item.imageUrl || smartVisual.imageUrl || heroImage);
+      : smartVisual.imageUrl || heroImage;
 
     return {
       ...item,
@@ -50,6 +53,8 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
           ? "Bottom"
           : item.category === "outer_hijab"
           ? "Layer"
+          : item.category === "aksesoris"
+          ? "Bag"
           : "Shoes",
     };
   });
@@ -233,7 +238,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                   />
                   {/* Subtle, restrained top-right coordinate */}
                   <div className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#FAF8F5]/90 text-[#1E201E] text-[9px] font-mono tracking-widest uppercase">
-                    33°C Tropics
+                    Look.u Studio
                   </div>
                 </div>
 
@@ -291,7 +296,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                     LOOK<span className="text-[#C69365] font-bold">.</span>U
                   </div>
                   <div className="text-[9px] font-mono tracking-[0.25em] text-white/50 uppercase">
-                    33°C CLIMATE ARCHIVE
+                    HYBRID RAG · 888 SKU
                   </div>
                 </div>
 
@@ -358,8 +363,8 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                 {/* Lookbook Header Table */}
                 <div className="grid grid-cols-3 border-b border-neutral-300 pb-2 text-[9px] font-mono uppercase tracking-wider text-[#181A18]/60">
                   <div>LOOK.U STUDIO</div>
-                  <div className="text-center">SEASON: TROPICS</div>
-                  <div className="text-right">33°C HUMID</div>
+                  <div className="text-center">HYBRID RAG</div>
+                  <div className="text-right">888 SKU</div>
                 </div>
 
                 {/* Hero Image (~45% Height) */}

@@ -1,14 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Sparkles,
   Shuffle,
   Lock,
   Unlock,
-  Wand2,
   Bookmark,
   CheckCircle2,
   ArrowUpRight,
@@ -19,23 +17,71 @@ import {
   Check,
   X,
   Palette,
+  Download,
 } from "lucide-react";
 import type { RagCatalogSku, RagSkuCategory } from "@/lib/rag-types";
 import type { OOTDRecommendation } from "@/lib/types";
-import type { StudioItem } from "@/lib/studio-presets";
 import { trackAffiliateClick } from "@/lib/affiliate";
-
-const VirtualTryOnModal = dynamic(() => import("@/components/VirtualTryOnModal"), {
-  ssr: false,
-});
 
 interface MixMatchStudioProps {
   onSaveOutfit?: (outfit: OOTDRecommendation) => void;
+  onExportStory?: (outfit: OOTDRecommendation) => void;
   onNotify?: (toast: { title: string; description?: string; type?: "success" | "info" | "curate" }) => void;
 }
 
 type StudioGender = "hijab" | "wanita" | "pria";
 type StudioOccasion = "bebas" | "kuliah" | "kantor" | "hangout" | "kondangan";
+type NusantaraToneId = "fair" | "light" | "medium" | "tan" | "deep";
+
+const NUSANTARA_SKIN_TONES: Array<{
+  id: NusantaraToneId;
+  label: string;
+  undertone: string;
+  hex: string;
+  bestKeywords: RegExp;
+  tip: string;
+}> = [
+  {
+    id: "fair",
+    label: "Putih Gading",
+    undertone: "Cool",
+    hex: "#F7E6D8",
+    bestKeywords: /navy|black|charcoal|rose|mauve|denim|blue|grey|white|burgundy/i,
+    tip: "Kontras tajam (Deep Navy, Charcoal Black) dan pastel lembut (Soft Denim, Dusty Rose) membuat rona Putih Gading tampak segar tanpa terlihat pucat.",
+  },
+  {
+    id: "light",
+    label: "Kuning Langsat",
+    undertone: "Neutral",
+    hex: "#EAD0B3",
+    bestKeywords: /sand|beige|olive|sage|navy|white|black|denim|caramel|rose/i,
+    tip: "Undertone netral Kuning Langsat sangat fleksibel — palet earth lembut, Olive Sage, dan Broken White langsung memberi kesan clean & cerah.",
+  },
+  {
+    id: "medium",
+    label: "Sawo Matang",
+    undertone: "Warm",
+    hex: "#C78E5F",
+    bestKeywords: /sand|beige|caramel|espresso|olive|sage|white|black|navy|warm|maroon/i,
+    tip: "Warna bumi hangat (Warm Sand, Caramel, Olive Sage) serta kontras bersih Broken White & Deep Navy memancarkan kilau alami kulit Sawo Matang.",
+  },
+  {
+    id: "tan",
+    label: "Eksotis Tropis",
+    undertone: "Warm Deep",
+    hex: "#9E6738",
+    bestKeywords: /white|sand|beige|olive|sage|mustard|maroon|burgundy|black|caramel/i,
+    tip: "Broken White, Warm Sand, Olive Sage, dan aksen hangat menciptakan kontras elegan yang mengangkat kehangatan kulit Eksotis Tropis.",
+  },
+  {
+    id: "deep",
+    label: "Deep Bronze",
+    undertone: "Deep Rich",
+    hex: "#5D3B22",
+    bestKeywords: /white|sand|beige|mustard|rose|burgundy|maroon|olive|denim|neutral/i,
+    tip: "Warna cerah bersih (Broken White, Warm Sand) dan tone kaya (Burgundy, Olive, Denim) memberi definisi mewah pada kulit Deep Bronze.",
+  },
+];
 
 const PICKER_TABS: Array<{ id: RagSkuCategory; label: string }> = [
   { id: "atasan", label: "Atasan" },
@@ -57,46 +103,21 @@ function formatRp(val: number): string {
   return `Rp ${Math.round(val).toLocaleString("id-ID")}`;
 }
 
-function mapSkusToStudioItems(
-  skus: RagCatalogSku[],
-  gender: StudioGender
-): StudioItem[] {
-  return skus.map((sku, idx) => ({
-    id: sku.id,
-    category:
-      sku.category === "atasan"
-        ? "top"
-        : sku.category === "bawahan"
-        ? "bottom"
-        : sku.category === "sepatu"
-        ? "shoes"
-        : "outer",
-    categoryLabel: getSlotLabel(sku.category, gender),
-    categoryOrder: idx + 1,
-    pinNumber: idx + 1,
-    brand: sku.brand,
-    dupeBrand: sku.brand,
-    officialUrl: sku.productUrl || sku.shopeeUrl || "https://shopee.co.id",
-    officialPriceStr: formatRp(sku.priceRp),
-    name: sku.name,
-    material: sku.material,
-    breathability: 92,
-    colorName: sku.colorName,
-    colorHex: sku.colorHex,
-    price: sku.priceRp,
-    priceStr: formatRp(sku.priceRp),
-    imageUrl: sku.imageUrl,
-    shopeeQuery: sku.shopeeQuery || `${sku.brand} ${sku.name}`,
-    tokopediaQuery: sku.shopeeQuery || `${sku.brand} ${sku.name}`,
-    note: `${sku.brand} · ${sku.material}`,
-    gender: gender === "pria" ? "male" : "female",
-    modest: gender === "hijab",
-    isHijab: gender === "hijab" && sku.category === "outer_hijab",
-    suitableWeather: ["hot", "ac", "mild"],
-  }));
+function normalizeToneId(raw: string | null): NusantaraToneId {
+  if (!raw) return "medium";
+  const k = raw.toLowerCase();
+  if (k.includes("fair") || k.includes("gading")) return "fair";
+  if (k.includes("light") || k.includes("langsat")) return "light";
+  if (k.includes("tan") || k.includes("eksotis")) return "tan";
+  if (k.includes("deep") || k.includes("bronze") || k.includes("ebony")) return "deep";
+  return "medium";
 }
 
-export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudioProps) {
+export default function MixMatchStudio({
+  onSaveOutfit,
+  onExportStory,
+  onNotify,
+}: MixMatchStudioProps) {
   const [gender, setGender] = useState<StudioGender>("hijab");
   const [occasion, setOccasion] = useState<StudioOccasion>("bebas");
   const [maxBudget, setMaxBudget] = useState<number>(0);
@@ -126,9 +147,8 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
   const [isShuffling, setIsShuffling] = useState<boolean>(true);
   const [savedFlag, setSavedFlag] = useState<boolean>(false);
 
-  // Try-On target garment slot selector + Modal
-  const [tryOnSlot, setTryOnSlot] = useState<RagSkuCategory>("atasan");
-  const [isTryOnOpen, setIsTryOnOpen] = useState<boolean>(false);
+  // Personal Color Nusantara interactive draping state
+  const [skinToneId, setSkinToneId] = useState<NusantaraToneId>("medium");
 
   // Right-side 888-SKU Picker Panel state
   const [pickerSlot, setPickerSlot] = useState<RagSkuCategory>("atasan");
@@ -140,6 +160,27 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
   const [pickerMatched, setPickerMatched] = useState<number>(0);
   const [pickerOffset, setPickerOffset] = useState<number>(0);
   const [pickerLoading, setPickerLoading] = useState<boolean>(false);
+
+  // Sync Nusantara skin tone from localStorage
+  useEffect(() => {
+    const loadTone = () => {
+      try {
+        const stored = localStorage.getItem("looku_personal_color");
+        if (stored) setSkinToneId(normalizeToneId(stored));
+      } catch {}
+    };
+    loadTone();
+    window.addEventListener("looku_personal_color_updated", loadTone);
+    return () => window.removeEventListener("looku_personal_color_updated", loadTone);
+  }, []);
+
+  const handleSelectSkinTone = (id: NusantaraToneId) => {
+    setSkinToneId(id);
+    try {
+      localStorage.setItem("looku_personal_color", id);
+      window.dispatchEvent(new Event("looku_personal_color_updated"));
+    } catch {}
+  };
 
   // Debounce picker search
   useEffect(() => {
@@ -162,7 +203,6 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
       const targetOccasion = opts?.nextOccasion ?? occasion;
       const targetBudget = opts?.nextMaxBudget !== undefined ? opts.nextMaxBudget : maxBudget;
 
-      // Build lockedSlots ID map
       const lockedIdMap: Partial<Record<RagSkuCategory, string>> = {};
       if (opts?.forceLocked) {
         Object.assign(lockedIdMap, opts.forceLocked);
@@ -175,7 +215,6 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
         }
       }
 
-      // Exclude currently displayed unlocked SKU IDs so every click gives fresh items
       const excludeSkuIds = Object.entries(boardItems)
         .filter(([slotKey, item]) => item && !lockedIdMap[slotKey as RagSkuCategory])
         .map(([, item]) => item!.id);
@@ -204,7 +243,6 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
           catalogSize: data.catalogSize || 888,
         });
       } catch {
-        // Keep current board on transient network error
       } finally {
         setIsShuffling(false);
       }
@@ -266,7 +304,7 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Load right-side 888-SKU Picker items whenever category/gender/brand/query changes
+  // Load right-side 888-SKU Picker items
   const fetchPickerItems = useCallback(
     async (nextOffset: number, append: boolean) => {
       setPickerLoading(true);
@@ -303,13 +341,11 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
     void fetchPickerItems(0, false);
   }, [fetchPickerItems]);
 
-  // Manual pick from right-side 888-SKU grid -> snaps into active slot & locks it
   const handleSelectPickerSku = (sku: RagCatalogSku) => {
     setSavedFlag(false);
     setBoardItems((prev) => ({ ...prev, [sku.category]: sku }));
     setLockedSlots((prev) => ({ ...prev, [sku.category]: true }));
 
-    // If user picks a dress for atasan, automatically swap bawahan -> aksesoris
     if (sku.category === "atasan" && sku.subCategory === "dress") {
       setActiveSlots(["atasan", "outer_hijab", "sepatu", "aksesoris"]);
     } else if (sku.category === "bawahan" && !activeSlots.includes("bawahan")) {
@@ -318,10 +354,6 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
       setActiveSlots((prev) =>
         prev.length >= 4 ? [...prev.slice(0, 3), "aksesoris"] : [...prev, "aksesoris"]
       );
-    }
-
-    if (sku.category === "atasan" || sku.category === "bawahan" || sku.category === "outer_hijab") {
-      setTryOnSlot(sku.category);
     }
   };
 
@@ -355,16 +387,38 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
     return Array.from(map.entries()).map(([name, hex]) => ({ name, hex }));
   }, [activeOrderedSkus]);
 
-  // Select primary garment for Fal AI Virtual Try-On
-  const tryOnGarmentSku = useMemo(() => {
-    const chosen = boardItems[tryOnSlot];
-    if (chosen && chosen.category !== "sepatu" && chosen.category !== "aksesoris") return chosen;
-    return boardItems.atasan || boardItems.outer_hijab || boardItems.bawahan || activeOrderedSkus[0] || null;
-  }, [boardItems, tryOnSlot, activeOrderedSkus]);
+  // Compute live Personal Color Nusantara fit score from active SKUs + selected skin tone
+  const activeSkinProfile = useMemo(
+    () => NUSANTARA_SKIN_TONES.find((t) => t.id === skinToneId) || NUSANTARA_SKIN_TONES[2],
+    [skinToneId]
+  );
 
-  const handleSaveCurrentOutfit = () => {
-    if (activeOrderedSkus.length === 0) return;
-    const outfit: OOTDRecommendation = {
+  const skinFitEvaluation = useMemo(() => {
+    if (activeOrderedSkus.length === 0) {
+      return { score: 92, verdict: "Menunggu kepingan outfit..." };
+    }
+    let matches = 0;
+    for (const sku of activeOrderedSkus) {
+      const tagMatch = Array.isArray(sku.skinTones) && sku.skinTones.includes(skinToneId);
+      const kwMatch = activeSkinProfile.bestKeywords.test(`${sku.colorName} ${sku.colorFamily}`);
+      if (tagMatch && kwMatch) matches += 1;
+      else if (tagMatch || kwMatch) matches += 0.78;
+      else matches += 0.55;
+    }
+    const ratio = matches / activeOrderedSkus.length;
+    const score = Math.round(78 + ratio * 20);
+    const verdict =
+      score >= 94
+        ? `Sangat Mencerahkan Kulit ${activeSkinProfile.label}`
+        : score >= 88
+        ? `Serasi & Seimbang untuk ${activeSkinProfile.label}`
+        : `Kontras Cukup — Coba Tambah Aksen Netral`;
+    return { score, verdict };
+  }, [activeOrderedSkus, skinToneId, activeSkinProfile]);
+
+  const buildRecommendationObject = useCallback((): OOTDRecommendation => {
+    const heroSku = boardItems.atasan || boardItems.outer_hijab || activeOrderedSkus[0];
+    return {
       id: `studio_mix_${Date.now()}`,
       title: `Studio Mix: ${activeOrderedSkus
         .slice(0, 2)
@@ -372,14 +426,14 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
         .join(" × ")}`,
       tagline: `${activeOrderedSkus.length} SKU Resmi Indonesia · ${formatRp(totalPriceRp)}`,
       overallVibe: harmonyMeta.label,
-      comfortRating: 94,
-      affordabilityRating: totalPriceRp <= 900000 ? 95 : 86,
+      comfortRating: 95,
+      affordabilityRating: totalPriceRp <= 900000 ? 95 : 88,
       modestFriendly: gender === "hijab",
-      skinToneMatch: "Seluruh Rona Kulit Nusantara",
-      whyItWorks: `Diracik di LookU Mix & Match Studio (${activeOrderedSkus.length} SKU nyata · Harmoni Warna ${harmonyMeta.score}% · RAG ${harmonyMeta.ragLatencyMs} ms).`,
-      stylingTip: "Gunakan tombol Kunci Slot di Studio untuk menjaga item favorit sambil mencoba paduan alternatif.",
+      skinToneMatch: `${activeSkinProfile.label} (${activeSkinProfile.undertone}) — ${skinFitEvaluation.score}%`,
+      whyItWorks: `Diracik di LookU Mix & Match Studio (${activeOrderedSkus.length} SKU nyata · Harmoni Warna ${harmonyMeta.score}% · Cocok Kulit ${activeSkinProfile.label} ${skinFitEvaluation.score}%).`,
+      stylingTip: activeSkinProfile.tip,
       colorPalette: uniqueSwatches,
-      heroImage: tryOnGarmentSku?.imageUrl || activeOrderedSkus[0]?.imageUrl,
+      heroImage: heroSku?.imageUrl,
       visualSource: "real_packshot",
       createdAt: new Date().toISOString(),
       items: activeOrderedSkus.map((s) => ({
@@ -398,12 +452,27 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
         imageUrl: s.imageUrl,
       })),
     };
+  }, [
+    activeOrderedSkus,
+    boardItems.atasan,
+    boardItems.outer_hijab,
+    totalPriceRp,
+    harmonyMeta,
+    gender,
+    activeSkinProfile,
+    skinFitEvaluation.score,
+    uniqueSwatches,
+  ]);
 
+  const handleSaveCurrentOutfit = () => {
+    if (activeOrderedSkus.length === 0) return;
+    const outfit = buildRecommendationObject();
     try {
       const raw = localStorage.getItem("looku_saved_outfits");
       const prev: OOTDRecommendation[] = raw ? JSON.parse(raw) : [];
       localStorage.setItem("looku_saved_outfits", JSON.stringify([outfit, ...prev].slice(0, 40)));
       window.dispatchEvent(new Event("looku_saved_outfits_updated"));
+      window.dispatchEvent(new Event("looku_saved_updated"));
       setSavedFlag(true);
       onSaveOutfit?.(outfit);
       onNotify?.({
@@ -414,20 +483,23 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
     } catch {}
   };
 
+  const handleExportCard = () => {
+    if (activeOrderedSkus.length === 0) return;
+    const outfit = buildRecommendationObject();
+    onExportStory?.(outfit);
+  };
+
   const askAiPrompt = useMemo(() => {
     if (activeOrderedSkus.length === 0) return "";
     const top = boardItems.atasan;
     const gLabel = gender === "hijab" ? "hijab modest" : gender;
     const base = top
-      ? `Aku sedang memasang ${top.brand} ${top.name} (${top.colorName}) di Studio, buatkan alternatif pasangan lengkap untuk ${gLabel}`
-      : `Buatkan rekomendasi outfit lengkap untuk ${gLabel}`;
+      ? `Aku sedang memasang ${top.brand} ${top.name} (${top.colorName}) di Studio untuk kulit ${activeSkinProfile.label}, buatkan alternatif pasangan lengkap untuk ${gLabel}`
+      : `Buatkan rekomendasi outfit lengkap untuk ${gLabel} kulit ${activeSkinProfile.label}`;
     return encodeURIComponent(
       maxBudget > 0 ? `${base} budget maksimal ${maxBudget / 1000}rb` : base
     );
-  }, [activeOrderedSkus.length, boardItems.atasan, gender, maxBudget]);
-
-  const tryOnGenderMode: "hijab" | "nonhijab" | "pria" =
-    gender === "pria" ? "pria" : gender === "hijab" ? "hijab" : "nonhijab";
+  }, [activeOrderedSkus.length, boardItems.atasan, gender, maxBudget, activeSkinProfile.label]);
 
   const lockedCount = Object.values(lockedSlots).filter(Boolean).length;
 
@@ -445,17 +517,18 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
                 <span>{harmonyMeta.catalogSize} SKU Nyata · 24 Brand Indonesia</span>
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#181A18] text-[#E6B39A] font-semibold">
-                <Wand2 className="w-3 h-3" />
-                <span>Fal AI Virtual Try-On Ready</span>
+                <Palette className="w-3 h-3" />
+                <span>3-Stage Hybrid RAG · Personal Color Lab</span>
               </span>
             </div>
             <h1 className="font-serif text-2xl sm:text-4xl font-normal text-[#181A18] tracking-tight">
-              Mix &amp; Match Studio <span className="italic text-[#8C5A3C]">&amp; Virtual Try-On</span>
+              Mix &amp; Match Studio <span className="italic text-[#8C5A3C]">&amp; Personal Color Lab</span>
             </h1>
             <p className="text-xs sm:text-sm text-[#181A18]/65 max-w-2xl">
               Bebas pilih kepingan atasan, bawahan, hijab/outer, dan sepatu dari 24 brand resmi
               Indonesia — kunci item favoritmu lalu klik <strong>Acak Serasi AI</strong> (mesin
-              Hybrid RAG), dan langsung coba di fotomu lewat <strong>Fal AI Virtual Try-On</strong>.
+              Hybrid RAG), uji kesesuaian warna dengan <strong>5 Rona Kulit Nusantara</strong>, dan
+              export kartu OOTD siap pakai.
             </p>
           </div>
 
@@ -558,7 +631,7 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
       {/* MAIN 2-COLUMN WORKBENCH: LEFT BOARD + RIGHT 888-SKU PICKER       */}
       {/* ================================================================ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN (7 cols): 4-SLOT LIVE OUTFIT BOARD + FAL AI TRY-ON */}
+        {/* LEFT COLUMN (7 cols): 4-SLOT LIVE OUTFIT BOARD + PERSONAL COLOR LAB */}
         <div className="lg:col-span-7 space-y-5">
           {/* 4-Slot Interactive Garment Grid */}
           <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
@@ -710,7 +783,7 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
             })}
           </div>
 
-          {/* Live Hybrid RAG Outfit Telemetry & Harmony Strip */}
+          {/* Live Hybrid RAG Outfit Telemetry & Budget Strip */}
           <div className="rounded-2xl bg-white border border-[#181A18]/12 p-4 flex flex-wrap items-center justify-between gap-4 shadow-2xs">
             <div className="space-y-0.5">
               <div className="text-[10px] font-mono uppercase tracking-wider text-[#181A18]/50">
@@ -737,7 +810,7 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
             <div className="flex items-center gap-3">
               <div className="text-right space-y-0.5">
                 <div className="text-[10px] font-mono uppercase text-[#181A18]/50 flex items-center justify-end gap-1">
-                  <Palette className="w-3 h-3 text-[#8C5A3C]" />
+                  <Sparkles className="w-3 h-3 text-[#8C5A3C]" />
                   <span>Harmoni Warna · RAG {harmonyMeta.ragLatencyMs} ms</span>
                 </div>
                 <div className="text-xs font-bold text-[#181A18]">
@@ -758,63 +831,103 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
           </div>
 
           {/* ============================================================== */}
-          {/* FLAGSHIP FAL AI VIRTUAL TRY-ON SPOTLIGHT STAGE                 */}
+          {/* PERSONAL COLOR FIT CHECK (5 RONA NUSANTARA) + OOTD EXPORT CARD */}
           {/* ============================================================== */}
-          <div className="rounded-3xl bg-[#181A18] text-[#FAF8F5] p-5 sm:p-6 shadow-xl space-y-4">
+          <div className="rounded-3xl bg-[#181A18] text-[#FAF8F5] p-5 sm:p-6 shadow-xl space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-[#E6B39A] text-[10px] font-mono font-bold uppercase tracking-wider">
-                  <Wand2 className="w-3 h-3" />
-                  <span>Fal AI Diffusion · FASHN v1.5 &amp; IDM-VTON</span>
+                  <Palette className="w-3 h-3" />
+                  <span>Personal Color Fit Check · 5 Rona Kulit Nusantara</span>
                 </div>
                 <h2 className="font-serif text-xl sm:text-2xl font-normal">
-                  Coba Kombinasi Ini di Fotomu Secara Realistis
+                  Uji Kecocokan Warna Setelan pada Kulitmu
                 </h2>
-                <p className="text-xs text-white/65 leading-relaxed max-w-xl">
-                  Pilih kepingan baju yang ingin dicoba, unggah foto tubuhmu, dan mesin Virtual Try-On
-                  AI akan menyesuaikan tekstur kain, bayangan, serta lipatan baju secara alami.
-                </p>
+              </div>
+
+              <div className="shrink-0 px-3 py-1.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-right">
+                <div className="text-[9px] font-mono uppercase text-emerald-300">Skor Draping</div>
+                <div className="font-mono text-lg font-bold text-white leading-none mt-0.5">
+                  {skinFitEvaluation.score}%
+                </div>
               </div>
             </div>
 
-            {/* Select Which Garment to Try On */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/50">
-                Target Try-On:
-              </span>
-              {(["atasan", "bawahan", "outer_hijab"] as RagSkuCategory[])
-                .filter((s) => Boolean(boardItems[s]))
-                .map((slot) => {
-                  const sItem = boardItems[slot]!;
-                  const active = tryOnGarmentSku?.id === sItem.id;
-                  return (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => setTryOnSlot(slot)}
-                      className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                        active
-                          ? "bg-[#8C5A3C] border-[#E6B39A] text-white"
-                          : "bg-white/5 hover:bg-white/10 border-white/15 text-white/80"
-                      }`}
-                    >
-                      <span>{getSlotLabel(slot, gender)}:</span>
-                      <span className="max-w-[130px] truncate font-normal">{sItem.brand}</span>
-                    </button>
-                  );
-                })}
+            {/* 5 Interactive Nusantara Skin Tone Buttons */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {NUSANTARA_SKIN_TONES.map((tone) => {
+                const active = tone.id === skinToneId;
+                return (
+                  <button
+                    key={tone.id}
+                    type="button"
+                    onClick={() => handleSelectSkinTone(tone.id)}
+                    className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 ${
+                      active
+                        ? "bg-white text-[#181A18] border-white shadow-md"
+                        : "bg-white/[0.05] hover:bg-white/[0.12] text-white border-white/15"
+                    }`}
+                  >
+                    <span
+                      className="w-6 h-6 rounded-full shrink-0 ring-2 ring-black/20"
+                      style={{ backgroundColor: tone.hex }}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold leading-tight truncate">{tone.label}</div>
+                      <div
+                        className={`text-[9px] font-mono ${
+                          active ? "text-[#8C5A3C]" : "text-white/55"
+                        }`}
+                      >
+                        {tone.undertone}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Action Buttons Row */}
+            {/* Visual Color Draping Strip: Skin Swatch Juxtaposed Against Mounted Outfit Colors */}
+            <div className="p-3.5 rounded-2xl bg-white/[0.05] border border-white/10 space-y-2.5">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase text-white/60">
+                <span>Simulasi Draping Warna ({activeSkinProfile.label})</span>
+                <span className="text-emerald-300 font-bold">{skinFitEvaluation.verdict}</span>
+              </div>
+              <div className="grid grid-cols-5 gap-1.5 h-12 rounded-xl overflow-hidden border border-white/15">
+                <div
+                  className="flex flex-col items-center justify-center px-1 text-center"
+                  style={{ backgroundColor: activeSkinProfile.hex }}
+                >
+                  <span className="text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-black/55 text-white">
+                    Kulit
+                  </span>
+                </div>
+                {activeOrderedSkus.slice(0, 4).map((sku) => (
+                  <div
+                    key={sku.id}
+                    title={`${getSlotLabel(sku.category, gender)}: ${sku.colorName}`}
+                    className="flex flex-col items-center justify-center px-1 text-center"
+                    style={{ backgroundColor: sku.colorHex }}
+                  >
+                    <span className="text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-black/55 text-white truncate max-w-full">
+                      {getSlotLabel(sku.category, gender)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-white/75 leading-relaxed">{activeSkinProfile.tip}</p>
+            </div>
+
+            {/* 3 Rock-Solid Zero-Failure Studio Actions */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 type="button"
-                disabled={!tryOnGarmentSku}
-                onClick={() => setIsTryOnOpen(true)}
-                className="flex-1 min-w-[200px] h-11 px-5 rounded-xl bg-[#FAF8F5] hover:bg-[#E6B39A] text-[#181A18] text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md"
+                disabled={activeOrderedSkus.length === 0}
+                onClick={handleExportCard}
+                className="flex-1 min-w-[190px] h-11 px-5 rounded-xl bg-[#FAF8F5] hover:bg-[#E6B39A] text-[#181A18] text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md"
               >
-                <Wand2 className="w-4 h-4" />
-                <span>Coba Virtual Try-On Sekarang</span>
+                <Download className="w-4 h-4" />
+                <span>Export Kartu OOTD (PNG)</span>
               </button>
 
               <button
@@ -1036,18 +1149,6 @@ export default function MixMatchStudio({ onSaveOutfit, onNotify }: MixMatchStudi
           </div>
         </aside>
       </div>
-
-      {/* Virtual Try-On Modal (Fal AI FASHN v1.5 / IDM-VTON / Fallback) */}
-      {isTryOnOpen && tryOnGarmentSku && (
-        <VirtualTryOnModal
-          isOpen={true}
-          onClose={() => setIsTryOnOpen(false)}
-          heroImage={tryOnGarmentSku.imageUrl}
-          lookTitle={`${tryOnGarmentSku.brand} ${tryOnGarmentSku.name}`}
-          genderMode={tryOnGenderMode}
-          items={mapSkusToStudioItems(activeOrderedSkus, gender)}
-        />
-      )}
     </section>
   );
 }

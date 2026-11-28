@@ -131,8 +131,8 @@ export default function KuesionerPage() {
                 <i>System Usability Scale (SUS)</i> untuk validasi pengalaman pengguna dan akurasi rekomendasi AI Fashion Assistant berbasis Hybrid RAG.
                 <br />
                 <br />
-                <b>Penting:</b> Pastikan Anda sudah mencoba <b>AI Fashion Assistant (Chat / Vision Mix &amp; Match)</b>{" "}
-                atau <b>Katalog 594 SKU</b> sebelum mengisi formulir ini.
+                <b>Penting:</b> Pastikan Anda sudah mencoba <b>Mix &amp; Match Studio 4-Slot</b>, <b>AI Fashion Assistant</b>,{" "}
+                atau <b>Katalog 888 SKU</b> sebelum mengisi formulir ini.
               </p>
               <button
                 onClick={() => setStep("sus")}

@@ -23,7 +23,7 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
   {
     question: "Apa itu look.u (LookU)?",
     answer:
-      "look.u (juga dikenal sebagai LookU di looku.site) adalah platform Mix & Match Studio, Fal AI Virtual Try-On, dan AI Fashion Stylist berbasis Multimodal Hybrid RAG (888 SKU nyata dari 24 brand resmi Indonesia). Pilih kepingan baju bebas, klik Acak Serasi AI, atau chat kebutuhan gaya & budget tanpa halusinasi.",
+      "look.u (juga dikenal sebagai LookU di looku.site) adalah platform Mix & Match Studio 4-Slot, Personal Color Fit Check kulit Nusantara, dan AI Fashion Stylist berbasis Multimodal Hybrid RAG (888 SKU nyata dari 24 brand resmi Indonesia). Pilih kepingan baju bebas, kunci slot favorit, klik Acak Serasi AI, atau chat kebutuhan gaya & budget tanpa halusinasi.",
   },
   {
     question: "Bagaimana look.u memastikan rekomendasi bebas halusinasi & sesuai budget?",
@@ -43,7 +43,7 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
   {
     question: "Apakah layanan look.u (LookU) gratis digunakan?",
     answer:
-      "Akses ke Mix & Match Studio, Acak Serasi AI, AI Fashion Chat, Katalog 888 SKU, Personal Color Quiz, dan Lemari Digital gratis untuk publik, ditambah fitur Virtual Try-On AI (Fal AI FASHN v1.5 / IDM-VTON).",
+      "Ya, 100% gratis untuk publik: Mix & Match Studio 4-Slot, Kunci Slot + Acak Serasi AI (Hybrid RAG), Personal Color Fit Check 5 rona kulit Nusantara, Export Kartu OOTD PNG, AI Fashion Chat + Vision Upload, Katalog 888 SKU, dan Lemari Digital.",
   },
 ];
 
@@ -58,7 +58,7 @@ export function buildRootStructuredData() {
         name: BRAND_NAME,
         alternateName: BRAND_ALIASES,
         description:
-          "look.u (LookU) — Mix & Match Studio, Fal AI Virtual Try-On, Multimodal Vision Mix & Match, dan Hybrid RAG 888 SKU dari 24 Brand Resmi Indonesia.",
+          "look.u (LookU) — Mix & Match Studio 4-Slot, Personal Color Fit Check kulit Nusantara, Vision Mix & Match, dan 3-Stage Hybrid RAG 888 SKU dari 24 Brand Resmi Indonesia.",
         inLanguage: "id-ID",
         publisher: {
           "@id": `${SITE_URL}/#organization`,
@@ -90,7 +90,7 @@ export function buildRootStructuredData() {
         },
         image: `${SITE_URL}/api/og`,
         description:
-          "look.u (LookU) adalah platform Mix & Match Studio, Fal AI Virtual Try-On, dan AI Fashion Stylist berbasis Hybrid RAG (888 SKU dari 24 brand resmi Indonesia).",
+          "look.u (LookU) adalah platform Mix & Match Studio 4-Slot, Personal Color Fit Check, dan AI Fashion Stylist berbasis 3-Stage Hybrid RAG (888 SKU dari 24 brand resmi Indonesia).",
         areaServed: {
           "@type": "Country",
           name: "Indonesia",
@@ -106,7 +106,7 @@ export function buildRootStructuredData() {
           "Multimodal Hybrid RAG for Fashion E-Commerce",
           "Personal Color Analysis Nusantara",
           "Modest Fashion, Womenswear & Menswear Styling",
-          "AI Virtual Try-On & Vision Mix-and-Match",
+          "Interactive Mix & Match Studio & Vision Mix-and-Match",
         ],
         sameAs: ["https://github.com/abimanyusetiadjie/looku-ai"],
       },
@@ -117,12 +117,12 @@ export function buildRootStructuredData() {
         alternateName: BRAND_ALIASES,
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
-        slogan: "AI Fashion Assistant & Visual Try-On Berbasis 594 SKU Nyata",
+        slogan: "Mix & Match Studio & AI Fashion Stylist Berbasis 888 SKU Nyata",
       },
       {
         "@type": "WebApplication",
         "@id": `${SITE_URL}/#webapp`,
-        name: "look.u (LookU) — AI Fashion Assistant & Visual Try-On",
+        name: "look.u (LookU) — Mix & Match Studio & AI Fashion Stylist",
         alternateName: BRAND_ALIASES,
         applicationCategory: "LifestyleApplication",
         operatingSystem: "All",
@@ -139,11 +139,11 @@ export function buildRootStructuredData() {
           priceCurrency: "IDR",
         },
         featureList: [
-          "AI Fashion Chatbot Multi-Turn berbasis Hybrid RAG (594 SKU Nyata, 0% Halusinasi)",
+          "Mix & Match Studio 4-Slot dengan Kunci Slot & Acak Serasi AI (3-Stage Hybrid RAG <1 ms)",
+          "Personal Color Fit Check 5 Rona Kulit Nusantara & Export Kartu OOTD (PNG)",
+          "AI Fashion Chatbot Multi-Turn berbasis Hybrid RAG (888 SKU Nyata, 0% Halusinasi)",
           "Vision AI Mix & Match: Unggah Foto Baju Pribadi atau Selfie Personal Color",
-          "Interactive 1-Click Slot Swapper dengan Kalkulasi Total Budget Rupiah Live",
-          "AI Virtual Try-On & Atelier Mix-and-Match Studio",
-          "Katalog Explorer 46 Brand Lokal & Resmi dengan Filter Gender, Hijab & Harga",
+          "Katalog Explorer 24 Brand Resmi Indonesia dengan Filter Gender, Hijab & Harga",
         ],
       },
     ],

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Sparkles,
@@ -35,12 +34,7 @@ import type {
   RagSkuCategory,
   RagTelemetry,
 } from "@/lib/rag-types";
-import type { StudioItem } from "@/lib/studio-presets";
 import { trackAffiliateClick } from "@/lib/affiliate";
-
-const VirtualTryOnModal = dynamic(() => import("@/components/VirtualTryOnModal"), {
-  ssr: false,
-});
 
 interface VisionAnalysisPayload {
   mode: "garment" | "undertone";
@@ -175,51 +169,6 @@ function formatRp(amount: number): string {
   return `Rp ${Math.round(amount).toLocaleString("id-ID")}`;
 }
 
-function mapItemsToStudioItems(
-  items: OutfitItem[],
-  genderMode: "hijab" | "nonhijab" | "pria"
-): StudioItem[] {
-  const mapped: StudioItem[] = [];
-  items.forEach((it, idx) => {
-    const cat: StudioItem["category"] =
-      it.category === "atasan"
-        ? "top"
-        : it.category === "bawahan"
-        ? "bottom"
-        : it.category === "sepatu"
-        ? "shoes"
-        : "outer";
-    const priceNum = parsePriceRp(it.estimatedPrice) || 185000;
-    mapped.push({
-      id: it.skuId || `rag_slot_${idx}`,
-      category: cat,
-      categoryLabel: CATEGORY_LABELS[it.category] || it.category,
-      categoryOrder: idx + 1,
-      pinNumber: idx + 1,
-      brand: it.brand || "Official Store",
-      dupeBrand: it.brand || "Official Store",
-      officialUrl: it.shopeeUrl || it.brandUrl || "https://shopee.co.id",
-      officialPriceStr: it.estimatedPrice || formatRp(priceNum),
-      name: it.name,
-      material: it.material || "Katun Premium",
-      breathability: 92,
-      colorName: it.color || "Neutral",
-      colorHex: it.colorHex || "#D5C7B7",
-      price: priceNum,
-      priceStr: it.estimatedPrice || formatRp(priceNum),
-      imageUrl: it.imageUrl || "/products/prod_real_01.webp",
-      shopeeQuery: it.shopeeQuery || `${it.brand || ""} ${it.name}`.trim(),
-      tokopediaQuery: it.tokopediaQuery || `${it.brand || ""} ${it.name}`.trim(),
-      note: `${it.brand || "LookU"} · ${it.material || "Katun"}`,
-      gender: genderMode === "pria" ? "male" : "female",
-      modest: genderMode === "hijab",
-      isHijab: genderMode === "hijab" && it.category === "outer_hijab",
-      suitableWeather: ["hot", "ac", "mild"],
-    });
-  });
-  return mapped;
-}
-
 async function compressImageFile(file: File, maxDim = 768): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -333,14 +282,6 @@ export default function FashionAssistantWorkspace({
   });
   const [previewSkus, setPreviewSkus] = useState<RagCatalogSku[]>([]);
   const [previewCat, setPreviewCat] = useState<RagSkuCategory>("atasan");
-
-  // Virtual Try-On modal state
-  const [tryOnPayload, setTryOnPayload] = useState<{
-    heroImage: string;
-    lookTitle: string;
-    genderMode: "hijab" | "nonhijab" | "pria";
-    items: StudioItem[];
-  } | null>(null);
 
   // Read live catalog stats once & fetch single-SKU showcase pieces by category
   useEffect(() => {
@@ -564,39 +505,6 @@ export default function FashionAssistantWorkspace({
     }
   };
 
-  const handleOpenTryOn = (msg: AssistantMessage) => {
-    if (!msg.outfitCard || !msg.activeItems) return;
-    const genderMode: "hijab" | "nonhijab" | "pria" =
-      msg.intentGender === "pria"
-        ? "pria"
-        : msg.intentGender === "hijab"
-        ? "hijab"
-        : "nonhijab";
-    const defaultHero =
-      genderMode === "pria"
-        ? "/looks/look_pria_white_resort_chino.webp"
-        : genderMode === "hijab"
-        ? "/looks/look_hijab_sage_white_pants.webp"
-        : "/looks/look_wanita_offwhite_denim.webp";
-
-    const tryOnItems = msg.activeItems.filter((i) => !i.isOwnedItem);
-    const mergedItems = tryOnItems.length > 0 ? msg.activeItems : msg.outfitCard.items || [];
-
-    // Prioritize the actual selected real garment packshot (atasan -> outer -> bawahan) for Specialist VTON!
-    const primaryGarment =
-      tryOnItems.find((i) => i.category === "atasan" && i.imageUrl && !i.imageUrl.includes("fallback")) ||
-      tryOnItems.find((i) => i.category === "outer_hijab" && i.imageUrl && !i.imageUrl.includes("fallback")) ||
-      tryOnItems.find((i) => i.category === "bawahan" && i.imageUrl && !i.imageUrl.includes("fallback")) ||
-      tryOnItems[0];
-
-    setTryOnPayload({
-      heroImage: primaryGarment?.imageUrl || defaultHero,
-      lookTitle: primaryGarment ? `${primaryGarment.brand || ""} ${primaryGarment.name}`.trim() : msg.outfitCard.title,
-      genderMode,
-      items: mapItemsToStudioItems(mergedItems, genderMode),
-    });
-  };
-
   const composerCard = (
     <div className="w-full bg-white border border-[#181A18]/18 focus-within:border-[#181A18]/45 rounded-2xl shadow-[0_12px_36px_rgba(24,26,24,0.08)] p-2.5 sm:p-3 space-y-2 transition-colors">
       {/* Active Multi-Turn Session Memory Strip */}
@@ -802,7 +710,7 @@ export default function FashionAssistantWorkspace({
           {/* 1. LUXURY SPLIT EDITORIAL HERO */}
           <section className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-10 lg:pb-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              {/* LEFT: Editorial Typography + Integrated AI Composer + Studio Try-On CTA */}
+              {/* LEFT: Editorial Typography + Integrated AI Composer + Studio Mix CTA */}
               <div className="lg:col-span-6 space-y-5">
                 <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#181A18]/12 shadow-2xs text-[10px] sm:text-[11px] font-mono text-[#181A18]/80">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
@@ -812,22 +720,22 @@ export default function FashionAssistantWorkspace({
                   <span className="text-[#181A18]/25">·</span>
                   <span>{catalogStats.total} SKU Nyata</span>
                   <span className="text-[#181A18]/25">·</span>
-                  <span className="text-[#8C5A3C] font-semibold">Fal AI Virtual Try-On</span>
+                  <span className="text-[#8C5A3C] font-semibold">3-Stage Hybrid RAG</span>
                 </div>
 
                 <div className="space-y-3">
                   <h1 className="font-serif text-4xl sm:text-5xl xl:text-[54px] font-normal text-[#181A18] tracking-tight leading-[1.07]">
                     Mix &amp; Match OOTD Nyata,{" "}
                     <span className="italic text-[#8C5A3C] block sm:inline">
-                      Racik AI &amp; Virtual Try-On.
+                      Diracik AI Sesuai Budget.
                     </span>
                   </h1>
 
                   <p className="font-sans text-sm sm:text-[15px] text-[#181A18]/70 leading-relaxed max-w-xl">
                     Bebas padu padankan <strong>{catalogStats.total} kepingan asli</strong> dari 24
                     brand Indonesia di <strong>Mix &amp; Match Studio</strong>, acak serasi otomatis
-                    lewat <strong>Hybrid RAG</strong>, dan langsung coba realistis di fotomu dengan{" "}
-                    <strong>Fal AI Virtual Try-On</strong>.
+                    lewat <strong>Hybrid RAG</strong>, atau unggah foto bajumu untuk dicocokkan
+                    dengan <strong>Personal Color Nusantara</strong>.
                   </p>
                 </div>
 
@@ -837,8 +745,8 @@ export default function FashionAssistantWorkspace({
                     href="/studio"
                     className="h-10 px-5 rounded-full bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold inline-flex items-center gap-2 shadow-sm transition-colors"
                   >
-                    <Wand2 className="w-3.5 h-3.5 text-[#E6B39A]" />
-                    <span>Buka Mix &amp; Match + Fal AI Try-On</span>
+                    <Shuffle className="w-3.5 h-3.5 text-[#E6B39A]" />
+                    <span>Buka Mix &amp; Match Studio</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                   <Link
@@ -995,26 +903,26 @@ export default function FashionAssistantWorkspace({
             </div>
           </section>
 
-          {/* 3. FLAGSHIP SPOTLIGHT: MIX & MATCH STUDIO + FAL AI VIRTUAL TRY-ON */}
+          {/* 3. FLAGSHIP SPOTLIGHT: MIX & MATCH STUDIO + PERSONAL COLOR LAB */}
           <section className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
             <div className="rounded-3xl bg-white border border-[#181A18]/12 p-6 sm:p-8 lg:p-10 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-6 space-y-5">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF6EE] border border-[#E8DFD1] text-[10px] font-mono font-bold uppercase tracking-wider text-[#8C5A3C]">
-                  <Wand2 className="w-3.5 h-3.5" />
-                  <span>Fitur Unggulan · Mix &amp; Match + Fal AI Diffusion</span>
+                  <Palette className="w-3.5 h-3.5" />
+                  <span>Fitur Unggulan · Mix &amp; Match + Personal Color Lab</span>
                 </div>
 
                 <h2 className="font-serif text-2xl sm:text-4xl font-normal text-[#181A18] tracking-tight leading-[1.12]">
                   Studio Mix &amp; Match Bebas —{" "}
-                  <span className="italic text-[#8C5A3C]">Acak Serasi AI &amp; Coba di Fotomu.</span>
+                  <span className="italic text-[#8C5A3C]">Acak Serasi AI &amp; Personal Color Nusantara.</span>
                 </h2>
 
                 <p className="text-xs sm:text-sm text-[#181A18]/70 leading-relaxed">
                   Tidak perlu terpaku pada setelan statis. Pilih kepingan atasan, bawahan,
                   hijab/outer, dan sepatu secara bebas dari <strong>{catalogStats.total} SKU nyata</strong>,
                   kunci item favoritmu, lalu biarkan <strong>Acak Serasi AI (Hybrid RAG)</strong>{" "}
-                  mencari pasangannya dalam <strong>&lt;1 ms</strong> sebelum kamu coba lewat{" "}
-                  <strong>Fal AI Virtual Try-On (FASHN v1.5 / IDM-VTON)</strong>.
+                  merakit pasangannya dalam <strong>&lt;1 ms</strong>, uji kecocokan pada{" "}
+                  <strong>5 Rona Kulit Nusantara</strong>, dan export kartu OOTD siap pakai.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
@@ -1038,11 +946,11 @@ export default function FashionAssistantWorkspace({
                   </div>
                   <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#181A18]/8 space-y-1">
                     <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase text-[#8C5A3C]">
-                      <Wand2 className="w-3 h-3" />
-                      <span>03 · Fal AI Try-On</span>
+                      <Palette className="w-3 h-3" />
+                      <span>03 · Draping &amp; Export</span>
                     </div>
                     <p className="text-[11px] text-[#181A18]/70 leading-snug">
-                      Drape kain &amp; bayangan realistis langsung pada foto tubuhmu.
+                      Cek harmoni 5 rona kulit Nusantara &amp; unduh kartu OOTD PNG.
                     </p>
                   </div>
                 </div>
@@ -1352,20 +1260,20 @@ export default function FashionAssistantWorkspace({
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="w-9 h-9 rounded-xl bg-[#8C5A3C]/25 text-[#E6B39A] flex items-center justify-center">
-                        <Wand2 className="w-4 h-4" />
+                        <Shuffle className="w-4 h-4" />
                       </span>
                       <span className="text-[10px] font-mono text-white/80 bg-white/10 px-2 py-0.5 rounded-full">
-                        FASHN v1.5 / IDM-VTON
+                        4-Slot + Color Draping
                       </span>
                     </div>
-                    <h3 className="font-serif text-xl font-medium">Virtual Try-On Studio</h3>
+                    <h3 className="font-serif text-xl font-medium">Mix &amp; Match Studio</h3>
                     <p className="text-xs text-white/65 leading-relaxed">
-                      Uji kecocokan siluet pakaian pada fotomu sebelum checkout, simpan setelan
-                      favorit ke Lemari Digital, dan buka halaman produk resmi dalam 1 klik.
+                      Kunci kepingan favoritmu, klik Acak Serasi AI (Hybrid RAG), uji Personal Color
+                      5 rona Nusantara, simpan ke Lemari Digital, dan export kartu OOTD PNG.
                     </p>
                   </div>
                   <Link href="/studio" className="text-xs font-semibold text-[#E6B39A] hover:underline inline-flex items-center gap-1 pt-2">
-                    <span>Buka Try-On Studio</span>
+                    <span>Buka Mix &amp; Match Studio</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -1654,16 +1562,22 @@ export default function FashionAssistantWorkspace({
                           })}
                         </div>
 
-                        {/* Action Bar: Try-On + Save to Wardrobe + Studio */}
+                        {/* Action Bar: Open in Studio + Save to Wardrobe + Catalog */}
                         <div className="p-3 sm:px-4 bg-[#FAF8F5] border-t border-[#181A18]/10 flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenTryOn(msg)}
-                            className="flex-1 min-w-[160px] h-10 px-4 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                          <Link
+                            href={(() => {
+                              const anchor =
+                                activeItems.find((i) => !i.isOwnedItem && i.skuId && i.category === "atasan") ||
+                                activeItems.find((i) => !i.isOwnedItem && i.skuId);
+                              return anchor?.skuId
+                                ? `/studio?sku=${encodeURIComponent(anchor.skuId)}`
+                                : "/studio";
+                            })()}
+                            className="flex-1 min-w-[160px] h-10 px-4 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors"
                           >
-                            <Wand2 className="w-4 h-4" />
-                            <span>Coba Virtual Try-On</span>
-                          </button>
+                            <Shuffle className="w-4 h-4 text-[#E6B39A]" />
+                            <span>Edit di Studio &amp; Cek Warna</span>
+                          </Link>
 
                           <button
                             type="button"
@@ -1747,18 +1661,6 @@ export default function FashionAssistantWorkspace({
           {composerCard}
         </div>
         </div>
-      )}
-
-      {/* On-Demand Virtual Try-On Modal */}
-      {tryOnPayload && (
-        <VirtualTryOnModal
-          isOpen={true}
-          onClose={() => setTryOnPayload(null)}
-          heroImage={tryOnPayload.heroImage}
-          lookTitle={tryOnPayload.lookTitle}
-          genderMode={tryOnPayload.genderMode}
-          items={tryOnPayload.items}
-        />
       )}
     </div>
   );

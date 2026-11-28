@@ -7,7 +7,7 @@ import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 export const metadata: Metadata = buildPageMetadata({
   title: "Syarat & Ketentuan Layanan",
   description:
-    "Syarat dan ketentuan penggunaan platform kurasi busana AI, Personal Color, dan Virtual Try-On look.u (LookU) di looku.site.",
+    "Syarat dan ketentuan penggunaan platform Mix & Match Studio, Personal Color Nusantara, dan AI Fashion Stylist look.u (LookU) di looku.site.",
   path: "/terms",
 });
 

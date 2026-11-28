@@ -11,16 +11,16 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "Katalog Kepingan Resmi (888 SKU · 24 Brand Indonesia)",
   description:
-    "Jelajahi 888 SKU kepingan fashion nyata 2025/2026 dari 24 brand resmi Indonesia (0% gambar AI) untuk Pria, Wanita, dan Hijab Modest di look.u (LookU). Klik Pasang di Studio untuk Mix & Match bebas dan Virtual Try-On Fal AI.",
+    "Jelajahi 888 SKU kepingan fashion nyata 2025/2026 dari 24 brand resmi Indonesia (0% gambar AI) untuk Pria, Wanita, dan Hijab Modest di look.u (LookU). Klik Pasang di Studio untuk Mix & Match bebas dan Personal Color Fit Check.",
   path: "/lookbook",
   ogTitle: "Katalog 888 SKU Brand Resmi Indonesia",
   ogVibe: "24 Brand Resmi Indonesia (2025/2026) · 0% Gambar AI",
-  ogTone: "Mix & Match Studio + Fal AI Virtual Try-On",
+  ogTone: "Mix & Match Studio + Hybrid RAG",
   keywords: [
     "looku katalog",
     "katalog fashion brand indonesia",
     "mix and match ootd studio",
-    "virtual try on fal ai",
+    "personal color kulit nusantara",
     "ootd hijab casual",
     "outfit pria smart casual",
     "ai fashion assistant indonesia",
@@ -41,7 +41,7 @@ function buildCatalogCollectionSchema() {
     url: `${SITE_URL}/lookbook`,
     name: "Katalog 888 SKU Brand Resmi Indonesia — look.u (LookU)",
     description:
-      "Basis data 888 SKU produk fashion resmi 2025/2026 dari 24 brand Indonesia (Pria, Wanita, dan Hijab Modest) untuk Mix & Match Studio, Hybrid RAG Chat, dan Virtual Try-On AI.",
+      "Basis data 888 SKU produk fashion resmi 2025/2026 dari 24 brand Indonesia (Pria, Wanita, dan Hijab Modest) untuk Mix & Match Studio 4-Slot, Hybrid RAG Chat, dan Personal Color Fit Check.",
     inLanguage: "id-ID",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {

@@ -7,19 +7,19 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Atelier Mix & Match Studio, Color Lab & Virtual Try-On",
+  title: "Mix & Match Studio 4-Slot, Personal Color Lab & Export OOTD",
   description:
-    "Racik padu padan atasan, bawahan, outer/hijab, dan alas kaki di Atelier Studio look.u (LookU). Uji Personal Color 5 spektrum kulit Nusantara di Color Draping Lab dan coba outfit secara virtual lewat AI Try-On.",
+    "Racik padu padan atasan, bawahan, outer/hijab, dan alas kaki dari 888 SKU 24 brand resmi Indonesia di Studio look.u (LookU). Kunci slot favorit, klik Acak Serasi AI (Hybrid RAG), uji Personal Color 5 rona kulit Nusantara, lalu export Kartu OOTD PNG.",
   path: "/studio",
-  ogTitle: "Atelier Mix & Match Studio & Color Lab",
-  ogVibe: "Visual Mix & Match + Virtual Try-On AI",
-  ogTone: "Color Draping Lab Kulit Nusantara",
+  ogTitle: "Mix & Match Studio 4-Slot & Personal Color Lab",
+  ogVibe: "888 SKU · Kunci Slot · Acak Serasi AI Hybrid RAG",
+  ogTone: "Personal Color Fit Check Kulit Nusantara",
   keywords: [
     "studio ootd ai looku",
     "look.u studio",
     "personal color draping lab indonesia",
-    "virtual try on baju online gratis",
     "mix and match outfit ai",
+    "acak serasi ai hybrid rag",
     "paduan warna kulit sawo matang",
   ],
 });
@@ -27,35 +27,35 @@ export const metadata: Metadata = buildPageMetadata({
 const studioHowToSchema = {
   "@context": "https://schema.org",
   "@type": "HowTo",
-  name: "Cara Mix & Match Outfit dan Virtual Try-On di look.u (LookU) Studio",
+  name: "Cara Mix & Match Outfit dan Cek Personal Color di look.u (LookU) Studio",
   description:
-    "Panduan langkah demi langkah meracik padu padan pakaian, mencocokkan Personal Color kulit Nusantara, dan mencoba setelan lewat AI Virtual Try-On di looku.site.",
+    "Panduan langkah demi langkah meracik padu padan 4 slot dari 888 SKU brand resmi Indonesia, mengunci item favorit, klik Acak Serasi AI, mencocokkan Personal Color kulit Nusantara, dan mengekspor Kartu OOTD PNG di looku.site.",
   inLanguage: "id-ID",
   totalTime: "PT2M",
   step: [
     {
       "@type": "HowToStep",
       position: 1,
-      name: "Pilih Mode Gaya & Siluet",
-      text: "Buka Atelier Studio di looku.site/studio dan pilih mode busana (Hijab Modest, Wanita, atau Pria) serta vibe yang diinginkan.",
+      name: "Pilih Mode Gaya & Acara",
+      text: "Buka Studio Mix di looku.site/studio dan pilih mode busana (Hijab Modest, Wanita, atau Pria) serta acara dan batas budget Rupiah.",
     },
     {
       "@type": "HowToStep",
       position: 2,
-      name: "Kunci & Padukan Item Pakaian",
-      text: "Acak atau pilih Atasan, Bawahan, Outer/Hijab, dan Sepatu dari katalog lokal & resmi hingga menemukan kombinasi harmonis.",
+      name: "Kunci Slot & Klik Acak Serasi AI",
+      text: "Pilih Atasan, Bawahan, Outer/Hijab, atau Sepatu dari 888 SKU 24 brand resmi Indonesia, kunci item favorit, lalu klik Acak Serasi AI agar Hybrid RAG melengkapi sisa slot secara serasi dan hemat budget.",
     },
     {
       "@type": "HowToStep",
       position: 3,
-      name: "Uji Personal Color di Color Draping Lab",
-      text: "Bandingkan kecocokan warna busana dengan spektrum warna kulit Nusantara (Putih Gading, Kuning Langsat, Sawo Matang, Eksotis, Deep Bronze).",
+      name: "Uji Personal Color Fit Check (5 Rona Nusantara)",
+      text: "Bandingkan kecocokan palet warna setelanmu dengan 5 rona kulit Nusantara (Putih Gading, Kuning Langsat, Sawo Matang, Eksotis Tropis, Deep Bronze) secara langsung.",
     },
     {
       "@type": "HowToStep",
       position: 4,
-      name: "Coba Setelan lewat AI Virtual Try-On",
-      text: "Unggah foto untuk melihat visualisasi setelan secara virtual, lalu simpan ke Lemari Digital atau buka tautan belanja Shopee.",
+      name: "Export Kartu OOTD PNG atau Simpan ke Lemari",
+      text: "Unduh kartu lookbook OOTD beresolusi tinggi (PNG), simpan ke Lemari Digital, atau buka tautan belanja Toko Resmi & Shopee Indonesia.",
     },
   ],
 };

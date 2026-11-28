@@ -34,11 +34,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: BRAND_DISPLAY,
   title: {
-    default: "look.u (LookU) — AI Fashion Assistant, Mix & Match 594 SKU & Virtual Try-On",
+    default: "look.u (LookU) — Mix & Match Studio, Personal Color Lab & Hybrid RAG 888 SKU",
     template: `%s | ${BRAND_DISPLAY}`,
   },
   description:
-    "look.u (LookU) adalah AI Fashion Assistant Indonesia berbasis Hybrid RAG (594 SKU brand lokal & resmi) untuk konsultasi mix & match OOTD, ramah hijab & pria, Vision AI, dan Virtual Try-On.",
+    "look.u (LookU) adalah AI Fashion Assistant & Mix & Match Studio Indonesia berbasis 3-Stage Hybrid RAG (888 SKU dari 24 brand resmi Indonesia) dengan Kunci Slot, Acak Serasi AI, Personal Color kulit Nusantara, dan Vision Mix & Match.",
   manifest: "/manifest.webmanifest",
   authors: [{ name: "look.u (LookU) Atelier", url: SITE_URL }],
   creator: BRAND_DISPLAY,
@@ -91,7 +91,7 @@ export const metadata: Metadata = {
     "Personal Stylist AI Indonesia",
     "AI Fashion Assistant Indonesia",
     "Hybrid RAG Fashion E-Commerce",
-    "Virtual Try-On Baju AI",
+    "Mix and Match Studio Indonesia",
     "Personal Color Analysis Indonesia",
     "Mix and Match Outfit AI",
     "Rekomendasi Outfit Kuliah Hijab",
@@ -99,9 +99,9 @@ export const metadata: Metadata = {
     "Modest Fashion Indonesia",
   ],
   openGraph: {
-    title: "look.u (LookU) — AI Fashion Assistant, Hybrid RAG & Visual Try-On",
+    title: "look.u (LookU) — Mix & Match Studio, Personal Color & Hybrid RAG 888 SKU",
     description:
-      "Asisten styling fashion AI percakapan multi-turn berbasis Hybrid RAG katalog nyata e-commerce, Vision Mix & Match, Personal Color Nusantara, dan Virtual Try-On di looku.site.",
+      "Asisten styling fashion AI percakapan multi-turn & Studio Mix & Match 4-Slot berbasis Hybrid RAG 888 SKU dari 24 brand resmi Indonesia, Vision Mix & Match, dan Personal Color Nusantara di looku.site.",
     url: SITE_URL,
     siteName: BRAND_DISPLAY,
     images: [
@@ -109,7 +109,7 @@ export const metadata: Metadata = {
         url: "/api/og",
         width: 1200,
         height: 630,
-        alt: "look.u (LookU) — AI Fashion Assistant & Hybrid RAG Visual Try-On",
+        alt: "look.u (LookU) — Mix & Match Studio & Hybrid RAG 888 SKU",
       },
     ],
     type: "website",
@@ -117,9 +117,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "look.u (LookU) — AI Fashion Assistant & Hybrid RAG",
+    title: "look.u (LookU) — Mix & Match Studio & Hybrid RAG 888 SKU",
     description:
-      "Racik OOTD adem 33°C, cek Personal Color kulit Nusantara, dan coba pakaian lewat AI Virtual Try-On di looku.site.",
+      "Racik OOTD dari 888 SKU 24 brand resmi Indonesia dengan Acak Serasi AI, cek Personal Color kulit Nusantara, dan export Kartu OOTD PNG di looku.site.",
     images: ["/api/og"],
   },
   other: {

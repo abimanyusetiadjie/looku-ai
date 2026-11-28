@@ -3,10 +3,10 @@ import { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "look.u (LookU) — Personal Stylist AI & Tropical OOTD Studio",
+    name: "look.u (LookU) — Mix & Match Studio, Personal Color Lab & Hybrid RAG 888 SKU",
     short_name: "look.u",
     description:
-      "Personal Stylist AI Indonesia untuk kurasi OOTD adem di cuaca tropis 33°C, analisis personal color kulit Nusantara, ramah hijab, dan Virtual Try-On AI.",
+      "Platform Mix & Match Studio 4-Slot, Personal Color 5 rona kulit Nusantara, dan AI Fashion Stylist berbasis 3-Stage Hybrid RAG di atas 888 SKU nyata dari 24 brand resmi Indonesia.",
     start_url: "/",
     display: "standalone",
     background_color: "#FAF8F5",

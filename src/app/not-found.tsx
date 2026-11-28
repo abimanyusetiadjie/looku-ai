@@ -84,10 +84,10 @@ export default function NotFound() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Link
-              href="/studio?look=kuliah_hijab_panas_hemat"
+              href="/studio"
               className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-medium transition-colors flex items-center gap-1.5 shadow-2xs"
             >
-              <span>☀️ OOTD 33°C Anti-Gerah</span>
+              <span>✨ Acak Serasi AI (Studio Mix)</span>
             </Link>
             <Link
               href="/?openQuiz=true"
