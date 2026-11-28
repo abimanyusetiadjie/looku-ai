@@ -7,14 +7,14 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "look.u (LookU) — AI Fashion Assistant, Mix & Match 594 SKU & Virtual Try-On",
+  title: "look.u (LookU) — Mix & Match Studio, Fal AI Virtual Try-On & Hybrid RAG 888 SKU",
   description:
-    "look.u (LookU) di looku.site adalah AI Fashion Assistant berbasis Hybrid RAG (594 SKU brand lokal & resmi) untuk konsultasi mix & match outfit, analisis warna kulit, Vision AI, dan Virtual Try-On.",
+    "look.u (LookU) di looku.site adalah platform Mix & Match Studio, Fal AI Virtual Try-On, dan AI Fashion Stylist berbasis 3-Stage Hybrid RAG di atas 888 SKU nyata dari 24 brand resmi Indonesia.",
   path: "/",
   useAbsoluteTitle: true,
-  ogTitle: "look.u (LookU) — AI Fashion Assistant & Virtual Try-On",
-  ogVibe: "Hybrid RAG 594 SKU, Vision Mix & Match & Modest Friendly",
-  ogTone: "Personal Stylist AI Indonesia",
+  ogTitle: "look.u (LookU) — Mix & Match Studio & Fal AI Virtual Try-On",
+  ogVibe: "Hybrid RAG 888 SKU · 24 Brand Resmi Indonesia · Fal AI Try-On",
+  ogTone: "AI Fashion Stylist & Virtual Try-On Studio",
   keywords: [
     "looku",
     "look.u",

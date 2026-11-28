@@ -23,11 +23,18 @@ import {
   Database,
   Wand2,
   Palette,
+  Shuffle,
+  Lock,
 } from "lucide-react";
 import Footer from "@/components/Footer";
-import type { RealLookbookSet } from "@/components/RealOutfitSetsPanel";
 import type { ChatOutfitCard, OutfitItem, OOTDRecommendation } from "@/lib/types";
-import type { RagConversationTurn, RagSessionContext, RagTelemetry } from "@/lib/rag-types";
+import type {
+  RagCatalogSku,
+  RagConversationTurn,
+  RagSessionContext,
+  RagSkuCategory,
+  RagTelemetry,
+} from "@/lib/rag-types";
 import type { StudioItem } from "@/lib/studio-presets";
 import { trackAffiliateClick } from "@/lib/affiliate";
 
@@ -319,13 +326,13 @@ export default function FashionAssistantWorkspace({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const bottomAnchorRef = useRef<HTMLDivElement | null>(null);
 
-  // Live catalog stats & preview Lookbook sets
+  // Live catalog stats & single-SKU showcase pieces (no static Setelan Utama)
   const [catalogStats, setCatalogStats] = useState<{ total: number; embedded: number }>({
     total: 888,
     embedded: 888,
   });
-  const [previewSets, setPreviewSets] = useState<RealLookbookSet[]>([]);
-  const [previewGender, setPreviewGender] = useState<"all" | "pria" | "hijab" | "wanita">("all");
+  const [previewSkus, setPreviewSkus] = useState<RagCatalogSku[]>([]);
+  const [previewCat, setPreviewCat] = useState<RagSkuCategory>("atasan");
 
   // Virtual Try-On modal state
   const [tryOnPayload, setTryOnPayload] = useState<{
@@ -335,24 +342,18 @@ export default function FashionAssistantWorkspace({
     items: StudioItem[];
   } | null>(null);
 
-  // Read live catalog stats & curated Lookbook sets once
+  // Read live catalog stats once & fetch single-SKU showcase pieces by category
   useEffect(() => {
-    fetch("/api/catalog?limit=1")
+    fetch(`/api/catalog?category=${previewCat}&limit=8`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.totalCatalog) {
           setCatalogStats({ total: d.totalCatalog, embedded: d.embeddedCount || d.totalCatalog });
         }
+        if (Array.isArray(d?.items)) setPreviewSkus(d.items);
       })
       .catch(() => {});
-
-    fetch("/api/lookbook-sets")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (Array.isArray(d?.sets)) setPreviewSets(d.sets);
-      })
-      .catch(() => {});
-  }, []);
+  }, [previewCat]);
 
   const sendMessage = useCallback(
     async (customText?: string, customImage?: string | null) => {
@@ -596,17 +597,6 @@ export default function FashionAssistantWorkspace({
     });
   };
 
-  const filteredPreviewSets = (() => {
-    if (previewGender === "all") {
-      const p = previewSets.filter((s) => s.gender === "pria").slice(0, 2);
-      const h = previewSets.filter((s) => s.gender === "hijab").slice(0, 2);
-      const w = previewSets.filter((s) => s.gender === "wanita").slice(0, 2);
-      // Interleave Wanita, Pria, Hijab for rich editorial visual rhythm
-      return [w[0], p[0], h[0], w[1], p[1], h[1]].filter(Boolean) as RealLookbookSet[];
-    }
-    return previewSets.filter((s) => s.gender === previewGender).slice(0, 6);
-  })();
-
   const composerCard = (
     <div className="w-full bg-white border border-[#181A18]/18 focus-within:border-[#181A18]/45 rounded-2xl shadow-[0_12px_36px_rgba(24,26,24,0.08)] p-2.5 sm:p-3 space-y-2 transition-colors">
       {/* Active Multi-Turn Session Memory Strip */}
@@ -812,7 +802,7 @@ export default function FashionAssistantWorkspace({
           {/* 1. LUXURY SPLIT EDITORIAL HERO */}
           <section className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-10 lg:pb-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              {/* LEFT: Editorial Typography + Integrated AI Composer */}
+              {/* LEFT: Editorial Typography + Integrated AI Composer + Studio Try-On CTA */}
               <div className="lg:col-span-6 space-y-5">
                 <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#181A18]/12 shadow-2xs text-[10px] sm:text-[11px] font-mono text-[#181A18]/80">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
@@ -822,31 +812,51 @@ export default function FashionAssistantWorkspace({
                   <span className="text-[#181A18]/25">·</span>
                   <span>{catalogStats.total} SKU Nyata</span>
                   <span className="text-[#181A18]/25">·</span>
-                  <span>0% Gambar AI</span>
+                  <span className="text-[#8C5A3C] font-semibold">Fal AI Virtual Try-On</span>
                 </div>
 
                 <div className="space-y-3">
                   <h1 className="font-serif text-4xl sm:text-5xl xl:text-[54px] font-normal text-[#181A18] tracking-tight leading-[1.07]">
-                    Padu Padan OOTD Nyata,{" "}
+                    Mix &amp; Match OOTD Nyata,{" "}
                     <span className="italic text-[#8C5A3C] block sm:inline">
-                      Diracik AI Sesuai Budget.
+                      Racik AI &amp; Virtual Try-On.
                     </span>
                   </h1>
 
                   <p className="font-sans text-sm sm:text-[15px] text-[#181A18]/70 leading-relaxed max-w-xl">
-                    Ceritakan acara, gaya, warna kulit, atau unggah foto baju di lemarimu. AI LookU
-                    menyusun setelan siap pakai dari <strong>{catalogStats.total} produk resmi</strong>{" "}
-                    lengkap dengan tautan Toko Resmi &amp; Virtual Try-On.
+                    Bebas padu padankan <strong>{catalogStats.total} kepingan asli</strong> dari 24
+                    brand Indonesia di <strong>Mix &amp; Match Studio</strong>, acak serasi otomatis
+                    lewat <strong>Hybrid RAG</strong>, dan langsung coba realistis di fotomu dengan{" "}
+                    <strong>Fal AI Virtual Try-On</strong>.
                   </p>
                 </div>
 
+                {/* Quick Direct Highlight CTAs to Studio & Catalog */}
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link
+                    href="/studio"
+                    className="h-10 px-5 rounded-full bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold inline-flex items-center gap-2 shadow-sm transition-colors"
+                  >
+                    <Wand2 className="w-3.5 h-3.5 text-[#E6B39A]" />
+                    <span>Buka Mix &amp; Match + Fal AI Try-On</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    href="/lookbook"
+                    className="h-10 px-4 rounded-full bg-white hover:bg-[#EFECE6] border border-[#181A18]/18 text-[#181A18] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <Layers className="w-3.5 h-3.5 text-[#8C5A3C]" />
+                    <span>Jelajahi {catalogStats.total} Kepingan</span>
+                  </Link>
+                </div>
+
                 {/* Integrated AI Stylist Composer Right Above The Fold */}
-                <div className="pt-1">{composerCard}</div>
+                <div className="pt-0.5">{composerCard}</div>
 
                 {/* 4 Crisp One-Click Consultation Chips */}
-                <div className="space-y-2 pt-1">
+                <div className="space-y-2">
                   <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#181A18]/45">
-                    Coba langsung dalam 1 klik:
+                    Atau tanya AI Stylist dalam 1 klik:
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {PROMPT_STARTERS.map((starter, idx) => (
@@ -985,33 +995,181 @@ export default function FashionAssistantWorkspace({
             </div>
           </section>
 
-          {/* 3. LIVE CURATED LOOKBOOK PREVIEW (6 ASYMMETRIC EDITORIAL BOARDS) */}
+          {/* 3. FLAGSHIP SPOTLIGHT: MIX & MATCH STUDIO + FAL AI VIRTUAL TRY-ON */}
+          <section className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
+            <div className="rounded-3xl bg-white border border-[#181A18]/12 p-6 sm:p-8 lg:p-10 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-6 space-y-5">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF6EE] border border-[#E8DFD1] text-[10px] font-mono font-bold uppercase tracking-wider text-[#8C5A3C]">
+                  <Wand2 className="w-3.5 h-3.5" />
+                  <span>Fitur Unggulan · Mix &amp; Match + Fal AI Diffusion</span>
+                </div>
+
+                <h2 className="font-serif text-2xl sm:text-4xl font-normal text-[#181A18] tracking-tight leading-[1.12]">
+                  Studio Mix &amp; Match Bebas —{" "}
+                  <span className="italic text-[#8C5A3C]">Acak Serasi AI &amp; Coba di Fotomu.</span>
+                </h2>
+
+                <p className="text-xs sm:text-sm text-[#181A18]/70 leading-relaxed">
+                  Tidak perlu terpaku pada setelan statis. Pilih kepingan atasan, bawahan,
+                  hijab/outer, dan sepatu secara bebas dari <strong>{catalogStats.total} SKU nyata</strong>,
+                  kunci item favoritmu, lalu biarkan <strong>Acak Serasi AI (Hybrid RAG)</strong>{" "}
+                  mencari pasangannya dalam <strong>&lt;1 ms</strong> sebelum kamu coba lewat{" "}
+                  <strong>Fal AI Virtual Try-On (FASHN v1.5 / IDM-VTON)</strong>.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#181A18]/8 space-y-1">
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase text-[#8C5A3C]">
+                      <Lock className="w-3 h-3" />
+                      <span>01 · Kunci Slot</span>
+                    </div>
+                    <p className="text-[11px] text-[#181A18]/70 leading-snug">
+                      Pilih &amp; kunci kepingan favorit dari 24 brand resmi Indonesia.
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#181A18]/8 space-y-1">
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase text-[#8C5A3C]">
+                      <Shuffle className="w-3 h-3" />
+                      <span>02 · Acak Serasi AI</span>
+                    </div>
+                    <p className="text-[11px] text-[#181A18]/70 leading-snug">
+                      Hybrid RAG menyamakan gender, hijab, warna &amp; budget otomatis.
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#181A18]/8 space-y-1">
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase text-[#8C5A3C]">
+                      <Wand2 className="w-3 h-3" />
+                      <span>03 · Fal AI Try-On</span>
+                    </div>
+                    <p className="text-[11px] text-[#181A18]/70 leading-snug">
+                      Drape kain &amp; bayangan realistis langsung pada foto tubuhmu.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <Link
+                    href="/studio"
+                    className="h-11 px-6 rounded-full bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold inline-flex items-center gap-2 shadow-md transition-colors"
+                  >
+                    <Wand2 className="w-4 h-4 text-[#E6B39A]" />
+                    <span>Buka Mix &amp; Match Studio Sekarang</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    href="/studio?gender=pria"
+                    className="h-11 px-4 rounded-full bg-[#EFECE6] hover:bg-[#E2DBD0] text-[#181A18] text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>Mode Pria</span>
+                  </Link>
+                  <Link
+                    href="/studio?gender=hijab"
+                    className="h-11 px-4 rounded-full bg-[#EFECE6] hover:bg-[#E2DBD0] text-[#181A18] text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>Mode Hijab</span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right: Clean 4-Piece Single-SKU Mix & Match Preview Tiles */}
+              <div className="lg:col-span-6">
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    {
+                      slot: "ATASAN",
+                      brand: "Livehaf",
+                      name: "Boxy Short Shirt Latte",
+                      img: "/catalog-id/id_0039_livehaf_7913350135878.webp",
+                      href: "/studio?gender=pria",
+                      contain: false,
+                    },
+                    {
+                      slot: "BAWAHAN",
+                      brand: "Thenblank",
+                      name: "Chino Pants Sand",
+                      img: "/catalog-id/id_0714_thenblank_7561572221179.webp",
+                      href: "/studio?gender=hijab",
+                      contain: false,
+                    },
+                    {
+                      slot: "SEPATU PRIA",
+                      brand: "Prabu",
+                      name: "Meta White Leather",
+                      img: "/catalog-id/id_0343_prabu_9246670586071.webp",
+                      href: "/studio?gender=pria",
+                      contain: true,
+                    },
+                    {
+                      slot: "SEPATU WANITA",
+                      brand: "Cloxvox",
+                      name: "Loewy Mules Black",
+                      img: "/catalog-id/id_0422_cloxvox_6997382332571.webp",
+                      href: "/studio?gender=wanita",
+                      contain: true,
+                    },
+                  ].map((tile) => (
+                    <Link
+                      key={tile.name}
+                      href={tile.href}
+                      className="group relative aspect-[4/4] rounded-2xl overflow-hidden bg-[#F7F5F0] border border-[#181A18]/10 hover:border-[#8C5A3C] transition-all"
+                    >
+                      <img
+                        src={tile.img}
+                        alt={tile.name}
+                        loading="lazy"
+                        className={`absolute inset-0 w-full h-full group-hover:scale-[1.04] transition-transform duration-500 ${
+                          tile.contain ? "object-contain p-4 bg-white" : "object-cover object-top"
+                        }`}
+                      />
+                      <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-[#181A18]/85 text-white text-[8px] font-mono font-bold uppercase">
+                        {tile.slot}
+                      </span>
+                      <div className="absolute bottom-2 left-2 right-2 z-10 px-2.5 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-black/10 flex items-center justify-between gap-1">
+                        <div className="min-w-0">
+                          <div className="text-[9px] font-mono font-bold text-[#8C5A3C] uppercase">
+                            {tile.brand}
+                          </div>
+                          <div className="text-[11px] font-semibold text-[#181A18] truncate">
+                            {tile.name}
+                          </div>
+                        </div>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#181A18]/50 group-hover:text-[#8C5A3C] shrink-0" />
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. LIVE 8-CARD SINGLE-SKU KEPINGAN SHOWCASE (1 PRODUK = 1 FOTO ASLI) */}
           <section className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="space-y-1.5">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#8C5A3C]">
-                  Kurasi Editor · 100% Foto Produk Asli
+                  Katalog Kepingan Nyata · 1 Kartu = 1 Produk Asli
                 </span>
                 <h2 className="font-serif text-2xl sm:text-4xl font-normal text-[#181A18] tracking-tight">
-                  Setelan Siap Pakai Brand Indonesia
+                  Pilih Kepingan &amp; Langsung Mix di Studio
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {(
                   [
-                    { id: "all", label: "Semua" },
-                    { id: "pria", label: "Pria" },
-                    { id: "hijab", label: "Hijab" },
-                    { id: "wanita", label: "Wanita" },
+                    { id: "atasan", label: "Atasan" },
+                    { id: "bawahan", label: "Bawahan" },
+                    { id: "outer_hijab", label: "Hijab & Outer" },
+                    { id: "sepatu", label: "Sepatu" },
+                    { id: "aksesoris", label: "Tas" },
                   ] as const
                 ).map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setPreviewGender(tab.id)}
+                    onClick={() => setPreviewCat(tab.id)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                      previewGender === tab.id
+                      previewCat === tab.id
                         ? "bg-[#181A18] text-white border-[#181A18]"
                         : "bg-white text-[#181A18]/70 border-[#181A18]/15 hover:border-[#181A18]"
                     }`}
@@ -1023,140 +1181,83 @@ export default function FashionAssistantWorkspace({
                   href="/lookbook"
                   className="ml-1 px-4 py-1.5 rounded-full bg-[#EFECE6] hover:bg-[#181A18] text-[#181A18] hover:text-white text-xs font-bold inline-flex items-center gap-1 transition-colors"
                 >
-                  <span>Semua 24 Set</span>
+                  <span>Semua {catalogStats.total} SKU</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
 
-            {filteredPreviewSets.length === 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="rounded-3xl bg-white border border-[#181A18]/10 p-3 space-y-3 animate-pulse">
-                    <div className="aspect-[4/3] rounded-2xl bg-[#EFECE6]" />
-                    <div className="h-4 w-2/3 bg-[#EFECE6] rounded" />
+            {previewSkus.length === 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="rounded-2xl bg-white border border-[#181A18]/10 p-3 space-y-2.5 animate-pulse">
+                    <div className="aspect-[4/5] rounded-xl bg-[#EFECE6]" />
+                    <div className="h-3.5 w-2/3 bg-[#EFECE6] rounded" />
                     <div className="h-3 w-1/2 bg-[#EFECE6] rounded" />
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filteredPreviewSets.map((set) => {
-                  const heroPiece = set.items[0];
-                  const sidePieces = set.items.slice(1, 4);
-                  const uniqueBrands = Array.from(new Set(set.items.map((x) => x.brand)));
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {previewSkus.map((sku) => {
+                  const isShoeOrBag = sku.category === "sepatu" || sku.category === "aksesoris";
                   return (
                     <article
-                      key={set.id}
-                      className="group bg-white border border-[#181A18]/10 hover:border-[#181A18]/35 rounded-3xl overflow-hidden flex flex-col justify-between transition-all shadow-2xs hover:shadow-md"
+                      key={sku.id}
+                      className="group bg-white border border-[#181A18]/10 hover:border-[#181A18]/35 rounded-2xl overflow-hidden flex flex-col justify-between transition-all shadow-2xs hover:shadow-md"
                     >
-                      {/* Asymmetric Editorial Board Collage */}
                       <div>
-                        <div className="p-2.5 bg-[#F5F2EB] border-b border-[#181A18]/8 overflow-hidden">
-                          <div className="grid grid-cols-12 grid-rows-1 gap-2 h-[270px] overflow-hidden">
-                            {/* Tall Left Hero Piece */}
-                            {heroPiece && (
-                              <div className="col-span-7 relative h-full min-h-0 rounded-2xl overflow-hidden bg-white border border-[#181A18]/8">
-                                <img
-                                  src={heroPiece.imageUrl}
-                                  alt={heroPiece.name}
-                                  loading="lazy"
-                                  className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
-                                />
-                                <span className="absolute bottom-2 left-2 z-10 px-2 py-0.5 rounded-md bg-[#181A18]/85 text-white text-[9px] font-mono font-semibold uppercase">
-                                  {heroPiece.brand}
-                                </span>
-                              </div>
-                            )}
-
-                            {/* Stacked Right Companion Pieces */}
-                            <div className="col-span-5 h-full min-h-0 flex flex-col gap-2 overflow-hidden">
-                              {sidePieces.map((p) => {
-                                const isAccessoryOrShoe = p.category === "sepatu" || p.category === "aksesoris";
-                                const slotLabel =
-                                  p.category === "outer_hijab"
-                                    ? set.gender === "hijab"
-                                      ? "Hijab"
-                                      : "Outer"
-                                    : CATEGORY_LABELS[p.category] || p.category;
-                                return (
-                                  <div
-                                    key={p.id}
-                                    className="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden bg-white border border-[#181A18]/8"
-                                  >
-                                    <img
-                                      src={p.imageUrl}
-                                      alt={p.name}
-                                      loading="lazy"
-                                      className={`absolute inset-0 w-full h-full ${
-                                        isAccessoryOrShoe ? "object-contain p-1.5" : "object-cover object-top"
-                                      }`}
-                                    />
-                                    <span className="absolute bottom-1 left-1 z-10 px-1.5 py-0.5 rounded bg-[#181A18]/80 text-white text-[8px] font-mono uppercase">
-                                      {slotLabel}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
+                        <div className="relative aspect-[4/5] w-full bg-[#F7F5F0] overflow-hidden border-b border-[#181A18]/6">
+                          <img
+                            src={sku.imageUrl}
+                            alt={sku.name}
+                            loading="lazy"
+                            className={`absolute inset-0 w-full h-full group-hover:scale-[1.03] transition-transform duration-500 ${
+                              isShoeOrBag ? "object-contain p-3 bg-white" : "object-cover object-top"
+                            }`}
+                          />
+                          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-[#181A18]/85 text-white text-[9px] font-mono font-bold uppercase max-w-[125px] truncate">
+                            {sku.brand}
+                          </span>
                         </div>
-
-                        <div className="p-4 space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#8C5A3C]">
-                              {set.subtitle}
-                            </span>
-                            <div className="flex items-center gap-1">
-                              {set.swatches.slice(0, 3).map((sw, i) => (
-                                <span
-                                  key={i}
-                                  title={sw.name}
-                                  className="w-3 h-3 rounded-full ring-1 ring-black/15"
-                                  style={{ backgroundColor: sw.hex }}
-                                />
-                              ))}
-                            </div>
+                        <div className="p-3 space-y-1">
+                          <div className="text-xs sm:text-sm font-semibold text-[#181A18] line-clamp-1">
+                            {sku.name}
                           </div>
-
-                          <h3 className="font-serif text-lg font-semibold text-[#181A18] leading-snug">
-                            {set.title}
-                          </h3>
-
-                          <div className="flex items-center justify-between pt-1 border-t border-[#181A18]/8">
-                            <span className="text-[11px] font-mono text-[#181A18]/60 truncate max-w-[165px]">
-                              {uniqueBrands.join(" · ")}
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="inline-flex items-center gap-1 text-[#181A18]/60 truncate max-w-[95px]">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full ring-1 ring-black/15 shrink-0"
+                                style={{ backgroundColor: sku.colorHex }}
+                              />
+                              <span className="truncate">{sku.colorName}</span>
                             </span>
-                            <span className="font-mono text-sm font-bold text-[#181A18]">
-                              {set.priceLabel}
+                            <span className="font-mono font-bold text-[#181A18]">
+                              {formatRp(sku.priceRp)}
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="px-4 pb-4 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void sendMessage(
-                              `Buatkan variasi dari setelan "${set.title}" untuk ${
-                                set.gender === "hijab" ? "hijab modest" : set.gender
-                              } acara ${set.occasion} dengan budget maksimal ${Math.ceil(set.totalPriceRp / 50000) * 50}rb`,
-                              null
-                            )
-                          }
-                          className="flex-1 h-9 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                        >
-                          <Sparkles className="w-3.5 h-3.5 text-[#E6B39A]" />
-                          <span>Modifikasi di AI</span>
-                        </button>
+                      <div className="px-3 pb-3 flex items-center gap-1.5">
                         <Link
-                          href="/lookbook"
-                          className="h-9 px-3.5 rounded-xl bg-[#EFECE6] hover:bg-[#E2DBD0] text-[#181A18] text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
+                          href={`/studio?sku=${encodeURIComponent(sku.id)}`}
+                          className="flex-1 h-8 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-[10px] font-bold inline-flex items-center justify-center gap-1 transition-colors"
                         >
-                          <span>Detail</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
+                          <Wand2 className="w-3 h-3 text-[#E6B39A]" />
+                          <span>Pasang di Studio</span>
                         </Link>
+                        {sku.productUrl && !sku.productUrl.includes("shopee.co.id") && (
+                          <a
+                            href={sku.productUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="h-8 px-2.5 rounded-xl bg-[#EFECE6] hover:bg-[#181A18] text-[#181A18] hover:text-white text-[10px] font-mono font-bold inline-flex items-center gap-0.5 transition-colors"
+                          >
+                            <span>Toko</span>
+                            <ArrowUpRight className="w-3 h-3" />
+                          </a>
+                        )}
                       </div>
                     </article>
                   );

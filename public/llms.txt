@@ -1,24 +1,16 @@
-# look.u (LookU) — AI Fashion Assistant, Hybrid RAG 888 SKU Brand Resmi Indonesia & Visual Try-On
+# look.u (LookU) — Mix & Match Studio, Fal AI Virtual Try-On & Hybrid RAG 888 SKU Brand Resmi Indonesia
 
-> **look.u** (juga ditulis **LookU**, **looku**, **look.u AI**, resmi di **https://looku.site**) adalah platform *AI Fashion Assistant* dan *Visual Try-On* berbasis **Multimodal Hybrid RAG** (888 SKU produk nyata 2025/2026 dari 24 brand resmi Indonesia dengan 888 foto asli lokal `.webp` + 24 Setelan Utama Real, 0% gambar produk generatif AI). Pengguna cukup berdiskusi lewat chat multi-turn tentang acara, gaya, warna kulit, dan batas budget — atau mengunggah foto pakaian pribadi untuk Mix & Match bebas halusinasi dengan tautan langsung ke Toko Resmi maupun Shopee Indonesia.
+> **look.u** (juga ditulis **LookU**, **looku**, **look.u AI**, resmi di **https://looku.site**) adalah platform *Mix & Match Studio*, *Fal AI Virtual Try-On*, dan *AI Fashion Stylist* berbasis **Multimodal Hybrid RAG** (888 SKU produk nyata 2025/2026 dari 24 brand resmi Indonesia, 0% gambar produk generatif AI). Pengguna bebas memilih kepingan atasan, bawahan, hijab/outer, dan sepatu di Studio, mengunci item favorit, klik **Acak Serasi AI** (Smart Shuffle Hybrid RAG <1 ms), konsultasi di Chat AI, atau mencobanya langsung di foto tubuh lewat **Fal AI Virtual Try-On**.
 
 ## Identitas Resmi & Arsitektur
 - **Nama Resmi:** look.u (LookU)
-- **Variasi Pencarian Resmi:** looku, look.u, LookU, Look.u, look.u AI, LookU AI, LookU Indonesia, looku.site
 - **Domain Resmi:** https://looku.site
-- **Lokasi & Target Wilayah:** Jakarta Selatan, Indonesia (`id-ID`, ekosistem fashion e-commerce Indonesia)
-- **Arsitektur Inti:** 3-Stage Hybrid RAG (Hard Metadata Filter Gender/Hijab + Gemini `gemini-embedding-001` 256-d Vector Cosine + BM25 + Budget-Aware Knapsack & Color Harmony Reranking) + Gemini Vision-to-RAG + Multi-Turn Session Memory + Specialist VTON API (`fal.ai` FASHN v1.5 / IDM-VTON).
+- **Arsitektur Inti:** Mix & Match Studio + Smart Shuffle Hybrid RAG (`POST /api/studio/shuffle`) + 3-Stage Hybrid RAG Chat (Hard Metadata Filter Gender/Hijab + Gemini `gemini-embedding-001` 256-d Vector + BM25 + Budget-Aware Knapsack & Color Harmony Reranking) + Gemini Vision-to-RAG + Specialist VTON API (`fal.ai` FASHN v1.5 / IDM-VTON).
 - **Katalog Terindeks:** 888 SKU resmi 2025/2026 dari 24 brand Indonesia (*Livehaf, Manzone, The Executive, Wood, Erigo, Screamous, Russ & Co, Prabu, Nappa Milano, Cloxvox, Mills, Lozy Hijab, Heaven Lights, Napocut, Kami Idea, Benang Jarum, Buttonscarves, Zyta Delia, Thenblank, Cottonink, Colorbox, This Is April, Jiniso, Torch*), rentang harga Rp 69.000 – Rp 1.499.000 (median Rp 299.000).
 
 ## Halaman Utama
-- [AI Fashion Assistant (Beranda)](https://looku.site): Workspace chat-first multi-turn dengan upload foto Vision Mix & Match, Interactive 1-Click Slot Swapper, kalkulasi budget otomatis, tautan langsung Toko Resmi & Shopee ID, dan tombol Virtual Try-On.
-- [Lookbook Brand Indonesia & Katalog 888 SKU](https://looku.site/lookbook): 24 Setelan Utama Real (Pria, Hijab Modest, Wanita) + eksplorasi 888 produk resmi Indonesia dengan filter kategori, gender, hijab, brand, dan harga (0% gambar AI).
-- [Atelier Studio & Personal Color Lab](https://looku.site/studio): Studio interaktif mix-and-match manual per slot, Color Draping Lab 5 spektrum warna kulit Nusantara, dan Virtual Try-On AI.
-- [Profil & Lemari Digital](https://looku.site/profile): Penyimpanan setelan favorit dari Chat AI & Lookbook, kanvas Mix & Match, dan perencana OOTD 7 hari.
-- [Tentang look.u (LookU)](https://looku.site/about): Filosofi produk, arsitektur Zero-Hallucination Hybrid RAG, dan panel benchmark evaluasi 4 arsitektur secara transparan.
-- [Kuesioner Riset SUS & Validasi AI](https://looku.site/kuesioner): Halaman evaluasi usability (*System Usability Scale*) dan validasi kualitas rekomendasi AI Fashion Assistant.
-- [Kebijakan Privasi](https://looku.site/privacy): Kebijakan perlindungan data dan pemrosesan gambar secara aman.
-- [Syarat & Ketentuan](https://looku.site/terms): Ketentuan layanan pengguna platform look.u.
-
-## Dokumentasi Lengkap untuk Mesin Pencari AI
-- [Konteks Penuh look.u (llms-full.txt)](https://looku.site/llms-full.txt): Ringkasan arsitektur Hybrid RAG 888 SKU Brand Resmi Indonesia, kapabilitas Vision Mix & Match, spektrum Personal Color Nusantara, dan FAQ terverifikasi.
+- [Beranda & AI Stylist](https://looku.site): Editorial Hub + AI Fashion Stylist multi-turn dengan Vision Upload, preview kepingan 888 SKU nyata, dan tombol cepat menuju Mix & Match Studio.
+- [Mix & Match + Fal AI Try-On Studio](https://looku.site/studio): Kanvas Mix & Match 4-slot dari 888 SKU nyata, Kunci Slot, Acak Serasi AI (Hybrid RAG), dan Fal AI Virtual Try-On (FASHN v1.5 / IDM-VTON).
+- [Katalog Kepingan 888 SKU](https://looku.site/lookbook): Eksplorasi 888 produk nyata dari 24 brand resmi Indonesia (1 kartu = 1 produk asli) dengan tombol langsung Pasang di Studio, Toko Resmi, & Shopee ID.
+- [Lemari Digital](https://looku.site/profile): Penyimpanan kombinasi favorit dari Studio & Chat AI serta perencana OOTD 7 hari.
+- [Riset & Benchmark 4 Arsitektur](https://looku.site/about): Metodologi 3-Stage Hybrid RAG dan tabel benchmark kuantitatif (100% Grounded, 100% BudgetFit, 100% ColorHarmony, 0% Halusinasi, 0,38 ms).

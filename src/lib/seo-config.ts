@@ -23,12 +23,12 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
   {
     question: "Apa itu look.u (LookU)?",
     answer:
-      "look.u (juga dikenal sebagai LookU di looku.site) adalah AI Fashion Assistant & Visual Try-On berbasis Multimodal Hybrid RAG (594 SKU nyata dari 46 brand lokal & resmi) di Indonesia. Cukup chat kebutuhan gaya, acara, warna kulit, dan batas budget — atau unggah foto baju di lemarimu untuk Mix & Match tanpa halusinasi dan coba langsung via Virtual Try-On AI.",
+      "look.u (juga dikenal sebagai LookU di looku.site) adalah platform Mix & Match Studio, Fal AI Virtual Try-On, dan AI Fashion Stylist berbasis Multimodal Hybrid RAG (888 SKU nyata dari 24 brand resmi Indonesia). Pilih kepingan baju bebas, klik Acak Serasi AI, atau chat kebutuhan gaya & budget tanpa halusinasi.",
   },
   {
     question: "Bagaimana look.u memastikan rekomendasi bebas halusinasi & sesuai budget?",
     answer:
-      "look.u menggunakan arsitektur 3-Stage Hybrid RAG (Hard Metadata Filter gender/hijab + Gemini 256-d Vector Cosine + BM25 + Budget-Aware Outfit Assembler). Setiap produk, harga Rupiah, dan tautan belanja ditarik langsung dari 594 SKU katalog terindeks, bukan dikarang oleh LLM.",
+      "look.u menggunakan arsitektur 3-Stage Hybrid RAG (Hard Metadata Filter gender/hijab + Gemini 256-d Vector Cosine + BM25 + Budget-Aware Outfit Assembler). Setiap produk, harga Rupiah, dan tautan Toko Resmi ditarik langsung dari 888 SKU katalog terindeks, bukan dikarang oleh LLM.",
   },
   {
     question: "Apakah look.u mendukung gaya Hijab Modest, Wanita, dan Pria?",
@@ -38,12 +38,12 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
   {
     question: "Bagaimana cara mendapatkan pakaian yang direkomendasikan di look.u?",
     answer:
-      "Setiap item pada kartu rekomendasi AI maupun Katalog Explorer 594 SKU dilengkapi nama brand, bahan, estimasi harga Rupiah, tombol Tukar Alternatif per slot, dan tautan langsung ke Shopee Indonesia.",
+      "Setiap kepingan di Mix & Match Studio, Chat AI, maupun Katalog 888 SKU dilengkapi nama brand resmi Indonesia, bahan, harga Rupiah riil, tautan langsung ke Toko Resmi, dan pencarian bersih Shopee Indonesia.",
   },
   {
     question: "Apakah layanan look.u (LookU) gratis digunakan?",
     answer:
-      "Akses ke AI Fashion Assistant (Chat & Vision Mix-and-Match), Katalog 594 SKU, Personal Color Quiz, Atelier Studio, dan Lemari Digital gratis untuk publik, ditambah kuota gratis untuk fitur AI Virtual Try-On.",
+      "Akses ke Mix & Match Studio, Acak Serasi AI, AI Fashion Chat, Katalog 888 SKU, Personal Color Quiz, dan Lemari Digital gratis untuk publik, ditambah fitur Virtual Try-On AI (Fal AI FASHN v1.5 / IDM-VTON).",
   },
 ];
 
@@ -58,7 +58,7 @@ export function buildRootStructuredData() {
         name: BRAND_NAME,
         alternateName: BRAND_ALIASES,
         description:
-          "look.u (LookU) — AI Fashion Assistant, Multimodal Vision Mix & Match, Hybrid RAG 594 SKU Brand Lokal & Resmi, Personal Color Nusantara, dan Virtual Try-On Indonesia.",
+          "look.u (LookU) — Mix & Match Studio, Fal AI Virtual Try-On, Multimodal Vision Mix & Match, dan Hybrid RAG 888 SKU dari 24 Brand Resmi Indonesia.",
         inLanguage: "id-ID",
         publisher: {
           "@id": `${SITE_URL}/#organization`,
@@ -90,7 +90,7 @@ export function buildRootStructuredData() {
         },
         image: `${SITE_URL}/api/og`,
         description:
-          "look.u (LookU) adalah platform AI Fashion Assistant & Visual Try-On berbasis Hybrid RAG (594 SKU brand lokal & resmi) untuk styling harian, mix-and-match lemari pribadi, dan personal color kulit Nusantara di Indonesia.",
+          "look.u (LookU) adalah platform Mix & Match Studio, Fal AI Virtual Try-On, dan AI Fashion Stylist berbasis Hybrid RAG (888 SKU dari 24 brand resmi Indonesia).",
         areaServed: {
           "@type": "Country",
           name: "Indonesia",

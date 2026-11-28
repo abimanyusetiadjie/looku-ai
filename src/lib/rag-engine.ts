@@ -709,7 +709,7 @@ export async function runHybridRagRetrieval(
     // For hijab required, prioritize hijab headscarves inside outer_hijab slot
     if (slot === "outer_hijab" && intent.hijabRequired) {
       const hijabHeadwear = slotPool.filter((s) =>
-        /hijab_square|hijab_pashmina|hijab_instan/.test(s.subCategory)
+        /^hijab|hijab_square|hijab_pashmina|hijab_instan/.test(s.subCategory)
       );
       if (hijabHeadwear.length >= 3) slotPool = hijabHeadwear;
     }

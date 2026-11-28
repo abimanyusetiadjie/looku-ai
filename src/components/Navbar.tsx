@@ -41,8 +41,8 @@ const SKIN_TONE_MAP: Record<string, SkinToneInfo> = {
 
 const NAV_LINKS = [
   { name: "Beranda", href: "/" },
-  { name: "Lookbook", href: "/lookbook" },
-  { name: "Studio", href: "/studio" },
+  { name: "Studio Try-On", href: "/studio" },
+  { name: "Katalog", href: "/lookbook" },
   { name: "Lemari", href: "/profile?tab=wardrobe" },
   { name: "Riset AI", href: "/about" },
 ];

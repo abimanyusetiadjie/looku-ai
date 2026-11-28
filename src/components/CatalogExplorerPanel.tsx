@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   X,
   RotateCcw,
+  Wand2,
 } from "lucide-react";
 import type { RagCatalogSku } from "@/lib/rag-types";
 import { trackAffiliateClick } from "@/lib/affiliate";
@@ -20,7 +21,7 @@ const CATEGORIES = [
   { id: "bawahan", label: "Bawahan" },
   { id: "outer_hijab", label: "Hijab & Outer" },
   { id: "sepatu", label: "Sepatu" },
-  { id: "aksesoris", label: "Aksesoris" },
+  { id: "aksesoris", label: "Tas & Aksesoris" },
 ];
 
 const PAGE_LIMIT = 24;
@@ -28,7 +29,7 @@ const PAGE_LIMIT = 24;
 export default function CatalogExplorerPanel() {
   const [items, setItems] = useState<RagCatalogSku[]>([]);
   const [totalCatalog, setTotalCatalog] = useState<number>(888);
-  const [embeddedCount, setEmbeddedCount] = useState<number>(888);
+  const [brandsList, setBrandsList] = useState<string[]>([]);
   const [matchedCount, setMatchedCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -36,6 +37,7 @@ export default function CatalogExplorerPanel() {
   const [debouncedQ, setDebouncedQ] = useState("");
   const [category, setCategory] = useState("all");
   const [genderMode, setGenderMode] = useState<"all" | "hijab" | "wanita" | "pria">("all");
+  const [brandFilter, setBrandFilter] = useState("all");
   const [maxPrice, setMaxPrice] = useState<number>(0);
   const [offset, setOffset] = useState<number>(0);
 
@@ -57,6 +59,7 @@ export default function CatalogExplorerPanel() {
         } else if (genderMode !== "all") {
           params.set("gender", genderMode);
         }
+        if (brandFilter !== "all") params.set("brand", brandFilter);
         if (maxPrice > 0) params.set("maxPrice", String(maxPrice));
         params.set("limit", String(PAGE_LIMIT));
         params.set("offset", String(nextOffset));
@@ -64,15 +67,15 @@ export default function CatalogExplorerPanel() {
         const res = await fetch(`/api/catalog?${params.toString()}`);
         if (!res.ok) return;
         const data = await res.json();
-        setTotalCatalog(data.totalCatalog ?? 594);
-        setEmbeddedCount(data.embeddedCount ?? 594);
+        setTotalCatalog(data.totalCatalog ?? 888);
         setMatchedCount(data.matchedCount ?? 0);
+        if (Array.isArray(data.brands) && data.brands.length > 0) setBrandsList(data.brands);
         setItems((prev) => (append ? [...prev, ...(data.items || [])] : data.items || []));
       } finally {
         setLoading(false);
       }
     },
-    [debouncedQ, category, genderMode, maxPrice]
+    [debouncedQ, category, genderMode, brandFilter, maxPrice]
   );
 
   useEffect(() => {
@@ -80,52 +83,66 @@ export default function CatalogExplorerPanel() {
     void fetchCatalog(0, false);
   }, [fetchCatalog]);
 
-  const hasFilter = Boolean(debouncedQ || category !== "all" || genderMode !== "all" || maxPrice > 0);
+  const hasFilter = Boolean(
+    debouncedQ || category !== "all" || genderMode !== "all" || brandFilter !== "all" || maxPrice > 0
+  );
 
   return (
     <section className="w-full max-w-[1400px] mx-auto px-4 sm:px-8 pt-6 pb-20 space-y-5">
-      {/* Header & RAG Index Stats */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#181A18]/10 pb-5">
+      {/* Header & Knowledge Base Stats */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#181A18]/10 pb-5">
         <div className="space-y-1.5">
-          <div className="inline-flex flex-wrap items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-wider text-[#8C5A3C]">
-            <span className="inline-flex items-center gap-1 text-emerald-700">
-              <Database className="w-3.5 h-3.5" />
-              <span>{totalCatalog} SKU Terindeks</span>
+          <div className="inline-flex flex-wrap items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>24 Brand Resmi Indonesia (2025/2026) · 0% Gambar AI</span>
             </span>
-            <span>·</span>
-            <span className="inline-flex items-center gap-1 text-[#181A18]/70">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{embeddedCount}/{totalCatalog} Vektor 256-d Aktif</span>
+            <span className="inline-flex items-center gap-1 text-[#181A18]/65">
+              <Database className="w-3.5 h-3.5 text-[#8C5A3C]" />
+              <span>{totalCatalog} SKU Basis Data Hybrid RAG</span>
             </span>
           </div>
           <h1 className="font-serif text-2xl sm:text-4xl font-normal text-[#181A18] tracking-tight">
-            Katalog Produk E-Commerce Nyata ({totalCatalog} SKU)
+            Katalog Kepingan Resmi ({totalCatalog} SKU)
           </h1>
           <p className="text-xs sm:text-sm text-[#181A18]/65 max-w-2xl">
-            100% foto produk pakaian &amp; sepatu e-commerce asli (0% gambar AI generate) dari Shopee Indonesia, brand resmi lokal, dan dataset publik Fashion Product Images. Klik <strong>&ldquo;Mix &amp; Match di AI&rdquo;</strong> pada item mana pun untuk langsung merakit pasangannya.
+            Setiap kartu adalah <strong>1 produk nyata</strong> dari 24 brand resmi Indonesia
+            lengkap dengan harga Rupiah riil &amp; link Toko Resmi. Klik{" "}
+            <strong>&ldquo;Pasang di Studio&rdquo;</strong> pada item mana pun untuk langsung Mix
+            &amp; Match dan coba Virtual Try-On Fal AI.
           </p>
         </div>
 
-        {/* Search Input */}
-        <div className="relative w-full md:w-80 shrink-0">
-          <Search className="w-4 h-4 text-[#181A18]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari brand, warna, bahan, item..."
-            className="w-full h-10 pl-10 pr-9 rounded-full bg-white border border-[#181A18]/15 focus:border-[#181A18] text-xs text-[#181A18] outline-none"
-          />
-          {q && (
-            <button
-              type="button"
-              onClick={() => setQ("")}
-              aria-label="Hapus pencarian"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#EFECE6] flex items-center justify-center text-[#181A18] cursor-pointer"
-            >
-              <X className="w-3 h-3" />
-            </button>
-          )}
+        {/* Search Input + Quick Jump to Studio */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <div className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-[#181A18]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Cari brand, warna, bahan, item..."
+              className="w-full h-10 pl-10 pr-9 rounded-full bg-white border border-[#181A18]/15 focus:border-[#181A18] text-xs text-[#181A18] outline-none"
+            />
+            {q && (
+              <button
+                type="button"
+                onClick={() => setQ("")}
+                aria-label="Hapus pencarian"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#EFECE6] flex items-center justify-center text-[#181A18] cursor-pointer"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+
+          <Link
+            href="/studio"
+            className="h-10 px-4 rounded-full bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            <Wand2 className="w-3.5 h-3.5 text-[#E6B39A]" />
+            <span>Buka Studio Try-On</span>
+          </Link>
         </div>
       </div>
 
@@ -149,18 +166,32 @@ export default function CatalogExplorerPanel() {
           ))}
         </div>
 
-        {/* Gender + Budget + Counter */}
+        {/* Gender + Brand + Budget + Counter */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <select
             value={genderMode}
-            onChange={(e) => setGenderMode(e.target.value as any)}
+            onChange={(e) => setGenderMode(e.target.value as "all" | "hijab" | "wanita" | "pria")}
             aria-label="Filter Gender"
             className="h-9 px-3 rounded-xl bg-white border border-[#181A18]/20 text-xs font-medium text-[#181A18] outline-none cursor-pointer"
           >
             <option value="all">Semua Gender</option>
-            <option value="hijab">Hijab / Modest Friendly</option>
+            <option value="hijab">Hijab / Modest</option>
             <option value="wanita">Wanita</option>
             <option value="pria">Pria</option>
+          </select>
+
+          <select
+            value={brandFilter}
+            onChange={(e) => setBrandFilter(e.target.value)}
+            aria-label="Filter Brand Resmi Indonesia"
+            className="h-9 px-3 rounded-xl bg-white border border-[#181A18]/20 text-xs font-medium text-[#181A18] outline-none cursor-pointer max-w-[165px]"
+          >
+            <option value="all">Semua Brand ({brandsList.length || 24})</option>
+            {brandsList.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
           </select>
 
           <select
@@ -170,9 +201,9 @@ export default function CatalogExplorerPanel() {
             className="h-9 px-3 rounded-xl bg-white border border-[#181A18]/20 text-xs font-medium text-[#181A18] outline-none cursor-pointer"
           >
             <option value={0}>Semua Harga</option>
-            <option value={150000}>≤ Rp 150.000</option>
-            <option value={300000}>≤ Rp 300.000</option>
-            <option value={500000}>≤ Rp 500.000</option>
+            <option value={200000}>≤ Rp 200.000</option>
+            <option value={350000}>≤ Rp 350.000</option>
+            <option value={600000}>≤ Rp 600.000</option>
           </select>
 
           {hasFilter && (
@@ -182,6 +213,7 @@ export default function CatalogExplorerPanel() {
                 setQ("");
                 setCategory("all");
                 setGenderMode("all");
+                setBrandFilter("all");
                 setMaxPrice(0);
               }}
               className="h-9 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
@@ -192,7 +224,7 @@ export default function CatalogExplorerPanel() {
           )}
 
           <span className="text-[11px] font-mono text-[#181A18]/55 ml-auto lg:ml-1">
-            Menampilkan <strong>{items.length}</strong> dari <strong>{matchedCount}</strong> SKU
+            Menampilkan <strong>{items.length}</strong> / <strong>{matchedCount}</strong> SKU
           </span>
         </div>
       </div>
@@ -212,11 +244,12 @@ export default function CatalogExplorerPanel() {
       ) : items.length === 0 ? (
         <div className="py-16 text-center bg-white border border-[#181A18]/10 rounded-2xl space-y-2">
           <p className="font-serif text-xl text-[#181A18]">Tidak ada SKU yang cocok</p>
-          <p className="text-xs text-[#181A18]/60">Coba ubah kata kunci pencarian atau longgarkan filter harga/gender.</p>
+          <p className="text-xs text-[#181A18]/60">Coba ubah kata kunci pencarian atau longgarkan filter.</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {items.map((sku) => {
+            const isShoeOrBag = sku.category === "sepatu" || sku.category === "aksesoris";
             const mixPrompt = encodeURIComponent(
               `Aku sudah punya ${sku.brand} ${sku.name} (${sku.colorName}), carikan pasangan outfit yang serasi untuk ${
                 sku.gender === "pria" ? "pria" : sku.hijabFriendly ? "hijab modest" : "wanita"
@@ -225,41 +258,28 @@ export default function CatalogExplorerPanel() {
             return (
               <article
                 key={sku.id}
-                className="group bg-white border border-[#181A18]/10 hover:border-[#181A18]/35 rounded-2xl overflow-hidden flex flex-col justify-between transition-all shadow-2xs"
+                className="group bg-white border border-[#181A18]/10 hover:border-[#181A18]/35 rounded-2xl overflow-hidden flex flex-col justify-between transition-all shadow-2xs hover:shadow-md"
               >
                 <div>
-                  <div
-                    className={`relative aspect-[4/5] w-full bg-white overflow-hidden flex items-center justify-center border-b border-[#181A18]/6 ${
-                      sku.category === "sepatu" || sku.category === "aksesoris" ? "p-2" : ""
-                    }`}
-                  >
+                  <div className="relative aspect-[4/5] w-full bg-[#F7F5F0] overflow-hidden border-b border-[#181A18]/6">
                     <img
                       src={sku.imageUrl || "/fallback-garment.svg"}
                       alt={sku.name}
                       loading="lazy"
                       decoding="async"
-                      className={`w-full h-full ${
-                        sku.category === "sepatu" || sku.category === "aksesoris"
-                          ? "object-contain"
-                          : "object-cover object-top"
+                      className={`absolute inset-0 w-full h-full ${
+                        isShoeOrBag ? "object-contain p-3 bg-white" : "object-cover object-top"
                       } group-hover:scale-[1.03] transition-transform duration-500`}
                       onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = "/fallback-garment.svg";
                       }}
                     />
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#181A18]/85 text-[#FAF8F5] text-[9px] font-mono font-bold uppercase tracking-wider max-w-[125px] truncate">
+                    <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-[#181A18]/85 text-[#FAF8F5] text-[9px] font-mono font-bold uppercase tracking-wider max-w-[130px] truncate">
                       {sku.brand}
                     </span>
-                    <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-white/90 border border-[#181A18]/15 text-[#181A18]/80 text-[8px] font-mono font-semibold uppercase">
-                      {sku.source === "official_indonesian_brand"
-                        ? "Brand Resmi ID"
-                        : sku.source === "real_shopee_indonesia"
-                        ? "Shopee ID Real"
-                        : "Official ID"}
-                    </span>
                     {sku.hijabFriendly && sku.gender !== "pria" && (
-                      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-900/85 text-emerald-50 text-[8px] font-mono font-bold uppercase">
+                      <span className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-full bg-emerald-900/85 text-emerald-50 text-[8px] font-mono font-bold uppercase">
                         Hijab OK
                       </span>
                     )}
@@ -294,24 +314,32 @@ export default function CatalogExplorerPanel() {
                   </div>
                 </div>
 
-                {/* Action Footer: Mix & Match in AI Chat + Official Store + Shopee */}
+                {/* Action Footer: Pasang di Studio + Mix AI + Official Store + Shopee */}
                 <div className="p-3 pt-0 flex flex-col gap-1.5">
                   <Link
-                    href={`/?q=${mixPrompt}`}
-                    className="w-full h-8 px-2.5 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-[10px] font-bold inline-flex items-center justify-center gap-1 transition-colors"
+                    href={`/studio?sku=${encodeURIComponent(sku.id)}`}
+                    className="w-full h-8 px-2.5 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-[10px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <Sparkles className="w-3 h-3" />
-                    <span>Mix &amp; Match AI</span>
+                    <Wand2 className="w-3 h-3 text-[#E6B39A]" />
+                    <span>Pasang di Studio &amp; Try-On</span>
                   </Link>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1">
+                    <Link
+                      href={`/?q=${mixPrompt}`}
+                      title="Tanya Mix & Match di Chat AI"
+                      className="h-7 px-2 rounded-lg bg-[#EFECE6] hover:bg-[#181A18] text-[#181A18] hover:text-white text-[10px] font-bold inline-flex items-center justify-center gap-0.5 transition-colors"
+                    >
+                      <Sparkles className="w-2.5 h-2.5" />
+                      <span>AI</span>
+                    </Link>
                     {sku.productUrl && !sku.productUrl.includes("shopee.co.id") && (
                       <a
                         href={sku.productUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 h-7 px-2 rounded-lg bg-[#EFECE6] hover:bg-[#181A18] text-[#181A18] hover:text-white text-[10px] font-mono font-bold inline-flex items-center justify-center gap-0.5 transition-colors"
+                        className="flex-1 h-7 px-2 rounded-lg bg-[#FAF8F5] hover:bg-[#181A18] text-[#181A18] hover:text-white border border-[#181A18]/15 text-[10px] font-mono font-bold inline-flex items-center justify-center gap-0.5 transition-colors"
                       >
-                        <span>Toko Resmi</span>
+                        <span>Toko</span>
                         <ArrowUpRight className="w-3 h-3" />
                       </a>
                     )}

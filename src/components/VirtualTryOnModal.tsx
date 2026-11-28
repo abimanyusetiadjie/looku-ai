@@ -46,11 +46,11 @@ interface VirtualTryOnModalProps {
 const QUOTA_STORAGE_KEY = "looku_vto_quota_v1";
 const MAX_DAILY_QUOTA = 3;
 
-// Reliable demo backup portraits (different from target look) for live thesis defense if webcam fails
+// Reliable demo backup portraits (real 2026 Indonesian brand studio portraits, 0% AI) for live demo if webcam unavailable
 const DEMO_SAMPLE_PORTRAITS: Record<"hijab" | "nonhijab" | "pria", { label: string; src: string }> = {
-  hijab: { label: "Contoh Model Hijab", src: "/looks/look_powder_blue_hijab.webp" },
-  nonhijab: { label: "Contoh Model Wanita", src: "/looks/look_wanita_offwhite_denim.webp" },
-  pria: { label: "Contoh Model Pria", src: "/looks/look_pria_white_resort_chino.webp" },
+  hijab: { label: "Contoh Model Hijab", src: "/catalog-id/id_0693_thenblank_15398231245051.webp" },
+  nonhijab: { label: "Contoh Model Wanita", src: "/catalog-id/id_0839_thisisapril_154423128886.webp" },
+  pria: { label: "Contoh Model Pria", src: "/catalog-id/id_0039_livehaf_7913350135878.webp" },
 };
 
 interface DailyQuotaState {

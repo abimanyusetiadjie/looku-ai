@@ -9,30 +9,29 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Lookbook Setelan Brand Indonesia (24 Set) & Katalog 888 SKU Nyata",
+  title: "Katalog Kepingan Resmi (888 SKU · 24 Brand Indonesia)",
   description:
-    "Jelajahi 24 setelan utama dan 888 SKU kepingan fashion 2025/2026 dari 24 brand resmi Indonesia (0% gambar AI) untuk Pria, Wanita, dan Hijab Modest di look.u (LookU), lengkap dengan harga Rupiah riil, link Toko Resmi, Mix & Match Chat AI, dan Virtual Try-On.",
+    "Jelajahi 888 SKU kepingan fashion nyata 2025/2026 dari 24 brand resmi Indonesia (0% gambar AI) untuk Pria, Wanita, dan Hijab Modest di look.u (LookU). Klik Pasang di Studio untuk Mix & Match bebas dan Virtual Try-On Fal AI.",
   path: "/lookbook",
-  ogTitle: "Lookbook Brand Indonesia & Katalog 888 SKU",
+  ogTitle: "Katalog 888 SKU Brand Resmi Indonesia",
   ogVibe: "24 Brand Resmi Indonesia (2025/2026) · 0% Gambar AI",
-  ogTone: "Hybrid RAG & Virtual Try-On look.u",
+  ogTone: "Mix & Match Studio + Fal AI Virtual Try-On",
   keywords: [
     "looku katalog",
-    "look.u lookbook",
-    "katalog fashion e-commerce nyata",
-    "mix and match ootd",
+    "katalog fashion brand indonesia",
+    "mix and match ootd studio",
+    "virtual try on fal ai",
     "ootd hijab casual",
-    "rekomendasi ootd kuliah dan kantor",
     "outfit pria smart casual",
     "ai fashion assistant indonesia",
   ],
 });
 
-function buildLookbookCollectionSchema() {
-  let sets: any[] = [];
+function buildCatalogCollectionSchema() {
+  let skus: Array<{ name: string; brand: string; imageUrl: string; priceRp: number }> = [];
   try {
-    const p = path.join(process.cwd(), "data", "real-lookbook-sets.json");
-    if (fs.existsSync(p)) sets = JSON.parse(fs.readFileSync(p, "utf8"));
+    const p = path.join(process.cwd(), "data", "rag-catalog.json");
+    if (fs.existsSync(p)) skus = JSON.parse(fs.readFileSync(p, "utf8"));
   } catch {}
 
   return {
@@ -40,33 +39,35 @@ function buildLookbookCollectionSchema() {
     "@type": "CollectionPage",
     "@id": `${SITE_URL}/lookbook#collection`,
     url: `${SITE_URL}/lookbook`,
-    name: "Lookbook Setelan Brand Indonesia & Katalog 888 SKU — look.u (LookU)",
+    name: "Katalog 888 SKU Brand Resmi Indonesia — look.u (LookU)",
     description:
-      "Koleksi 24 setelan utama multi-kepingan dan 888 SKU produk fashion resmi 2025/2026 dari 24 brand Indonesia (Pria, Wanita, dan Hijab Modest) dengan 0% gambar generatif AI.",
+      "Basis data 888 SKU produk fashion resmi 2025/2026 dari 24 brand Indonesia (Pria, Wanita, dan Hijab Modest) untuk Mix & Match Studio, Hybrid RAG Chat, dan Virtual Try-On AI.",
     inLanguage: "id-ID",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: sets.length,
-      itemListElement: sets.map((set, index) => ({
+      numberOfItems: skus.length,
+      itemListElement: skus.slice(0, 20).map((sku, index) => ({
         "@type": "ListItem",
         position: index + 1,
-        name: set.title,
+        name: `${sku.brand} ${sku.name}`,
         url: `${SITE_URL}/lookbook`,
-        image: set.heroImage?.startsWith("http") ? set.heroImage : `${SITE_URL}${set.heroImage || "/fallback-garment.svg"}`,
-        description: `${set.subtitle} • ${set.vibe} (${set.priceLabel})`,
+        image: sku.imageUrl?.startsWith("http")
+          ? sku.imageUrl
+          : `${SITE_URL}${sku.imageUrl || "/fallback-garment.svg"}`,
+        description: `${sku.brand} · Rp ${sku.priceRp.toLocaleString("id-ID")}`,
       })),
     },
   };
 }
 
-const lookbookBreadcrumbSchema = buildBreadcrumbSchema([
-  { name: "Asisten AI look.u", path: "/" },
-  { name: "Lookbook & Katalog Nyata", path: "/lookbook" },
+const catalogBreadcrumbSchema = buildBreadcrumbSchema([
+  { name: "Beranda look.u", path: "/" },
+  { name: "Katalog 888 SKU", path: "/lookbook" },
 ]);
 
 export default function LookbookPage() {
-  const collectionSchema = buildLookbookCollectionSchema();
+  const collectionSchema = buildCatalogCollectionSchema();
   return (
     <>
       <script
@@ -75,7 +76,7 @@ export default function LookbookPage() {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(lookbookBreadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogBreadcrumbSchema) }}
       />
       <LookbookPageClient />
     </>
