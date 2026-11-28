@@ -742,7 +742,7 @@ Kembalikan HANYA JSON murni sesuai struktur:
 ${vanillaSampleLines || "- (Tidak dijalankan — GEMINI_API_KEY tidak tersedia)"}
 
 ## Kesimpulan Ilmiah Singkat untuk Bab 4
-1. **Eliminasi Halusinasi (Vanilla LLM vs Hybrid RAG)**: Tanpa RAG, Vanilla Gemini 2.5 Flash menghasilkan tingkat halusinasi produk sebesar **${vHallucination}** (dan **${vUnverifiedUrl}** URL produk tidak terverifikasi/rekaan). Dengan **LookU 3-Stage Hybrid RAG**, seluruh rekomendasi 100% terikat pada 594 SKU nyata (**0.0% halusinasi**).
+1. **Eliminasi Halusinasi (Vanilla LLM vs Hybrid RAG)**: Tanpa RAG, Vanilla Gemini 2.5 Flash menghasilkan tingkat halusinasi produk sebesar **${vHallucination}** (dan **${vUnverifiedUrl}** URL produk tidak terverifikasi/rekaan). Dengan **LookU 3-Stage Hybrid RAG**, seluruh rekomendasi 100% terikat pada ${N} SKU nyata (**0.0% halusinasi**).
 2. **Hard Metadata Filter**: Meningkatkan akurasi kepatuhan gender & modest/hijab dari **${baselineNaive.genderHijabAccuracyPct}%** (Naive Keyword) menjadi **${proposedHybrid.genderHijabAccuracyPct}%** (0% kebocoran lintas gender atau item non-hijab).
 3. **Stage 3 Budget-Aware Knapsack Solver**: Menaikkan kepatuhan batas budget Rupiah secara riil dari **${baselineNaive.budgetCompliancePct}%** (Naive) dan **${baselineBm25.budgetCompliancePct}%** (BM25) menjadi **${proposedHybrid.budgetCompliancePct}%**.
 4. **Cross-Slot Color Harmony Reranking + Gemini 256-d Vector**: Meningkatkan harmoni kontras warna setelan dari **${baselineBm25.colorHarmonyPct}%** menjadi **${proposedHybrid.colorHarmonyPct}%** dengan relevansi acara **${proposedHybrid.occasionRelevancePct}%** pada latensi retrieval in-memory hanya **${proposedHybrid.meanLatencyMs} ms**.

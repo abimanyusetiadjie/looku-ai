@@ -87,64 +87,59 @@ const PROMPT_STARTERS = [
   },
 ];
 
-const OFFICIAL_BRANDS_24 = [
-  "THE EXECUTIVE",
-  "LIVEHAF",
-  "MANZONE",
-  "THENBLANK",
-  "COTTONINK",
-  "LOZY HIJAB",
-  "HEAVEN LIGHTS",
-  "THIS IS APRIL",
-  "COLORBOX",
-  "JINISO",
-  "ERIGO",
-  "PRABU",
-  "CLOXVOX",
-  "NAPPA MILANO",
-  "BUTTONSCARVES",
-  "KAMI IDEA",
+const OFFICIAL_BRANDS_17 = [
   "BENANG JARUM",
-  "NAPOCUT",
-  "WOOD",
+  "BUTTONSCARVES",
+  "TENUE DE ATTIRE",
   "SCREAMOUS",
+  "CARDINAL",
+  "PRABU",
+  "NAPPA MILANO",
+  "CLOXVOX",
   "ZYTA DELIA",
+  "HUSH PUPPIES ID",
+  "OBERMAIN ID",
+  "POVILO",
+  "RUSS & CO",
+  "AGELESS GALAXY",
   "MILLS",
   "TORCH",
-  "RUSS & CO",
+  "HIJACK SANDALS",
 ];
 
 const HERO_EDITORIAL_CARDS = [
   {
     id: "hero_wanita",
     tag: "WANITA · KANTOR",
-    title: "Smart Tailored Corporate Chic",
-    brands: "This Is April · Zyta Delia",
-    price: "Rp 1.646.000",
-    image: "/catalog-id/id_0839_thisisapril_154423128886.webp",
-    prompt: "Buatkan setelan kantor wanita smart tailored chic warna hitam ivory yang rapi untuk presentasi",
+    title: "Louisa Pleated Ivory & Sekar Bag",
+    brands: "Buttonscarves · Povilo",
+    price: "Rp 1.815.000",
+    image: "/catalog-id/pk_0745_buttonscarves_85582863.webp",
+    accentImage: "/catalog-id/pk_1290_povilo_15167924175219.webp",
+    accentLabel: "Povilo Taupe",
+    prompt: "Buatkan setelan kantor wanita rapi warna ivory beige dengan atasan kemeja dan celana bahan",
   },
   {
     id: "hero_pria",
     tag: "PRIA · KULIAH",
-    title: "Campus Clean Minimalist",
-    brands: "Livehaf · Prabu · Screamous",
-    price: "Rp 747.800",
-    image: "/catalog-id/id_0039_livehaf_7913350135878.webp",
-    accentImage: "/catalog-id/id_0343_prabu_9246670586071.webp",
-    accentLabel: "Prabu Meta White",
-    prompt: "Outfit kuliah pria gaya clean minimalist dengan kemeja boxy dan sneakers putih budget 800rb",
+    title: "Navy Polo & Rafka Leather",
+    brands: "Tenue de Attire · Prabu",
+    price: "Rp 1.089.000",
+    image: "/catalog-id/pk_0206_tenuedeattire_10361186.webp",
+    accentImage: "/catalog-id/pk_0922_prabu_10312233386199.webp",
+    accentLabel: "Prabu Rafka",
+    prompt: "Outfit kuliah pria gaya smart clean dengan polo navy dan sepatu kulit budget 800rb",
   },
   {
     id: "hero_hijab",
     tag: "HIJAB · MODEST",
-    title: "Modest Campus Earthy Clean",
-    brands: "Thenblank · Napocut · Cloxvox",
-    price: "Rp 748.300",
-    image: "/catalog-id/id_0693_thenblank_15398231245051.webp",
-    accentImage: "/catalog-id/id_0422_cloxvox_6997382332571.webp",
-    accentLabel: "Cloxvox Mules",
-    prompt: "Outfit kuliah hijab modest warna earthy sand dan beige yang adem budget 800rb",
+    title: "Marchesa Scarf & Amora Flats",
+    brands: "Benang Jarum · Cloxvox",
+    price: "Rp 694.000",
+    image: "/catalog-id/pk_0683_benangjarum_1527729016.webp",
+    accentImage: "/catalog-id/pk_0992_cloxvox_15536777036011.webp",
+    accentLabel: "Cloxvox Flats",
+    prompt: "Outfit kuliah hijab modest warna earth tone sand dan beige budget 900rb",
   },
 ];
 
@@ -715,27 +710,27 @@ export default function FashionAssistantWorkspace({
                 <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#181A18]/12 shadow-2xs text-[10px] sm:text-[11px] font-mono text-[#181A18]/80">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    24 Brand Resmi Indonesia
+                    17 Brand Resmi · 0% Model Manusia
                   </span>
                   <span className="text-[#181A18]/25">·</span>
-                  <span>{catalogStats.total} SKU Nyata</span>
+                  <span>{catalogStats.total} SKU Packshot</span>
                   <span className="text-[#181A18]/25">·</span>
                   <span className="text-[#8C5A3C] font-semibold">3-Stage Hybrid RAG</span>
                 </div>
 
                 <div className="space-y-3">
                   <h1 className="font-serif text-4xl sm:text-5xl xl:text-[54px] font-normal text-[#181A18] tracking-tight leading-[1.07]">
-                    Mix &amp; Match OOTD Nyata,{" "}
+                    Mix &amp; Match OOTD Murni,{" "}
                     <span className="italic text-[#8C5A3C] block sm:inline">
-                      Diracik AI Sesuai Budget.
+                      Flat-Lay AI Sesuai Budget.
                     </span>
                   </h1>
 
                   <p className="font-sans text-sm sm:text-[15px] text-[#181A18]/70 leading-relaxed max-w-xl">
-                    Bebas padu padankan <strong>{catalogStats.total} kepingan asli</strong> dari 24
-                    brand Indonesia di <strong>Mix &amp; Match Studio</strong>, acak serasi otomatis
-                    lewat <strong>Hybrid RAG</strong>, atau unggah foto bajumu untuk dicocokkan
-                    dengan <strong>Personal Color Nusantara</strong>.
+                    Bebas padu padankan <strong>{catalogStats.total} packshot produk murni tanpa manusia</strong>{" "}
+                    (atasan, bawahan, hijab/outer, sepatu &amp; tas) dari 17 brand resmi Indonesia di{" "}
+                    <strong>Kanvas Flat-Lay Studio</strong>, acak serasi otomatis lewat{" "}
+                    <strong>Hybrid RAG</strong>, atau cek <strong>Personal Color Nusantara</strong>.
                   </p>
                 </div>
 
@@ -789,34 +784,47 @@ export default function FashionAssistantWorkspace({
                 </div>
               </div>
 
-              {/* RIGHT: High-Fashion Real Indonesian Brand Editorial Collage */}
+              {/* RIGHT: High-Fashion Pure Product Packshot Boutique Collage (0% Human Models) */}
               <div className="lg:col-span-6">
                 <div className="grid grid-cols-12 gap-3 sm:gap-3.5">
-                  {/* Tall Main Editorial Frame (Left 7 cols) */}
+                  {/* Tall Main Packshot Frame (Left 7 cols) */}
                   <button
                     type="button"
                     onClick={() => void sendMessage(HERO_EDITORIAL_CARDS[0].prompt, null)}
-                    className="group relative col-span-7 aspect-[3/4] sm:aspect-auto sm:min-h-[470px] rounded-3xl overflow-hidden bg-[#EFECE6] border border-[#181A18]/10 shadow-md text-left cursor-pointer"
+                    className="group relative col-span-7 aspect-[3/4] sm:aspect-auto sm:min-h-[470px] rounded-3xl overflow-hidden bg-white border border-[#181A18]/12 shadow-md text-left cursor-pointer flex flex-col justify-between"
                   >
-                    <img
-                      src={HERO_EDITORIAL_CARDS[0].image}
-                      alt={HERO_EDITORIAL_CARDS[0].title}
-                      className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-700"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-                    <div className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[#181A18] text-[9px] font-mono font-bold uppercase tracking-wider shadow-xs">
-                      Kurasi Resmi 2026
+                    <div className="relative flex-1 w-full bg-white overflow-hidden">
+                      <img
+                        src={HERO_EDITORIAL_CARDS[0].image}
+                        alt={HERO_EDITORIAL_CARDS[0].title}
+                        className="absolute inset-0 w-full h-full object-contain p-5 pb-2 bg-white group-hover:scale-[1.04] transition-transform duration-700"
+                      />
+                      <div className="absolute top-3.5 left-3.5 z-10 px-2.5 py-1 rounded-full bg-[#181A18]/90 text-white text-[9px] font-mono font-bold uppercase tracking-wider shadow-xs">
+                        100% Packshot Murni
+                      </div>
+                      {HERO_EDITORIAL_CARDS[0].accentImage && (
+                        <div className="hidden sm:flex items-center gap-1.5 absolute bottom-3 right-3 z-10 bg-[#FAF8F5]/95 rounded-xl p-1 pr-2 shadow-sm border border-black/10">
+                          <img
+                            src={HERO_EDITORIAL_CARDS[0].accentImage}
+                            alt={HERO_EDITORIAL_CARDS[0].accentLabel || ""}
+                            className="w-8 h-8 rounded-lg object-contain bg-white shrink-0"
+                          />
+                          <span className="text-[9px] font-mono font-bold text-[#181A18] leading-tight whitespace-nowrap">
+                            {HERO_EDITORIAL_CARDS[0].accentLabel}
+                          </span>
+                        </div>
+                      )}
                     </div>
-                    <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
+                    <div className="p-4 bg-[#181A18] text-white space-y-1 shrink-0">
                       <span className="text-[9px] font-mono uppercase tracking-widest text-[#E6B39A] font-bold block">
                         {HERO_EDITORIAL_CARDS[0].tag}
                       </span>
-                      <h2 className="font-serif text-xl sm:text-2xl leading-tight font-medium">
+                      <h2 className="font-serif text-lg sm:text-xl leading-tight font-medium">
                         {HERO_EDITORIAL_CARDS[0].title}
                       </h2>
-                      <div className="flex items-center justify-between pt-1 text-[11px] font-mono text-white/85">
+                      <div className="flex items-center justify-between pt-0.5 text-[11px] font-mono text-white/80">
                         <span>{HERO_EDITORIAL_CARDS[0].brands}</span>
-                        <span className="inline-flex items-center gap-0.5 font-semibold text-white group-hover:translate-x-0.5 transition-transform">
+                        <span className="inline-flex items-center gap-0.5 font-semibold text-[#E6B39A] group-hover:translate-x-0.5 transition-transform">
                           <span>Racik</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />
                         </span>
@@ -824,46 +832,44 @@ export default function FashionAssistantWorkspace({
                     </div>
                   </button>
 
-                  {/* Right Stacked Two Portraits (5 cols) */}
+                  {/* Right Stacked Two Pure Packshot Cards (5 cols) */}
                   <div className="col-span-5 flex flex-col gap-3 sm:gap-3.5">
                     {HERO_EDITORIAL_CARDS.slice(1).map((card) => (
                       <button
                         key={card.id}
                         type="button"
                         onClick={() => void sendMessage(card.prompt, null)}
-                        className="group relative flex-1 min-h-[210px] sm:min-h-[228px] rounded-3xl overflow-hidden bg-[#EFECE6] border border-[#181A18]/10 shadow-md text-left cursor-pointer"
+                        className="group relative flex-1 min-h-[218px] sm:min-h-[228px] rounded-3xl overflow-hidden bg-white border border-[#181A18]/12 shadow-md text-left cursor-pointer flex flex-col justify-between"
                       >
-                        <img
-                          src={card.image}
-                          alt={card.title}
-                          className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-700"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-
-                        {/* Floating Real Shoe Companion Thumbnail (lower-right so model face is 100% clear) */}
-                        {card.accentImage && (
-                          <div className="hidden sm:flex items-center gap-1.5 absolute bottom-3 right-3 z-10 bg-white/95 backdrop-blur-sm rounded-xl p-1 pr-2 shadow-sm border border-black/10">
-                            <img
-                              src={card.accentImage}
-                              alt={card.accentLabel || ""}
-                              className="w-7 h-7 rounded-lg object-contain bg-white shrink-0"
-                            />
-                            <span className="text-[9px] font-mono font-bold text-[#181A18] leading-tight whitespace-nowrap">
-                              {card.accentLabel}
-                            </span>
-                          </div>
-                        )}
-
-                        <div className="absolute bottom-3 left-3 right-3 sm:right-32 text-white space-y-0.5">
-                          <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-widest text-[#E6B39A] font-bold block">
+                        <div className="relative flex-1 w-full bg-white overflow-hidden">
+                          <img
+                            src={card.image}
+                            alt={card.title}
+                            className="absolute inset-0 w-full h-full object-contain p-3.5 bg-white group-hover:scale-[1.05] transition-transform duration-700"
+                          />
+                          {card.accentImage && (
+                            <div className="hidden sm:flex items-center gap-1 absolute bottom-2 right-2 z-10 bg-[#FAF8F5]/95 rounded-lg p-1 pr-1.5 shadow-xs border border-black/10">
+                              <img
+                                src={card.accentImage}
+                                alt={card.accentLabel || ""}
+                                className="w-6 h-6 rounded object-contain bg-white shrink-0"
+                              />
+                              <span className="text-[8px] font-mono font-bold text-[#181A18] whitespace-nowrap">
+                                {card.accentLabel}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="px-3.5 py-2.5 bg-[#FAF8F5] border-t border-[#181A18]/10 text-[#181A18] space-y-0.5 shrink-0">
+                          <span className="text-[8px] font-mono uppercase tracking-widest text-[#8C5A3C] font-bold block">
                             {card.tag}
                           </span>
-                          <div className="font-serif text-sm sm:text-base font-medium leading-snug line-clamp-1">
+                          <div className="font-serif text-xs sm:text-sm font-semibold leading-snug line-clamp-1">
                             {card.title}
                           </div>
-                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-white/85">
+                          <div className="flex items-center justify-between text-[10px] font-mono text-[#181A18]/70">
                             <span className="truncate">{card.price}</span>
-                            <ArrowUpRight className="w-3 h-3 shrink-0" />
+                            <ArrowUpRight className="w-3 h-3 text-[#8C5A3C] shrink-0" />
                           </div>
                         </div>
                       </button>
@@ -874,18 +880,18 @@ export default function FashionAssistantWorkspace({
             </div>
           </section>
 
-          {/* 2. OFFICIAL 24 INDONESIAN BRANDS RIBBON */}
+          {/* 2. OFFICIAL 17 PURE-PACKSHOT INDONESIAN BRANDS RIBBON */}
           <section className="w-full border-y border-[#181A18]/10 bg-white">
             <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-[#181A18]/50">
-                <span>Katalog Resmi Terindeks · 24 Brand Indonesia</span>
+                <span>Katalog Packshot Murni Tanpa Manusia · 17 Brand Resmi Indonesia</span>
                 <Link href="/lookbook" className="text-[#8C5A3C] hover:text-[#181A18] font-bold inline-flex items-center gap-1">
                   <span>Lihat {catalogStats.total} SKU</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
               <div className="flex items-center gap-x-6 gap-y-2 flex-wrap">
-                {OFFICIAL_BRANDS_24.slice(0, 14).map((brand) => (
+                {OFFICIAL_BRANDS_17.map((brand) => (
                   <span
                     key={brand}
                     className="font-serif text-xs sm:text-sm tracking-[0.14em] text-[#181A18]/75 font-medium"
@@ -893,12 +899,6 @@ export default function FashionAssistantWorkspace({
                     {brand}
                   </span>
                 ))}
-                <Link
-                  href="/lookbook"
-                  className="text-[11px] font-mono font-semibold text-[#8C5A3C] hover:underline"
-                >
-                  +10 brand lainnya
-                </Link>
               </div>
             </div>
           </section>
@@ -932,7 +932,7 @@ export default function FashionAssistantWorkspace({
                       <span>01 · Kunci Slot</span>
                     </div>
                     <p className="text-[11px] text-[#181A18]/70 leading-snug">
-                      Pilih &amp; kunci kepingan favorit dari 24 brand resmi Indonesia.
+                      Pilih &amp; kunci packshot murni (0% model) dari 17 brand resmi Indonesia.
                     </p>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#181A18]/8 space-y-1">
@@ -979,55 +979,49 @@ export default function FashionAssistantWorkspace({
                 </div>
               </div>
 
-              {/* Right: Clean 4-Piece Single-SKU Mix & Match Preview Tiles */}
+              {/* Right: Clean 4-Piece Pure Packshot Mix & Match Preview Tiles (0% Human) */}
               <div className="lg:col-span-6">
                 <div className="grid grid-cols-2 gap-3">
                   {[
                     {
                       slot: "ATASAN",
-                      brand: "Livehaf",
-                      name: "Boxy Short Shirt Latte",
-                      img: "/catalog-id/id_0039_livehaf_7913350135878.webp",
+                      brand: "Tenue de Attire",
+                      name: "The Good Life Polo Navy",
+                      img: "/catalog-id/pk_0206_tenuedeattire_10361186.webp",
                       href: "/studio?gender=pria",
-                      contain: false,
                     },
                     {
                       slot: "BAWAHAN",
-                      brand: "Thenblank",
-                      name: "Chino Pants Sand",
-                      img: "/catalog-id/id_0714_thenblank_7561572221179.webp",
-                      href: "/studio?gender=hijab",
-                      contain: false,
-                    },
-                    {
-                      slot: "SEPATU PRIA",
-                      brand: "Prabu",
-                      name: "Meta White Leather",
-                      img: "/catalog-id/id_0343_prabu_9246670586071.webp",
+                      brand: "Ageless Galaxy",
+                      name: "Chino Pants Olive Green",
+                      img: "/catalog-id/pk_0235_agelessgalaxy_90767462.webp",
                       href: "/studio?gender=pria",
-                      contain: true,
                     },
                     {
-                      slot: "SEPATU WANITA",
+                      slot: "HIJAB SCARF",
+                      brand: "Benang Jarum",
+                      name: "Marchesa Scarf Zellige",
+                      img: "/catalog-id/pk_0683_benangjarum_1527729016.webp",
+                      href: "/studio?gender=hijab",
+                    },
+                    {
+                      slot: "SEPATU & TAS",
                       brand: "Cloxvox",
-                      name: "Loewy Mules Black",
-                      img: "/catalog-id/id_0422_cloxvox_6997382332571.webp",
+                      name: "Amora Flats Brown",
+                      img: "/catalog-id/pk_0992_cloxvox_15536777036011.webp",
                       href: "/studio?gender=wanita",
-                      contain: true,
                     },
                   ].map((tile) => (
                     <Link
                       key={tile.name}
                       href={tile.href}
-                      className="group relative aspect-[4/4] rounded-2xl overflow-hidden bg-[#F7F5F0] border border-[#181A18]/10 hover:border-[#8C5A3C] transition-all"
+                      className="group relative aspect-[4/4] rounded-2xl overflow-hidden bg-white border border-[#181A18]/12 hover:border-[#8C5A3C] transition-all"
                     >
                       <img
                         src={tile.img}
                         alt={tile.name}
                         loading="lazy"
-                        className={`absolute inset-0 w-full h-full group-hover:scale-[1.04] transition-transform duration-500 ${
-                          tile.contain ? "object-contain p-4 bg-white" : "object-cover object-top"
-                        }`}
+                        className="absolute inset-0 w-full h-full object-contain p-4 pb-12 bg-white group-hover:scale-[1.05] transition-transform duration-500"
                       />
                       <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-[#181A18]/85 text-white text-[8px] font-mono font-bold uppercase">
                         {tile.slot}
@@ -1108,21 +1102,18 @@ export default function FashionAssistantWorkspace({
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                 {previewSkus.map((sku) => {
-                  const isShoeOrBag = sku.category === "sepatu" || sku.category === "aksesoris";
                   return (
                     <article
                       key={sku.id}
                       className="group bg-white border border-[#181A18]/10 hover:border-[#181A18]/35 rounded-2xl overflow-hidden flex flex-col justify-between transition-all shadow-2xs hover:shadow-md"
                     >
                       <div>
-                        <div className="relative aspect-[4/5] w-full bg-[#F7F5F0] overflow-hidden border-b border-[#181A18]/6">
+                        <div className="relative aspect-[4/5] w-full bg-white overflow-hidden border-b border-[#181A18]/6">
                           <img
                             src={sku.imageUrl}
                             alt={sku.name}
                             loading="lazy"
-                            className={`absolute inset-0 w-full h-full group-hover:scale-[1.03] transition-transform duration-500 ${
-                              isShoeOrBag ? "object-contain p-3 bg-white" : "object-cover object-top"
-                            }`}
+                            className="absolute inset-0 w-full h-full object-contain p-3 bg-white group-hover:scale-[1.04] transition-transform duration-500"
                           />
                           <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-[#181A18]/85 text-white text-[9px] font-mono font-bold uppercase max-w-[125px] truncate">
                             {sku.brand}
@@ -1203,7 +1194,7 @@ export default function FashionAssistantWorkspace({
                         <Database className="w-4 h-4" />
                       </span>
                       <span className="text-[10px] font-mono text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full">
-                        0% Halusinasi · 0,38 ms
+                        0% Halusinasi · 0,39 ms
                       </span>
                     </div>
                     <h3 className="font-serif text-xl font-medium">3-Stage Hybrid RAG</h3>
@@ -1445,21 +1436,13 @@ export default function FashionAssistantWorkspace({
                                 className="p-3 sm:px-4 flex items-center gap-3 hover:bg-[#FAF8F5]/60 transition-colors"
                               >
                                 {/* Packshot Thumbnail */}
-                                <div
-                                  className={`w-14 h-16 rounded-xl bg-white border border-[#181A18]/12 overflow-hidden shrink-0 flex items-center justify-center ${
-                                    item.category === "sepatu" || item.category === "aksesoris" ? "p-1" : ""
-                                  }`}
-                                >
+                                <div className="w-14 h-16 rounded-xl bg-white border border-[#181A18]/12 overflow-hidden shrink-0 flex items-center justify-center p-1">
                                   <img
                                     src={item.imageUrl || "/fallback-garment.svg"}
                                     alt={item.name}
                                     loading="lazy"
                                     decoding="async"
-                                    className={`w-full h-full ${
-                                      item.category === "sepatu" || item.category === "aksesoris"
-                                        ? "object-contain"
-                                        : "object-cover object-top"
-                                    }`}
+                                    className="w-full h-full object-contain bg-white"
                                     onError={(e) => {
                                       e.currentTarget.onerror = null;
                                       e.currentTarget.src = "/fallback-garment.svg";

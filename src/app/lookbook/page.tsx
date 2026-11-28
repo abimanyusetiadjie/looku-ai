@@ -9,13 +9,13 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Katalog Kepingan Resmi (888 SKU · 24 Brand Indonesia)",
+  title: "Katalog Packshot Resmi Tanpa Manusia (913 SKU · 17 Brand Indonesia)",
   description:
-    "Jelajahi 888 SKU kepingan fashion nyata 2025/2026 dari 24 brand resmi Indonesia (0% gambar AI) untuk Pria, Wanita, dan Hijab Modest di look.u (LookU). Klik Pasang di Studio untuk Mix & Match bebas dan Personal Color Fit Check.",
+    "Jelajahi 913 SKU packshot produk murni tanpa model manusia dari 17 brand resmi Indonesia (0% gambar AI) untuk Pria, Wanita, dan Hijab Modest di look.u (LookU). Klik Pasang di Studio untuk Kanvas Flat-Lay dan Personal Color Fit Check.",
   path: "/lookbook",
-  ogTitle: "Katalog 888 SKU Brand Resmi Indonesia",
-  ogVibe: "24 Brand Resmi Indonesia (2025/2026) · 0% Gambar AI",
-  ogTone: "Mix & Match Studio + Hybrid RAG",
+  ogTitle: "Katalog 913 SKU Packshot Brand Resmi Indonesia",
+  ogVibe: "17 Brand Resmi Indonesia · 0% Model Manusia · 0% Gambar AI",
+  ogTone: "Flat-Lay Mix & Match Studio + Hybrid RAG",
   keywords: [
     "looku katalog",
     "katalog fashion brand indonesia",
@@ -39,9 +39,9 @@ function buildCatalogCollectionSchema() {
     "@type": "CollectionPage",
     "@id": `${SITE_URL}/lookbook#collection`,
     url: `${SITE_URL}/lookbook`,
-    name: "Katalog 888 SKU Brand Resmi Indonesia — look.u (LookU)",
+    name: "Katalog 913 SKU Packshot Brand Resmi Indonesia — look.u (LookU)",
     description:
-      "Basis data 888 SKU produk fashion resmi 2025/2026 dari 24 brand Indonesia (Pria, Wanita, dan Hijab Modest) untuk Mix & Match Studio 4-Slot, Hybrid RAG Chat, dan Personal Color Fit Check.",
+      "Basis data 913 SKU packshot produk fashion resmi tanpa model manusia dari 17 brand Indonesia (Pria, Wanita, dan Hijab Modest) untuk Studio Flat-Lay 4-Slot, Hybrid RAG Chat, dan Personal Color Fit Check.",
     inLanguage: "id-ID",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {
@@ -63,7 +63,7 @@ function buildCatalogCollectionSchema() {
 
 const catalogBreadcrumbSchema = buildBreadcrumbSchema([
   { name: "Beranda look.u", path: "/" },
-  { name: "Katalog 888 SKU", path: "/lookbook" },
+  { name: "Katalog 913 SKU", path: "/lookbook" },
 ]);
 
 export default function LookbookPage() {

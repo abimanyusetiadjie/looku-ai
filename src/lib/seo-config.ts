@@ -23,12 +23,12 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
   {
     question: "Apa itu look.u (LookU)?",
     answer:
-      "look.u (juga dikenal sebagai LookU di looku.site) adalah platform Mix & Match Studio 4-Slot, Personal Color Fit Check kulit Nusantara, dan AI Fashion Stylist berbasis Multimodal Hybrid RAG (888 SKU nyata dari 24 brand resmi Indonesia). Pilih kepingan baju bebas, kunci slot favorit, klik Acak Serasi AI, atau chat kebutuhan gaya & budget tanpa halusinasi.",
+      "look.u (juga dikenal sebagai LookU di looku.site) adalah platform Flat-Lay Mix & Match Studio 4-Slot, Personal Color Fit Check kulit Nusantara, dan AI Fashion Stylist berbasis Multimodal Hybrid RAG (913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia). Pilih kepingan baju bebas, kunci slot favorit, klik Acak Serasi AI, atau chat kebutuhan gaya & budget tanpa halusinasi.",
   },
   {
     question: "Bagaimana look.u memastikan rekomendasi bebas halusinasi & sesuai budget?",
     answer:
-      "look.u menggunakan arsitektur 3-Stage Hybrid RAG (Hard Metadata Filter gender/hijab + Gemini 256-d Vector Cosine + BM25 + Budget-Aware Outfit Assembler). Setiap produk, harga Rupiah, dan tautan Toko Resmi ditarik langsung dari 888 SKU katalog terindeks, bukan dikarang oleh LLM.",
+      "look.u menggunakan arsitektur 3-Stage Hybrid RAG (Hard Metadata Filter gender/hijab + BM25 & Vector Retrieval + Budget-Aware Outfit Assembler). Setiap produk, harga Rupiah, dan tautan Toko Resmi ditarik langsung dari 913 SKU packshot terindeks, bukan dikarang oleh LLM.",
   },
   {
     question: "Apakah look.u mendukung gaya Hijab Modest, Wanita, dan Pria?",
@@ -38,12 +38,12 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
   {
     question: "Bagaimana cara mendapatkan pakaian yang direkomendasikan di look.u?",
     answer:
-      "Setiap kepingan di Mix & Match Studio, Chat AI, maupun Katalog 888 SKU dilengkapi nama brand resmi Indonesia, bahan, harga Rupiah riil, tautan langsung ke Toko Resmi, dan pencarian bersih Shopee Indonesia.",
+      "Setiap kepingan di Mix & Match Studio, Chat AI, maupun Katalog 913 SKU dilengkapi nama brand resmi Indonesia, bahan, harga Rupiah riil, tautan langsung ke Toko Resmi, dan pencarian bersih Shopee Indonesia.",
   },
   {
     question: "Apakah layanan look.u (LookU) gratis digunakan?",
     answer:
-      "Ya, 100% gratis untuk publik: Mix & Match Studio 4-Slot, Kunci Slot + Acak Serasi AI (Hybrid RAG), Personal Color Fit Check 5 rona kulit Nusantara, Export Kartu OOTD PNG, AI Fashion Chat + Vision Upload, Katalog 888 SKU, dan Lemari Digital.",
+      "Ya, 100% gratis untuk publik: Flat-Lay Mix & Match Studio 4-Slot, Kunci Slot + Acak Serasi AI (Hybrid RAG), Personal Color Fit Check 5 rona kulit Nusantara, Export Kartu OOTD PNG, AI Fashion Chat + Vision Upload, Katalog 913 SKU Packshot, dan Lemari Digital.",
   },
 ];
 
@@ -58,7 +58,7 @@ export function buildRootStructuredData() {
         name: BRAND_NAME,
         alternateName: BRAND_ALIASES,
         description:
-          "look.u (LookU) — Mix & Match Studio 4-Slot, Personal Color Fit Check kulit Nusantara, Vision Mix & Match, dan 3-Stage Hybrid RAG 888 SKU dari 24 Brand Resmi Indonesia.",
+          "look.u (LookU) — Flat-Lay Mix & Match Studio 4-Slot, Personal Color Fit Check kulit Nusantara, Vision Mix & Match, dan 3-Stage Hybrid RAG 913 SKU packshot murni tanpa manusia dari 17 Brand Resmi Indonesia.",
         inLanguage: "id-ID",
         publisher: {
           "@id": `${SITE_URL}/#organization`,
@@ -90,7 +90,7 @@ export function buildRootStructuredData() {
         },
         image: `${SITE_URL}/api/og`,
         description:
-          "look.u (LookU) adalah platform Mix & Match Studio 4-Slot, Personal Color Fit Check, dan AI Fashion Stylist berbasis 3-Stage Hybrid RAG (888 SKU dari 24 brand resmi Indonesia).",
+          "look.u (LookU) adalah platform Flat-Lay Mix & Match Studio 4-Slot, Personal Color Fit Check, dan AI Fashion Stylist berbasis 3-Stage Hybrid RAG (913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia).",
         areaServed: {
           "@type": "Country",
           name: "Indonesia",
@@ -106,7 +106,7 @@ export function buildRootStructuredData() {
           "Multimodal Hybrid RAG for Fashion E-Commerce",
           "Personal Color Analysis Nusantara",
           "Modest Fashion, Womenswear & Menswear Styling",
-          "Interactive Mix & Match Studio & Vision Mix-and-Match",
+          "Interactive Flat-Lay Mix & Match Studio & Vision Mix-and-Match",
         ],
         sameAs: ["https://github.com/abimanyusetiadjie/looku-ai"],
       },
@@ -117,12 +117,12 @@ export function buildRootStructuredData() {
         alternateName: BRAND_ALIASES,
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
-        slogan: "Mix & Match Studio & AI Fashion Stylist Berbasis 888 SKU Nyata",
+        slogan: "Flat-Lay Mix & Match Studio & AI Stylist Berbasis 913 SKU Packshot Murni",
       },
       {
         "@type": "WebApplication",
         "@id": `${SITE_URL}/#webapp`,
-        name: "look.u (LookU) — Mix & Match Studio & AI Fashion Stylist",
+        name: "look.u (LookU) — Flat-Lay Mix & Match Studio & AI Fashion Stylist",
         alternateName: BRAND_ALIASES,
         applicationCategory: "LifestyleApplication",
         operatingSystem: "All",
@@ -139,11 +139,11 @@ export function buildRootStructuredData() {
           priceCurrency: "IDR",
         },
         featureList: [
-          "Mix & Match Studio 4-Slot dengan Kunci Slot & Acak Serasi AI (3-Stage Hybrid RAG <1 ms)",
+          "Flat-Lay Mix & Match Studio 4-Slot dengan Kunci Slot & Acak Serasi AI (3-Stage Hybrid RAG <1 ms)",
           "Personal Color Fit Check 5 Rona Kulit Nusantara & Export Kartu OOTD (PNG)",
-          "AI Fashion Chatbot Multi-Turn berbasis Hybrid RAG (888 SKU Nyata, 0% Halusinasi)",
+          "AI Fashion Chatbot Multi-Turn berbasis Hybrid RAG (913 SKU Packshot Murni, 0% Halusinasi)",
           "Vision AI Mix & Match: Unggah Foto Baju Pribadi atau Selfie Personal Color",
-          "Katalog Explorer 24 Brand Resmi Indonesia dengan Filter Gender, Hijab & Harga",
+          "Katalog Explorer 17 Brand Resmi Indonesia (100% Packshot Tanpa Manusia)",
         ],
       },
     ],

@@ -514,7 +514,7 @@ export default function MixMatchStudio({
             <div className="flex flex-wrap items-center gap-2 text-[10px] sm:text-[11px] font-mono">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{harmonyMeta.catalogSize} SKU Nyata · 24 Brand Indonesia</span>
+                <span>{harmonyMeta.catalogSize} SKU Packshot · 17 Brand Indonesia · 0% Model</span>
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#181A18] text-[#E6B39A] font-semibold">
                 <Palette className="w-3 h-3" />
@@ -522,13 +522,13 @@ export default function MixMatchStudio({
               </span>
             </div>
             <h1 className="font-serif text-2xl sm:text-4xl font-normal text-[#181A18] tracking-tight">
-              Mix &amp; Match Studio <span className="italic text-[#8C5A3C]">&amp; Personal Color Lab</span>
+              Mix &amp; Match Studio <span className="italic text-[#8C5A3C]">&amp; Flat-Lay Outfit Board</span>
             </h1>
             <p className="text-xs sm:text-sm text-[#181A18]/65 max-w-2xl">
-              Bebas pilih kepingan atasan, bawahan, hijab/outer, dan sepatu dari 24 brand resmi
-              Indonesia — kunci item favoritmu lalu klik <strong>Acak Serasi AI</strong> (mesin
-              Hybrid RAG), uji kesesuaian warna dengan <strong>5 Rona Kulit Nusantara</strong>, dan
-              export kartu OOTD siap pakai.
+              <strong>100% foto produk murni tanpa manusia</strong> (atasan, bawahan, hijab/outer,
+              sepatu &amp; tas) dari 17 brand resmi Indonesia — bebas padukan di{" "}
+              <strong>Kanvas Flat-Lay</strong>, kunci item favorit, klik{" "}
+              <strong>Acak Serasi AI</strong>, lalu cek kecocokan <strong>5 Rona Kulit Nusantara</strong>.
             </p>
           </div>
 
@@ -631,15 +631,183 @@ export default function MixMatchStudio({
       {/* MAIN 2-COLUMN WORKBENCH: LEFT BOARD + RIGHT 888-SKU PICKER       */}
       {/* ================================================================ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN (7 cols): 4-SLOT LIVE OUTFIT BOARD + PERSONAL COLOR LAB */}
+        {/* LEFT COLUMN (7 cols): LIVE FLAT-LAY SILHOUETTE BOARD + 4-SLOT CONTROLS + PERSONAL COLOR LAB */}
         <div className="lg:col-span-7 space-y-5">
+          {/* LIVE MAGAZINE FLAT-LAY OUTFIT COMPOSITION (100% HUMAN-FREE PACKSHOTS!) */}
+          <div className="rounded-3xl bg-white border border-[#181A18]/12 shadow-sm overflow-hidden">
+            <div className="px-4 sm:px-5 py-3 bg-[#FAF8F5] border-b border-[#181A18]/8 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#181A18]/75">
+                  Kanvas Setelan Flat-Lay · 100% Produk Murni Tanpa Manusia
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-[#8C5A3C] font-bold">
+                Klik item untuk ganti slot
+              </span>
+            </div>
+
+            <div className="p-4 sm:p-5 bg-gradient-to-b from-white via-[#FCFBF9] to-[#F7F4EE]">
+              <div className="grid grid-cols-12 gap-3 sm:gap-4 items-stretch">
+                {/* MAIN SILHOUETTE STACK (Left 7 cols): Top directly over Bottom (or Full Dress) */}
+                <div className="col-span-7 flex flex-col gap-2">
+                  {boardItems.bawahan ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setPickerSlot("atasan")}
+                        className={`group relative h-[185px] sm:h-[215px] w-full rounded-2xl bg-white border transition-all overflow-hidden cursor-pointer ${
+                          pickerSlot === "atasan"
+                            ? "border-[#8C5A3C] ring-2 ring-[#8C5A3C]/20"
+                            : "border-[#181A18]/8 hover:border-[#181A18]/30"
+                        }`}
+                      >
+                        {boardItems.atasan ? (
+                          <img
+                            src={boardItems.atasan.imageUrl}
+                            alt={boardItems.atasan.name}
+                            className="absolute inset-0 w-full h-full object-contain p-2.5 group-hover:scale-[1.04] transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[11px] font-mono text-[#181A18]/35">
+                            Atasan
+                          </div>
+                        )}
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#181A18]/80 text-white text-[8px] font-mono font-bold uppercase">
+                          Atasan
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setPickerSlot("bawahan")}
+                        className={`group relative h-[195px] sm:h-[225px] w-full rounded-2xl bg-white border transition-all overflow-hidden cursor-pointer ${
+                          pickerSlot === "bawahan"
+                            ? "border-[#8C5A3C] ring-2 ring-[#8C5A3C]/20"
+                            : "border-[#181A18]/8 hover:border-[#181A18]/30"
+                        }`}
+                      >
+                        <img
+                          src={boardItems.bawahan.imageUrl}
+                          alt={boardItems.bawahan.name}
+                          className="absolute inset-0 w-full h-full object-contain p-2.5 group-hover:scale-[1.04] transition-transform duration-300"
+                        />
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#181A18]/80 text-white text-[8px] font-mono font-bold uppercase">
+                          Bawahan
+                        </span>
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPickerSlot("atasan")}
+                      className={`group relative h-[388px] sm:h-[448px] w-full rounded-2xl bg-white border transition-all overflow-hidden cursor-pointer ${
+                        pickerSlot === "atasan"
+                          ? "border-[#8C5A3C] ring-2 ring-[#8C5A3C]/20"
+                          : "border-[#181A18]/8 hover:border-[#181A18]/30"
+                      }`}
+                    >
+                      {boardItems.atasan ? (
+                        <img
+                          src={boardItems.atasan.imageUrl}
+                          alt={boardItems.atasan.name}
+                          className="absolute inset-0 w-full h-full object-contain p-3 group-hover:scale-[1.03] transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-xs font-mono text-[#181A18]/35">
+                          Memuat Setelan...
+                        </div>
+                      )}
+                      <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#181A18]/80 text-white text-[8px] font-mono font-bold uppercase">
+                        Atasan / Dress
+                      </span>
+                    </button>
+                  )}
+                </div>
+
+                {/* COMPANION COLUMN (Right 5 cols): Hijab/Outer on top, Shoes (+ Bag if Dress) below */}
+                <div className="col-span-5 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPickerSlot("outer_hijab")}
+                    className={`group relative flex-1 min-h-[120px] w-full rounded-2xl bg-white border transition-all overflow-hidden cursor-pointer ${
+                      pickerSlot === "outer_hijab"
+                        ? "border-[#8C5A3C] ring-2 ring-[#8C5A3C]/20"
+                        : "border-[#181A18]/8 hover:border-[#181A18]/30"
+                    }`}
+                  >
+                    {boardItems.outer_hijab ? (
+                      <img
+                        src={boardItems.outer_hijab.imageUrl}
+                        alt={boardItems.outer_hijab.name}
+                        className="absolute inset-0 w-full h-full object-contain p-2.5 group-hover:scale-[1.04] transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[11px] font-mono text-[#181A18]/35">
+                        {getSlotLabel("outer_hijab", gender)}
+                      </div>
+                    )}
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#181A18]/80 text-white text-[8px] font-mono font-bold uppercase">
+                      {getSlotLabel("outer_hijab", gender)}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPickerSlot("sepatu")}
+                    className={`group relative flex-1 min-h-[120px] w-full rounded-2xl bg-white border transition-all overflow-hidden cursor-pointer ${
+                      pickerSlot === "sepatu"
+                        ? "border-[#8C5A3C] ring-2 ring-[#8C5A3C]/20"
+                        : "border-[#181A18]/8 hover:border-[#181A18]/30"
+                    }`}
+                  >
+                    {boardItems.sepatu ? (
+                      <img
+                        src={boardItems.sepatu.imageUrl}
+                        alt={boardItems.sepatu.name}
+                        className="absolute inset-0 w-full h-full object-contain p-3 group-hover:scale-[1.04] transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[11px] font-mono text-[#181A18]/35">
+                        Sepatu
+                      </div>
+                    )}
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#181A18]/80 text-white text-[8px] font-mono font-bold uppercase">
+                      Sepatu
+                    </span>
+                  </button>
+
+                  {boardItems.aksesoris && (
+                    <button
+                      type="button"
+                      onClick={() => setPickerSlot("aksesoris")}
+                      className={`group relative flex-1 min-h-[115px] w-full rounded-2xl bg-white border transition-all overflow-hidden cursor-pointer ${
+                        pickerSlot === "aksesoris"
+                          ? "border-[#8C5A3C] ring-2 ring-[#8C5A3C]/20"
+                          : "border-[#181A18]/8 hover:border-[#181A18]/30"
+                      }`}
+                    >
+                      <img
+                        src={boardItems.aksesoris.imageUrl}
+                        alt={boardItems.aksesoris.name}
+                        className="absolute inset-0 w-full h-full object-contain p-2.5 group-hover:scale-[1.04] transition-transform duration-300"
+                      />
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#181A18]/80 text-white text-[8px] font-mono font-bold uppercase">
+                        Tas &amp; Aks.
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* 4-Slot Interactive Garment Grid */}
           <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
             {activeSlots.map((slot) => {
               const sku = boardItems[slot];
               const isLocked = Boolean(lockedSlots[slot]);
               const isFocused = pickerSlot === slot;
-              const isShoeOrBag = slot === "sepatu" || slot === "aksesoris";
               const slotTitle = getSlotLabel(slot, gender);
 
               return (
@@ -651,18 +819,16 @@ export default function MixMatchStudio({
                       : "border-[#181A18]/12 hover:border-[#181A18]/35 shadow-2xs"
                   }`}
                 >
-                  {/* Overflow-Safe Image Stage */}
+                  {/* Overflow-Safe Pure Studio Packshot Stage */}
                   <div
                     onClick={() => setPickerSlot(slot)}
-                    className="relative aspect-[4/5] w-full bg-[#F7F5F0] overflow-hidden cursor-pointer border-b border-[#181A18]/8"
+                    className="relative aspect-[4/5] w-full bg-white overflow-hidden cursor-pointer border-b border-[#181A18]/8"
                   >
                     {sku ? (
                       <img
                         src={sku.imageUrl}
                         alt={sku.name}
-                        className={`absolute inset-0 w-full h-full transition-transform duration-500 group-hover:scale-[1.03] ${
-                          isShoeOrBag ? "object-contain p-4 bg-white" : "object-cover object-top"
-                        }`}
+                        className="absolute inset-0 w-full h-full object-contain p-3.5 bg-white transition-transform duration-500 group-hover:scale-[1.04]"
                         onError={(e) => {
                           e.currentTarget.onerror = null;
                           e.currentTarget.src = "/fallback-garment.svg";
@@ -1007,7 +1173,7 @@ export default function MixMatchStudio({
               })}
             </div>
 
-            {/* Search + 24 Brand Selector */}
+            {/* Search + 17 Brand Selector */}
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
                 <Search className="w-3.5 h-3.5 text-[#181A18]/45 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1069,7 +1235,6 @@ export default function MixMatchStudio({
                 <div className="grid grid-cols-2 gap-3">
                   {pickerItems.map((sku) => {
                     const isSelected = boardItems[sku.category]?.id === sku.id;
-                    const isShoeOrBag = sku.category === "sepatu" || sku.category === "aksesoris";
 
                     return (
                       <button
@@ -1082,15 +1247,13 @@ export default function MixMatchStudio({
                             : "border-[#181A18]/10 hover:border-[#181A18]/45"
                         }`}
                       >
-                        <div className="relative aspect-[4/5] w-full bg-[#F7F5F0] overflow-hidden border-b border-[#181A18]/6">
+                        <div className="relative aspect-[4/5] w-full bg-white overflow-hidden border-b border-[#181A18]/6">
                           <img
                             src={sku.imageUrl}
                             alt={sku.name}
                             loading="lazy"
                             decoding="async"
-                            className={`absolute inset-0 w-full h-full transition-transform duration-300 group-hover:scale-[1.04] ${
-                              isShoeOrBag ? "object-contain p-2.5 bg-white" : "object-cover object-top"
-                            }`}
+                            className="absolute inset-0 w-full h-full object-contain p-2.5 bg-white transition-transform duration-300 group-hover:scale-[1.04]"
                             onError={(e) => {
                               e.currentTarget.onerror = null;
                               e.currentTarget.src = "/fallback-garment.svg";

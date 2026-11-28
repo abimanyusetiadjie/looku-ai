@@ -132,7 +132,7 @@ export default function KuesionerPage() {
                 <br />
                 <br />
                 <b>Penting:</b> Pastikan Anda sudah mencoba <b>Mix &amp; Match Studio 4-Slot</b>, <b>AI Fashion Assistant</b>,{" "}
-                atau <b>Katalog 888 SKU</b> sebelum mengisi formulir ini.
+                atau <b>Katalog 913 SKU Packshot</b> sebelum mengisi formulir ini.
               </p>
               <button
                 onClick={() => setStep("sus")}

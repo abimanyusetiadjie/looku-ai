@@ -1,16 +1,16 @@
-# look.u (LookU) — Mix & Match Studio, Personal Color Lab & Hybrid RAG 888 SKU Brand Resmi Indonesia
+# look.u (LookU) — Flat-Lay Mix & Match Studio, Personal Color Lab & Hybrid RAG 913 SKU Packshot Murni
 
-> **look.u** (juga ditulis **LookU**, **looku**, **look.u AI**, resmi di **https://looku.site**) adalah platform *Mix & Match Studio 4-Slot*, *Personal Color Fit Check Kulit Nusantara*, dan *AI Fashion Stylist* berbasis **3-Stage Multimodal Hybrid RAG** (888 SKU produk nyata 2025/2026 dari 24 brand resmi Indonesia, 0% gambar produk generatif AI). Pengguna bebas memilih kepingan atasan, bawahan, hijab/outer, dan sepatu di Studio, mengunci item favorit, klik **Acak Serasi AI** (Smart Shuffle Hybrid RAG <1 ms), menguji kecocokan warna terhadap 5 rona kulit Nusantara, mengekspor Kartu OOTD (PNG), atau berkonsultasi di Chat AI + Vision Mix & Match.
+> **look.u** (juga ditulis **LookU**, **looku**, **look.u AI**, resmi di **https://looku.site**) adalah platform *Flat-Lay Mix & Match Studio 4-Slot*, *Personal Color Fit Check Kulit Nusantara*, dan *AI Fashion Stylist* berbasis **3-Stage Multimodal Hybrid RAG** (**913 SKU packshot murni tanpa model manusia** dari **17 brand resmi Indonesia**, 0% gambar produk generatif AI). Seluruh kepingan atasan, bawahan, hijab/outer, sepatu, dan tas berupa foto produk murni sehingga nyaman dipadupadankan di Kanvas Flat-Lay Studio, dikunci per slot, diacak serasi otomatis oleh AI (<1 ms), diuji kecocokannya terhadap 5 rona kulit Nusantara, dan diekspor menjadi Kartu OOTD (PNG).
 
 ## Identitas Resmi & Arsitektur
 - **Nama Resmi:** look.u (LookU)
 - **Domain Resmi:** https://looku.site
-- **Arsitektur Inti:** Mix & Match Studio 4-Slot + Smart Shuffle Hybrid RAG (`POST /api/studio/shuffle`) + 3-Stage Hybrid RAG Chat (Hard Metadata Filter Gender/Hijab + Gemini `gemini-embedding-001` 256-d Vector + BM25 + Budget-Aware Knapsack & Color Harmony Reranking) + Gemini Vision-to-RAG + Personal Color Fit Check (5 Rona Kulit Nusantara).
-- **Katalog Terindeks:** 888 SKU resmi 2025/2026 dari 24 brand Indonesia (*Livehaf, Manzone, The Executive, Wood, Erigo, Screamous, Russ & Co, Prabu, Nappa Milano, Cloxvox, Mills, Lozy Hijab, Heaven Lights, Napocut, Kami Idea, Benang Jarum, Buttonscarves, Zyta Delia, Thenblank, Cottonink, Colorbox, This Is April, Jiniso, Torch*), rentang harga Rp 69.000 – Rp 1.499.000 (median Rp 299.000).
+- **Arsitektur Inti:** Flat-Lay Mix & Match Studio 4-Slot + Smart Shuffle Hybrid RAG (`POST /api/studio/shuffle`) + 3-Stage Hybrid RAG Chat (Hard Metadata Filter Gender/Hijab + BM25 & Vector Retrieval + Budget-Aware Knapsack & Color Harmony Reranking) + Gemini Vision-to-RAG + Personal Color Fit Check (5 Rona Kulit Nusantara).
+- **Katalog Terindeks:** 913 SKU packshot murni tanpa manusia 2025/2026 dari 17 brand resmi Indonesia (*Benang Jarum, Buttonscarves, Tenue de Attire, Screamous, Cardinal, Prabu, Nappa Milano, Cloxvox, Zyta Delia, Hush Puppies ID, Obermain ID, Povilo, Russ & Co, Ageless Galaxy, Mills, Torch, Hijack Sandals*), rentang harga Rp 59.000 – Rp 2.499.000 (median Rp 499.000).
 
 ## Halaman Utama
-- [Beranda & AI Stylist](https://looku.site): Editorial Hub + AI Fashion Stylist multi-turn dengan Vision Upload, preview kepingan 888 SKU nyata, dan tombol cepat menuju Mix & Match Studio.
-- [Studio Mix & Personal Color Lab](https://looku.site/studio): Kanvas Mix & Match 4-slot dari 888 SKU nyata, Kunci Slot, Acak Serasi AI (Hybrid RAG), Personal Color Fit Check 5 rona kulit Nusantara, dan Export Kartu OOTD (PNG).
-- [Katalog Kepingan 888 SKU](https://looku.site/lookbook): Eksplorasi 888 produk nyata dari 24 brand resmi Indonesia (1 kartu = 1 produk asli) dengan tombol langsung Pasang di Studio, Toko Resmi, & Shopee ID.
+- [Beranda & AI Stylist](https://looku.site): Editorial Hub + AI Fashion Stylist multi-turn dengan Vision Upload, preview packshot 913 SKU murni, dan tombol cepat menuju Flat-Lay Studio.
+- [Studio Mix & Personal Color Lab](https://looku.site/studio): Kanvas Setelan Flat-Lay 4-slot dari 913 SKU packshot tanpa manusia, Kunci Slot, Acak Serasi AI (Hybrid RAG), Personal Color Fit Check 5 rona kulit Nusantara, dan Export Kartu OOTD (PNG).
+- [Katalog Packshot 913 SKU](https://looku.site/lookbook): Eksplorasi 913 produk murni tanpa model dari 17 brand resmi Indonesia (1 kartu = 1 packshot asli) dengan tombol langsung Pasang di Studio, Toko Resmi, & Shopee ID.
 - [Lemari Digital](https://looku.site/profile): Penyimpanan kombinasi favorit dari Studio & Chat AI serta perencana OOTD 7 hari.
-- [Riset & Benchmark 4 Arsitektur](https://looku.site/about): Metodologi 3-Stage Hybrid RAG dan tabel benchmark kuantitatif (100% Grounded, 100% BudgetFit, 100% ColorHarmony, 0% Halusinasi, 0,38 ms).
+- [Riset & Benchmark 4 Arsitektur](https://looku.site/about): Metodologi 3-Stage Hybrid RAG dan tabel benchmark kuantitatif (100% Grounded, 100% Gender/Hijab, 96% BudgetFit, 94,4% ColorHarmony, 0% Halusinasi, 0,39 ms).

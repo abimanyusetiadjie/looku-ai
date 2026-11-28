@@ -245,7 +245,9 @@ function main() {
       subCategory,
       gender: raw.gender,
       hijabFriendly:
-        raw.gender === "pria"
+        raw.gender === "pria" ||
+        ((subCategory === "tshirt" || subCategory === "polo" || /\b(short\s*sleeve|lengan\s*pendek|sleeveless|tanpa\s*lengan|crop\b|cropped|polo\b|t-?shirt|kaos|tee\b)\b/.test(lowerName)) &&
+          !/\b(long\s*sleeve|lengan\s*panjang)\b/.test(lowerName))
           ? false
           : category === "atasan" && subCategory === "shirt" && /\b(long\s*sleeve|lengan\s*panjang|oversize|kemeja)\b/.test(lowerName)
           ? true

@@ -40,22 +40,22 @@ interface Message {
 const DEFAULT_WELCOME_MSG: Message = {
   id: "msg_welcome",
   sender: "stylist",
-  text: "Selamat datang di Look.u AI Fashion Assistant. Saya siap membantumu merakit padu-padan pakaian dari 888 SKU nyata 24 brand resmi Indonesia.\n\nTanyakan outfit berdasarkan acara, gaya, dan batas budget — atau unggah foto baju/selfie untuk Mix & Match dan analisis warna seketika.",
+  text: "Selamat datang di Look.u AI Fashion Assistant. Saya siap membantumu merakit padu-padan pakaian dari 913 SKU packshot murni tanpa manusia (17 brand resmi Indonesia).\n\nTanyakan outfit berdasarkan acara, gaya, dan batas budget — atau unggah foto baju/selfie untuk Mix & Match dan analisis warna seketika.",
   outfitMatch: {
     id: "look_real_h04",
     presetKey: "look_real_h04",
-    title: "Thenblank Modest Earthy Clean & Cloxvox",
+    title: "Benang Jarum Earthy Modest & Cloxvox",
     subtitle: "SIGNATURE LOOK · EARTHY MINIMALIST",
-    tagline: "Paduan atasan modest warna earthy sand dengan bawahan clean cut dan mules elegan dari brand resmi Indonesia.",
+    tagline: "Paduan atasan modest warna earthy sand dengan bawahan clean cut dan flats elegan dari brand resmi Indonesia.",
     fabricNote: "Katun Linen & Voal Ultrafine",
-    image: "/catalog-id/id_0693_thenblank_15398231245051.webp",
+    image: "/catalog-id/pk_0683_benangjarum_1527729016.webp",
     swatches: [
       { name: "Warm Sand", hex: "#C8B8A2" },
       { name: "Broken White", hex: "#FAF8F5" },
       { name: "Nude Taupe", hex: "#B8A99A" },
     ],
-    priceRange: "Rp 450.000 - Rp 780.000",
-    climateBadge: "RAG VERIFIED · 888 SKU",
+    priceRange: "Rp 450.000 - Rp 950.000",
+    climateBadge: "RAG VERIFIED · 913 SKU",
     studioParam: "look_real_h04",
     itemsSummary: "Atasan Modest Thenblank + Bawahan Clean Cut + Cloxvox Mules",
     items: [
@@ -216,10 +216,10 @@ export default function FloatingChatbot({ initialOpen = false }: { initialOpen?:
                 subtitle: m.outfitMatch.subtitle || "LOOK.U EDITORIAL",
                 tagline: m.outfitMatch.tagline || "",
                 fabricNote: m.outfitMatch.fabricNote || "Linen & Katun Rayon",
-                image: m.outfitMatch.image || "/catalog-id/id_0693_thenblank_15398231245051.webp",
+                image: m.outfitMatch.image || "/catalog-id/pk_0683_benangjarum_1527729016.webp",
                 swatches: Array.isArray(m.outfitMatch.swatches) ? m.outfitMatch.swatches : [],
-                priceRange: m.outfitMatch.priceRange || "Rp 450.000 - Rp 780.000",
-                climateBadge: m.outfitMatch.climateBadge || "HYBRID RAG · 888 SKU",
+                priceRange: m.outfitMatch.priceRange || "Rp 450.000 - Rp 950.000",
+                climateBadge: m.outfitMatch.climateBadge || "HYBRID RAG · 913 SKU",
                 studioParam: m.outfitMatch.studioParam || m.outfitMatch.id || "look_real_h04",
                 itemsSummary: m.outfitMatch.itemsSummary || m.outfitMatch.title || "",
                 items: Array.isArray(m.outfitMatch.items) ? m.outfitMatch.items : [],
@@ -435,7 +435,7 @@ export default function FloatingChatbot({ initialOpen = false }: { initialOpen?:
       const fallbackMsg: Message = {
         id: `sty_${Date.now()}`,
         sender: "stylist",
-        text: "Koneksi agak lambat, coba kirim ulang pesanmu untuk memuat rekomendasi langsung dari katalog 888 SKU LookU.",
+        text: "Koneksi agak lambat, coba kirim ulang pesanmu untuk memuat rekomendasi langsung dari katalog 913 SKU LookU.",
         timestamp: "Baru saja",
       };
       saveMessagesToLocal([...updatedMessages, fallbackMsg]);
@@ -532,7 +532,7 @@ export default function FloatingChatbot({ initialOpen = false }: { initialOpen?:
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                   </div>
                   <p className="text-[9px] uppercase tracking-[0.2em] text-[#181A18]/50 mt-0.5 font-mono">
-                    Gemini AI · Hybrid RAG 888 SKU
+                    Gemini AI · Hybrid RAG 913 SKU
                   </p>
                 </div>
               </div>

@@ -95,7 +95,7 @@ export default function CatalogExplorerPanel() {
           <div className="inline-flex flex-wrap items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-wider">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>24 Brand Resmi Indonesia (2025/2026) · 0% Gambar AI</span>
+              <span>17 Brand Resmi Indonesia · 0% Model Manusia · 0% Gambar AI</span>
             </span>
             <span className="inline-flex items-center gap-1 text-[#181A18]/65">
               <Database className="w-3.5 h-3.5 text-[#8C5A3C]" />
@@ -103,13 +103,13 @@ export default function CatalogExplorerPanel() {
             </span>
           </div>
           <h1 className="font-serif text-2xl sm:text-4xl font-normal text-[#181A18] tracking-tight">
-            Katalog Kepingan Resmi ({totalCatalog} SKU)
+            Katalog Packshot Resmi ({totalCatalog} SKU)
           </h1>
           <p className="text-xs sm:text-sm text-[#181A18]/65 max-w-2xl">
-            Setiap kartu adalah <strong>1 produk nyata</strong> dari 24 brand resmi Indonesia
-            lengkap dengan harga Rupiah riil &amp; link Toko Resmi. Klik{" "}
-            <strong>&ldquo;Pasang di Studio&rdquo;</strong> pada item mana pun untuk langsung Mix
-            &amp; Match, Acak Serasi AI, dan uji Personal Color Nusantara.
+            Setiap kartu adalah <strong>1 produk murni tanpa model manusia</strong> dari 17 brand
+            resmi Indonesia lengkap dengan harga Rupiah riil &amp; link Toko Resmi. Klik{" "}
+            <strong>&ldquo;Pasang di Studio&rdquo;</strong> pada item mana pun untuk langsung
+            meracik Kanvas Flat-Lay, Acak Serasi AI, dan uji Personal Color Nusantara.
           </p>
         </div>
 
@@ -249,7 +249,6 @@ export default function CatalogExplorerPanel() {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {items.map((sku) => {
-            const isShoeOrBag = sku.category === "sepatu" || sku.category === "aksesoris";
             const mixPrompt = encodeURIComponent(
               `Aku sudah punya ${sku.brand} ${sku.name} (${sku.colorName}), carikan pasangan outfit yang serasi untuk ${
                 sku.gender === "pria" ? "pria" : sku.hijabFriendly ? "hijab modest" : "wanita"
@@ -261,15 +260,13 @@ export default function CatalogExplorerPanel() {
                 className="group bg-white border border-[#181A18]/10 hover:border-[#181A18]/35 rounded-2xl overflow-hidden flex flex-col justify-between transition-all shadow-2xs hover:shadow-md"
               >
                 <div>
-                  <div className="relative aspect-[4/5] w-full bg-[#F7F5F0] overflow-hidden border-b border-[#181A18]/6">
+                  <div className="relative aspect-[4/5] w-full bg-white overflow-hidden border-b border-[#181A18]/6">
                     <img
                       src={sku.imageUrl || "/fallback-garment.svg"}
                       alt={sku.name}
                       loading="lazy"
                       decoding="async"
-                      className={`absolute inset-0 w-full h-full ${
-                        isShoeOrBag ? "object-contain p-3 bg-white" : "object-cover object-top"
-                      } group-hover:scale-[1.03] transition-transform duration-500`}
+                      className="absolute inset-0 w-full h-full object-contain p-3 bg-white group-hover:scale-[1.04] transition-transform duration-500"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = "/fallback-garment.svg";

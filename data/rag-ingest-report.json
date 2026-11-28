@@ -1,33 +1,33 @@
 {
-  "generatedAt": "2026-11-27T09:55:58.555Z",
+  "generatedAt": "2026-11-28T05:52:51.742Z",
   "rawSourcesScanned": {
-    "official_indonesian_brands_24": 908
+    "official_indonesian_brands_24": 913
   },
   "duplicatesRemoved": 0,
-  "spamTitlesCleaned": 20,
+  "spamTitlesCleaned": 0,
   "deadUrlsFiltered": 0,
-  "finalSkuCount": 888,
-  "uniqueBrands": 24,
-  "uniqueLocalImages": 888,
+  "finalSkuCount": 913,
+  "uniqueBrands": 17,
+  "uniqueLocalImages": 913,
   "zeroAiImages": true,
   "byCategory": {
-    "atasan": 367,
-    "outer_hijab": 193,
-    "bawahan": 142,
-    "sepatu": 147,
-    "aksesoris": 39
+    "outer_hijab": 144,
+    "bawahan": 89,
+    "sepatu": 382,
+    "atasan": 181,
+    "aksesoris": 117
   },
   "byGender": {
-    "wanita": 516,
-    "pria": 309,
-    "unisex": 63
+    "unisex": 193,
+    "wanita": 447,
+    "pria": 273
   },
   "bySource": {
-    "official_indonesian_brand": 888
+    "official_indonesian_brand": 913
   },
   "priceRangeRp": {
-    "min": 69000,
-    "median": 299000,
-    "max": 1499000
+    "min": 59000,
+    "median": 499000,
+    "max": 2499000
   }
 }

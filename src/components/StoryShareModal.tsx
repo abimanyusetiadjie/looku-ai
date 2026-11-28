@@ -227,18 +227,37 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                   </div>
                 </div>
 
-                {/* Generous Framed Visual (Museum Passe-Partout) */}
-                <div className="relative w-full aspect-[4/5] my-auto rounded-none overflow-hidden bg-[#EFECE6] border border-[#1E201E]/15 shadow-sm">
-                  <img
-                    src={heroImage}
-                    alt={outfit.title}
-                    crossOrigin="anonymous"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-top"
-                  />
+                {/* Generous Framed Visual (2x2 Boutique Flat-Lay Packshot Grid) */}
+                <div className="relative w-full aspect-[4/5] my-auto rounded-none overflow-hidden bg-white border border-[#1E201E]/15 shadow-sm p-2">
+                  {breakdownItems.length >= 2 ? (
+                    <div className="w-full h-full grid grid-cols-2 grid-rows-2 gap-1.5">
+                      {breakdownItems.slice(0, 4).map((it, idx) => (
+                        <div key={idx} className="relative w-full h-full bg-[#FAF8F5] border border-[#1E201E]/8 overflow-hidden">
+                          <img
+                            src={it.resolvedImage}
+                            alt={it.name}
+                            crossOrigin="anonymous"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-contain p-2 bg-white"
+                          />
+                          <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-[#1E201E]/80 text-white text-[7px] font-mono uppercase">
+                            {it.categoryTag}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <img
+                      src={heroImage}
+                      alt={outfit.title}
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain p-3 bg-white"
+                    />
+                  )}
                   {/* Subtle, restrained top-right coordinate */}
-                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#FAF8F5]/90 text-[#1E201E] text-[9px] font-mono tracking-widest uppercase">
-                    Look.u Studio
+                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#FAF8F5]/95 text-[#1E201E] text-[9px] font-mono tracking-widest uppercase border border-black/10">
+                    Flat-Lay OOTD
                   </div>
                 </div>
 
@@ -296,20 +315,35 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                     LOOK<span className="text-[#C69365] font-bold">.</span>U
                   </div>
                   <div className="text-[9px] font-mono tracking-[0.25em] text-white/50 uppercase">
-                    HYBRID RAG · 888 SKU
+                    HYBRID RAG · 913 SKU
                   </div>
                 </div>
 
-                {/* Full Bleed Visual */}
-                <div className="relative w-full aspect-[4/5] my-auto overflow-hidden bg-neutral-900 border border-white/10 shadow-2xl">
-                  <img
-                    src={heroImage}
-                    alt={outfit.title}
-                    crossOrigin="anonymous"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-top"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+                {/* Full Bleed Visual (2x2 Packshot Grid) */}
+                <div className="relative w-full aspect-[4/5] my-auto overflow-hidden bg-white border border-white/15 shadow-2xl p-2">
+                  {breakdownItems.length >= 2 ? (
+                    <div className="w-full h-full grid grid-cols-2 grid-rows-2 gap-1.5">
+                      {breakdownItems.slice(0, 4).map((it, idx) => (
+                        <div key={idx} className="relative w-full h-full bg-white border border-black/8 overflow-hidden">
+                          <img
+                            src={it.resolvedImage}
+                            alt={it.name}
+                            crossOrigin="anonymous"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-contain p-2 bg-white"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <img
+                      src={heroImage}
+                      alt={outfit.title}
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain p-3 bg-white"
+                    />
+                  )}
                 </div>
 
                 {/* Editorial Typography */}
@@ -363,20 +397,20 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                 {/* Lookbook Header Table */}
                 <div className="grid grid-cols-3 border-b border-neutral-300 pb-2 text-[9px] font-mono uppercase tracking-wider text-[#181A18]/60">
                   <div>LOOK.U STUDIO</div>
-                  <div className="text-center">HYBRID RAG</div>
-                  <div className="text-right">888 SKU</div>
+                  <div className="text-center">FLAT-LAY PACKSHOT</div>
+                  <div className="text-right">913 SKU</div>
                 </div>
 
                 {/* Hero Image (~45% Height) */}
-                <div className="relative w-full aspect-[16/11] my-2 overflow-hidden bg-neutral-100 border border-neutral-200">
+                <div className="relative w-full aspect-[16/11] my-2 overflow-hidden bg-white border border-neutral-200">
                   <img
                     src={heroImage}
                     alt={outfit.title}
                     crossOrigin="anonymous"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-top"
+                    className="w-full h-full object-contain p-2 bg-white"
                   />
-                  <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-white/95 text-neutral-900 text-[9px] font-mono uppercase font-bold tracking-wider">
+                  <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-white/95 text-neutral-900 text-[9px] font-mono uppercase font-bold tracking-wider border border-black/10">
                     {outfit.overallVibe}
                   </div>
                 </div>
@@ -394,18 +428,18 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                 {/* The 3-Piece Breakdown Specimen Grid (Clean & Non-Gimmicky) */}
                 <div className="space-y-1.5 py-1 border-t border-neutral-200 pt-2">
                   <div className="grid grid-cols-3 gap-2">
-                    {breakdownItems.map((item, idx) => (
+                    {breakdownItems.slice(0, 3).map((item, idx) => (
                       <div
                         key={idx}
                         className="bg-neutral-50 p-1.5 border border-neutral-200 flex flex-col justify-between"
                       >
-                        <div className="relative aspect-square w-full overflow-hidden bg-neutral-200 mb-1">
+                        <div className="relative aspect-square w-full overflow-hidden bg-white mb-1">
                           <img
                             src={item.resolvedImage}
                             alt={item.name}
                             crossOrigin="anonymous"
                             referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover object-top"
+                            className="w-full h-full object-contain p-1.5 bg-white"
                           />
                         </div>
                         <div className="space-y-0.5 text-left">

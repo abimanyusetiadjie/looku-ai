@@ -7,12 +7,12 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Mix & Match Studio 4-Slot, Personal Color Lab & Export OOTD",
+  title: "Flat-Lay Mix & Match Studio 4-Slot, Personal Color Lab & Export OOTD",
   description:
-    "Racik padu padan atasan, bawahan, outer/hijab, dan alas kaki dari 888 SKU 24 brand resmi Indonesia di Studio look.u (LookU). Kunci slot favorit, klik Acak Serasi AI (Hybrid RAG), uji Personal Color 5 rona kulit Nusantara, lalu export Kartu OOTD PNG.",
+    "Racik padu padan 913 SKU packshot murni tanpa manusia (atasan, bawahan, hijab/outer, sepatu & tas) dari 17 brand resmi Indonesia di Studio look.u (LookU). Kunci slot favorit, klik Acak Serasi AI (Hybrid RAG), uji Personal Color 5 rona kulit Nusantara, lalu export Kartu OOTD PNG.",
   path: "/studio",
-  ogTitle: "Mix & Match Studio 4-Slot & Personal Color Lab",
-  ogVibe: "888 SKU · Kunci Slot · Acak Serasi AI Hybrid RAG",
+  ogTitle: "Flat-Lay Mix & Match Studio & Personal Color Lab",
+  ogVibe: "913 SKU Packshot 0-Model · Kunci Slot · Acak Serasi AI",
   ogTone: "Personal Color Fit Check Kulit Nusantara",
   keywords: [
     "studio ootd ai looku",
@@ -29,7 +29,7 @@ const studioHowToSchema = {
   "@type": "HowTo",
   name: "Cara Mix & Match Outfit dan Cek Personal Color di look.u (LookU) Studio",
   description:
-    "Panduan langkah demi langkah meracik padu padan 4 slot dari 888 SKU brand resmi Indonesia, mengunci item favorit, klik Acak Serasi AI, mencocokkan Personal Color kulit Nusantara, dan mengekspor Kartu OOTD PNG di looku.site.",
+    "Panduan langkah demi langkah meracik padu padan Flat-Lay 4 slot dari 913 SKU packshot murni 17 brand resmi Indonesia, mengunci item favorit, klik Acak Serasi AI, mencocokkan Personal Color kulit Nusantara, dan mengekspor Kartu OOTD PNG di looku.site.",
   inLanguage: "id-ID",
   totalTime: "PT2M",
   step: [
@@ -43,7 +43,7 @@ const studioHowToSchema = {
       "@type": "HowToStep",
       position: 2,
       name: "Kunci Slot & Klik Acak Serasi AI",
-      text: "Pilih Atasan, Bawahan, Outer/Hijab, atau Sepatu dari 888 SKU 24 brand resmi Indonesia, kunci item favorit, lalu klik Acak Serasi AI agar Hybrid RAG melengkapi sisa slot secara serasi dan hemat budget.",
+      text: "Pilih Atasan, Bawahan, Outer/Hijab, atau Sepatu dari 913 SKU packshot tanpa manusia 17 brand resmi Indonesia, kunci item favorit, lalu klik Acak Serasi AI agar Hybrid RAG melengkapi sisa slot secara serasi dan hemat budget.",
     },
     {
       "@type": "HowToStep",

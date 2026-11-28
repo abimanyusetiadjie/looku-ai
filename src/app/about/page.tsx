@@ -28,10 +28,10 @@ function loadTelemetryReports() {
 export const metadata: Metadata = buildPageMetadata({
   title: "Riset & Benchmark 4 Arsitektur Hybrid RAG — look.u (LookU)",
   description:
-    "Metodologi 3-Stage Multimodal Hybrid RAG 888 SKU dari 24 brand resmi Indonesia, Studio Mix & Match, Personal Color kulit Nusantara, dan benchmark kuantitatif bebas halusinasi look.u (LookU).",
+    "Metodologi 3-Stage Multimodal Hybrid RAG 913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia, Studio Flat-Lay, Personal Color kulit Nusantara, dan benchmark kuantitatif bebas halusinasi look.u (LookU).",
   path: "/about",
   ogTitle: "Riset & Benchmark 4 Arsitektur Hybrid RAG look.u",
-  ogVibe: "888 SKU · 24 Brand Resmi Indonesia · 0% Halusinasi",
+  ogVibe: "913 SKU Packshot · 17 Brand Resmi · 0% Halusinasi",
   ogTone: "Jakarta Selatan, Indonesia",
   keywords: [
     "tentang looku",
@@ -50,7 +50,7 @@ const aboutSchema = {
   url: `${SITE_URL}/about`,
   name: "Riset & Benchmark 4 Arsitektur Hybrid RAG look.u (LookU)",
   description:
-    "Visi, arsitektur 3-Stage Multimodal Hybrid RAG 888 SKU dari 24 brand resmi Indonesia, analisis Personal Color kulit Nusantara, dan benchmark empiris bebas halusinasi look.u (LookU).",
+    "Visi, arsitektur 3-Stage Multimodal Hybrid RAG 913 SKU packshot murni dari 17 brand resmi Indonesia, analisis Personal Color kulit Nusantara, dan benchmark empiris bebas halusinasi look.u (LookU).",
   inLanguage: "id-ID",
   mainEntity: { "@id": `${SITE_URL}/#organization` },
 };
@@ -120,7 +120,7 @@ export default function AboutPage() {
             Asisten Styling Fashion AI yang Jujur &amp; Berbasis Katalog Nyata.
           </h1>
           <p className="text-sm sm:text-base text-sand-500 max-w-2xl leading-relaxed">
-            <strong>look.u (LookU)</strong> di <span className="font-mono text-charcoal-900">looku.site</span> dibangun untuk menjawab masalah nyata saat memilih pakaian: chatbot AI umum sering mengarang produk fiktif dan meleset dari budget. Kami menggabungkan <strong>3-Stage Multimodal Hybrid RAG (888 SKU nyata 2025/2026 dari 24 brand resmi Indonesia)</strong>, Studio Mix &amp; Match 4-Slot dengan Kunci Slot + Acak Serasi AI, Vision Mix &amp; Match, dan Personal Color Fit Check kulit Nusantara.
+            <strong>look.u (LookU)</strong> di <span className="font-mono text-charcoal-900">looku.site</span> dibangun untuk menjawab masalah nyata saat memilih pakaian: chatbot AI umum sering mengarang produk fiktif dan meleset dari budget. Kami menggabungkan <strong>3-Stage Multimodal Hybrid RAG (913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia)</strong>, Studio Flat-Lay 4-Slot dengan Kunci Slot + Acak Serasi AI, Vision Mix &amp; Match, dan Personal Color Fit Check kulit Nusantara.
           </p>
         </div>
 
@@ -134,7 +134,7 @@ export default function AboutPage() {
               Zero-Hallucination Hybrid RAG
             </h3>
             <p className="text-xs text-sand-500 leading-relaxed">
-              Setiap rekomendasi ditarik langsung dari 888 SKU nyata lewat kombinasi Hard Filter Gender/Hijab, Gemini 256-d Vector Cosine, BM25, harmoni warna lintas slot, dan optimasi budget Rupiah.
+              Setiap rekomendasi ditarik langsung dari 913 SKU packshot murni tanpa manusia lewat kombinasi Hard Filter Gender/Hijab, BM25 + Vector Retrieval, harmoni warna lintas slot, dan optimasi budget Rupiah.
             </p>
           </div>
 
@@ -181,19 +181,19 @@ export default function AboutPage() {
           {/* Real Dataset Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-[10px] font-mono uppercase text-sand-300">Total SKU Nyata</div>
-              <div className="text-xl font-bold text-white mt-0.5">{ingest?.finalSkuCount ?? 888} SKU</div>
+              <div className="text-[10px] font-mono uppercase text-sand-300">Total SKU Packshot</div>
+              <div className="text-xl font-bold text-white mt-0.5">{ingest?.finalSkuCount ?? 913} SKU</div>
             </div>
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-[10px] font-mono uppercase text-sand-300">Foto Produk Asli</div>
-              <div className="text-xl font-bold text-emerald-400 mt-0.5">{ingest?.uniqueLocalImages ?? ingest?.uniqueImageUrls ?? 888} WebP</div>
+              <div className="text-[10px] font-mono uppercase text-sand-300">Foto Produk 0-Model</div>
+              <div className="text-xl font-bold text-emerald-400 mt-0.5">{ingest?.uniqueLocalImages ?? ingest?.uniqueImageUrls ?? 913} WebP</div>
             </div>
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
               <div className="text-[10px] font-mono uppercase text-sand-300">Brand Resmi ID</div>
-              <div className="text-xl font-bold text-white mt-0.5">{ingest?.uniqueBrands ?? 24} Brand</div>
+              <div className="text-xl font-bold text-white mt-0.5">{ingest?.uniqueBrands ?? 17} Brand</div>
             </div>
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-[10px] font-mono uppercase text-sand-300">Gambar AI di Katalog</div>
+              <div className="text-[10px] font-mono uppercase text-sand-300">Gambar AI / Model</div>
               <div className="text-xl font-bold text-emerald-400 mt-0.5">0%</div>
             </div>
           </div>
@@ -258,7 +258,7 @@ export default function AboutPage() {
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10">
             <div className="text-xs text-sand-300 font-mono">
-              Sumber Dataset: 24 Official Indonesian Fashion Brands (Livehaf, Manzone, The Executive, Erigo, Thenblank, Cottonink, Lozy Hijab, Heaven Lights, Cloxvox, Prabu, dll.) · 2025/2026
+              Sumber Dataset: 17 Official Indonesian Fashion Brands (Benang Jarum, Buttonscarves, Tenue de Attire, Screamous, Cardinal, Prabu, Nappa Milano, Cloxvox, Zyta Delia, Hush Puppies ID, Obermain ID, Povilo, Russ &amp; Co, Ageless Galaxy, Mills, Torch, Hijack Sandals) · 100% Packshot Tanpa Manusia · 2025/2026
             </div>
             <Link
               href="/"
