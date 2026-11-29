@@ -42,8 +42,14 @@ export default function ChatbotLauncher() {
     };
   }, []);
 
-  // Do not float chatbot on Home (which is already the Chat-First AI Assistant), Admin Portal, or Kuesioner form
-  if (pathname === "/" || pathname?.startsWith("/admin") || pathname?.startsWith("/kuesioner")) {
+  // Keep primary visual workspaces clutter-free (no overlapping floating FAB on Home, Studio, Lookbook, Admin, or Kuesioner)
+  if (
+    pathname === "/" ||
+    pathname?.startsWith("/studio") ||
+    pathname?.startsWith("/lookbook") ||
+    pathname?.startsWith("/admin") ||
+    pathname?.startsWith("/kuesioner")
+  ) {
     return null;
   }
 

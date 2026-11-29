@@ -41,10 +41,10 @@ const SKIN_TONE_MAP: Record<string, SkinToneInfo> = {
 
 const NAV_LINKS = [
   { name: "Beranda", href: "/" },
-  { name: "Studio Mix", href: "/studio" },
+  { name: "Studio", href: "/studio" },
   { name: "Katalog", href: "/lookbook" },
   { name: "Lemari", href: "/profile?tab=wardrobe" },
-  { name: "Riset AI", href: "/about" },
+  { name: "Riset", href: "/about" },
 ];
 
 export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
@@ -91,12 +91,12 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
   return (
     <header
       className={
-        "sticky top-0 z-40 w-full transition-shadow duration-200 bg-white " +
-        (scrolled ? "shadow-sm border-b border-black/5" : "border-b border-black/5")
+        "sticky top-0 z-40 w-full transition-colors duration-200 bg-white/95 backdrop-blur-sm " +
+        (scrolled ? "border-b border-black/10" : "border-b border-black/[0.06]")
       }
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center h-16 sm:h-[72px] gap-4">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center h-14 sm:h-16 gap-4">
           {/* Desktop Left Navigation — Clean Single-Line Luxury Links */}
           <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-1 xl:gap-2 min-w-0">
             {NAV_LINKS.map((item) => {
