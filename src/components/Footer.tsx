@@ -16,7 +16,7 @@ export default function Footer() {
               Look<span className="text-[#8C5A3C] font-bold">.</span>u
             </Link>
             <p className="text-xs text-[#66635E]">
-              Flat-Lay Outfit Studio &amp; AI Fashion Assistant · 913 Packshot Resmi Indonesia
+              Platform B2B E-Commerce Fashion Intelligence · 913 Packshot Resmi 17 Brand Indonesia
             </p>
           </div>
 
@@ -33,20 +33,20 @@ export default function Footer() {
             <Link href="/lookbook" className="hover:text-[#141414] transition-colors">
               Katalog
             </Link>
-            <Link href="/profile?tab=wardrobe" className="hover:text-[#141414] transition-colors">
-              Lemari
-            </Link>
-            <Link href="/about" className="hover:text-[#141414] transition-colors">
-              Riset &amp; Benchmark
-            </Link>
             <Link href="/analytics" className="hover:text-[#141414] transition-colors">
               Analitik B2B
+            </Link>
+            <Link href="/ux" className="hover:text-[#141414] transition-colors">
+              UI/UX &amp; Heuristik
             </Link>
             <Link href="/sus" className="hover:text-[#141414] transition-colors">
               Dashboard SUS
             </Link>
             <Link href="/kuesioner" className="hover:text-[#141414] transition-colors">
               Kuesioner SUS
+            </Link>
+            <Link href="/about" className="hover:text-[#141414] transition-colors">
+              Riset &amp; Benchmark
             </Link>
           </nav>
         </div>

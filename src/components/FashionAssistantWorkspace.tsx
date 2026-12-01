@@ -234,10 +234,10 @@ export default function FashionAssistantWorkspace({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const bottomAnchorRef = useRef<HTMLDivElement | null>(null);
 
-  // Live catalog stats & single-SKU showcase pieces (no static Setelan Utama)
+  // Live catalog stats & single-SKU showcase pieces
   const [catalogStats, setCatalogStats] = useState<{ total: number; embedded: number }>({
-    total: 888,
-    embedded: 888,
+    total: 913,
+    embedded: 913,
   });
   const [previewSkus, setPreviewSkus] = useState<RagCatalogSku[]>([]);
   const [previewCat, setPreviewCat] = useState<RagSkuCategory>("atasan");
@@ -628,7 +628,10 @@ export default function FashionAssistantWorkspace({
         <Link href="/" className="font-serif font-medium text-2xl text-[#141414] leading-none">
           Look<span className="text-[#8C5A3C] font-bold">.</span>u
         </Link>
-        <div className="flex items-center gap-4 text-xs text-[#66635E]">
+        <div className="flex items-center gap-3.5 text-xs text-[#66635E]">
+          <Link href="/analytics" className="hover:text-[#141414]">
+            Analitik
+          </Link>
           <Link href="/studio" className="hover:text-[#141414]">
             Studio
           </Link>
@@ -679,7 +682,7 @@ export default function FashionAssistantWorkspace({
                 ))}
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-6 text-xs">
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-5 text-xs">
                 <Link
                   href="/studio"
                   className="inline-flex items-center gap-1.5 font-medium text-[#141414] hover:text-[#8C5A3C] transition-colors"
@@ -688,13 +691,20 @@ export default function FashionAssistantWorkspace({
                   <span>Buka Studio Flat-Lay</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
+                <Link
+                  href="/analytics"
+                  className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>Analitik Penjualan B2B</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
                 {onOpenQuiz && (
                   <button
                     type="button"
                     onClick={onOpenQuiz}
                     className="text-[#66635E] hover:text-[#141414] transition-colors cursor-pointer"
                   >
-                    Tes Personal Color Nusantara
+                    Personal Color Nusantara
                   </button>
                 )}
               </div>

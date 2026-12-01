@@ -3,7 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Sparkles, Sun, Compass, Heart, Award, ArrowRight } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { ArrowUpRight, Layers, ClipboardCheck, TrendingUp, ShieldCheck, CheckCircle2 } from "lucide-react";
 import {
   SITE_URL,
   buildBreadcrumbSchema,
@@ -14,6 +16,7 @@ function loadTelemetryReports() {
   const root = process.cwd();
   let ingest: any = null;
   let evalReport: any = null;
+  let b2bReport: any = null;
   try {
     const p1 = path.join(root, "data", "rag-ingest-report.json");
     if (fs.existsSync(p1)) ingest = JSON.parse(fs.readFileSync(p1, "utf8"));
@@ -22,24 +25,27 @@ function loadTelemetryReports() {
     const p2 = path.join(root, "data", "rag-evaluation-report.json");
     if (fs.existsSync(p2)) evalReport = JSON.parse(fs.readFileSync(p2, "utf8"));
   } catch {}
-  return { ingest, evalReport };
+  try {
+    const p3 = path.join(root, "data", "b2b-sales-analytics.json");
+    if (fs.existsSync(p3)) b2bReport = JSON.parse(fs.readFileSync(p3, "utf8"));
+  } catch {}
+  return { ingest, evalReport, b2bReport };
 }
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Riset & Benchmark 4 Arsitektur Hybrid RAG — look.u (LookU)",
+  title: "Riset & Arsitektur Platform B2B E-Commerce Fashion LookU",
   description:
-    "Metodologi 3-Stage Multimodal Hybrid RAG 913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia, Studio Flat-Lay, Personal Color kulit Nusantara, dan benchmark kuantitatif bebas halusinasi look.u (LookU).",
+    "Pusat riset 3 divisi Capstone LookU B2B E-Commerce Fashion: Perancangan UI/UX & Heuristik Nielsen (/ux), Evaluasi Usability SUS (/sus), Prediksi Penjualan & Segmentasi Usia ML (/analytics), serta Benchmark Hybrid RAG 0% Halusinasi.",
   path: "/about",
-  ogTitle: "Riset & Benchmark 4 Arsitektur Hybrid RAG look.u",
-  ogVibe: "913 SKU Packshot · 17 Brand Resmi · 0% Halusinasi",
-  ogTone: "Jakarta Selatan, Indonesia",
+  ogTitle: "Riset 3 Divisi & Benchmark LookU B2B",
+  ogVibe: "913 SKU Packshot · ML Sales & Age · SUS · Hybrid RAG 0% Halusinasi",
+  ogTone: "Editorial Research Hub",
   keywords: [
-    "tentang looku",
-    "tentang look.u",
-    "ai fashion assistant indonesia",
-    "looku hybrid rag",
+    "looku b2b research",
+    "system usability scale looku",
+    "prediksi penjualan fashion ml",
     "benchmark hybrid rag fashion",
-    "mix and match studio indonesia",
+    "heuristik nielsen ecommerce",
   ],
 });
 
@@ -48,28 +54,32 @@ const aboutSchema = {
   "@type": "AboutPage",
   "@id": `${SITE_URL}/about#aboutpage`,
   url: `${SITE_URL}/about`,
-  name: "Riset & Benchmark 4 Arsitektur Hybrid RAG look.u (LookU)",
+  name: "Riset & Arsitektur 3 Divisi LookU B2B E-Commerce Fashion",
   description:
-    "Visi, arsitektur 3-Stage Multimodal Hybrid RAG 913 SKU packshot murni dari 17 brand resmi Indonesia, analisis Personal Color kulit Nusantara, dan benchmark empiris bebas halusinasi look.u (LookU).",
+    "Integrasi Perancangan UI/UX (/ux), Evaluasi SUS (/sus), Prediksi Penjualan & Segmentasi Usia (/analytics), dan Benchmark Hybrid RAG 913 SKU packshot murni tanpa manusia.",
   inLanguage: "id-ID",
   mainEntity: { "@id": `${SITE_URL}/#organization` },
 };
 
 const aboutBreadcrumb = buildBreadcrumbSchema([
   { name: "Beranda look.u", path: "/" },
-  { name: "Tentang Kami", path: "/about" },
+  { name: "Riset & Benchmark", path: "/about" },
 ]);
 
 export default function AboutPage() {
-  const { ingest, evalReport } = loadTelemetryReports();
+  const { ingest, evalReport, b2bReport } = loadTelemetryReports();
   const sys = evalReport?.systems || {};
   const v0 = sys.baseline_0_vanilla_gemini_no_rag;
   const bA = sys.baseline_naive_keyword;
   const bB = sys.baseline_bm25_hard_filter;
   const prop = sys.looku_hybrid_rag_256d;
 
+  const bestRev = b2bReport?.revenueModel?.modelComparison?.[0];
+  const bestTs = b2bReport?.timeSeriesForecast?.modelComparison?.[0];
+  const sil = b2bReport?.demographicsAndSegments?.kmeansSilhouetteScore;
+
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 pb-20">
+    <div className="min-h-screen flex flex-col bg-white text-[#141414]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
@@ -78,211 +88,267 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutBreadcrumb) }}
       />
-      {/* Header Bar */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-[#E8DFD1]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-charcoal-900/70 hover:text-charcoal-900 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Beranda</span>
-          </Link>
 
-          <div className="font-serif italic font-bold text-xl text-[#181A18] flex items-baseline">
-            look<span className="text-terracotta-500 not-italic">.</span>u
-            <span className="font-mono text-[9px] not-italic ml-1.5 uppercase font-bold text-sand-500 tracking-wider">
-              About
-            </span>
-          </div>
+      <Navbar />
 
-          <Link
-            href="/studio"
-            className="py-2 px-3.5 rounded-xl bg-charcoal-900 hover:bg-terracotta-500 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Mulai Racik ↗</span>
-          </Link>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12">
-        {/* Hero Manifesto */}
-        <div className="space-y-4 text-center sm:text-left">
-          <div className="flex items-center justify-center sm:justify-start gap-2">
-            <span className="w-2 h-2 rounded-full bg-terracotta-500" />
-            <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-terracotta-600">
-              OUR ATELIER MANIFESTO
-            </span>
-          </div>
-          <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-[#181A18] tracking-tight leading-tight">
-            Asisten Styling Fashion AI yang Jujur &amp; Berbasis Katalog Nyata.
-          </h1>
-          <p className="text-sm sm:text-base text-sand-500 max-w-2xl leading-relaxed">
-            <strong>look.u (LookU)</strong> di <span className="font-mono text-charcoal-900">looku.site</span> dibangun untuk menjawab masalah nyata saat memilih pakaian: chatbot AI umum sering mengarang produk fiktif dan meleset dari budget. Kami menggabungkan <strong>3-Stage Multimodal Hybrid RAG (913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia)</strong>, Studio Flat-Lay 4-Slot dengan Kunci Slot + Acak Serasi AI, Vision Mix &amp; Match, dan Personal Color Fit Check kulit Nusantara.
+      <main className="flex-1 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-10 sm:py-12 space-y-12">
+        {/* 1. Unified Editorial Hero */}
+        <header className="space-y-4 border-b border-black/[0.08] pb-8 max-w-3xl">
+          <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#8E8A84]">
+            Peta Riset Capstone &amp; Tugas Akhir · Tim 3 Divisi
           </p>
-        </div>
+          <h1 className="font-serif text-3xl sm:text-5xl text-[#141414] tracking-tight leading-[1.12]">
+            Platform B2B E-Commerce Fashion Berbasis Analitik Prediktif, Evaluasi SUS, &amp; Hybrid RAG.
+          </h1>
+          <p className="text-sm sm:text-base text-[#66635E] leading-relaxed">
+            <strong>Look.u</strong> di <span className="font-mono text-[#141414]">looku.site</span> memadukan <strong>913 packshot murni tanpa manusia</strong> dari <strong>17 brand resmi Indonesia</strong> dengan analitik penjualan &amp; segmentasi usia pembeli untuk membantu keputusan merchandising B2B secara objektif.
+          </p>
+        </header>
 
-        {/* 3 Core Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="p-6 rounded-3xl bg-white border border-[#E8DFD1] shadow-tactile space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
-              <Sun className="w-5 h-5" />
-            </div>
-            <h3 className="font-serif font-bold text-lg text-charcoal-900">
-              Zero-Hallucination Hybrid RAG
-            </h3>
-            <p className="text-xs text-sand-500 leading-relaxed">
-              Setiap rekomendasi ditarik langsung dari 913 SKU packshot murni tanpa manusia lewat kombinasi Hard Filter Gender/Hijab, BM25 + Vector Retrieval, harmoni warna lintas slot, dan optimasi budget Rupiah.
+        {/* 2. Three Capstone / TA Division Hubs */}
+        <section className="space-y-4">
+          <div>
+            <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#8E8A84]">
+              Pembagian Kerja &amp; Pendalaman 3 Anggota
             </p>
+            <h2 className="font-serif text-2xl sm:text-3xl text-[#141414]">Tiga Pilar Utama Ekosistem B2B</h2>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white border border-[#E8DFD1] shadow-tactile space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-terracotta-500/10 text-terracotta-600 flex items-center justify-center">
-              <Compass className="w-5 h-5" />
-            </div>
-            <h3 className="font-serif font-bold text-lg text-charcoal-900">
-              Vision Mix &amp; Match + Personal Color
-            </h3>
-            <p className="text-xs text-sand-500 leading-relaxed">
-              Unggah foto baju yang sudah kamu miliki untuk dicarikan pasangannya dari katalog, atau uji 5 spektrum rona kulit Nusantara secara interaktif di Studio agar paduan warna tetap cerah &amp; harmonis.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-3xl bg-white border border-[#E8DFD1] shadow-tactile space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-              <Heart className="w-5 h-5" />
-            </div>
-            <h3 className="font-serif font-bold text-lg text-charcoal-900">
-              Studio 4-Slot &amp; Export Kartu OOTD
-            </h3>
-            <p className="text-xs text-sand-500 leading-relaxed">
-              Mendukung gaya Pria, Wanita, dan Hijab Modest dengan Kunci Slot, Acak Serasi AI (&lt;1 ms), Export Kartu OOTD PNG, Lemari Digital, serta tautan langsung ke Toko Resmi &amp; Shopee Indonesia.
-            </p>
-          </div>
-        </div>
-
-        {/* Live Empirical RAG Benchmark & Real Dataset Transparency (Sempro Ready) */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-charcoal-900 text-sand-50 shadow-2xl relative overflow-hidden space-y-6">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-terracotta-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="flex items-center gap-2">
-            <Award className="w-4 h-4 text-amber-400" />
-            <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-terracotta-300">
-              EMPIRICAL RAG BENCHMARK &amp; REAL DATASET TRANSPARENCY
-            </span>
-          </div>
-
-          <h2 className="font-serif font-bold text-2xl sm:text-3xl text-white">
-            100% Foto Produk E-Commerce Nyata &amp; 0% Halusinasi
-          </h2>
-
-          {/* Real Dataset Summary Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-[10px] font-mono uppercase text-sand-300">Total SKU Packshot</div>
-              <div className="text-xl font-bold text-white mt-0.5">{ingest?.finalSkuCount ?? 913} SKU</div>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-[10px] font-mono uppercase text-sand-300">Foto Produk 0-Model</div>
-              <div className="text-xl font-bold text-emerald-400 mt-0.5">{ingest?.uniqueLocalImages ?? ingest?.uniqueImageUrls ?? 913} WebP</div>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-[10px] font-mono uppercase text-sand-300">Brand Resmi ID</div>
-              <div className="text-xl font-bold text-white mt-0.5">{ingest?.uniqueBrands ?? 17} Brand</div>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-[10px] font-mono uppercase text-sand-300">Gambar AI / Model</div>
-              <div className="text-xl font-bold text-emerald-400 mt-0.5">0%</div>
-            </div>
-          </div>
-
-          {/* 4-Architecture Ablation Table */}
-          {prop && (
-            <div className="overflow-x-auto rounded-2xl border border-white/10 bg-white/5">
-              <table className="w-full text-left text-[11px] font-mono">
-                <thead className="bg-white/10 text-sand-200 uppercase text-[10px]">
-                  <tr>
-                    <th className="py-2.5 px-3">Arsitektur</th>
-                    <th className="py-2.5 px-2.5 text-center">Halusinasi</th>
-                    <th className="py-2.5 px-2.5 text-center">Gender/Hijab</th>
-                    <th className="py-2.5 px-2.5 text-center">Budget Fit</th>
-                    <th className="py-2.5 px-2.5 text-center">Harmoni Warna</th>
-                    <th className="py-2.5 px-2.5 text-right">Latensi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10 text-[#E8DFD1]">
-                  {v0 && (
-                    <tr>
-                      <td className="py-2 px-3">Baseline 0: Vanilla Gemini (No-RAG)</td>
-                      <td className="py-2 px-2.5 text-center text-rose-400 font-bold">{v0.hallucinationRatePct}%</td>
-                      <td className="py-2 px-2.5 text-center">{v0.genderHijabAccuracyPct}%</td>
-                      <td className="py-2 px-2.5 text-center">{v0.budgetCompliancePct}%*</td>
-                      <td className="py-2 px-2.5 text-center">{v0.colorHarmonyPct}%</td>
-                      <td className="py-2 px-2.5 text-right">{v0.meanLatencyMs} ms</td>
-                    </tr>
-                  )}
-                  {bA && (
-                    <tr>
-                      <td className="py-2 px-3">Baseline A: Naive Keyword</td>
-                      <td className="py-2 px-2.5 text-center">0.0%</td>
-                      <td className="py-2 px-2.5 text-center">{bA.genderHijabAccuracyPct}%</td>
-                      <td className="py-2 px-2.5 text-center">{bA.budgetCompliancePct}%</td>
-                      <td className="py-2 px-2.5 text-center">{bA.colorHarmonyPct}%</td>
-                      <td className="py-2 px-2.5 text-right">{bA.meanLatencyMs} ms</td>
-                    </tr>
-                  )}
-                  {bB && (
-                    <tr>
-                      <td className="py-2 px-3">Baseline B: BM25 + Hard Filter</td>
-                      <td className="py-2 px-2.5 text-center">0.0%</td>
-                      <td className="py-2 px-2.5 text-center">{bB.genderHijabAccuracyPct}%</td>
-                      <td className="py-2 px-2.5 text-center">{bB.budgetCompliancePct}%</td>
-                      <td className="py-2 px-2.5 text-center">{bB.colorHarmonyPct}%</td>
-                      <td className="py-2 px-2.5 text-right">{bB.meanLatencyMs} ms</td>
-                    </tr>
-                  )}
-                  <tr className="bg-emerald-500/15 text-white font-bold">
-                    <td className="py-2.5 px-3">LookU 3-Stage Hybrid RAG (256-d)</td>
-                    <td className="py-2.5 px-2.5 text-center text-emerald-300">0.0%</td>
-                    <td className="py-2.5 px-2.5 text-center text-emerald-300">{prop.genderHijabAccuracyPct}%</td>
-                    <td className="py-2.5 px-2.5 text-center text-emerald-300">{prop.budgetCompliancePct}%</td>
-                    <td className="py-2.5 px-2.5 text-center text-emerald-300">{prop.colorHarmonyPct}%</td>
-                    <td className="py-2.5 px-2.5 text-right text-emerald-300">{prop.meanLatencyMs} ms</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10">
-            <div className="text-xs text-sand-300 font-mono">
-              Sumber Dataset: 17 Official Indonesian Fashion Brands (Benang Jarum, Buttonscarves, Tenue de Attire, Screamous, Cardinal, Prabu, Nappa Milano, Cloxvox, Zyta Delia, Hush Puppies ID, Obermain ID, Povilo, Russ &amp; Co, Ageless Galaxy, Mills, Torch, Hijack Sandals) · 100% Packshot Tanpa Manusia · 2025/2026
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {/* Anggota 1 */}
             <Link
-              href="/"
-              className="py-3 px-6 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 shrink-0"
+              href="/ux"
+              className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/40 p-6 flex flex-col justify-between gap-5 transition-colors"
             >
-              <span>Buka Asisten AI</span>
-              <ArrowRight className="w-4 h-4" />
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
+                    Anggota 1 · UI/UX
+                  </span>
+                  <Layers className="w-4 h-4 text-[#B85D3B]" />
+                </div>
+                <h3 className="font-serif text-xl text-[#141414]">
+                  Design System Minimalis &amp; Audit Heuristik
+                </h3>
+                <p className="text-xs text-[#66635E] leading-relaxed">
+                  Redesign UCD bergaya Indyx × COS × Alta (−758 baris kode berlebih), kontras WCAG AAA, peta informasi B2B, serta Evaluasi 10 Heuristik Jakob Nielsen.
+                </p>
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
+                <span>Buka Hub UI/UX (/ux)</span>
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </div>
             </Link>
-          </div>
-        </div>
 
-        {/* Footer Navigation */}
-        <div className="pt-8 border-t border-[#E8DFD1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-sand-500">
-          <div>LOOK.U AI ATELIER • ALL RIGHTS RESERVED</div>
-          <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-charcoal-900 transition-colors underline">
-              Kebijakan Privasi
+            {/* Anggota 2 */}
+            <Link
+              href="/sus"
+              className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/40 p-6 flex flex-col justify-between gap-5 transition-colors"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
+                    Anggota 2 · Usability
+                  </span>
+                  <ClipboardCheck className="w-4 h-4 text-[#141414]" />
+                </div>
+                <h3 className="font-serif text-xl text-[#141414]">
+                  Evaluasi Kepuasan &amp; System Usability Scale (SUS)
+                </h3>
+                <p className="text-xs text-[#66635E] leading-relaxed">
+                  Instrumen 10 butir SUS Brooke + 5 tugas ISO 9241-11, Sauro–Lewis Grade, Cronbach&apos;s Alpha, Uji Beda Pra vs Pasca Redesign, dan ekspor Bab 4.
+                </p>
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
+                <span>Buka Hub SUS (/sus)</span>
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </div>
             </Link>
-            <Link href="/terms" className="hover:text-charcoal-900 transition-colors underline">
-              Syarat & Ketentuan
+
+            {/* Anggota 3 */}
+            <Link
+              href="/analytics"
+              className="group rounded-2xl bg-[#141414] text-white border border-[#141414] p-6 flex flex-col justify-between gap-5 transition-colors hover:bg-[#222222]"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-[#E6B39A]">
+                    Anggota 3 · Machine Learning
+                  </span>
+                  <TrendingUp className="w-4 h-4 text-[#E6B39A]" />
+                </div>
+                <h3 className="font-serif text-xl text-white">
+                  Dashboard Prediksi Penjualan &amp; Segmentasi Usia
+                </h3>
+                <p className="text-xs text-white/75 leading-relaxed">
+                  Simulator perbandingan Produk A vs B (30–90 hari, diskon &amp; momen), forecasting kategori (MAPE {bestTs?.mapePct ?? 5.73}%), feature importance, &amp; K-Means 4 persona usia.
+                </p>
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium text-white">
+                <span>Buka Analitik B2B (/analytics)</span>
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </div>
             </Link>
           </div>
-        </div>
+        </section>
+
+        {/* 3. Quantitative Benchmarks Side-by-Side (ML Sales + Hybrid RAG) */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Hybrid RAG 4-Architecture Benchmark */}
+          <div className="lg:col-span-7 rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-6 space-y-5">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B85D3B]">
+                  Evaluasi Mesin Pencarian Katalog (n=36 · 913 SKU)
+                </p>
+                <h2 className="font-serif text-2xl text-[#141414]">
+                  Benchmark 4 Arsitektur Hybrid RAG (0% Halusinasi)
+                </h2>
+              </div>
+              <ShieldCheck className="w-5 h-5 text-[#1F5E3B] shrink-0" />
+            </div>
+
+            {prop && (
+              <div className="overflow-x-auto rounded-xl border border-black/[0.07] bg-white">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead className="bg-[#FAF9F7] border-b border-black/[0.08] text-[10px] uppercase text-[#8E8A84]">
+                    <tr>
+                      <th className="py-2.5 px-3">Arsitektur</th>
+                      <th className="py-2.5 px-2 text-center">Halusinasi</th>
+                      <th className="py-2.5 px-2 text-center">Gender/Hijab</th>
+                      <th className="py-2.5 px-2 text-center">Budget Fit</th>
+                      <th className="py-2.5 px-2 text-right">Latensi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.06]">
+                    {v0 && (
+                      <tr>
+                        <td className="py-2.5 px-3 font-sans">Vanilla Gemini (No-RAG)</td>
+                        <td className="py-2.5 px-2 text-center text-[#9A4929] font-semibold">
+                          {v0.hallucinationRatePct}%
+                        </td>
+                        <td className="py-2.5 px-2 text-center">{v0.genderHijabAccuracyPct}%</td>
+                        <td className="py-2.5 px-2 text-center">{v0.budgetCompliancePct}%*</td>
+                        <td className="py-2.5 px-2 text-right">{v0.meanLatencyMs} ms</td>
+                      </tr>
+                    )}
+                    {bA && (
+                      <tr>
+                        <td className="py-2.5 px-3 font-sans">Naive Keyword</td>
+                        <td className="py-2.5 px-2 text-center">0.0%</td>
+                        <td className="py-2.5 px-2 text-center">{bA.genderHijabAccuracyPct}%</td>
+                        <td className="py-2.5 px-2 text-center">{bA.budgetCompliancePct}%</td>
+                        <td className="py-2.5 px-2 text-right">{bA.meanLatencyMs} ms</td>
+                      </tr>
+                    )}
+                    {bB && (
+                      <tr>
+                        <td className="py-2.5 px-3 font-sans">BM25 + Hard Filter</td>
+                        <td className="py-2.5 px-2 text-center">0.0%</td>
+                        <td className="py-2.5 px-2 text-center">{bB.genderHijabAccuracyPct}%</td>
+                        <td className="py-2.5 px-2 text-center">{bB.budgetCompliancePct}%</td>
+                        <td className="py-2.5 px-2 text-right">{bB.meanLatencyMs} ms</td>
+                      </tr>
+                    )}
+                    <tr className="bg-[#EDF5F0] text-[#141414] font-semibold">
+                      <td className="py-2.5 px-3 font-sans">LookU 3-Stage Hybrid RAG</td>
+                      <td className="py-2.5 px-2 text-center text-[#1F5E3B]">0.0%</td>
+                      <td className="py-2.5 px-2 text-center text-[#1F5E3B]">{prop.genderHijabAccuracyPct}%</td>
+                      <td className="py-2.5 px-2 text-center text-[#1F5E3B]">{prop.budgetCompliancePct}%</td>
+                      <td className="py-2.5 px-2 text-right text-[#1F5E3B]">{prop.meanLatencyMs} ms</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
+              <div className="rounded-xl bg-white border border-black/[0.06] p-3">
+                <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Total Katalog</span>
+                <span className="font-serif text-xl text-[#141414]">{ingest?.finalSkuCount ?? 913} SKU</span>
+              </div>
+              <div className="rounded-xl bg-white border border-black/[0.06] p-3">
+                <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Packshot 0-Model</span>
+                <span className="font-serif text-xl text-[#1F5E3B]">100%</span>
+              </div>
+              <div className="rounded-xl bg-white border border-black/[0.06] p-3">
+                <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Brand Resmi ID</span>
+                <span className="font-serif text-xl text-[#141414]">{ingest?.uniqueBrands ?? 17}</span>
+              </div>
+              <div className="rounded-xl bg-white border border-black/[0.06] p-3">
+                <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Harmoni Warna</span>
+                <span className="font-serif text-xl text-[#141414]">{prop?.colorHarmonyPct ?? 94.4}%</span>
+              </div>
+            </div>
+          </div>
+
+          {/* B2B Sales ML Summary Card */}
+          <div className="lg:col-span-5 rounded-2xl bg-white border border-black/[0.08] p-6 flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                  Evaluasi Mesin ML B2B (6.254 + 3.900 Transaksi)
+                </p>
+                <h2 className="font-serif text-2xl text-[#141414]">
+                  Akurasi Prediksi Penjualan &amp; Demografi
+                </h2>
+              </div>
+
+              <div className="space-y-2.5 text-xs">
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
+                  <div>
+                    <p className="font-semibold text-[#141414]">Regresi Nilai Penjualan</p>
+                    <p className="text-[#66635E]">{bestRev?.model ?? "Random Forest Regressor"} (80/20 + 5-Fold CV)</p>
+                  </div>
+                  <span className="font-mono font-semibold text-[#1F5E3B]">
+                    R² {bestRev?.r2 ?? 0.9594}
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
+                  <div>
+                    <p className="font-semibold text-[#141414]">Time-Series Forecasting</p>
+                    <p className="text-[#66635E]">{bestTs?.model ?? "Seasonal Lag Ridge Forecaster"} (4-Bln Holdout)</p>
+                  </div>
+                  <span className="font-mono font-semibold text-[#141414]">
+                    MAPE {bestTs?.mapePct ?? 5.73}%
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
+                  <div>
+                    <p className="font-semibold text-[#141414]">Segmentasi Pembeli K-Means</p>
+                    <p className="text-[#66635E]">4 Persona Usia × Kategori (n=3.900)</p>
+                  </div>
+                  <span className="font-mono font-semibold text-[#B85D3B]">
+                    Silhouette {sil ?? 0.4118}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-1 text-xs text-[#66635E]">
+                <p className="inline-flex items-center gap-1.5 text-[#141414] font-medium">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#1F5E3B]" />
+                  <span>17 Brand Lokal Resmi Indonesia Terverifikasi</span>
+                </p>
+                <p className="leading-relaxed text-[11px]">
+                  Benang Jarum, Buttonscarves, Tenue de Attire, Screamous, Cardinal, Prabu, Nappa Milano, Cloxvox, Zyta Delia, Hush Puppies ID, Obermain ID, Povilo, Russ &amp; Co, Ageless Galaxy, Mills, Torch, &amp; Hijack Sandals.
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/analytics"
+              className="h-10 px-5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              <span>Simulasikan Produk di /analytics</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </section>
       </main>
+
+      <Footer />
     </div>
   );
 }

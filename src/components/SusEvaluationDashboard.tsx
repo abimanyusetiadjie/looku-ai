@@ -756,7 +756,10 @@ export default function SusEvaluationDashboard() {
               </div>
 
               <p className="text-xs text-[#66635E] leading-relaxed">
-                Untuk uji signifikansi di Bab 4, kumpulkan responden pada kedua versi sistem (`before_redesign` vs `after_redesign`). Nilai <strong>Cohen&apos;s d ≥ 0,80</strong> dan <strong>Welch |t| &gt; 2,0</strong> menunjukkan peningkatan kebergunaan yang besar dan signifikan secara statistik akibat perbaikan desain Anggota 1.
+                Untuk uji signifikansi di Bab 4, kumpulkan responden pada kedua versi sistem (`before_redesign` vs `after_redesign`). Nilai <strong>Cohen&apos;s d ≥ 0,80</strong> dan <strong>Welch |t| &gt; 2,0</strong> menunjukkan peningkatan kebergunaan yang besar dan signifikan secara statistik akibat perbaikan desain Anggota 1.{" "}
+                <Link href="/ux" className="font-medium text-[#141414] underline underline-offset-4 hover:text-[#B85D3B]">
+                  Lihat Studi Kasus Redesign &amp; Heuristik Anggota 1 →
+                </Link>
               </p>
             </div>
 

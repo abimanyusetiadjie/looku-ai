@@ -1,32 +1,32 @@
-# 📋 Product Requirements Document (PRD) — look.u
-## Product: look.u (AI Tropical Personal Stylist & Nusantara Personal Color Studio)
-**Target Platform:** Mobile-First Web / Progressive Web App (PWA) • Desktop Responsive  
-**Status:** Production Ready (100% Build Passing, 300 Curated Tropical Looks Ingested)
+# Product Requirements Document (PRD) — LookU B2B Fashion E-Commerce Intelligence
+
+**Domain Produksi:** [https://looku.site](https://looku.site)  
+**Target Platform:** Next.js 14 App Router · TypeScript · Tailwind CSS · Supabase PostgreSQL · Python ML (`scikit-learn`)  
+**Fokus Capstone & Tugas Akhir:** Tim 3 Orang (Anggota 1 UI/UX · Anggota 2 SUS Usability · Anggota 3 Prediksi Penjualan & Segmentasi Usia B2B)
 
 ---
 
-## 1. Product Vision & Value Proposition
-`look.u` adalah platform kurasi dan sistem rekomendasi busana harian berbasis AI pertama yang didedikasikan secara khusus untuk iklim tropis Indonesia (33°C). Platform ini memecahkan masalah *Tropical Climate Mismatch* dan *Skin Tone Incompatibility* dengan menyelaraskan busana terhadap kenyamanan termal serat kain (ISO 9920/ASTM D737) dan rona warna kulit Nusantara.
+## 1. Visi Produk B2B E-Commerce Fashion
+
+**LookU** berevolusi dari aplikasi asisten gaya pribadi menjadi **Platform B2B E-Commerce Fashion Intelligence** berbasis **913 SKU packshot murni tanpa model manusia** dari **17 brand resmi Indonesia** (*Benang Jarum, Buttonscarves, Tenue de Attire, Screamous, Cardinal, Prabu, Nappa Milano, Cloxvox, Zyta Delia, Hush Puppies ID, Obermain ID, Povilo, Russ & Co, Ageless Galaxy, Mills, Torch, Hijack Sandals*).  
+
+Platform ini membantu pemilik brand, penjual marketplace, dan merchandiser merencanakan stok, harga, diskon, serta komposisi produk melalui sinergi **3 Divisi Capstone**:
+1. **Divisi 1 (Anggota 1 — UI/UX Engineering):** Perancangan ulang antarmuka minimalis (*Indyx × COS × Alta*), *Design System*, *Information Architecture*, dan **Evaluasi 10 Heuristik Jakob Nielsen**.
+2. **Divisi 2 (Anggota 2 — Usability & Satisfaction):** Sistem pengumpulan & analitik **System Usability Scale (SUS)**, **ISO 9241-11 Task Completion**, **Cronbach's Alpha**, serta perbandingan **Pra vs Pasca Redesign** (`Welch t-test & Cohen's d`).
+3. **Divisi 3 (Anggota 3 — Predictive B2B Analytics):** Mesin **Prediksi Penjualan per SKU (`Produk A vs B`)**, **Time-Series Forecasting Kategori**, **Feature Importance Variabel Pembelian**, dan **Segmentasi Rentang Usia Pembeli (`18–24` s.d. `55+` + K-Means 4 Persona)** menggunakan dataset publik terverifikasi.
 
 ---
 
-## 2. Key Modules & Scope Delivered
+## 2. Daftar Modul & Status Produksi
 
-| Modul | Status | Deskripsi Fungsional |
-|:---|:---:|:---|
-| **Studio Generator** | ✅ Live | Generator formula OOTD berbasis cuaca GPS, acara, anggaran, gender, dan hijab. |
-| **Personal Color 60s Quiz** | ✅ Live | Kuis 3 pertanyaan non-invasif untuk mengidentifikasi 5 rona kulit Nusantara. |
-| **300 Lookbook Feed** | ✅ Live | 300 setelan busana brand lokal (*120 Hijab, 90 Wanita, 90 Pria*) dengan filter multi-tag. |
-| **Item-Centric Modular Card**| ✅ Live | Kartu 4 item mandiri dengan fitur *Smart Single-Item Switcher* dan *Shopee Deeplink*. |
-| **Tomorrow OOTD Forecast** | ✅ Live | Widget simulasi cuaca besok dengan penilaian breathability rating >98%. |
-| **Admin CMS Portal** | ✅ Live | Dashboard manajemen `/admin` dengan otentikasi PIN 2408 dan 1-klik import/export CSV. |
-| **Instagram Story Exporter** | ✅ Live | Generator kanvas 9:16 resolusi tinggi untuk membagikan OOTD ke media sosial. |
-| **Weekly Outfit Calendar** | ✅ Live | Matriks perencana busana 7 hari dengan sinkronisasi penyimpanan lokal. |
-
----
-
-## 3. Data Specification: 300 Outfits Dataset
-- **Format**: 30 atribut kolom terstandarisasi CMS Admin.
-- **Brand Lokal Terverifikasi**: *Lozy Hijab, Buttonscarves, Ria Miranda, Zaskia Mecca, Cottonink, Shopatvelvet, Jiniso, Thenblank, This Is April, Erigo, Kasual ID, Tenue de Attire, Brodo, Ventela, Aerostreet.*
-- **Keamanan Tautan**: Menggunakan formula pencarian kata kunci resmi Shopee (`https://shopee.co.id/search?keyword=...`) yang 100% bebas dari status kedaluwarsa/404.
-- **Integritas Gambar**: Seluruh 300 tampilan utama terhubung ke CDN gambar beresolusi tinggi yang terverifikasi aktif (Status 200 OK).
+| Rute / Modul | Pemilik | Status | Deskripsi Fungsional |
+| :--- | :---: | :---: | :--- |
+| **`/` & `/api/chat`** | Core AI | Live | AI Fashion Assistant berbasis **3-Stage Multimodal Hybrid RAG** (`0.0%` halusinasi, `0.47 ms` retrieval, Vision foto upload). |
+| **`/lookbook` & `/api/catalog`** | Anggota 1 | Live | Galeri COS **913 SKU packshot murni** dari 17 brand Indonesia lengkap filter kategori, gender/hijab, brand, harga, & tautan toko resmi/Shopee. |
+| **`/studio` & `/api/studio/shuffle`** | Anggota 1 | Live | Papan **Flat-Lay 4-Slot**, Kunci Slot, **Acak Serasi AI**, Personal Color 5 rona kulit Nusantara, & Export Kartu PNG. |
+| **`/ux`** | Anggota 1 | Live | **Hub UI/UX Anggota 1**: Studi kasus *Before vs After*, palet token WCAG AAA + UI Kit, 3 Persona B2B, Sitemap, & Audit Interaktif **10 Heuristik Nielsen** + Ekspor Bab 4. |
+| **`/kuesioner` & `/api/kuesioner`** | Anggota 2 | Live | Kuesioner multi-langkah: profil responden, **5 Skenario Tugas ISO 9241-11**, 10 butir **SUS (Brooke, 1996)**, & 4 dimensi validasi B2B. |
+| **`/sus`** | Anggota 2 | Live | **Hub Evaluasi SUS**: Benchmark gauge `68,0`, Sauro–Lewis CGS Grade (`A+..F`), Cronbach's $\alpha$, diagnostik `Q1–Q10`, Import/Ekspor CSV, & Generator Laporan Bab 4. |
+| **`/analytics` & `/api/b2b/*`** | Anggota 3 | Live | **Dashboard B2B Prediksi Penjualan & Segmentasi Usia**: Simulator `Baju A vs Celana B` (horizon 30/60/90h, diskon, momen), Forecasting 3 metode (**MAPE 5,73%**), Regresi (**R² 0,9594**), Matriks Usia × Kategori, K-Means 4 Persona (**Silhouette 0,4118**), & Peringkat 913 SKU. |
+| **`/about`** | Tim 3 Orang | Live | Pusat riset terpadu yang merangkum kontribusi 3 Divisi Capstone dan **Benchmark 4 Arsitektur Hybrid RAG**. |
+| **`/profile`, `/privacy`, `/terms`** | Core | Live | Lemari digital tersimpan (localStorage/cloud) serta kepatuhan privasi & afiliasi. |

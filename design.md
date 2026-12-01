@@ -1,84 +1,41 @@
-# 🎨 Design System & Visual Philosophy (Design Bible)
-## Project: look.u AI — Atelier Neo-Seoul & Tokyo Minimalist System
-**Aesthetic Core:** Quiet Luxury Meets Indonesian Tropical Functionality (Editorial Lookbook)
+# Design System & Visual Philosophy — LookU B2B Fashion E-Commerce Intelligence
+
+**Estetika Inti:** *Quiet Luxury Editorial × B2B Merchandising Clarity* (Terinspirasi dari **Indyx × COS × Alta × SSENSE**)  
+**Pembaruan Terakhir:** 1 Desember 2026 (Commit Redesign `c69aad6`, Hub UI/UX `/ux`, Hub SUS `/sus`, Dashboard B2B `/analytics`)
 
 ---
 
-## 1. Design Philosophy: "Atelier Neo-Seoul & Tokyo"
+## 1. Filosofi Desain & Transformasi Minimalis
 
-look.u rejects the generic, flashy, and cluttered aesthetics of mass-market ecommerce apps. Instead, the interface draws inspiration from **Seoul (Hannam-dong / Seongsu-dong) and Tokyo (Daikanyama / Aoyama) fashion ateliers**:
-* **High Breathing Space (Editorial Whitespace)**: Generous paddings and margins allowing fashion photography and color swatches to breathe.
-* **Tactile Multi-Layer Depth**: Subtle, natural shadows (`shadow-tactile: 0 4px 20px -2px rgba(24, 26, 24, 0.04)`) instead of heavy artificial drop-shadows.
-* **Delicate Micro-Badging**: Discrete spec numbers (`P.01`, `P.02`, `100% Rayon`) that inform without shouting.
-
----
-
-## 2. Master Color Palette & Semantic Tokens
-
-```
-┌─────────────────┬───────────┬────────────────────────────────────────────────────────┐
-│ TOKEN NAME      │ HEX CODE  │ SEMANTIC USAGE                                         │
-├─────────────────┼───────────┼────────────────────────────────────────────────────────┤
-│ Sand 50         │ #FAF8F5   │ Primary canvas background (warm paper texture)         │
-│ Sand 100        │ #F4EFE6   │ Secondary surfaces, chip backgrounds, muted cards      │
-│ Sand 200        │ #E8DFD1   │ Subtle structural dividers and hairline borders        │
-│ Sand 300        │ #D7CABC   │ Active borders, input boundaries, focus rings          │
-├─────────────────┼───────────┼────────────────────────────────────────────────────────┤
-│ Charcoal 900    │ #181A18   │ Primary high-contrast text, dominant primary CTA       │
-│ Charcoal 700    │ #2B2D2A   │ Secondary editorial subheadings                        │
-├─────────────────┼───────────┼────────────────────────────────────────────────────────┤
-│ Terracotta 500  │ #BA5D38   │ Brand accent, active indicator pills, signature dot    │
-│ Terracotta 50   │ #FDF6F3   │ Highlight tint badges, color harmony cards             │
-├─────────────────┼───────────┼────────────────────────────────────────────────────────┤
-│ Sage / Olive    │ #84A98C   │ Eco/Breathable fabric indicators, Modest friendly tag  │
-│ Shopee Orange   │ #EE4D2D   │ Official Shopee marketplace fulfillment button         │
-│ Tokopedia Green │ #00AA5B   │ Official Tokopedia marketplace fulfillment button      │
-│ Gold VIP        │ #F59E0B   │ VIP Early Access badge (Always paired with #2D1B00 text│
-└─────────────────┴───────────┴────────────────────────────────────────────────────────┘
-```
+LookU melepaskan tata letak e-commerce yang penuh *badge*, kartu bertumpuk, dan elemen melayang. Setiap antarmuka mengikuti 4 aturan rekayasa visual:
+1. **Zero-Overlay Packshot Rule:** Tidak ada teks, label promo, maupun badge menimpa foto pakaian di Beranda (`/`), Katalog (`/lookbook`), maupun papan Studio (`/studio`). Seluruh metadata ditampilkan rapi di luar frame foto.
+2. **Unified Flat-Lay Canvas (Nol Duplikasi Kartu):** Pada `/studio`, papan 4-slot dan kontrol tersaji dalam 1 kesatuan kerja berdampingan dengan *packshot picker* sticky di sisi kanan.
+3. **Zero Floating FAB Interference:** Tombol mengambang `AI Stylist` dinonaktifkan di seluruh workspace utama (`/`, `/studio`, `/lookbook`, `/analytics`, `/sus`, `/ux`, `/about`, `/kuesioner`, `/admin`).
+4. **High Editorial Whitespace & Tabular Precision:** Pemisahan blok menggunakan garis tipis `border-black/[0.08]` dan tipografi angka monospaced.
 
 ---
 
-## 3. Indonesian Skin Tone Colorimetric Matrix
+## 2. Master Color Palette & WCAG 2.1 Contrast Tokens
 
-```mermaid
-graph TD
-    A["5 Nusantara Skin Profiles"] --> B["Putih Gading: Sage, Oat, Dusty Rose"]
-    A --> C["Kuning Langsat: Terracotta, Warm Sand, Forest Green"]
-    A --> D["Sawo Matang: Warm Gold, Sage Green, Ivory, Earthy Tan"]
-    A --> E["Eksotis: Olive, Warm Bronze, Terracotta, Coral"]
-    A --> F["Deep Bronze: Broken White, Warm Copper, Rich Amber"]
-```
-
----
-
-## 4. Typography Hierarchy & Font Pairing
-
-1. **Editorial Serif (`Playfair Display / Serif Bold & Italic`)**:
-   * Usage: Headlines (`H1`, `H2`), Lookbook titles, Brand logo (`look.u`).
-   * Personality: Timeless, sophisticated, human-crafted.
-2. **Contemporary Sans (`Plus Jakarta Sans / Inter`)**:
-   * Usage: Body copy, feature descriptions, form inputs.
-   * Weight: `Regular (400)` and `SemiBold (600)` with `line-height: 1.6`.
-3. **Curator Monospace (`JetBrains Mono / Font-Mono`)**:
-   * Usage: Product spec sheets (`P.01 • ATASAN`), fabric composition badges, weather telemetry (`33°C Panas Terik`).
-   * Tracking: `tracking-wider` / `tracking-widest` uppercase.
+| Token Name | CSS / Hex | Kontras vs Putih | Peran Semantik di LookU B2B |
+| :--- | :--- | :---: | :--- |
+| **Obsidian Ink** | `#141414` | **18.5:1 (WCAG AAA)** | Teks utama, tombol CTA primer, tab aktif bergaris bawah |
+| **Warm Editorial Paper** | `#FAF9F7` | Surface Accent | Kanvas Flat-Lay, kartu KPI eksekutif, blok kontrol filter |
+| **Pure Packshot White** | `#FFFFFF` | Base Canvas | Latar halaman & frame foto packshot `0-human` |
+| **Atelier Terracotta** | `#B85D3B` | **4.6:1 (AA Bold/Large)** | Aksen analitik (Produk A, puncak tren forecast, segmen usia dominan) |
+| **Botanical Sage** | `#1F5E3B` | **7.8:1 (WCAG AAA)** | Indikator pertumbuhan positif, margin bersih sehat, status *Acceptable SUS* |
+| **Muted Stone** | `#66635E` / `#8E8A84` | **6.0:1 / 3.4:1** | Sub-label metadata, catatan sumber data, & caption sekunder |
 
 ---
 
-## 5. Accessibility & WCAG 2.1 AAA Rules
+## 3. Sistem Tipografi 3-Lapis
 
-* **Text Contrast**: All body copy and subheadings must maintain a minimum contrast ratio of **>= 7:1 (WCAG AAA)** against background surfaces.
-* **No White-on-Yellow/Gold**: VIP and gold elements must always use high-contrast dark brown/black typography (`text-amber-950` / `text-charcoal-900`).
-* **Ergonomic Touch Targets**: All interactive elements (buttons, filter pills, input fields, accordion headers) must satisfy a minimum height of **44px** (46px recommended on mobile).
+1. **Editorial Serif (`Playfair Display` — `--font-playfair`):** Judul utama (`h1`, `h2`), brand wordmark `Look.u`, dan angka KPI eksekutif.
+2. **UI Sans (`Plus Jakarta Sans` — `--font-jakarta`):** Salinan isi, kontrol form, tabel analitik, & butir kuesioner SUS.
+3. **Tabular Monospace (`font-mono`):** Harga Rupiah, persentase margin/pertumbuhan, kode SKU, skor SUS, dan label metrik ML.
 
 ---
 
-## 6. Motion & Tactile Physics (Framer Motion)
+## 4. Hub Dokumentasi Interaktif di Aplikasi Live
 
-* **Spring Curve**: Transitions use organic spring damping:
-  ```typescript
-  transition: { type: "spring", stiffness: 350, damping: 28 }
-  ```
-* **Accessible Reduced Motion**: Strictly supports `@media (prefers-reduced-motion: reduce)` to disable heavy animations for sensitive users.
-* **Zero Infinite GPU Blur Loops**: Replaced all animated heavy blur filters with static GPU-friendly ambient gradients to prevent mobile throttling.
+Seluruh dokumentasi sistem desain, studi kasus *Before vs After*, 3 persona B2B, peta *Information Architecture*, dan lembar **Evaluasi 10 Heuristik Jakob Nielsen (Severity 0–4)** tersedia secara interaktif di route **`/ux`** (`src/components/UxDesignSystemHub.tsx`), lengkap dengan fitur ekspor otomatis laporan Markdown Bab 4.

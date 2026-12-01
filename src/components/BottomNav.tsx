@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Home, Search, Sparkles, User } from "lucide-react";
+import { Home, Search, Sparkles, BarChart3, User } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 export default function BottomNav() {
@@ -16,6 +16,8 @@ export default function BottomNav() {
       setActiveTab("profile");
     } else if (pathname === "/studio") {
       setActiveTab("studio");
+    } else if (pathname === "/analytics") {
+      setActiveTab("analytics");
     } else if (pathname === "/lookbook" || pathname === "/search") {
       setActiveTab("search");
     } else if (pathname === "/") {
@@ -63,6 +65,7 @@ export default function BottomNav() {
     { id: "home", label: "ASISTEN AI", icon: Home, href: "/" },
     { id: "search", label: "KATALOG", icon: Search, href: "/lookbook" },
     { id: "studio", label: "STUDIO", icon: Sparkles, href: "/studio" },
+    { id: "analytics", label: "ANALITIK B2B", icon: BarChart3, href: "/analytics" },
     { id: "profile", label: "LEMARI", icon: User, href: "/profile", badge: savedCount },
   ];
 
