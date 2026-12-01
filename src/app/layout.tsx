@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import BottomNav from "@/components/BottomNav";
 import ImageFallbackGuard from "@/components/ImageFallbackGuard";
-import ChatbotLauncher from "@/components/ChatbotLauncher";
 import {
   BRAND_DISPLAY,
   BRAND_NAME,
@@ -11,16 +10,16 @@ import {
   buildRootStructuredData,
 } from "@/lib/seo-config";
 
-const jakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  variable: "--font-inter",
   display: "swap",
 });
 
-const playfair = Playfair_Display({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-playfair",
-  style: ["normal", "italic"],
+  variable: "--font-jetbrains-mono",
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -139,7 +138,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${jakarta.variable} ${playfair.variable} scroll-smooth`}>
+    <html lang="id" className={`${inter.variable} ${jetbrainsMono.variable} scroll-smooth`}>
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
         <link
@@ -153,12 +152,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(rootStructuredData) }}
         />
       </head>
-      <body className="font-sans antialiased bg-[#FAF8F5] text-[#181A18]">
+      <body className="font-sans antialiased bg-[#FAF8F5] text-[#141414]">
         <ImageFallbackGuard />
         {children}
-        {/* Click-to-Load AI Stylist Chatbot Launcher */}
         <BottomNav />
-        <ChatbotLauncher />
       </body>
     </html>
   );

@@ -56,7 +56,7 @@ export default function OutfitCompareModal({
                 <Scale className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div>
-                <h3 className="font-serif font-bold text-base sm:text-xl">
+                <h3 className="font-semibold tracking-tight text-base sm:text-xl">
                   ⚖️ Perbandingan Outfit Side-by-Side
                 </h3>
                 <p className="text-[11px] text-[#D7CABC]">
@@ -131,7 +131,7 @@ export default function OutfitCompareModal({
                   {/* Card A */}
                   {outfitA && (
                     <div className="p-5 rounded-3xl bg-white border-2 border-terracotta-500/30 shadow-tactile space-y-4 relative">
-                      <span className="absolute top-4 right-4 bg-terracotta-500 text-white text-[9px] font-mono font-bold px-2 py-0.5 rounded-full">
+                      <span className="absolute top-4 right-4 bg-terracotta-500 text-white text-[11px] font-mono font-bold px-2 py-0.5 rounded-full">
                         OPTION A
                       </span>
 
@@ -139,27 +139,27 @@ export default function OutfitCompareModal({
                         <span className="text-[10px] font-mono uppercase text-terracotta-600 font-bold">
                           {outfitA.overallVibe}
                         </span>
-                        <h4 className="font-serif font-bold text-lg text-charcoal-900 mt-0.5">
+                        <h4 className="font-semibold tracking-tight text-lg text-charcoal-900 mt-0.5">
                           {outfitA.title}
                         </h4>
-                        <p className="text-xs italic text-sand-500 mt-0.5">&ldquo;{outfitA.tagline}&rdquo;</p>
+                        <p className="text-xs text-sand-500 mt-0.5">&ldquo;{outfitA.tagline}&rdquo;</p>
                       </div>
 
                       {/* Ratings */}
                       <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-sand-50 border border-sand-200 text-center">
                         <div>
-                          <div className="text-[9px] font-mono text-sand-500 uppercase">Kenyamanan</div>
+                          <div className="text-[11px] font-mono text-sand-500 uppercase">Kenyamanan</div>
                           <div className="text-sm font-mono font-bold text-charcoal-900">{outfitA.comfortRating}/10</div>
                         </div>
                         <div>
-                          <div className="text-[9px] font-mono text-sand-500 uppercase">Affordability</div>
+                          <div className="text-[11px] font-mono text-sand-500 uppercase">Affordability</div>
                           <div className="text-sm font-mono font-bold text-emerald-700">{outfitA.affordabilityRating}/10</div>
                         </div>
                       </div>
 
                       {/* Color Palette */}
                       <div className="space-y-1">
-                        <span className="text-[9px] font-mono text-sand-400 uppercase font-bold">Palet Harmoni:</span>
+                        <span className="text-[11px] font-mono text-sand-400 uppercase font-bold">Palet Harmoni:</span>
                         <div className="flex gap-1.5">
                           {outfitA.colorPalette?.map((c, i) => (
                             <div
@@ -174,7 +174,7 @@ export default function OutfitCompareModal({
 
                       {/* Item List */}
                       <div className="space-y-1.5 pt-1 border-t border-sand-200">
-                        <span className="text-[9px] font-mono text-sand-400 uppercase font-bold">Komposisi Baju:</span>
+                        <span className="text-[11px] font-mono text-sand-400 uppercase font-bold">Komposisi Baju:</span>
                         {outfitA.items?.slice(0, 3).map((item, idx) => (
                           <div key={idx} className="text-xs flex justify-between">
                             <span className="text-charcoal-900 font-medium truncate max-w-[180px]">• {item.name}</span>
@@ -199,7 +199,7 @@ export default function OutfitCompareModal({
                   {/* Card B */}
                   {outfitB && (
                     <div className="p-5 rounded-3xl bg-white border border-sand-300 shadow-tactile space-y-4 relative">
-                      <span className="absolute top-4 right-4 bg-sand-200 text-charcoal-900 text-[9px] font-mono font-bold px-2 py-0.5 rounded-full border border-sand-300">
+                      <span className="absolute top-4 right-4 bg-sand-200 text-charcoal-900 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full border border-sand-300">
                         OPTION B
                       </span>
 
@@ -207,27 +207,27 @@ export default function OutfitCompareModal({
                         <span className="text-[10px] font-mono uppercase text-terracotta-600 font-bold">
                           {outfitB.overallVibe}
                         </span>
-                        <h4 className="font-serif font-bold text-lg text-charcoal-900 mt-0.5">
+                        <h4 className="font-semibold tracking-tight text-lg text-charcoal-900 mt-0.5">
                           {outfitB.title}
                         </h4>
-                        <p className="text-xs italic text-sand-500 mt-0.5">&ldquo;{outfitB.tagline}&rdquo;</p>
+                        <p className="text-xs text-sand-500 mt-0.5">&ldquo;{outfitB.tagline}&rdquo;</p>
                       </div>
 
                       {/* Ratings */}
                       <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-sand-50 border border-sand-200 text-center">
                         <div>
-                          <div className="text-[9px] font-mono text-sand-500 uppercase">Kenyamanan</div>
+                          <div className="text-[11px] font-mono text-sand-500 uppercase">Kenyamanan</div>
                           <div className="text-sm font-mono font-bold text-charcoal-900">{outfitB.comfortRating}/10</div>
                         </div>
                         <div>
-                          <div className="text-[9px] font-mono text-sand-500 uppercase">Affordability</div>
+                          <div className="text-[11px] font-mono text-sand-500 uppercase">Affordability</div>
                           <div className="text-sm font-mono font-bold text-emerald-700">{outfitB.affordabilityRating}/10</div>
                         </div>
                       </div>
 
                       {/* Color Palette */}
                       <div className="space-y-1">
-                        <span className="text-[9px] font-mono text-sand-400 uppercase font-bold">Palet Harmoni:</span>
+                        <span className="text-[11px] font-mono text-sand-400 uppercase font-bold">Palet Harmoni:</span>
                         <div className="flex gap-1.5">
                           {outfitB.colorPalette?.map((c, i) => (
                             <div
@@ -242,7 +242,7 @@ export default function OutfitCompareModal({
 
                       {/* Item List */}
                       <div className="space-y-1.5 pt-1 border-t border-sand-200">
-                        <span className="text-[9px] font-mono text-sand-400 uppercase font-bold">Komposisi Baju:</span>
+                        <span className="text-[11px] font-mono text-sand-400 uppercase font-bold">Komposisi Baju:</span>
                         {outfitB.items?.slice(0, 3).map((item, idx) => (
                           <div key={idx} className="text-xs flex justify-between">
                             <span className="text-charcoal-900 font-medium truncate max-w-[180px]">• {item.name}</span>
@@ -267,7 +267,7 @@ export default function OutfitCompareModal({
 
                 {/* AI Stylist Verdict Callout */}
                 <div className="p-4 rounded-2xl bg-sand-100 border border-sand-300 text-xs space-y-1">
-                  <div className="flex items-center gap-1.5 font-bold text-charcoal-900 font-serif">
+                  <div className="flex items-center gap-1.5 font-semibold text-charcoal-900 tracking-tight">
                     <Sparkles className="w-3.5 h-3.5 text-terracotta-500" />
                     <span>Panduan Cepat Stylist:</span>
                   </div>

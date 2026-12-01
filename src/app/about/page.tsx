@@ -96,10 +96,10 @@ export default function AboutPage() {
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-10 sm:py-12 space-y-12">
         {/* 1. Unified Editorial Hero */}
         <header className="space-y-4 border-b border-black/[0.08] pb-8 max-w-3xl">
-          <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#8E8A84]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
             Peta Riset Capstone &amp; Tugas Akhir · Tim 3 Divisi
           </p>
-          <h1 className="font-serif text-3xl sm:text-5xl text-[#141414] tracking-tight leading-[1.12]">
+          <h1 className="font-semibold tracking-tight text-3xl sm:text-5xl text-[#141414] leading-[1.12]">
             Platform B2B E-Commerce Fashion Berbasis Analitik Prediktif, Evaluasi SUS, &amp; Hybrid RAG.
           </h1>
           <p className="text-sm sm:text-base text-[#66635E] leading-relaxed">
@@ -113,10 +113,10 @@ export default function AboutPage() {
         {/* 2. Three Capstone / TA Division Hubs */}
         <section className="space-y-4">
           <div>
-            <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#8E8A84]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
               Pembagian Kerja &amp; Pendalaman 3 Anggota
             </p>
-            <h2 className="font-serif text-2xl sm:text-3xl text-[#141414]">Tiga Pilar Utama Ekosistem B2B</h2>
+            <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">Tiga Pilar Utama Ekosistem B2B</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -127,12 +127,12 @@ export default function AboutPage() {
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.06em] px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
                     Anggota 1 · UI/UX
                   </span>
                   <Layers className="w-4 h-4 text-[#B85D3B]" />
                 </div>
-                <h3 className="font-serif text-xl text-[#141414]">
+                <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
                   Design System Minimalis &amp; Audit Heuristik
                 </h3>
                 <p className="text-xs text-[#66635E] leading-relaxed">
@@ -152,12 +152,12 @@ export default function AboutPage() {
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.06em] px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
                     Anggota 2 · Usability
                   </span>
                   <ClipboardCheck className="w-4 h-4 text-[#141414]" />
                 </div>
-                <h3 className="font-serif text-xl text-[#141414]">
+                <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
                   Evaluasi Kepuasan &amp; System Usability Scale (SUS)
                 </h3>
                 <p className="text-xs text-[#66635E] leading-relaxed">
@@ -177,16 +177,16 @@ export default function AboutPage() {
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-[#E6B39A]">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.06em] px-2.5 py-0.5 rounded-full bg-white/10 text-[#E6B39A]">
                     Anggota 3 · Machine Learning
                   </span>
                   <TrendingUp className="w-4 h-4 text-[#E6B39A]" />
                 </div>
-                <h3 className="font-serif text-xl text-white">
+                <h3 className="font-semibold tracking-tight text-xl text-white">
                   Dashboard Prediksi Permintaan &amp; Portofolio B2B
                 </h3>
                 <p className="text-xs text-white/75 leading-relaxed">
-                  Simulator Produk A vs B (elastisitas harga Ridge β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5784}), forecasting 38 bulan (MAPE {bestTs?.mapePct ?? 13.92}%), klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.7605}), &amp; K-Means 4 klaster portofolio.
+                  Simulator Produk A vs B (elastisitas harga Ridge β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5605}), 6 model regresi + NLP &amp; SHAP ({bestReg?.model ?? "XGBoost Regressor"} R² {bestReg?.r2 ?? 0.5053}), klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.7689}), forecasting 38 bln + SARIMA, &amp; K-Means 4 klaster.
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium text-white">
@@ -203,10 +203,10 @@ export default function AboutPage() {
           <div className="lg:col-span-7 rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-6 space-y-5">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B85D3B]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
                   Evaluasi Mesin Pencarian Katalog (n=36 · {ingest?.finalSkuCount ?? 1000} SKU Aktif)
                 </p>
-                <h2 className="font-serif text-2xl text-[#141414]">
+                <h2 className="font-semibold tracking-tight text-2xl text-[#141414]">
                   Benchmark 4 Arsitektur Hybrid RAG (0% Halusinasi)
                 </h2>
               </div>
@@ -270,19 +270,19 @@ export default function AboutPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                 <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Katalog Aktif</span>
-                <span className="font-serif text-xl text-[#141414]">{ingest?.finalSkuCount ?? 1000} SKU</span>
+                <span className="font-semibold tracking-tight text-xl text-[#141414]">{ingest?.finalSkuCount ?? 1000} SKU</span>
               </div>
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                 <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Pool Bersih ML</span>
-                <span className="font-serif text-xl text-[#1F5E3B]">{(ds?.cleanProductsCount ?? 8156).toLocaleString("id-ID")}</span>
+                <span className="font-semibold tracking-tight text-xl text-[#1F5E3B]">{(ds?.cleanProductsCount ?? 8156).toLocaleString("id-ID")}</span>
               </div>
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                 <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Brand Katalog</span>
-                <span className="font-serif text-xl text-[#141414]">{ingest?.uniqueBrandsInCatalog ?? 732}</span>
+                <span className="font-semibold tracking-tight text-xl text-[#141414]">{ingest?.uniqueBrandsInCatalog ?? 732}</span>
               </div>
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                 <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Harmoni Warna</span>
-                <span className="font-serif text-xl text-[#141414]">{prop?.colorHarmonyPct ?? 100}%</span>
+                <span className="font-semibold tracking-tight text-xl text-[#141414]">{prop?.colorHarmonyPct ?? 100}%</span>
               </div>
             </div>
 
@@ -297,10 +297,10 @@ export default function AboutPage() {
           <div className="lg:col-span-5 rounded-2xl bg-white border border-black/[0.08] p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                   Evaluasi ML Zero-Leakage (8.156 SKU · 16.326 Transaksi)
                 </p>
-                <h2 className="font-serif text-2xl text-[#141414]">
+                <h2 className="font-semibold tracking-tight text-2xl text-[#141414]">
                   Akurasi Prediksi Permintaan &amp; Portofolio B2B
                 </h2>
               </div>
@@ -308,21 +308,21 @@ export default function AboutPage() {
               <div className="space-y-2.5 text-xs">
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
-                    <p className="font-semibold text-[#141414]">Regresi Permintaan SKU</p>
-                    <p className="text-[#66635E]">{bestReg?.model ?? "Gradient Boosting Regressor"} (80/20 + 5-Fold CV)</p>
+                    <p className="font-semibold text-[#141414]">Regresi Permintaan SKU (+NLP &amp; SHAP)</p>
+                    <p className="text-[#66635E]">{bestReg?.model ?? "XGBoost Regressor"} (6 Model · 10-Fold Sig.)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
-                    R² {bestReg?.r2 ?? 0.4835}
+                    R² {bestReg?.r2 ?? 0.5053}
                   </span>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
                     <p className="font-semibold text-[#141414]">Klasifikasi High-Demand (Top 25%)</p>
-                    <p className="text-[#66635E]">{bestClf?.model ?? "Gradient Boosting Classifier"} (Kohort Tahun Rilis)</p>
+                    <p className="text-[#66635E]">{bestClf?.model ?? "XGBoost Classifier"} (6 Model · Train-OOF Th)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
-                    AUC {bestClf?.rocAuc ?? 0.7605}
+                    AUC {bestClf?.rocAuc ?? 0.7689}
                   </span>
                 </div>
 

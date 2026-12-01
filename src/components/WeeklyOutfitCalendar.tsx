@@ -135,7 +135,7 @@ export default function WeeklyOutfitCalendar({
 
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-serif font-bold text-charcoal-900">7-Day OOTD Planner</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-charcoal-900">7-Day OOTD Planner</h2>
           <p className="text-xs text-sand-500">Rencanakan outfit mingguanmu agar bebas pusing setiap pagi.</p>
         </div>
 

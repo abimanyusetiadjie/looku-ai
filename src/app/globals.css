@@ -4,80 +4,45 @@
 
 :root {
   --bg-sand: #FAF8F5;
-  --text-charcoal: #181A18;
+  --surface-paper: #FAF9F7;
+  --text-ink: #141414;
+  --text-muted: #66635E;
+  --accent-terracotta: #B85D3B;
 }
 
 * {
   -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
+html,
+body {
   max-width: 100vw;
   overflow-x: clip;
   -webkit-overflow-scrolling: touch;
 }
 
 body {
-  color: #181A18;
+  color: #141414;
   background-color: #FAF8F5;
   min-height: 100vh;
+  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Tactile Paper / Boutique Swatch Panels */
-.tactile-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E8DFD1;
-  border-radius: 1.25rem;
-  box-shadow: 0 4px 20px -2px rgba(24, 26, 24, 0.04);
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
 }
 
-.tactile-card-dark {
-  background-color: #181A18;
-  color: #FAF8F5;
-  border: 1px solid #2B352A;
-  border-radius: 1.25rem;
-}
-
-.hangtag-border {
-  border-left: 2px dashed #D7CABC;
-}
-
-/* Micro-caps lookbook ticker */
-.lookbook-label {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #8A7A68;
-}
-
-/* Marquee Running Ticker Animation */
-@keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marquee 35s linear infinite;
-  will-change: transform;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* Custom Scrollbars */
+/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: #FAF8F5;
@@ -90,100 +55,28 @@ body {
   background: #8A7A68;
 }
 
-/* Multi-layer Tactile Shadows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle tactile card shadow */
 .shadow-tactile {
-  box-shadow: 0 4px 20px -2px rgba(24, 26, 24, 0.04), 0 2px 6px -1px rgba(24, 26, 24, 0.02);
+  box-shadow: 0 4px 20px -2px rgba(20, 20, 20, 0.04), 0 2px 6px -1px rgba(20, 20, 20, 0.02);
 }
 
-.shadow-glow {
-  box-shadow: 0 0 30px -5px rgba(186, 93, 56, 0.18);
-}
-
-/* Shimmer Loading Wave */
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
+/* Keyboard focus accessibility */
+@layer components {
+  :where(a, button, [role="button"], input, select, textarea):focus-visible {
+    outline: 2px solid #141414;
+    outline-offset: 2px;
   }
 }
 
-.animate-shimmer {
-  background: linear-gradient(90deg, #F4EFE6 25%, #FAF8F5 50%, #F4EFE6 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.8s infinite;
-}
-
-/* Headings text balance */
-h1, h2, h3, h4 {
-  text-wrap: balance;
-}
-
-/* Accessibility: prefers-reduced-motion */
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Luxury Editorial & Atelier UI Utilities */
-.aura-glow-terracotta {
-  box-shadow: 0 0 25px -4px rgba(186, 93, 56, 0.25), 0 0 10px -2px rgba(186, 93, 56, 0.15);
-}
-
-.aura-glow-gold {
-  box-shadow: 0 0 28px -4px rgba(217, 119, 6, 0.3), 0 0 12px -2px rgba(245, 158, 11, 0.2);
-}
-
-.aura-glow-emerald {
-  box-shadow: 0 0 25px -4px rgba(16, 185, 129, 0.25);
-}
-
-.glass-pill {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(232, 223, 209, 0.8);
-}
-
-.glass-pill-dark {
-  background: rgba(24, 26, 24, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.editorial-img-zoom {
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.group:hover .editorial-img-zoom {
-  transform: scale(1.05);
-}
-
-/* Mobile Performance & Smooth Scrolling Optimizations */
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 500px;
-}
-
-.tactile-card, .glass-pill, .glass-pill-dark {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-@media (max-width: 640px) {
-  .glass-pill, .glass-pill-dark {
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-}
-
-/* Accessibility & iOS Safari auto-zoom prevention: inputs must be >= 16px on mobile */
+/* Prevent iOS Safari auto-zoom on form inputs */
 @media screen and (max-width: 768px) {
   input[type="text"],
   input[type="email"],
@@ -196,197 +89,34 @@ h1, h2, h3, h4 {
   }
 }
 
-/* Mobile-First Ergonomics & Safe Word-Breaks */
-.break-words-anywhere {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-/* Ensure no horizontal scroll container leakage */
-.no-x-overflow {
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-@keyframes kenburns {
-  0% { transform: scale(1.05); }
-  100% { transform: scale(1.15); }
-}
-
-/* ==========================================================================
-   LOOK.U DESIGN SYSTEM v1.0 — "Tropical Quiet Luxury"
-   Single source of truth. Documented in /DESIGN_SYSTEM.md
-   ========================================================================== */
-:root {
-  /* Color — surface */
-  --ds-paper: #F5F1EB;        /* cards, editorial panels */
-  --ds-sand: #FAF8F5;         /* page background */
-  --ds-white: #FFFFFF;
-  /* Color — ink */
-  --ds-ink: #181A18;          /* primary text, primary CTA */
-  --ds-ink-muted: rgba(24, 26, 24, 0.64);  /* secondary text — passes WCAG AA on sand */
-  --ds-ink-subtle: rgba(24, 26, 24, 0.45); /* captions only, never body copy */
-  --ds-line: rgba(24, 26, 24, 0.12);
-  --ds-line-strong: #181A18;
-  /* Color — accent (use sparingly: 1 accent per view) */
-  --ds-accent: #BA5D38;       /* terracotta */
-  /* Color — feedback */
-  --ds-success: #445C42;
-  --ds-error: #9F2D20;
-  --ds-warning: #A16207;
-
-  /* Spacing scale (4pt grid) */
-  --ds-space-1: 4px;  --ds-space-2: 8px;  --ds-space-3: 12px; --ds-space-4: 16px;
-  --ds-space-6: 24px; --ds-space-8: 32px; --ds-space-12: 48px; --ds-space-16: 64px;
-
-  /* Radius */
-  --ds-radius-sm: 6px;   /* inputs, small tags */
-  --ds-radius-md: 12px;  /* cards (lookbook / wardrobe standard) */
-  --ds-radius-full: 999px; /* buttons, chips */
-
-  /* Elevation */
-  --ds-elev-0: none;
-  --ds-elev-1: 0 1px 2px rgba(24, 26, 24, 0.06);
-  --ds-elev-2: 0 4px 20px -4px rgba(24, 26, 24, 0.10);
-  --ds-elev-3: 0 16px 40px -8px rgba(24, 26, 24, 0.18);  /* modals only */
-
-  /* Motion */
-  --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ds-dur-fast: 150ms;
-  --ds-dur-base: 250ms;
-  --ds-dur-slow: 500ms;
-}
-
-@layer components {
-  /* ---- Focus (accessibility: visible keyboard focus everywhere) ---- */
-  :where(a, button, [role="button"], input, select, textarea):focus-visible {
-    outline: 2px solid var(--ds-ink);
-    outline-offset: 2px;
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-
-  /* ---- Buttons ---- */
-  .ds-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: 44px; /* touch target */
-    padding: 0 24px;
-    border-radius: var(--ds-radius-full);
-    font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
-    transition: background-color var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease),
-                border-color var(--ds-dur-fast) var(--ds-ease), transform var(--ds-dur-fast) var(--ds-ease);
-    -webkit-user-select: none; user-select: none;
-  }
-  .ds-btn:active:not(:disabled) { transform: scale(0.97); }
-  .ds-btn:disabled, .ds-btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
-
-  .ds-btn-primary { background: var(--ds-ink); color: #fff; border: 1px solid var(--ds-ink); }
-  .ds-btn-primary:hover:not(:disabled) { background: #000; }
-
-  .ds-btn-secondary { background: transparent; color: var(--ds-ink); border: 1px solid var(--ds-ink); }
-  .ds-btn-secondary:hover:not(:disabled) { background: rgba(24, 26, 24, 0.05); }
-
-  .ds-btn-ghost { background: transparent; color: var(--ds-ink-muted); border: 1px solid transparent; }
-  .ds-btn-ghost:hover:not(:disabled) { color: var(--ds-ink); }
-
-  /* Marketplace: neutral by default, brand colour only as a small dot + on hover.
-     Keeps the editorial palette calm while staying recognisable. */
-  .ds-btn-marketplace {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-height: 36px; padding: 0 12px;
-    border-radius: var(--ds-radius-full);
-    background: var(--ds-white); color: var(--ds-ink);
-    border: 1px solid var(--ds-line);
-    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    transition: border-color var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease);
-  }
-  .ds-btn-marketplace::before {
-    content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--mp-color, var(--ds-ink));
-    flex-shrink: 0;
-  }
-  .ds-btn-marketplace:hover { border-color: var(--mp-color, var(--ds-ink)); color: var(--mp-color, var(--ds-ink)); }
-  .ds-btn-marketplace:active { transform: scale(0.97); }
-  .ds-btn-marketplace:has(svg)::before { display: none; }
-  .ds-mp-shopee { --mp-color: #D7431F; }
-  .ds-mp-tokopedia { --mp-color: #00884A; }
-
-  /* ---- Chips / filters ---- */
-  .ds-chip {
-    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
-    min-height: 36px; padding: 0 20px;
-    border: 1px solid var(--ds-ink); border-radius: var(--ds-radius-full);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ds-ink);
-    background: transparent;
-    transition: background-color var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease);
-  }
-  .ds-chip:hover { background: rgba(24, 26, 24, 0.05); }
-  .ds-chip[aria-pressed="true"], .ds-chip.is-active { background: var(--ds-ink); color: #fff; }
-
-  /* Neutral badge (replaces multi-colour badges) */
-  .ds-badge {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 8px; border-radius: var(--ds-radius-full);
-    border: 1px solid var(--ds-line); background: var(--ds-white);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ds-ink);
-  }
-  .ds-badge-ink { background: var(--ds-ink); color: #fff; border-color: var(--ds-ink); }
-
-  /* ---- Cards ---- */
-  .ds-card {
-    background: var(--ds-paper);
-    border: 1px solid var(--ds-line-strong);
-    border-radius: var(--ds-radius-md);
-    transition: box-shadow var(--ds-dur-base) var(--ds-ease);
-  }
-  .ds-card-interactive:hover { box-shadow: var(--ds-elev-2); }
-
-  /* ---- Typography ---- */
-  .ds-caption {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ds-ink);
-  }
-  .ds-eyebrow {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ds-ink-muted);
-  }
-
-  /* ---- Loading / feedback states ---- */
-  .ds-skeleton {
-    background: linear-gradient(90deg, #EFE9DF 0%, #F7F3EC 50%, #EFE9DF 100%);
-    background-size: 200% 100%;
-    animation: ds-shimmer 1.4s ease-in-out infinite;
-    border-radius: var(--ds-radius-sm);
-  }
-  .ds-feedback {
-    display: flex; align-items: center; gap: 8px;
-    padding: 12px 16px; border-radius: var(--ds-radius-md);
-    border: 1px solid var(--ds-line); background: var(--ds-white);
-    font-size: 12px; color: var(--ds-ink);
-  }
-  .ds-feedback-success { border-color: var(--ds-success); }
-  .ds-feedback-error { border-color: var(--ds-error); color: var(--ds-error); }
-}
-
-@keyframes ds-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
 }
 
 @keyframes lookuFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes lookuSlideUp {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes lookuScanBar {
-  0%, 100% { top: 4%; }
-  50% { top: 90%; }
-}
-
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 480px;
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

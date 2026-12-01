@@ -17,13 +17,11 @@ export default function LookbookPageClient() {
   const [isQuizOpen, setIsQuizOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] pb-20 md:pb-0">
-      <div className="hidden md:block">
-        <Navbar
-          onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
-          onOpenQuiz={() => setIsQuizOpen(true)}
-        />
-      </div>
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#141414]">
+      <Navbar
+        onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
+        onOpenQuiz={() => setIsQuizOpen(true)}
+      />
 
       <main className="flex-1 w-full">
         <CatalogExplorerPanel />

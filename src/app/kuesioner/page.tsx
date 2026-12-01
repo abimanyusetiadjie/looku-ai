@@ -147,7 +147,7 @@ export default function KuesionerPage() {
         {/* Top Progress & Researcher Link */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.08] pb-4">
           <div className="space-y-1">
-            <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#8E8A84]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
               Evaluasi Usability (Anggota 2) · Langkah {stepIndex} dari 5
             </p>
             <div className="flex items-center gap-1.5">
@@ -180,7 +180,7 @@ export default function KuesionerPage() {
               <div className="w-10 h-10 rounded-xl bg-[#141414] text-white flex items-center justify-center">
                 <ClipboardCheck className="w-5 h-5" />
               </div>
-              <h1 className="font-serif text-3xl sm:text-4xl text-[#141414] tracking-tight">
+              <h1 className="font-semibold tracking-tight text-3xl sm:text-4xl text-[#141414]">
                 Kuesioner Kepuasan &amp; Usability (SUS)
               </h1>
               <p className="text-sm text-[#66635E] leading-relaxed">
@@ -190,10 +190,10 @@ export default function KuesionerPage() {
 
             <div className="rounded-2xl bg-white border border-black/[0.08] p-6 space-y-4">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B85D3B]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
                   Panduan Uji Sebelum Mengisi (ISO 9241-11)
                 </p>
-                <h2 className="font-serif text-xl text-[#141414] mt-0.5">
+                <h2 className="font-semibold tracking-tight text-xl text-[#141414] mt-0.5">
                   5 Skenario Tugas yang Perlu Dicoba Responden
                 </h2>
               </div>
@@ -247,10 +247,10 @@ export default function KuesionerPage() {
         {step === "profile" && (
           <section className="rounded-2xl bg-white border border-black/[0.08] p-6 sm:p-8 space-y-6">
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                 Bagian 1 dari 3
               </p>
-              <h2 className="font-serif text-2xl text-[#141414] mt-1">
+              <h2 className="font-semibold tracking-tight text-2xl text-[#141414] mt-1">
                 Profil Responden &amp; Penyelesaian Tugas Uji
               </h2>
             </div>
@@ -414,10 +414,10 @@ export default function KuesionerPage() {
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                   Bagian 2 dari 3 · Standar Brooke (1996)
                 </p>
-                <h2 className="font-serif text-2xl text-[#141414] mt-0.5">
+                <h2 className="font-semibold tracking-tight text-2xl text-[#141414] mt-0.5">
                   10 Pernyataan System Usability Scale (SUS)
                 </h2>
                 <p className="text-xs text-[#66635E] mt-1">
@@ -457,7 +457,7 @@ export default function KuesionerPage() {
                           }`}
                         >
                           <span className="block font-mono text-sm font-semibold">{score}</span>
-                          <span className="block text-[9px] opacity-75 truncate">
+                          <span className="block text-[11px] opacity-75 truncate">
                             {score === 1 ? "STS" : score === 3 ? "Netral" : score === 5 ? "SS" : "\u00A0"}
                           </span>
                         </button>
@@ -500,10 +500,10 @@ export default function KuesionerPage() {
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                   Bagian 3 dari 3 · Validasi Kepuasan B2B &amp; AI
                 </p>
-                <h2 className="font-serif text-2xl text-[#141414] mt-0.5">
+                <h2 className="font-semibold tracking-tight text-2xl text-[#141414] mt-0.5">
                   Penilaian Fitur Inti Platform Look.u
                 </h2>
                 <p className="text-xs text-[#66635E] mt-1">
@@ -522,7 +522,7 @@ export default function KuesionerPage() {
                   className="rounded-2xl bg-white border border-black/[0.08] p-5 space-y-3.5"
                 >
                   <div>
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#B85D3B] font-semibold">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#B85D3B]">
                       {q.code} · {q.label}
                     </span>
                     <p className="text-sm font-medium text-[#141414] mt-1 leading-relaxed">
@@ -608,21 +608,21 @@ export default function KuesionerPage() {
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#8E8A84]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                 Terima Kasih Atas Partisipasi Anda
               </p>
-              <h2 className="font-serif text-3xl text-[#141414]">Tanggapan Berhasil Direkam</h2>
+              <h2 className="font-semibold tracking-tight text-3xl text-[#141414]">Tanggapan Berhasil Direkam</h2>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto text-left">
               <div className="rounded-xl bg-white border border-black/[0.07] p-4">
                 <span className="text-[10px] uppercase tracking-wider text-[#8E8A84] block">Skor SUS</span>
-                <span className="font-serif text-2xl text-[#141414]">{resultData.susScore}</span>
+                <span className="font-semibold tracking-tight text-2xl text-[#141414]">{resultData.susScore}</span>
                 <span className="text-[11px] font-mono text-[#66635E]"> / 100</span>
               </div>
               <div className="rounded-xl bg-white border border-black/[0.07] p-4">
                 <span className="text-[10px] uppercase tracking-wider text-[#8E8A84] block">Grade (CGS)</span>
-                <span className="font-serif text-2xl text-[#B85D3B]">{resultData.grade}</span>
+                <span className="font-semibold tracking-tight text-2xl text-[#B85D3B]">{resultData.grade}</span>
               </div>
               <div className="rounded-xl bg-white border border-black/[0.07] p-4">
                 <span className="text-[10px] uppercase tracking-wider text-[#8E8A84] block">Adjective</span>
@@ -631,7 +631,7 @@ export default function KuesionerPage() {
               </div>
               <div className="rounded-xl bg-white border border-black/[0.07] p-4">
                 <span className="text-[10px] uppercase tracking-wider text-[#8E8A84] block">Validasi B2B</span>
-                <span className="font-serif text-2xl text-[#1F5E3B]">{resultData.validationAvg}</span>
+                <span className="font-semibold tracking-tight text-2xl text-[#1F5E3B]">{resultData.validationAvg}</span>
                 <span className="text-[11px] font-mono text-[#66635E]"> / 5.0</span>
               </div>
             </div>

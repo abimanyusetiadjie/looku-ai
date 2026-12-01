@@ -631,7 +631,7 @@ export default function MixMatchStudio({
       {/* ================================================================ */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-black/[0.08]">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <h1 className="font-serif text-2xl sm:text-[28px] font-normal text-[#141414] tracking-tight">
+          <h1 className="font-semibold tracking-tight text-2xl sm:text-[28px] text-[#141414]">
             Studio Flat-Lay
           </h1>
 
@@ -929,7 +929,7 @@ export default function MixMatchStudio({
                   className="flex items-center justify-center"
                   style={{ backgroundColor: activeSkinProfile.hex }}
                 >
-                  <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/55 text-white">
+                  <span className="text-[11px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/55 text-white">
                     Kulit
                   </span>
                 </div>
@@ -940,7 +940,7 @@ export default function MixMatchStudio({
                     className="flex items-center justify-center"
                     style={{ backgroundColor: sku.colorHex }}
                   >
-                    <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/55 text-white truncate max-w-[90%]">
+                    <span className="text-[11px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/55 text-white truncate max-w-[90%]">
                       {getSlotLabel(sku.category, gender)}
                     </span>
                   </div>

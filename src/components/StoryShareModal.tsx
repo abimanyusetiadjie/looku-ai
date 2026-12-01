@@ -151,7 +151,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
       >
         {/* Top Modal Header */}
         <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2 text-xs text-white/90 font-mono tracking-widest uppercase">
+          <div className="flex items-center gap-2 text-xs text-white/90 font-mono tracking-[0.08em] uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-terracotta-400" />
             <span>Story Export (9:16)</span>
           </div>
@@ -219,10 +219,10 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
               <div className="w-full h-full bg-[#FAF8F5] text-[#1E201E] p-6 flex flex-col justify-between relative overflow-hidden border border-[#E8DFD1]">
                 {/* Refined Masthead */}
                 <div className="flex items-center justify-between border-b border-[#E8DFD1] pb-3">
-                  <div className="font-serif font-medium text-lg tracking-[0.06em] text-[#1E201E]">
+                  <div className="font-semibold tracking-tight text-lg text-[#1E201E]">
                     Look<span className="text-[#8C5A3C] font-bold">.</span>u
                   </div>
-                  <div className="text-[10px] font-mono tracking-[0.2em] uppercase text-[#8C5A3C]">
+                  <div className="text-[10px] font-medium tracking-[0.08em] uppercase text-[#8C5A3C]">
                     Atelier Series
                   </div>
                 </div>
@@ -256,7 +256,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                     />
                   )}
                   {/* Subtle, restrained top-right coordinate */}
-                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#FAF8F5]/95 text-[#1E201E] text-[9px] font-mono tracking-widest uppercase border border-black/10">
+                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#FAF8F5]/95 text-[#1E201E] text-[11px] font-mono tracking-[0.08em] uppercase border border-black/10">
                     Flat-Lay OOTD
                   </div>
                 </div>
@@ -264,13 +264,13 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                 {/* Quiet Luxury Typography & Color Specimen */}
                 <div className="space-y-3 pt-2">
                   <div>
-                    <div className="text-[9px] font-mono tracking-[0.25em] text-[#8C5A3C] uppercase mb-0.5">
+                    <div className="text-[11px] font-mono tracking-[0.08em] text-[#8C5A3C] uppercase mb-0.5">
                       {outfit.overallVibe}
                     </div>
-                    <h3 className="font-serif text-2xl font-bold tracking-tight text-[#1E201E] leading-tight">
+                    <h3 className="font-semibold tracking-tight text-2xl text-[#1E201E] leading-tight">
                       {outfit.title}
                     </h3>
-                    <p className="font-serif italic text-xs text-[#1E201E]/70 mt-1 line-clamp-1">
+                    <p className="font-sans text-xs text-[#1E201E]/70 mt-1 line-clamp-1">
                       &ldquo;{outfit.tagline}&rdquo;
                     </p>
                   </div>
@@ -284,13 +284,13 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                             className="w-3 h-3 rounded-full border border-black/15 shadow-2xs shrink-0"
                             style={{ backgroundColor: col.hex }}
                           />
-                          <span className="text-[9px] font-mono text-[#5C554E] truncate max-w-[48px]">
+                          <span className="text-[11px] font-mono text-[#5C554E] truncate max-w-[48px]">
                             {col.name}
                           </span>
                         </div>
                       ))}
                     </div>
-                    <span className="text-[9px] font-mono tracking-widest text-[#8C5A3C] uppercase">
+                    <span className="text-[11px] font-mono tracking-[0.08em] text-[#8C5A3C] uppercase">
                       Specimen
                     </span>
                   </div>
@@ -311,10 +311,10 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
               <div className="w-full h-full bg-[#0E100F] text-[#FAF8F5] p-6 flex flex-col justify-between relative overflow-hidden">
                 {/* Top Minimalist Header */}
                 <div className="flex items-baseline justify-between border-b border-white/15 pb-3">
-                  <div className="font-serif text-xl font-medium tracking-[0.08em] text-white">
+                  <div className="font-semibold tracking-tight text-xl text-white">
                     LOOK<span className="text-[#C69365] font-bold">.</span>U
                   </div>
-                  <div className="text-[9px] font-mono tracking-[0.25em] text-white/50 uppercase">
+                  <div className="text-[11px] font-mono tracking-[0.08em] text-white/50 uppercase">
                     HYBRID RAG · 1.000 SKU
                   </div>
                 </div>
@@ -349,10 +349,10 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                 {/* Editorial Typography */}
                 <div className="space-y-3 pt-2">
                   <div>
-                    <div className="text-[9px] font-mono tracking-[0.25em] text-[#C69365] uppercase mb-0.5">
+                    <div className="text-[11px] font-mono tracking-[0.08em] text-[#C69365] uppercase mb-0.5">
                       COLLECTION 2026
                     </div>
-                    <h3 className="font-serif text-2xl font-bold tracking-tight text-white leading-tight">
+                    <h3 className="font-semibold tracking-tight text-2xl text-white leading-tight">
                       {outfit.title}
                     </h3>
                     <p className="text-[11px] font-mono text-white/60 mt-1 line-clamp-1">
@@ -395,7 +395,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
             {template === "archive" && (
               <div className="w-full h-full bg-white text-[#181A18] p-5 flex flex-col justify-between relative overflow-hidden border border-neutral-200">
                 {/* Lookbook Header Table */}
-                <div className="grid grid-cols-3 border-b border-neutral-300 pb-2 text-[9px] font-mono uppercase tracking-wider text-[#181A18]/60">
+                <div className="grid grid-cols-3 border-b border-neutral-300 pb-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[#181A18]/60">
                   <div>LOOK.U STUDIO</div>
                   <div className="text-center">FLAT-LAY PACKSHOT</div>
                   <div className="text-right">1.000 SKU</div>
@@ -410,17 +410,17 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-contain p-2 bg-white"
                   />
-                  <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-white/95 text-neutral-900 text-[9px] font-mono uppercase font-bold tracking-wider border border-black/10">
+                  <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-white/95 text-neutral-900 text-[11px] font-semibold uppercase tracking-[0.06em] border border-black/10">
                     {outfit.overallVibe}
                   </div>
                 </div>
 
                 {/* Clean Editorial Title */}
                 <div className="py-1">
-                  <h3 className="font-serif text-xl font-bold text-neutral-900 leading-tight">
+                  <h3 className="font-semibold tracking-tight text-xl text-neutral-900 leading-tight">
                     {outfit.title}
                   </h3>
-                  <p className="font-serif italic text-xs text-neutral-600 mt-0.5 line-clamp-1">
+                  <p className="font-sans text-xs text-neutral-600 mt-0.5 line-clamp-1">
                     &ldquo;{outfit.tagline}&rdquo;
                   </p>
                 </div>
@@ -459,7 +459,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                 </div>
 
                 {/* Footer Reference */}
-                <div className="flex items-center justify-between border-t border-neutral-300 pt-2 text-[9px] font-mono text-neutral-500 uppercase tracking-widest">
+                <div className="flex items-center justify-between border-t border-neutral-300 pt-2 text-[11px] font-mono text-neutral-500 uppercase tracking-[0.08em]">
                   <span>looku.site/?look={outfit.id}</span>
                   <span>Curated Architecture</span>
                 </div>

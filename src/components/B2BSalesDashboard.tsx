@@ -282,10 +282,10 @@ export default function B2BSalesDashboard() {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-stone-200">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#B85D3B]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
             Divisi Analitik &amp; Prediksi B2B (Anggota 3) · Zero Target Leakage
           </p>
-          <h1 className="mt-1.5 font-serif text-3xl sm:text-4xl text-[#141414] tracking-tight">
+          <h1 className="mt-1.5 font-semibold tracking-tight text-3xl sm:text-4xl text-[#141414]">
             Dashboard Prediksi Permintaan &amp; Portofolio Fashion
           </h1>
           <p className="mt-2 text-sm text-[#66635E] max-w-3xl leading-relaxed">
@@ -323,10 +323,10 @@ export default function B2BSalesDashboard() {
       {/* Top 4 Executive KPI Cards — 100% Honest Trained Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6">
         <div className="p-4 rounded-xl bg-[#FAF9F7] border border-stone-200/80">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#66635E]">
             Regresi Permintaan (Zero Leakage)
           </p>
-          <p className="mt-1.5 font-serif text-2xl sm:text-3xl text-[#141414]">
+          <p className="mt-1.5 font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">
             R² {bestReg?.r2}
           </p>
           <p className="mt-1 text-xs text-[#66635E]">
@@ -335,10 +335,10 @@ export default function B2BSalesDashboard() {
         </div>
 
         <div className="p-4 rounded-xl bg-[#FAF9F7] border border-stone-200/80">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#66635E]">
             Klasifikasi High-Demand (Top 25%)
           </p>
-          <p className="mt-1.5 font-serif text-2xl sm:text-3xl text-[#1F5E3B]">
+          <p className="mt-1.5 font-semibold tracking-tight text-2xl sm:text-3xl text-[#1F5E3B]">
             AUC {bestClf?.rocAuc}
           </p>
           <p className="mt-1 text-xs text-[#66635E]">
@@ -347,10 +347,10 @@ export default function B2BSalesDashboard() {
         </div>
 
         <div className="p-4 rounded-xl bg-[#FAF9F7] border border-stone-200/80">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#66635E]">
             Time-Series Hold-Out (6 Bln)
           </p>
-          <p className="mt-1.5 font-serif text-2xl sm:text-3xl text-[#B85D3B]">
+          <p className="mt-1.5 font-semibold tracking-tight text-2xl sm:text-3xl text-[#B85D3B]">
             MAPE {bestTs?.mapePct}%
           </p>
           <p className="mt-1 text-xs text-[#66635E]">
@@ -359,10 +359,10 @@ export default function B2BSalesDashboard() {
         </div>
 
         <div className="p-4 rounded-xl bg-[#FAF9F7] border border-stone-200/80">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#66635E]">
             Portofolio B2B (K-Means k=4)
           </p>
-          <p className="mt-1.5 font-serif text-2xl sm:text-3xl text-[#141414]">
+          <p className="mt-1.5 font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">
             {ds?.cleanProductsCount?.toLocaleString("id-ID")} SKU
           </p>
           <p className="mt-1 text-xs text-[#66635E]">
@@ -409,7 +409,7 @@ export default function B2BSalesDashboard() {
           {/* Quick Pairs + Scenario Bar */}
           <div className="p-5 rounded-xl bg-[#FAF9F7] border border-stone-200 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-mono uppercase tracking-wider text-[#66635E]">
+              <p className="text-xs font-medium uppercase tracking-[0.06em] text-[#66635E]">
                 Inferensi Model Terlatih · Elastisitas Harga Ridge (β = {report.demandRegression?.logPriceElasticityBeta}) &amp; Indeks Musiman 38 Bulan
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -440,7 +440,7 @@ export default function B2BSalesDashboard() {
             {/* Product Selectors A & B */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-lg bg-white border border-stone-200">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#B85D3B] font-semibold">
+                <label className="text-xs font-semibold uppercase tracking-[0.06em] text-[#B85D3B]">
                   Produk A (SKU Utama)
                 </label>
                 <input
@@ -465,7 +465,7 @@ export default function B2BSalesDashboard() {
               </div>
 
               <div className="p-4 rounded-lg bg-white border border-stone-200">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#141414] font-semibold">
+                <label className="text-xs font-semibold uppercase tracking-[0.06em] text-[#141414]">
                   Produk B (SKU Pembanding)
                 </label>
                 <input
@@ -552,7 +552,7 @@ export default function B2BSalesDashboard() {
           {simResult?.verdict && (
             <div className="p-5 rounded-xl border border-[#141414]/15 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#1F5E3B]">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[#1F5E3B]">
                   <Sparkles className="w-3.5 h-3.5" />
                   Verdict Komparasi Berbasis Model ML Terlatih
                   {simLoading && <Loader2 className="w-3 h-3 animate-spin ml-1" />}
@@ -625,16 +625,16 @@ export default function B2BSalesDashboard() {
                   <div className="grid grid-cols-3 divide-x divide-stone-100 bg-[#FAF9F7] border-b border-stone-100">
                     <div className="p-3.5">
                       <p className="text-[10px] font-mono uppercase text-[#66635E]">Prob. High-Demand</p>
-                      <p className="mt-1 font-serif text-xl text-[#1F5E3B]">
+                      <p className="mt-1 font-semibold tracking-tight text-xl text-[#1F5E3B]">
                         {data.mlInference.highDemandProbPct}%
                       </p>
-                      <p className="text-[10px] text-[#66635E]">GB Classifier</p>
+                      <p className="text-[10px] text-[#66635E]">{bestClf?.model ?? "XGBoost Classifier"}</p>
                     </div>
                     <div className="p-3.5">
                       <p className="text-[10px] font-mono uppercase text-[#66635E]">
                         Indeks Permintaan ({horizonDays}h)
                       </p>
-                      <p className="mt-1 font-serif text-xl text-[#141414]">
+                      <p className="mt-1 font-semibold tracking-tight text-xl text-[#141414]">
                         {data.mlInference.projectedHorizonDemandIndex}
                       </p>
                       <p className="text-[10px] text-[#66635E]">
@@ -643,7 +643,7 @@ export default function B2BSalesDashboard() {
                     </div>
                     <div className="p-3.5">
                       <p className="text-[10px] font-mono uppercase text-[#66635E]">Efek Diskon &amp; Musim</p>
-                      <p className="mt-1 font-serif text-xl text-[#B85D3B]">
+                      <p className="mt-1 font-semibold tracking-tight text-xl text-[#B85D3B]">
                         {data.mlInference.priceLiftPct >= 0 ? "+" : ""}
                         {data.mlInference.priceLiftPct}%
                       </p>
@@ -657,7 +657,7 @@ export default function B2BSalesDashboard() {
                   {/* Feature Breakdown & B2B Strategy */}
                   <div className="p-5 space-y-4 flex-1">
                     <div>
-                      <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+                      <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#66635E]">
                         Klaster Portofolio K-Means
                       </p>
                       <p className="mt-0.5 text-sm font-medium text-[#141414]">
@@ -666,7 +666,7 @@ export default function B2BSalesDashboard() {
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+                      <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#66635E]">
                         Faktor Penggerak Model (Feature Attribution)
                       </p>
                       {data.featureBreakdown.map((fb) => (
@@ -691,7 +691,7 @@ export default function B2BSalesDashboard() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+                      <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#66635E]">
                         Rekomendasi Strategi B2B
                       </p>
                       {data.b2bRecommendations.map((rec, i) => (
@@ -705,7 +705,7 @@ export default function B2BSalesDashboard() {
                     {/* Cross-sell bundles */}
                     {data.crossSellBundles.length > 0 && (
                       <div className="pt-3 border-t border-stone-100">
-                        <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E] mb-2">
+                        <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#66635E] mb-2">
                           Kandidat Paket Bundling (Katalog UCSD Sama)
                         </p>
                         <div className="grid grid-cols-3 gap-2">
@@ -748,11 +748,11 @@ export default function B2BSalesDashboard() {
           <div className="p-6 rounded-xl border border-stone-200 bg-white">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-wider text-[#B85D3B]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#B85D3B]">
                   38 Bulan Penuh Transaksi verified_purchase ({report.timeSeriesForecast?.dateRange?.start} –{" "}
                   {report.timeSeriesForecast?.dateRange?.end})
                 </p>
-                <h2 className="font-serif text-xl text-[#141414]">
+                <h2 className="font-semibold tracking-tight text-xl text-[#141414]">
                   Tren Permintaan Bulanan &amp; Proyeksi 6 Bulan ({bestTs?.model})
                 </h2>
               </div>
@@ -816,8 +816,8 @@ export default function B2BSalesDashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="p-5 rounded-xl border border-stone-200 bg-white space-y-4">
               <div>
-                <h3 className="font-serif text-lg text-[#141414]">
-                  Komparasi 4 Model Forecasting (Hold-Out 6 Bln &amp; Rolling-Origin CV)
+                <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
+                  Komparasi {(report.timeSeriesForecast?.modelComparison || []).length} Model Forecasting (Hold-Out 6 Bln &amp; Rolling-Origin CV)
                 </h3>
                 <p className="text-xs text-[#66635E] mt-1">
                   Dipilih berdasarkan <strong className="text-[#141414]">Rolling-Origin CV MAPE terendah</strong> (4 titik asal) agar bebas bias 1 jendela.
@@ -865,7 +865,7 @@ export default function B2BSalesDashboard() {
             </div>
 
             <div className="p-5 rounded-xl border border-stone-200 bg-white">
-              <h3 className="font-serif text-lg text-[#141414]">Indeks Musiman Empiris 12 Bulan</h3>
+              <h3 className="font-semibold tracking-tight text-lg text-[#141414]">Indeks Musiman Empiris 12 Bulan</h3>
               <p className="text-xs text-[#66635E] mt-1">
                 Rasio volume transaksi bulanan aktual terhadap rata-rata 38 bulan (1.00 = rata-rata)
               </p>
@@ -892,7 +892,7 @@ export default function B2BSalesDashboard() {
 
           {/* CRISP-DM Raw -> Clean Funnel Transparency */}
           <div className="p-6 rounded-xl border border-stone-200 bg-[#FAF9F7]">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#141414]">
+            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.06em] text-[#141414]">
               <Database className="w-4 h-4 text-[#B85D3B]" />
               Transparansi CRISP-DM Data Cleaning Funnel (Data Mentah Kotor → Data Bersih)
             </div>
@@ -954,14 +954,14 @@ export default function B2BSalesDashboard() {
           {report.edaAndCorrelations && (
             <div className="p-4 rounded-xl border border-[#1F5E3B]/25 bg-[#1F5E3B]/[0.04] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="space-y-1">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-[#1F5E3B] font-semibold">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#1F5E3B]">
                   Uji Anti-Bias &amp; Anti-Leakage Terverifikasi (Zero Data Snooping)
                 </p>
                 <p className="text-xs text-[#141414] leading-relaxed">
                   Maks korelasi antar-fitur <strong className="font-mono">|r| = {report.edaAndCorrelations.maxPredictorPairwiseR}</strong> ·
                   Maks korelasi fitur–target <strong className="font-mono">|r| = {report.edaAndCorrelations.maxFeatureTargetR}</strong> ·
-                  <code className="font-mono">StoreFrequencyEncoder</code> per-fold CV · Threshold kohort &amp; F1 murni dari Train ·
-                  Skor katalog menggunakan <strong>5-Fold Out-of-Fold</strong> (0% in-sample bias).
+                  <code className="font-mono">StoreFrequencyEncoder</code> &amp; <code className="font-mono">TextTfidfSvdEncoder</code> per-fold CV ·
+                  Pemilihan model &amp; fitur murni dari <strong>5-Fold CV</strong> · Skor katalog menggunakan <strong>5-Fold Out-of-Fold</strong> (0% bias).
                 </p>
               </div>
               <span className="shrink-0 px-3 py-1 text-xs font-mono font-semibold rounded-md bg-white border border-[#1F5E3B]/30 text-[#1F5E3B]">
@@ -970,15 +970,16 @@ export default function B2BSalesDashboard() {
             </div>
           )}
 
-          {/* Regression & Classification 4-Model Benchmark Tables */}
+          {/* Regression & Classification 6-Model Benchmark Tables */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="p-5 rounded-xl border border-stone-200 bg-white space-y-4">
               <div>
-                <h3 className="font-serif text-lg text-[#141414]">
-                  1. Komparasi 4 Model Regresi (Tuned RandomizedSearchCV)
+                <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
+                  1. Komparasi {(report.demandRegression?.modelComparison || []).length} Model Regresi (Tuned RandomizedSearchCV)
                 </h3>
                 <p className="text-xs text-[#66635E] mt-1">
-                  Target: `log1p(rating_number)` · Split {report.demandRegression?.trainSize?.toLocaleString("id-ID")} /{" "}
+                  Target: `log1p(rating_number)` · Paket Fitur: <strong className="text-[#141414]">{report.demandRegression?.selectedFeatureSet ?? "Tabular + NLP"}</strong> · Split{" "}
+                  {report.demandRegression?.trainSize?.toLocaleString("id-ID")} /{" "}
                   {report.demandRegression?.testSize?.toLocaleString("id-ID")} + 5-Fold CV
                 </p>
               </div>
@@ -1012,7 +1013,7 @@ export default function B2BSalesDashboard() {
               {/* Before vs After Tuning Table */}
               {Array.isArray(report.demandRegression?.tuningBeforeAfter) && (
                 <div className="pt-3 border-t border-stone-100">
-                  <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E] mb-2">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#66635E] mb-2">
                     Bukti Before vs After Hyperparameter Tuning (5-Fold CV)
                   </p>
                   <div className="overflow-x-auto">
@@ -1046,11 +1047,11 @@ export default function B2BSalesDashboard() {
 
             <div className="p-5 rounded-xl border border-stone-200 bg-white space-y-4">
               <div>
-                <h3 className="font-serif text-lg text-[#141414]">
-                  2. Komparasi 4 Model Klasifikasi High-Demand (Tuned)
+                <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
+                  2. Komparasi {(report.highDemandClassification?.modelComparison || []).length} Model Klasifikasi High-Demand (Tuned)
                 </h3>
                 <p className="text-xs text-[#66635E] mt-1">
-                  Top 25%/Kohort (Threshold Train-Only) · Balanced Weighting · Tanpa Fitur Usia di X
+                  Top 25%/Kohort (Train-Only) · Paket Fitur: <strong className="text-[#141414]">{report.highDemandClassification?.selectedFeatureSet ?? "Tabular + NLP"}</strong> · Balanced Weighting
                 </p>
               </div>
               <div className="overflow-x-auto">
@@ -1082,7 +1083,7 @@ export default function B2BSalesDashboard() {
               {report.highDemandClassification?.thresholdOptimization && (
                 <div className="pt-3 border-t border-stone-100 space-y-2.5">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-mono uppercase tracking-wider text-[#66635E]">
+                    <span className="font-medium uppercase tracking-[0.06em] text-[#66635E]">
                       Confusion Matrix &amp; Optimasi Threshold (Train-OOF)
                     </span>
                     <span className="font-mono text-[#1F5E3B] font-semibold">
@@ -1113,11 +1114,210 @@ export default function B2BSalesDashboard() {
             </div>
           </div>
 
+          {/* Tahap ML-1: Feature Ablation (Tabular vs +NLP TF-IDF/SVD) & 10-Fold Statistical Significance */}
+          {(report.demandRegression?.featureAblation || report.demandRegression?.statisticalSignificance) && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {report.demandRegression?.featureAblation && (
+                <div className="p-5 rounded-xl border border-stone-200 bg-white space-y-4">
+                  <div>
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#B85D3B]">
+                      Controlled Feature Ablation (Zero NLP Leakage)
+                    </p>
+                    <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
+                      Tabular-Only (12) vs Tabular + NLP TF-IDF/SVD (20-d)
+                    </h3>
+                    <p className="text-xs text-[#66635E] mt-1">
+                      {report.demandRegression.featureAblation.selectionRationale}
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="border-b border-stone-200 text-left text-[#66635E]">
+                          <th className="py-2 pr-2">Model</th>
+                          <th className="py-2 px-1.5 text-right">Tab CV R²</th>
+                          <th className="py-2 px-1.5 text-right">+NLP CV R²</th>
+                          <th className="py-2 px-1.5 text-right">+NLP Test R²</th>
+                          <th className="py-2 pl-1.5 text-right">Δ Test</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stone-100">
+                        {(report.demandRegression.featureAblation.comparisons || []).map((a: any) => (
+                          <tr key={a.model}>
+                            <td className="py-2 pr-2 font-medium text-[#141414]">{a.model}</td>
+                            <td className="py-2 px-1.5 text-right font-mono text-[#66635E]">{a.tabularCvR2}</td>
+                            <td className="py-2 px-1.5 text-right font-mono text-[#141414]">{a.nlpCvR2}</td>
+                            <td className="py-2 px-1.5 text-right font-mono font-semibold text-[#1F5E3B]">{a.nlpTestR2}</td>
+                            <td className="py-2 pl-1.5 text-right font-mono text-[#1F5E3B]">
+                              {a.deltaTestR2 >= 0 ? "+" : ""}
+                              {a.deltaTestR2}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {report.demandRegression?.statisticalSignificance && (
+                <div className="p-5 rounded-xl border border-stone-200 bg-white space-y-4">
+                  <div>
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#1F5E3B]">
+                      Uji Signifikansi 10-Fold Paired CV (α = 0.05)
+                    </p>
+                    <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
+                      Paired t-test &amp; Wilcoxon: {report.demandRegression.statisticalSignificance.referenceModel}
+                    </h3>
+                    <p className="text-xs text-[#66635E] mt-1">
+                      Pembuktian statistik keunggulan model pemenang dibanding 5 pembanding pada 10 lipatan CV identik
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="border-b border-stone-200 text-left text-[#66635E]">
+                          <th className="py-2 pr-2">Pembanding</th>
+                          <th className="py-2 px-1.5 text-right">Δ 10-Fold R²</th>
+                          <th className="py-2 px-1.5 text-right">t-test p</th>
+                          <th className="py-2 px-1.5 text-right">Wilcoxon p</th>
+                          <th className="py-2 pl-1.5 text-right">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stone-100">
+                        {(report.demandRegression.statisticalSignificance.comparisons || []).map((c: any) => (
+                          <tr key={c.comparator}>
+                            <td className="py-2 pr-2 font-medium text-[#141414]">{c.comparator}</td>
+                            <td className="py-2 px-1.5 text-right font-mono text-[#1F5E3B]">
+                              {c.meanDelta >= 0 ? "+" : ""}
+                              {c.meanDelta}
+                            </td>
+                            <td className="py-2 px-1.5 text-right font-mono">{c.pairedTPValue}</td>
+                            <td className="py-2 px-1.5 text-right font-mono">{c.wilcoxonPValue}</td>
+                            <td className="py-2 pl-1.5 text-right">
+                              <span
+                                className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-mono ${
+                                  c.significantEither5Pct
+                                    ? "bg-[#EDF5F0] text-[#1F5E3B] font-semibold"
+                                    : "bg-stone-100 text-[#66635E]"
+                                }`}
+                              >
+                                {c.significantEither5Pct ? "p < 0.05 ✓" : "Setara"}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Tahap ML-1: Exact SHAP TreeExplainer + Quantitative Error Analysis */}
+          {(report.demandRegression?.shapExplainability || report.demandRegression?.errorAnalysis) && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {report.demandRegression?.shapExplainability && (
+                <div className="p-5 rounded-xl border border-stone-200 bg-white space-y-4">
+                  <div>
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#B85D3B]">
+                      Exact SHAP TreeExplainer (Base Value: {report.demandRegression.shapExplainability.baseValueLog})
+                    </p>
+                    <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
+                      Arah &amp; Besaran Kontribusi Fitur (SHAP Test Set)
+                    </h3>
+                    <p className="text-xs text-[#66635E] mt-1">
+                      Mean |SHAP| (skala log permintaan) &amp; korelasi arah Spearman ρ terhadap prediksi {bestReg?.model}
+                    </p>
+                  </div>
+                  <div className="space-y-2.5">
+                    {(report.demandRegression.shapExplainability.globalImportance || []).slice(0, 8).map((s: any) => (
+                      <div key={s.variable}>
+                        <div className="flex items-center justify-between gap-2 text-xs mb-1">
+                          <span className="text-[#141414] font-medium truncate">{s.variable}</span>
+                          <span className="font-mono text-[11px] shrink-0 flex items-center gap-1.5">
+                            <strong className="text-[#141414]">{s.importancePct}%</strong>
+                            <span className="text-[#66635E]">(|SHAP| {s.meanAbsShap})</span>
+                            {s.directionSpearman !== null && (
+                              <span
+                                className={`px-1.5 py-0.5 rounded text-[10px] ${
+                                  s.directionSpearman >= 0.15
+                                    ? "bg-[#EDF5F0] text-[#1F5E3B]"
+                                    : s.directionSpearman <= -0.15
+                                    ? "bg-[#FDF2EE] text-[#B85D3B]"
+                                    : "bg-stone-100 text-[#66635E]"
+                                }`}
+                              >
+                                {s.directionSpearman >= 0 ? "↑ +" : "↓ "}
+                                {s.directionSpearman}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                          <div
+                            className="h-full bg-[#B85D3B] rounded-full"
+                            style={{ width: `${Math.min(100, (s.importancePct / 26) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {report.demandRegression?.errorAnalysis && (
+                <div className="p-5 rounded-xl border border-stone-200 bg-white space-y-4">
+                  <div>
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+                      Quantitative Error Analysis (Test Set n = {report.demandRegression.errorAnalysis.testCount?.toLocaleString("id-ID")})
+                    </p>
+                    <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
+                      Bedah Error Residual per Kategori &amp; Batas Prediksi
+                    </h3>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="border-b border-stone-200 text-left text-[#66635E]">
+                          <th className="py-2 pr-2">Kategori B2B</th>
+                          <th className="py-2 px-1.5 text-right">Uji</th>
+                          <th className="py-2 px-1.5 text-right">MAE (log)</th>
+                          <th className="py-2 px-1.5 text-right">Bias</th>
+                          <th className="py-2 pl-1.5 text-right">Sub-R²</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stone-100">
+                        {(report.demandRegression.errorAnalysis.byCategory || []).map((c: any) => (
+                          <tr key={c.category}>
+                            <td className="py-2 pr-2 font-medium text-[#141414]">{c.label}</td>
+                            <td className="py-2 px-1.5 text-right font-mono text-[#66635E]">{c.testCount}</td>
+                            <td className="py-2 px-1.5 text-right font-mono">{c.maeLog}</td>
+                            <td className="py-2 px-1.5 text-right font-mono text-[#66635E]">
+                              {c.biasLog >= 0 ? "+" : ""}
+                              {c.biasLog}
+                            </td>
+                            <td className="py-2 pl-1.5 text-right font-mono font-semibold text-[#1F5E3B]">{c.r2}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="text-[11px] text-[#66635E] leading-relaxed p-3 rounded-lg bg-[#FAF9F7] border border-stone-200/70">
+                    <strong className="text-[#141414]">Analisis Kegagalan Ekstrem:</strong>{" "}
+                    {report.demandRegression.errorAnalysis.academicTakeaway}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Unbiased Permutation Importance + Residual Diagnostics & Price Band Table */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="p-5 rounded-xl border border-stone-200 bg-white space-y-4">
               <div>
-                <h3 className="font-serif text-lg text-[#141414]">
+                <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
                   Unbiased Permutation Importance (Test Set · 10 Repeats)
                 </h3>
                 <p className="text-xs text-[#66635E] mt-1">
@@ -1173,7 +1373,7 @@ export default function B2BSalesDashboard() {
             </div>
 
             <div className="p-5 rounded-xl border border-stone-200 bg-white">
-              <h3 className="font-serif text-lg text-[#141414]">
+              <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
                 Performa Empiris Rentang Harga Katalog (USD)
               </h3>
               <p className="text-xs text-[#66635E] mt-1">
@@ -1210,10 +1410,10 @@ export default function B2BSalesDashboard() {
           <div className="p-6 rounded-xl border border-stone-200 bg-white">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-wider text-[#B85D3B]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#B85D3B]">
                   {seg?.algorithm} · Silhouette Score = {seg?.silhouetteScore}
                 </p>
-                <h3 className="font-serif text-xl text-[#141414]">
+                <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
                   4 Klaster Strategi Portofolio Produk B2B ({seg?.totalSkus?.toLocaleString("id-ID")} SKU)
                 </h3>
               </div>
@@ -1256,7 +1456,7 @@ export default function B2BSalesDashboard() {
             {/* Elbow + Silhouette + DBI k=2..8 Validation Table */}
             {Array.isArray(seg?.kSelectionDiagnostics) && (
               <div className="mt-5 p-4 rounded-lg border border-stone-200 bg-[#FAF9F7]">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-[#141414] mb-2">
+                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#141414] mb-2">
                   Validasi Matematis Pemilihan k Optimal (Elbow Inertia · Silhouette · Davies-Bouldin · k = 2..8)
                 </p>
                 <div className="overflow-x-auto">
@@ -1468,7 +1668,7 @@ export default function B2BSalesDashboard() {
 
           {/* 14 Subgroup Benchmarks */}
           <div className="p-5 rounded-xl border border-stone-200 bg-white">
-            <h3 className="font-serif text-lg text-[#141414]">
+            <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
               Benchmark 14 Sub-Kategori Pakaian ({ds?.cleanProductsCount?.toLocaleString("id-ID")} SKU Bersih)
             </h3>
             <div className="mt-4 overflow-x-auto">

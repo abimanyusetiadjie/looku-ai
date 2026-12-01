@@ -83,11 +83,11 @@ export default function CatalogExplorerPanel() {
       {/* COS-Style Calm Editorial Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-black/[0.08]">
         <div className="space-y-1.5">
-          <div className="text-[11px] uppercase tracking-[0.18em] text-[#8E8A84]">
-            {brandsList.length || 17} Brand Resmi Indonesia · 100% Packshot Murni
+          <div className="text-xs font-medium text-[#66635E]">
+            {brandsList.length > 0 ? `${brandsList.length} Brand Terkurasi` : "Katalog Terkurasi"} · 100% Packshot Murni (Amazon Reviews 2023)
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[#141414] tracking-tight">
-            Katalog ({totalCatalog} SKU)
+          <h1 className="font-semibold tracking-[-0.025em] text-3xl sm:text-4xl text-[#141414]">
+            Katalog Produk ({totalCatalog.toLocaleString("id-ID")} SKU)
           </h1>
         </div>
 
@@ -172,10 +172,12 @@ export default function CatalogExplorerPanel() {
           <select
             value={brandFilter}
             onChange={(e) => setBrandFilter(e.target.value)}
-            aria-label="Filter brand resmi Indonesia"
+            aria-label="Filter brand katalog"
             className="h-8 px-2.5 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
           >
-            <option value="all">Semua Brand ({brandsList.length || 17})</option>
+            <option value="all">
+              Semua Brand{brandsList.length > 0 ? ` (${brandsList.length})` : ""}
+            </option>
             {brandsList.map((b) => (
               <option key={b} value={b}>
                 {b}
@@ -233,7 +235,7 @@ export default function CatalogExplorerPanel() {
         </div>
       ) : items.length === 0 ? (
         <div className="py-20 text-center bg-white border border-black/[0.08] rounded-2xl space-y-1.5">
-          <p className="font-serif text-xl text-[#141414]">Tidak ada produk yang cocok</p>
+          <p className="font-semibold tracking-tight text-xl text-[#141414]">Tidak ada produk yang cocok</p>
           <p className="text-xs text-[#8E8A84]">Coba ubah filter atau kata kunci pencarian.</p>
         </div>
       ) : (
@@ -261,7 +263,7 @@ export default function CatalogExplorerPanel() {
                   <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-[#8E8A84]">
                     <span className="truncate">{sku.brand}</span>
                     {sku.hijabFriendly && sku.gender !== "pria" && (
-                      <span className="text-[9px] text-[#66635E] shrink-0">Modest</span>
+                      <span className="text-[11px] text-[#66635E] shrink-0">Modest</span>
                     )}
                   </div>
 

@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import Toast, { ToastMessage } from "@/components/Toast";
 import { OOTDRecommendation, OutfitItem } from "@/lib/types";
 import { useWeather } from "@/hooks/useWeather";
@@ -352,10 +353,10 @@ function ProfileContent() {
   }, [savedOutfits, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-[var(--ds-sand)] text-charcoal-900 pb-28 font-sans selection:bg-charcoal-900 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-charcoal-900 font-sans selection:bg-charcoal-900 selection:text-white">
       <Navbar />
 
-      <main className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-12">
+      <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-12 pb-16">
         {/* ============================================================ */}
         {/* TOP PROFILE EDITORIAL HERO SECTION */}
         {/* ============================================================ */}
@@ -364,7 +365,7 @@ function ProfileContent() {
             {/* User Identity Info */}
             <div className="flex items-center gap-5">
               <div className="relative">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-charcoal-900 text-[var(--ds-sand)] flex items-center justify-center font-serif text-3xl sm:text-4xl shadow-inner border-2 border-white">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-charcoal-900 text-[#FAF8F5] flex items-center justify-center font-semibold tracking-tight text-3xl sm:text-4xl shadow-inner border-2 border-white">
                   {name.charAt(0).toUpperCase()}
                 </div>
                 <span className="absolute bottom-1 right-1 w-5 h-5 bg-emerald-500 border-2 border-white rounded-full" title="Active Stylist Profile" />
@@ -372,7 +373,7 @@ function ProfileContent() {
 
               <div>
                 <div className="flex items-center gap-2.5 mb-1">
-                  <h1 className="font-serif text-2xl sm:text-3xl text-charcoal-900 tracking-tight">{name}</h1>
+                  <h1 className="font-semibold tracking-tight text-2xl sm:text-3xl text-charcoal-900">{name}</h1>
                   <span className="text-[10px] font-mono uppercase bg-terracotta-50 text-terracotta-700 font-bold px-2.5 py-0.5 rounded-full border border-terracotta-200">
                     Warm Autumn
                   </span>
@@ -386,7 +387,7 @@ function ProfileContent() {
                   <span>•</span>
                   <span>Hijab: {hijab}</span>
                 </div>
-                <p className="font-serif italic text-xs sm:text-sm text-charcoal-900/80 mt-2 max-w-md">
+                <p className="font-sans text-xs sm:text-sm text-charcoal-900/80 mt-2 max-w-md">
                   &ldquo;Curated for tropical, modest & breathable daily looks.&rdquo;
                 </p>
               </div>
@@ -394,19 +395,19 @@ function ProfileContent() {
 
             {/* Quick Stats Badges */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <div className="bg-[var(--ds-sand)] border border-charcoal-900/30 rounded-2xl px-4 py-2.5 text-center min-w-[100px] flex-1 sm:flex-none">
-                <div className="font-serif text-lg font-bold leading-tight">{savedOutfits.length}</div>
-                <div className="text-[9px] font-bold uppercase tracking-wider text-charcoal-900/60">Looks Lemari</div>
+              <div className="bg-[#FAF8F5] border border-charcoal-900/30 rounded-2xl px-4 py-2.5 text-center min-w-[100px] flex-1 sm:flex-none">
+                <div className="font-semibold tracking-tight text-lg leading-tight">{savedOutfits.length}</div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-charcoal-900/60">Looks Lemari</div>
               </div>
-              <div className="bg-[var(--ds-sand)] border border-charcoal-900/30 rounded-2xl px-4 py-2.5 text-center min-w-[100px] flex-1 sm:flex-none">
-                <div className="font-serif text-lg font-bold leading-tight">{myItems.length}</div>
-                <div className="text-[9px] font-bold uppercase tracking-wider text-charcoal-900/60">Items Unik</div>
+              <div className="bg-[#FAF8F5] border border-charcoal-900/30 rounded-2xl px-4 py-2.5 text-center min-w-[100px] flex-1 sm:flex-none">
+                <div className="font-semibold tracking-tight text-lg leading-tight">{myItems.length}</div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-charcoal-900/60">Items Unik</div>
               </div>
               <div className="bg-emerald-50 border border-emerald-300 rounded-2xl px-4 py-2.5 text-center min-w-[100px] flex-1 sm:flex-none">
-                <div className="font-serif text-lg font-bold text-emerald-800 leading-tight">
+                <div className="font-semibold tracking-tight text-lg text-emerald-800 leading-tight">
                   {savedOutfits.length >= 3 ? "Optimal" : savedOutfits.length > 0 ? "Aktif" : "Mulai"}
                 </div>
-                <div className="text-[9px] font-bold uppercase tracking-wider text-emerald-700">Rotasi Lemari</div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Rotasi Lemari</div>
               </div>
             </div>
           </div>
@@ -418,7 +419,7 @@ function ProfileContent() {
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-8 border-b border-charcoal-900/20">
           <button
             onClick={() => setActiveTab("wardrobe")}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.08em] transition-all shrink-0 ${
               activeTab === "wardrobe"
                 ? "bg-charcoal-900 text-white shadow-sm"
                 : "bg-white/80 hover:bg-white text-charcoal-900/70 border border-charcoal-900/20"
@@ -430,7 +431,7 @@ function ProfileContent() {
 
           <button
             onClick={() => setActiveTab("mixmatch")}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.08em] transition-all shrink-0 ${
               activeTab === "mixmatch"
                 ? "bg-charcoal-900 text-white shadow-sm"
                 : "bg-white/80 hover:bg-white text-charcoal-900/70 border border-charcoal-900/20"
@@ -442,7 +443,7 @@ function ProfileContent() {
 
           <button
             onClick={() => setActiveTab("calendar")}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.08em] transition-all shrink-0 ${
               activeTab === "calendar"
                 ? "bg-charcoal-900 text-white shadow-sm"
                 : "bg-white/80 hover:bg-white text-charcoal-900/70 border border-charcoal-900/20"
@@ -454,7 +455,7 @@ function ProfileContent() {
 
           <button
             onClick={() => setActiveTab("settings")}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.08em] transition-all shrink-0 ${
               activeTab === "settings"
                 ? "bg-charcoal-900 text-white shadow-sm"
                 : "bg-white/80 hover:bg-white text-charcoal-900/70 border border-charcoal-900/20"
@@ -475,7 +476,7 @@ function ProfileContent() {
               {/* Wardrobe Efficiency Index Card */}
               <div className="p-4 sm:p-5 rounded-2xl bg-white border border-charcoal-900 shadow-2xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-serif text-sm font-bold text-charcoal-900 flex items-center gap-2">
+                  <span className="font-semibold tracking-tight text-sm text-charcoal-900 flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                     Indeks Efisiensi Lemari Digital
                   </span>
@@ -493,7 +494,7 @@ function ProfileContent() {
               {/* Cloud Sync Card */}
               <div className="p-4 sm:p-5 rounded-2xl bg-white border border-charcoal-900 shadow-2xs flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-serif text-sm font-bold text-charcoal-900 flex items-center gap-2">
+                  <span className="font-semibold tracking-tight text-sm text-charcoal-900 flex items-center gap-2">
                     <Cloud className="w-4 h-4 text-terracotta-600" />
                     Lemari Cloud & Multi-Device
                   </span>
@@ -558,7 +559,7 @@ function ProfileContent() {
             {filteredOutfits.length === 0 ? (
               <div className="bg-white border border-charcoal-900 rounded-3xl p-12 text-center flex flex-col items-center">
                 <Shirt className="w-12 h-12 text-charcoal-900/30 mb-4 stroke-[1]" />
-                <h3 className="font-serif text-xl sm:text-2xl text-charcoal-900 mb-2">
+                <h3 className="font-semibold tracking-tight text-xl sm:text-2xl text-charcoal-900 mb-2">
                   {searchQuery ? "Tidak ada outfit yang cocok dengan pencarian" : "Lemari OOTD masih kosong"}
                 </h3>
                 <p className="text-xs sm:text-sm text-charcoal-900/70 max-w-md mb-6">
@@ -568,7 +569,7 @@ function ProfileContent() {
                 </p>
                 <Link
                   href="/studio"
-                  className="px-6 py-3 rounded-full bg-charcoal-900 text-white text-xs font-bold uppercase tracking-widest hover:bg-terracotta-600 transition-colors"
+                  className="px-6 py-3 rounded-full bg-charcoal-900 text-white text-xs font-bold uppercase tracking-[0.08em] hover:bg-terracotta-600 transition-colors"
                 >
                   Mulai Racik OOTD Pertama ➔
                 </Link>
@@ -610,7 +611,7 @@ function ProfileContent() {
                         </span>
                       </div>
 
-                      <h3 className="font-serif text-lg font-bold text-charcoal-900 leading-snug mb-1">
+                      <h3 className="font-semibold tracking-tight text-lg text-charcoal-900 leading-snug mb-1">
                         {outfit.title}
                       </h3>
                       <p className="text-xs text-charcoal-900/70 line-clamp-2 mb-3">
@@ -658,7 +659,7 @@ function ProfileContent() {
                         </div>
                       ) : (
                         (outfit as any).notes && (
-                          <div className="mb-4 p-2.5 rounded-xl bg-sand-50 border border-charcoal-900/10 text-xs text-charcoal-900/80 italic flex items-center justify-between">
+                          <div className="mb-4 p-2.5 rounded-xl bg-sand-50 border border-charcoal-900/10 text-xs text-charcoal-900/80 flex items-center justify-between">
                             <span>&ldquo;{(outfit as any).notes}&rdquo;</span>
                             <button
                               onClick={() => {
@@ -715,7 +716,7 @@ function ProfileContent() {
             {/* Left: My Wardrobe Items Selector */}
             <div className="lg:col-span-5 bg-white border border-charcoal-900 rounded-3xl p-6 shadow-2xs">
               <div className="flex items-baseline justify-between mb-4">
-                <h3 className="font-serif text-lg font-bold text-charcoal-900">
+                <h3 className="font-semibold tracking-tight text-lg text-charcoal-900">
                   Item Koleksi ({myItems.length})
                 </h3>
                 {usingStarter && (
@@ -741,7 +742,7 @@ function ProfileContent() {
                       className={`p-2.5 rounded-2xl border text-left flex flex-col transition-all cursor-grab active:cursor-grabbing ${
                         active
                           ? "bg-charcoal-900 text-white border-charcoal-900 shadow-md ring-2 ring-terracotta-400"
-                          : "bg-[var(--ds-sand)] border-charcoal-900/20 hover:border-charcoal-900 text-charcoal-900"
+                          : "bg-[#FAF8F5] border-charcoal-900/20 hover:border-charcoal-900 text-charcoal-900"
                       }`}
                     >
                       <div className="w-full aspect-square rounded-xl overflow-hidden bg-black/5 mb-2">
@@ -754,9 +755,9 @@ function ProfileContent() {
                       <div className="text-[10px] font-bold uppercase tracking-wider truncate mb-0.5">
                         {item.name}
                       </div>
-                      <div className="text-[9px] opacity-70 mb-2 truncate">{item.color}</div>
+                      <div className="text-[11px] opacity-70 mb-2 truncate">{item.color}</div>
                       <span
-                        className={`mt-auto inline-flex items-center justify-center gap-1 rounded-full border py-1 text-[8px] font-bold uppercase tracking-widest ${
+                        className={`mt-auto inline-flex items-center justify-center gap-1 rounded-full border py-1 text-[8px] font-bold uppercase tracking-[0.08em] ${
                           active
                             ? "bg-white text-charcoal-900 border-white"
                             : "border-charcoal-900/40 text-charcoal-900"
@@ -774,7 +775,7 @@ function ProfileContent() {
             {/* Middle: Flatlay Canvas */}
             <div className="lg:col-span-4 bg-white border border-charcoal-900 rounded-3xl p-6 shadow-2xs flex flex-col min-h-[460px]">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-serif text-lg font-bold text-charcoal-900">Mix Canvas</h3>
+                <h3 className="font-semibold tracking-tight text-lg text-charcoal-900">Mix Canvas</h3>
                 <span className="text-[10px] font-mono uppercase bg-sand-100 px-2 py-0.5 rounded-full border border-sand-300">
                   {boardItems.length} Item Terpasang
                 </span>
@@ -794,7 +795,7 @@ function ProfileContent() {
                 {boardItems.length === 0 ? (
                   <div className="flex-1 flex flex-col items-center justify-center text-center p-6">
                     <Shirt className="w-10 h-10 text-charcoal-900/30 mb-3 stroke-[1]" />
-                    <p className="font-serif italic text-base text-charcoal-900/60">Tap atau seret item ke sini</p>
+                    <p className="font-sans text-base text-charcoal-900/60">Tap atau seret item ke sini</p>
                     <p className="text-[10px] text-charcoal-900/40 mt-1">
                       Pilih minimal 2 item untuk kalkulasi breathability
                     </p>
@@ -818,7 +819,7 @@ function ProfileContent() {
                         >
                           <X className="w-3 h-3" />
                         </button>
-                        <div className="absolute bottom-0 inset-x-0 bg-white/95 px-2 py-1 text-[9px] font-bold truncate">
+                        <div className="absolute bottom-0 inset-x-0 bg-white/95 px-2 py-1 text-[11px] font-bold truncate">
                           {item.name}
                         </div>
                       </div>
@@ -847,7 +848,7 @@ function ProfileContent() {
             {/* Right: AI Analysis & Actions */}
             <div className="lg:col-span-3 space-y-4">
               <div className="bg-white border border-charcoal-900 rounded-3xl p-5 shadow-2xs">
-                <h4 className="font-serif text-sm font-bold text-charcoal-900 border-b border-charcoal-900/15 pb-2 mb-3">
+                <h4 className="font-semibold tracking-tight text-sm text-charcoal-900 border-b border-charcoal-900/15 pb-2 mb-3">
                   🌡️ Analisis Suhu {temperature}°C
                 </h4>
                 {boardItems.length === 0 ? (
@@ -867,7 +868,7 @@ function ProfileContent() {
                       />
                     </div>
                     <p className="text-xs leading-relaxed text-charcoal-900/80 mb-3 border-t border-charcoal-900/10 pt-2">
-                      <strong className="font-serif">AI Stylist:</strong> {analysis.verdict}
+                      <strong className="font-semibold tracking-tight">AI Stylist:</strong> {analysis.verdict}
                     </p>
                   </>
                 )}
@@ -878,7 +879,7 @@ function ProfileContent() {
                   type="button"
                   onClick={handleSaveMixLook}
                   disabled={boardItems.length < 2}
-                  className="w-full py-3 rounded-2xl bg-charcoal-900 text-white font-bold text-xs uppercase tracking-widest hover:bg-terracotta-600 disabled:opacity-40 transition-colors shadow-sm"
+                  className="w-full py-3 rounded-2xl bg-charcoal-900 text-white font-bold text-xs uppercase tracking-[0.08em] hover:bg-terracotta-600 disabled:opacity-40 transition-colors shadow-sm"
                 >
                   Simpan Look ke Lemari
                 </button>
@@ -886,7 +887,7 @@ function ProfileContent() {
                   type="button"
                   onClick={() => setShowShopList(!showShopList)}
                   disabled={boardItems.length === 0}
-                  className="w-full py-3 rounded-2xl bg-sand-100 border border-charcoal-900 text-charcoal-900 font-bold text-xs uppercase tracking-widest hover:bg-sand-200 disabled:opacity-40 transition-colors"
+                  className="w-full py-3 rounded-2xl bg-sand-100 border border-charcoal-900 text-charcoal-900 font-bold text-xs uppercase tracking-[0.08em] hover:bg-sand-200 disabled:opacity-40 transition-colors"
                 >
                   {showShopList ? "Tutup Marketplace" : "Shop the Look"}
                 </button>
@@ -935,7 +936,7 @@ function ProfileContent() {
         {activeTab === "calendar" && (
           <div className="bg-white border border-charcoal-900 rounded-3xl p-6 sm:p-8 shadow-2xs">
             <div className="mb-6">
-              <h3 className="font-serif text-2xl text-charcoal-900 mb-1">
+              <h3 className="font-semibold tracking-tight text-2xl text-charcoal-900 mb-1">
                 Kalender OOTD Mingguan
               </h3>
               <p className="text-xs sm:text-sm text-charcoal-900/70">
@@ -954,7 +955,7 @@ function ProfileContent() {
             {/* Left: Preferences Pills */}
             <div className="lg:col-span-7 bg-white border border-charcoal-900 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
               <div>
-                <h3 className="font-serif text-xl text-charcoal-900 mb-1">Style Preferences</h3>
+                <h3 className="font-semibold tracking-tight text-xl text-charcoal-900 mb-1">Style Preferences</h3>
                 <p className="text-xs text-charcoal-900/70">
                   Filter otomatis yang selalu diprioritaskan oleh AI Stylist saat meracik formula OOTD.
                 </p>
@@ -984,10 +985,10 @@ function ProfileContent() {
               </div>
 
               <div className="pt-6 border-t border-charcoal-900/15">
-                <h3 className="font-serif text-xl text-charcoal-900 mb-3">Ukuran & Profil Tubuh</h3>
+                <h3 className="font-semibold tracking-tight text-xl text-charcoal-900 mb-3">Ukuran & Profil Tubuh</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-charcoal-900/60 block mb-1">
+                    <label className="text-[10px] font-bold uppercase tracking-[0.08em] text-charcoal-900/60 block mb-1">
                       Tinggi Badan
                     </label>
                     <input
@@ -998,7 +999,7 @@ function ProfileContent() {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-charcoal-900/60 block mb-1">
+                    <label className="text-[10px] font-bold uppercase tracking-[0.08em] text-charcoal-900/60 block mb-1">
                       Ukuran Pakaian
                     </label>
                     <input
@@ -1009,7 +1010,7 @@ function ProfileContent() {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-charcoal-900/60 block mb-1">
+                    <label className="text-[10px] font-bold uppercase tracking-[0.08em] text-charcoal-900/60 block mb-1">
                       Berhijab
                     </label>
                     <div className="relative">
@@ -1031,7 +1032,7 @@ function ProfileContent() {
             {/* Right: Curated Recommendations & Account Actions */}
             <div className="lg:col-span-5 space-y-6">
               <div className="bg-white border border-charcoal-900 rounded-3xl p-6 shadow-2xs">
-                <h4 className="font-serif text-lg text-charcoal-900 mb-3">Rangkuman Iklim Harian</h4>
+                <h4 className="font-semibold tracking-tight text-lg text-charcoal-900 mb-3">Rangkuman Iklim Harian</h4>
                 <div className="border border-charcoal-900/20 rounded-2xl p-4 bg-sand-100/50 mb-4">
                   <div className="flex items-center gap-2 text-xs font-bold mb-1.5">
                     <CloudSun className="w-4 h-4 text-terracotta-600" />
@@ -1044,7 +1045,7 @@ function ProfileContent() {
                 <div className="flex items-center justify-between pt-2">
                   <button
                     onClick={() => addToast({ title: "Sesi Berakhir", description: "Kamu telah keluar.", type: "info" })}
-                    className="border border-charcoal-900 rounded-full px-5 py-2 text-[10px] font-bold tracking-widest uppercase hover:bg-charcoal-900 hover:text-white transition-colors"
+                    className="border border-charcoal-900 rounded-full px-5 py-2 text-[10px] font-bold tracking-[0.08em] uppercase hover:bg-charcoal-900 hover:text-white transition-colors"
                   >
                     LOGOUT
                   </button>
@@ -1055,7 +1056,7 @@ function ProfileContent() {
                         window.location.reload();
                       }
                     }}
-                    className="text-[10px] font-bold tracking-widest uppercase text-red-600/70 hover:text-red-700 underline underline-offset-4"
+                    className="text-[10px] font-bold tracking-[0.08em] uppercase text-red-600/70 hover:text-red-700 underline underline-offset-4"
                   >
                     HAPUS AKUN
                   </button>
@@ -1065,6 +1066,8 @@ function ProfileContent() {
           </div>
         )}
       </main>
+
+      <Footer />
 
       {/* Story Export Modal */}
       {storyOutfit && (
@@ -1090,7 +1093,7 @@ export default function ProfilePageClient() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[var(--ds-sand)] flex items-center justify-center">
+        <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center">
           <div className="w-8 h-8 border-2 border-charcoal-900 border-t-transparent rounded-full animate-spin" />
         </div>
       }

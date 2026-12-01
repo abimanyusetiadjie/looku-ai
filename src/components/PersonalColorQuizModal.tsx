@@ -393,7 +393,7 @@ export default function PersonalColorQuizModal({
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="font-serif font-bold text-lg sm:text-2xl text-[#181A18] leading-tight">
+                  <h2 className="font-semibold tracking-tight text-lg sm:text-2xl text-[#181A18] leading-tight">
                     Diagnosa Personal Color &amp; Gaya
                   </h2>
                   <p className="text-xs sm:text-sm font-mono text-sand-500 uppercase tracking-wider mt-0.5">
@@ -456,7 +456,7 @@ export default function PersonalColorQuizModal({
                   <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-terracotta-600 bg-terracotta-50 px-3 py-1 rounded-full border border-terracotta-200">
                     <MapPin className="w-3.5 h-3.5" /> Langkah 1 dari 3 • Geografis &amp; Suhu
                   </span>
-                  <h3 className="font-serif font-bold text-xl sm:text-2xl lg:text-3xl text-[#181A18]">
+                  <h3 className="font-semibold tracking-tight text-xl sm:text-2xl lg:text-3xl text-[#181A18]">
                     Di mana zona domisili &amp; cuaca harianmu?
                   </h3>
                   <p className="text-xs sm:text-sm md:text-base text-sand-700 leading-relaxed max-w-2xl">
@@ -526,7 +526,7 @@ export default function PersonalColorQuizModal({
                   <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-terracotta-600 bg-terracotta-50 px-3 py-1 rounded-full border border-terracotta-200">
                     <Sun className="w-3.5 h-3.5" /> Langkah 2 dari 3 • Rona Alami Nusantara
                   </span>
-                  <h3 className="font-serif font-bold text-xl sm:text-2xl lg:text-3xl text-[#181A18]">
+                  <h3 className="font-semibold tracking-tight text-xl sm:text-2xl lg:text-3xl text-[#181A18]">
                     Pilih karakteristik rona kulit / keturunan daerahmu:
                   </h3>
                   <p className="text-xs sm:text-sm md:text-base text-sand-700 leading-relaxed max-w-2xl">
@@ -617,7 +617,7 @@ export default function PersonalColorQuizModal({
                     </span>
                   </div>
 
-                  <h3 className="font-serif font-bold text-xl sm:text-2xl lg:text-3xl text-[#181A18]">
+                  <h3 className="font-semibold tracking-tight text-xl sm:text-2xl lg:text-3xl text-[#181A18]">
                     Pilih 3 warna baju yang paling kamu sukai:
                   </h3>
                   <p className="text-xs sm:text-sm md:text-base text-sand-700 leading-relaxed max-w-2xl">
@@ -708,7 +708,7 @@ export default function PersonalColorQuizModal({
                         </span>
                       </div>
 
-                      <h3 className="font-serif font-bold text-xl sm:text-2xl text-[#181A18]">
+                      <h3 className="font-semibold tracking-tight text-xl sm:text-2xl text-[#181A18]">
                         {summary.personaTitle}
                       </h3>
                       <p className="text-xs sm:text-sm text-charcoal-800/80 leading-relaxed">

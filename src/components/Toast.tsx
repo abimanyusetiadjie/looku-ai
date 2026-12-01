@@ -74,7 +74,7 @@ export default function Toast({ toasts, onDismiss }: ToastProps) {
               {getIcon(toast.type)}
             </div>
             <div className="pr-2">
-              <p className="text-xs font-bold font-serif tracking-tight text-white leading-tight">
+              <p className="text-xs font-semibold tracking-tight text-white leading-tight">
                 {toast.title}
               </p>
               {toast.description && (

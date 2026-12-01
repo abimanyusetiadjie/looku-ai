@@ -120,10 +120,10 @@ export default function UxDesignSystemHub() {
       <header className="space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#8E8A84]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
               Divisi Perancangan UI/UX B2B (Anggota 1) · UCD &amp; 10 Heuristik Jakob Nielsen
             </p>
-            <h1 className="font-serif text-3xl sm:text-4xl text-[#141414] tracking-tight leading-tight">
+            <h1 className="font-semibold tracking-tight text-3xl sm:text-4xl text-[#141414] leading-tight">
               Hub Design System, Before–After Redesign &amp; Audit Heuristik
             </h1>
             <p className="text-sm text-[#66635E] leading-relaxed">
@@ -162,7 +162,7 @@ export default function UxDesignSystemHub() {
               <span>Pemangkasan Kebisingan UI</span>
               <Layers className="w-4 h-4 text-[#B85D3B]" />
             </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
+            <p className="font-semibold tracking-tight text-2xl sm:text-[26px] text-[#141414]">
               −{UX_REDUCTION_METRICS.netLinesReduced} baris kode
             </p>
             <p className="text-xs text-[#66635E]">
@@ -175,7 +175,7 @@ export default function UxDesignSystemHub() {
               <span>Rata Severity Heuristik</span>
               <ShieldCheck className="w-4 h-4 text-[#1F5E3B]" />
             </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
+            <p className="font-semibold tracking-tight text-2xl sm:text-[26px] text-[#141414]">
               {heuristicStats.mean} / 4.00
             </p>
             <p className="text-xs text-[#66635E]">
@@ -188,7 +188,7 @@ export default function UxDesignSystemHub() {
               <span>Kebersihan Foto &amp; Ruang</span>
               <Sparkles className="w-4 h-4 text-[#141414]" />
             </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
+            <p className="font-semibold tracking-tight text-2xl sm:text-[26px] text-[#141414]">
               {UX_REDUCTION_METRICS.totalVerifiedPackshots.toLocaleString("id-ID")} SKU UCSD 2023
             </p>
             <p className="text-xs text-[#66635E]">
@@ -201,7 +201,7 @@ export default function UxDesignSystemHub() {
               <span>Kontras &amp; Kinerja Bundle</span>
               <Palette className="w-4 h-4 text-[#B85D3B]" />
             </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
+            <p className="font-semibold tracking-tight text-2xl sm:text-[26px] text-[#141414]">
               18.5:1 WCAG AAA
             </p>
             <p className="text-xs text-[#66635E]">
@@ -247,10 +247,10 @@ export default function UxDesignSystemHub() {
       {activeTab === "before_after" && (
         <section className="space-y-6">
           <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-2">
-            <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B85D3B]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
               Transformasi Antarmuka · Referensi Global Indyx × COS × Alta × SSENSE
             </p>
-            <h2 className="font-serif text-2xl text-[#141414]">
+            <h2 className="font-semibold tracking-tight text-2xl text-[#141414]">
               Perbandingan Kondisi Sebelum vs Sesudah Redesign Minimalis B2B
             </h2>
             <p className="text-xs sm:text-sm text-[#66635E] leading-relaxed max-w-3xl">
@@ -266,7 +266,7 @@ export default function UxDesignSystemHub() {
               >
                 <div className="px-5 py-3.5 bg-[#FAF9F7] border-b border-black/[0.06] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <h3 className="font-serif text-lg text-[#141414]">{item.area}</h3>
+                    <h3 className="font-semibold tracking-tight text-lg text-[#141414]">{item.area}</h3>
                     <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-white border border-black/10 text-[#66635E]">
                       {item.route}
                     </span>
@@ -278,7 +278,7 @@ export default function UxDesignSystemHub() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-black/[0.06]">
                   <div className="p-5 space-y-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#9A4929] font-semibold">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#9A4929]">
                       Sebelum Redesign (Masalah Awal)
                     </span>
                     <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed">
@@ -286,7 +286,7 @@ export default function UxDesignSystemHub() {
                     </p>
                   </div>
                   <div className="p-5 space-y-1.5 bg-white">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#1F5E3B] font-semibold">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#1F5E3B]">
                       Sesudah Redesign (Solusi UCD Aktif)
                     </span>
                     <p className="text-xs sm:text-[13px] text-[#141414] leading-relaxed">
@@ -309,10 +309,10 @@ export default function UxDesignSystemHub() {
           <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                   Master Color Tokens · Klik Kartu untuk Menyalin Kode HEX
                 </p>
-                <h2 className="font-serif text-xl text-[#141414]">Sistem Warna Editorial B2B LookU</h2>
+                <h2 className="font-semibold tracking-tight text-xl text-[#141414]">Sistem Warna Editorial B2B LookU</h2>
               </div>
               <span className="text-xs text-[#66635E]">WCAG 2.1 AA / AAA Verified</span>
             </div>
@@ -360,23 +360,23 @@ export default function UxDesignSystemHub() {
           {/* Typography + Live Component Patterns */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5 rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 sm:p-6 space-y-4">
-              <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                 Hierarki Tipografi 3-Lapis
               </p>
               <div className="space-y-4 divide-y divide-black/[0.06]">
                 <div className="pt-1 space-y-1">
-                  <span className="text-[10px] font-mono text-[#B85D3B]">Display Serif · Playfair Display</span>
-                  <p className="font-serif text-3xl text-[#141414]">Judul Editorial &amp; KPI Utama</p>
+                  <span className="text-[11px] font-medium text-[#B85D3B]">Display Sans · Inter Semibold (-0.025em)</span>
+                  <p className="font-semibold tracking-[-0.025em] text-3xl text-[#141414]">Judul Utama &amp; KPI Eksekutif</p>
                 </div>
                 <div className="pt-3 space-y-1">
-                  <span className="text-[10px] font-mono text-[#B85D3B]">UI Body Sans · Plus Jakarta Sans</span>
+                  <span className="text-[11px] font-medium text-[#B85D3B]">UI &amp; Body Sans · Inter Regular/Medium</span>
                   <p className="font-sans text-sm text-[#4A4844]">
-                    Teks deskriptif, label formulir, serta penjelasan strategi B2B dengan keterbacaan tinggi pada ukuran 12–14px.
+                    Teks deskriptif, navigasi, label formulir, serta penjelasan strategi B2B dengan keterbacaan tinggi pada ukuran 13–15px.
                   </p>
                 </div>
                 <div className="pt-3 space-y-1">
-                  <span className="text-[10px] font-mono text-[#B85D3B]">Tabular Monospace · Metadata &amp; Harga</span>
-                  <p className="font-mono text-xs text-[#141414]">
+                  <span className="text-[11px] font-medium text-[#B85D3B]">Tabular Monospace · JetBrains Mono (Angka &amp; SKU)</span>
+                  <p className="font-mono tabular-nums text-xs text-[#141414]">
                     1.000 SKU · $29.99 · R² 0.4835 · AUC 0.7605
                   </p>
                 </div>
@@ -386,10 +386,10 @@ export default function UxDesignSystemHub() {
             <div className="lg:col-span-7 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                     Live UI Kit Standards
                   </p>
-                  <h3 className="font-serif text-xl text-[#141414]">Komponen Baku Sistem</h3>
+                  <h3 className="font-semibold tracking-tight text-xl text-[#141414]">Komponen Baku Sistem</h3>
                 </div>
                 <div className="flex gap-1.5 text-xs">
                   {[
@@ -448,7 +448,7 @@ export default function UxDesignSystemHub() {
                   </div>
                   <div className="rounded-xl border border-black/[0.08] p-4 bg-[#FAF9F7] space-y-1">
                     <span className="text-[10px] uppercase tracking-wider text-[#8E8A84]">Standar KPI B2B</span>
-                    <p className="font-serif text-2xl text-[#141414]">1.000 SKU</p>
+                    <p className="font-semibold tracking-tight text-2xl text-[#141414]">1.000 SKU</p>
                     <p className="text-[11px] text-[#66635E]">1 angka fokus + 1 keterangan ringkas.</p>
                   </div>
                 </div>
@@ -482,10 +482,10 @@ export default function UxDesignSystemHub() {
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#B85D3B] font-semibold">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#B85D3B]">
                         Persona {p.id} · {p.ageRange}
                       </span>
-                      <h3 className="font-serif text-lg text-[#141414]">{p.name}</h3>
+                      <h3 className="font-semibold tracking-tight text-lg text-[#141414]">{p.name}</h3>
                       <p className="text-xs text-[#66635E]">{p.role}</p>
                     </div>
                     <Users className="w-4 h-4 text-[#8E8A84] shrink-0" />
@@ -511,7 +511,7 @@ export default function UxDesignSystemHub() {
                 </div>
 
                 <div className="pt-3 border-t border-black/[0.06] space-y-2">
-                  <p className="text-[10px] font-mono uppercase tracking-wider text-[#8E8A84]">Solusi Rute LookU</p>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.06em] text-[#8E8A84]">Solusi Rute LookU</p>
                   {p.lookuSolutions.map((sol) => (
                     <Link
                       key={sol.label}
@@ -533,10 +533,10 @@ export default function UxDesignSystemHub() {
           {/* Information Architecture Sitemap Table */}
           <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                 Information Architecture (IA)
               </p>
-              <h2 className="font-serif text-xl text-[#141414]">
+              <h2 className="font-semibold tracking-tight text-xl text-[#141414]">
                 Peta Rute Terintegrasi LookU B2B E-Commerce Fashion
               </h2>
             </div>
@@ -577,10 +577,10 @@ export default function UxDesignSystemHub() {
         <section className="space-y-5">
           <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1 max-w-2xl">
-              <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B85D3B]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
                 Skala Keparahan Jakob Nielsen (0 = Bebas Masalah · 4 = Kritis)
               </p>
-              <h2 className="font-serif text-xl text-[#141414]">
+              <h2 className="font-semibold tracking-tight text-xl text-[#141414]">
                 Lembar Audit Interaktif 10 Prinsip Heuristik
               </h2>
               <p className="text-xs text-[#66635E]">
@@ -589,7 +589,7 @@ export default function UxDesignSystemHub() {
             </div>
             <div className="text-right shrink-0">
               <div className="text-[10px] font-mono uppercase text-[#8E8A84]">Skor Rata Severity</div>
-              <div className="font-serif text-3xl text-[#141414]">{heuristicStats.mean}</div>
+              <div className="font-semibold tracking-tight text-3xl text-[#141414]">{heuristicStats.mean}</div>
             </div>
           </div>
 

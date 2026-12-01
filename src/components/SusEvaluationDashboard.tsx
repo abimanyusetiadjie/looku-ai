@@ -371,10 +371,10 @@ export default function SusEvaluationDashboard() {
       <header className="space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#8E8A84]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
               Divisi Evaluasi Usability (Anggota 2) · System Usability Scale &amp; ISO 9241-11
             </p>
-            <h1 className="font-serif text-3xl sm:text-4xl text-[#141414] tracking-tight leading-tight">
+            <h1 className="font-semibold tracking-tight text-3xl sm:text-4xl text-[#141414] leading-tight">
               Dashboard Rekap &amp; Analisis Kepuasan Pengguna (SUS)
             </h1>
             <p className="text-sm text-[#66635E] leading-relaxed">
@@ -497,7 +497,7 @@ export default function SusEvaluationDashboard() {
               <span>Responden Terkumpul</span>
               <Users className="w-4 h-4 text-[#141414]" />
             </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
+            <p className="font-semibold tracking-tight text-2xl sm:text-[26px] text-[#141414]">
               {summary.totalResponses} / {summary.targetMinimumN}
             </p>
             <div className="h-1.5 rounded-full bg-black/10 overflow-hidden">
@@ -515,7 +515,7 @@ export default function SusEvaluationDashboard() {
               <span>Skor SUS Rata-rata</span>
               <ClipboardCheck className="w-4 h-4 text-[#B85D3B]" />
             </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
+            <p className="font-semibold tracking-tight text-2xl sm:text-[26px] text-[#141414]">
               {summary.totalResponses > 0 ? `${susStats.mean} / 100` : "— / 100"}
             </p>
             <p className="text-xs text-[#66635E]">
@@ -530,7 +530,7 @@ export default function SusEvaluationDashboard() {
               <span>Reliabilitas (Cronbach α)</span>
               <ShieldCheck className="w-4 h-4 text-[#141414]" />
             </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
+            <p className="font-semibold tracking-tight text-2xl sm:text-[26px] text-[#141414]">
               {summary.cronbachAlpha !== null ? `α = ${summary.cronbachAlpha}` : "α = —"}
             </p>
             <p className="text-[11px] text-[#66635E]">{summary.cronbachInterpretation}</p>
@@ -541,7 +541,7 @@ export default function SusEvaluationDashboard() {
               <span>Task Success &amp; Kepuasan</span>
               <BarChart3 className="w-4 h-4 text-[#B85D3B]" />
             </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
+            <p className="font-semibold tracking-tight text-2xl sm:text-[26px] text-[#141414]">
               {summary.totalResponses > 0
                 ? `${summary.taskUsability.avgCompletionRatePct}% · ${summary.validationStats.overallMean}/5`
                 : "—% · —/5"}
@@ -589,10 +589,10 @@ export default function SusEvaluationDashboard() {
       {summary.totalResponses === 0 && activeTab !== "guide" && (
         <div className="rounded-2xl bg-white border border-black/[0.08] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-1.5 max-w-2xl">
-            <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B85D3B]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
               Belum Ada Data Responden Nyata
             </p>
-            <h2 className="font-serif text-2xl text-[#141414]">
+            <h2 className="font-semibold tracking-tight text-2xl text-[#141414]">
               Mulai Kumpulkan Responden atau Uji Perhitungan Rumus SUS
             </h2>
             <p className="text-xs text-[#66635E] leading-relaxed">
@@ -628,10 +628,10 @@ export default function SusEvaluationDashboard() {
           <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                   Bangor, Kortum &amp; Miller (2009) · Sauro &amp; Lewis (2016) Curved Grading Scale
                 </p>
-                <h2 className="font-serif text-xl text-[#141414]">
+                <h2 className="font-semibold tracking-tight text-xl text-[#141414]">
                   Posisi Skor SUS terhadap Benchmark Industri (68,0)
                 </h2>
               </div>
@@ -664,7 +664,7 @@ export default function SusEvaluationDashboard() {
                 </div>
               )}
 
-              <div className="h-5 rounded-full overflow-hidden flex border border-black/10 text-[9px] font-mono">
+              <div className="h-5 rounded-full overflow-hidden flex border border-black/10 text-[11px] font-mono">
                 <div className="bg-[#FDF0EC] text-[#9A4929] flex items-center justify-center" style={{ width: "50%" }}>
                   Not Acceptable (0–49)
                 </div>
@@ -719,10 +719,10 @@ export default function SusEvaluationDashboard() {
             {/* Before vs After Redesign Experiment Card */}
             <div className="lg:col-span-7 rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 sm:p-6 space-y-4">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                   Kolaborasi Pengujian Anggota 1 × Anggota 2
                 </p>
-                <h3 className="font-serif text-xl text-[#141414]">
+                <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
                   Perbandingan Skor SUS: Pra-Redesign vs Pasca-Redesign UI/UX
                 </h3>
               </div>
@@ -730,21 +730,21 @@ export default function SusEvaluationDashboard() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-xl bg-white border border-black/[0.07] p-4">
                   <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Versi Lama (Before)</span>
-                  <span className="font-serif text-2xl text-[#141414] block mt-1">
+                  <span className="font-semibold tracking-tight text-2xl text-[#141414] block mt-1">
                     {summary.byPhase.beforeMean !== null ? summary.byPhase.beforeMean : "—"}
                   </span>
                   <span className="text-[11px] text-[#66635E]">n = {summary.byPhase.beforeCount} responden</span>
                 </div>
                 <div className="rounded-xl bg-white border border-black/[0.07] p-4">
                   <span className="text-[10px] font-mono uppercase text-[#B85D3B] block">Versi Baru (After)</span>
-                  <span className="font-serif text-2xl text-[#141414] block mt-1">
+                  <span className="font-semibold tracking-tight text-2xl text-[#141414] block mt-1">
                     {summary.byPhase.afterMean !== null ? summary.byPhase.afterMean : "—"}
                   </span>
                   <span className="text-[11px] text-[#66635E]">n = {summary.byPhase.afterCount} responden</span>
                 </div>
                 <div className="rounded-xl bg-[#141414] text-white p-4">
                   <span className="text-[10px] font-mono uppercase text-[#E6B39A] block">Selisih &amp; Effect Size</span>
-                  <span className="font-serif text-2xl block mt-1">
+                  <span className="font-semibold tracking-tight text-2xl block mt-1">
                     {summary.byPhase.deltaPoints !== null
                       ? `${summary.byPhase.deltaPoints >= 0 ? "+" : ""}${summary.byPhase.deltaPoints} poin`
                       : "—"}
@@ -766,10 +766,10 @@ export default function SusEvaluationDashboard() {
             {/* Grade Distribution A-F */}
             <div className="lg:col-span-5 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                   Sebaran Nilai Responden
                 </p>
-                <h3 className="font-serif text-xl text-[#141414]">Distribusi Grade SUS (A–F)</h3>
+                <h3 className="font-semibold tracking-tight text-xl text-[#141414]">Distribusi Grade SUS (A–F)</h3>
               </div>
               <div className="space-y-3">
                 {summary.gradeDistribution.map((g) => (
@@ -793,7 +793,7 @@ export default function SusEvaluationDashboard() {
           {/* Breakdown by Role & Age Group */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-3">
-              <h3 className="font-serif text-lg text-[#141414]">Skor SUS Berdasarkan Peran Responden</h3>
+              <h3 className="font-semibold tracking-tight text-lg text-[#141414]">Skor SUS Berdasarkan Peran Responden</h3>
               {summary.byRole.length === 0 ? (
                 <p className="text-xs text-[#8E8A84]">Belum ada data responden.</p>
               ) : (
@@ -821,7 +821,7 @@ export default function SusEvaluationDashboard() {
             </div>
 
             <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-3">
-              <h3 className="font-serif text-lg text-[#141414]">Skor SUS Berdasarkan Rentang Usia</h3>
+              <h3 className="font-semibold tracking-tight text-lg text-[#141414]">Skor SUS Berdasarkan Rentang Usia</h3>
               {summary.byAgeGroup.length === 0 ? (
                 <p className="text-xs text-[#8E8A84]">Belum ada data responden.</p>
               ) : (
@@ -860,7 +860,7 @@ export default function SusEvaluationDashboard() {
           {summary.totalResponses > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="rounded-2xl bg-[#EDF5F0] border border-[#BFE0CB] p-5 space-y-2">
-                <p className="text-[10px] font-mono uppercase tracking-wider text-[#1F5E3B] font-semibold">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#1F5E3B]">
                   Kekuatan Tertinggi Antarmuka
                 </p>
                 {rankedItems.strengths.map((it) => (
@@ -875,7 +875,7 @@ export default function SusEvaluationDashboard() {
                 ))}
               </div>
               <div className="rounded-2xl bg-[#FDF0EC] border border-[#E5C5B2] p-5 space-y-2">
-                <p className="text-[10px] font-mono uppercase tracking-wider text-[#9A4929] font-semibold">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#9A4929]">
                   Temuan Perbaikan Prioritas (Skor Terendah)
                 </p>
                 {rankedItems.weaknesses.map((it) => (
@@ -895,10 +895,10 @@ export default function SusEvaluationDashboard() {
           {/* Q1-Q10 Table */}
           <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                 Diagnostik per Butir Instrumen SUS (Brooke, 1996)
               </p>
-              <h2 className="font-serif text-xl text-[#141414]">
+              <h2 className="font-semibold tracking-tight text-xl text-[#141414]">
                 Analisis 10 Butir Pertanyaan SUS (Q1–Q10)
               </h2>
             </div>
@@ -950,10 +950,10 @@ export default function SusEvaluationDashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                   Kepuasan Fitur Spesifik B2B &amp; AI
                 </p>
-                <h3 className="font-serif text-lg text-[#141414]">Validasi 4 Dimensi Sistem (V1–V4)</h3>
+                <h3 className="font-semibold tracking-tight text-lg text-[#141414]">Validasi 4 Dimensi Sistem (V1–V4)</h3>
               </div>
               <div className="space-y-3">
                 {summary.validationStats.byDimension.map((d) => (
@@ -979,10 +979,10 @@ export default function SusEvaluationDashboard() {
 
             <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
                   ISO 9241-11 Effectiveness &amp; Efficiency
                 </p>
-                <h3 className="font-serif text-lg text-[#141414]">Tingkat Keberhasilan 5 Tugas Uji (T1–T5)</h3>
+                <h3 className="font-semibold tracking-tight text-lg text-[#141414]">Tingkat Keberhasilan 5 Tugas Uji (T1–T5)</h3>
               </div>
               <div className="space-y-3">
                 {summary.taskUsability.perTaskSuccessPct.map((t) => (
@@ -1016,7 +1016,7 @@ export default function SusEvaluationDashboard() {
         <section className="space-y-5">
           <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
-              <h2 className="font-serif text-xl text-[#141414]">Kelola Data Responden &amp; Impor CSV</h2>
+              <h2 className="font-semibold tracking-tight text-xl text-[#141414]">Kelola Data Responden &amp; Impor CSV</h2>
               <p className="text-xs text-[#66635E]">
                 Unduh template CSV jika ingin mengunggah rekap dari Google Form / Excel, atau aktifkan simulasi rumus sementara untuk pratinjau.
               </p>
@@ -1127,10 +1127,10 @@ export default function SusEvaluationDashboard() {
       {activeTab === "guide" && (
         <section className="space-y-6">
           <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-6 space-y-3">
-            <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B85D3B]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
               Blueprint Akademik Anggota 2 · Target Nilai A di Sidang
             </p>
-            <h2 className="font-serif text-2xl text-[#141414]">
+            <h2 className="font-semibold tracking-tight text-2xl text-[#141414]">
               Rincian Tugas Lengkap Anggota 2: Penilaian Kepuasan &amp; Usability Pengguna (SUS)
             </h2>
             <p className="text-sm text-[#66635E] leading-relaxed">
@@ -1184,7 +1184,7 @@ export default function SusEvaluationDashboard() {
                   <span className="w-7 h-7 rounded-full bg-[#141414] text-white font-mono text-xs flex items-center justify-center">
                     {card.step}
                   </span>
-                  <h3 className="font-serif text-lg text-[#141414]">{card.title}</h3>
+                  <h3 className="font-semibold tracking-tight text-lg text-[#141414]">{card.title}</h3>
                 </div>
                 <ul className="space-y-2">
                   {card.bullets.map((b, i) => (

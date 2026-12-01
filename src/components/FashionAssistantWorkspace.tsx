@@ -623,39 +623,24 @@ export default function FashionAssistantWorkspace({
         className="hidden"
       />
 
-      {/* Compact Mobile Brand Header (Desktop uses Navbar) */}
-      <div className="flex md:hidden items-center justify-between px-5 py-3.5 bg-white border-b border-black/[0.06]">
-        <Link href="/" className="font-serif font-medium text-2xl text-[#141414] leading-none">
-          Look<span className="text-[#8C5A3C] font-bold">.</span>u
-        </Link>
-        <div className="flex items-center gap-3.5 text-xs text-[#66635E]">
-          <Link href="/analytics" className="hover:text-[#141414]">
-            Analitik
-          </Link>
-          <Link href="/studio" className="hover:text-[#141414]">
-            Studio
-          </Link>
-          <Link href="/lookbook" className="hover:text-[#141414]">
-            Katalog
-          </Link>
-        </div>
-      </div>
-
       {/* ============================================================ */}
-      {/* LANDING: CALM ALTA × COS EDITORIAL AI HUB (messages === 0)   */}
+      {/* LANDING: CALM EDITORIAL AI HUB (messages === 0)              */}
       {/* ============================================================ */}
       {messages.length === 0 ? (
-        <div className="flex-1 flex flex-col pb-20 md:pb-0">
+        <div className="flex-1 flex flex-col">
           {/* 1. CENTERED, BREATHABLE AI HERO (1 CLEAR FOCAL POINT) */}
-          <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-14 sm:pt-20 pb-16 sm:pb-24">
+          <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-12 sm:pt-20 pb-16 sm:pb-24">
             <div className="max-w-2xl mx-auto text-center space-y-6">
-              <div className="text-[11px] uppercase tracking-[0.2em] text-[#8E8A84]">
-                {catalogStats.total.toLocaleString("id-ID")} SKU Terkurasi · McAuley-Lab/Amazon-Reviews-2023 (UCSD)
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-black/[0.08] text-xs font-medium text-[#66635E]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#B85D3B]" />
+                <span>
+                  {catalogStats.total.toLocaleString("id-ID")} SKU Terkurasi · McAuley-Lab/Amazon-Reviews-2023
+                </span>
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-normal text-[#141414] tracking-tight leading-[1.1]">
+              <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-semibold text-[#141414] tracking-[-0.035em] leading-[1.08]">
                 Asisten OOTD yang Jujur,{" "}
-                <span className="italic text-[#8C5A3C] block sm:inline">
+                <span className="text-[#B85D3B] block sm:inline">
                   dari Produk Nyata.
                 </span>
               </h1>
@@ -715,10 +700,10 @@ export default function FashionAssistantWorkspace({
           <section className="w-full border-t border-black/[0.06] bg-white">
             <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-5 space-y-5">
-                <div className="text-[11px] uppercase tracking-[0.18em] text-[#8E8A84]">
+                <div className="text-[11px] uppercase tracking-[0.08em] text-[#8E8A84]">
                   Studio Flat-Lay
                 </div>
-                <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#141414] leading-[1.15]">
+                <h2 className="font-semibold tracking-tight text-3xl sm:text-4xl text-[#141414] leading-[1.15]">
                   Padu padan bebas tanpa gangguan foto model.
                 </h2>
                 <p className="text-sm text-[#66635E] leading-relaxed">
@@ -777,10 +762,10 @@ export default function FashionAssistantWorkspace({
             <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20 space-y-8">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="text-[11px] uppercase tracking-[0.18em] text-[#8E8A84]">
+                  <div className="text-[11px] uppercase tracking-[0.08em] text-[#8E8A84]">
                     Katalog Resmi
                   </div>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#141414]">
+                  <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">
                     Pilihan Kepingan
                   </h2>
                 </div>
@@ -1015,7 +1000,7 @@ export default function FashionAssistantWorkspace({
                             <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#8C5A3C]">
                               {msg.outfitCard.subtitle}
                             </div>
-                            <h3 className="font-serif text-base sm:text-lg font-semibold text-[#181A18] leading-snug">
+                            <h3 className="font-semibold tracking-tight text-base sm:text-lg text-[#181A18] leading-snug">
                               {msg.outfitCard.title}
                             </h3>
                           </div>
@@ -1069,7 +1054,7 @@ export default function FashionAssistantWorkspace({
                                       </span>
                                     )}
                                     {item.isOwnedItem && (
-                                      <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold uppercase">
+                                      <span className="text-[11px] font-mono px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold uppercase">
                                         Milik Pribadi
                                       </span>
                                     )}

@@ -1,7 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, Camera, Database, EyeOff, Lock, RefreshCw } from "lucide-react";
+import { ShieldCheck, Camera, Database, EyeOff, Lock, RefreshCw } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -18,49 +20,24 @@ const privacyBreadcrumb = buildBreadcrumbSchema([
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 pb-20">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-charcoal-900">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(privacyBreadcrumb) }}
       />
-      {/* Header Bar */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-[#E8DFD1]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-charcoal-900/70 hover:text-charcoal-900 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Beranda</span>
-          </Link>
-
-          <div className="font-serif italic font-bold text-xl text-[#181A18] flex items-baseline">
-            look<span className="text-terracotta-500 not-italic">.</span>u
-            <span className="font-mono text-[9px] not-italic ml-1.5 uppercase font-bold text-sand-500 tracking-wider">
-              Legal
-            </span>
-          </div>
-
-          <Link
-            href="/terms"
-            className="text-xs font-bold text-terracotta-600 hover:text-charcoal-900 transition-colors uppercase tracking-wider"
-          >
-            Syarat & Ketentuan →
-          </Link>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
         {/* Title Badge */}
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-terracotta-500" />
-            <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-terracotta-600">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-terracotta-600">
               PRIVACY & DATA PROTECTION POLICY
             </span>
           </div>
-          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#181A18] tracking-tight">
+          <h1 className="font-semibold tracking-tight text-3xl sm:text-5xl text-[#181A18]">
             Kebijakan Privasi look.u
           </h1>
           <p className="text-xs font-mono text-sand-500">
@@ -85,7 +62,7 @@ export default function PrivacyPolicyPage() {
         <div className="space-y-8 text-xs sm:text-sm text-charcoal-900/80 leading-relaxed">
           {/* Section 1 */}
           <section className="space-y-3">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
+            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
               <Camera className="w-4 h-4 text-terracotta-500" />
               <span>1. Pemrosesan Data Kamera & Foto AI</span>
             </h2>
@@ -102,7 +79,7 @@ export default function PrivacyPolicyPage() {
 
           {/* Section 2 */}
           <section className="space-y-3">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
+            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
               <Database className="w-4 h-4 text-terracotta-500" />
               <span>2. Penyimpanan Lemari & Riwayat Lokal (LocalStorage)</span>
             </h2>
@@ -114,14 +91,14 @@ export default function PrivacyPolicyPage() {
               <li><strong>Riwayat Kurasi AI:</strong> Dibatasi maksimal 30 riwayat pada <code>looku_generation_history</code>.</li>
               <li><strong>Hasil Kuis Personal Color:</strong> Disimpan di <code>looku_personal_color</code> untuk menyelaraskan feed Lookbook.</li>
             </ul>
-            <p className="text-[11px] text-sand-500 italic">
+            <p className="text-xs text-[#66635E]">
               Anda dapat mengunduh salinan cadangan (*Export JSON*) atau menghapus seluruh data lokal kapan saja melalui halaman <strong>Profil → Pengaturan Data</strong>.
             </p>
           </section>
 
           {/* Section 3 */}
           <section className="space-y-3">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
+            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
               <EyeOff className="w-4 h-4 text-terracotta-500" />
               <span>3. Tautan Afiliasi & Transaksi Pihak Ketiga</span>
             </h2>
@@ -135,7 +112,7 @@ export default function PrivacyPolicyPage() {
 
           {/* Section 4 */}
           <section className="space-y-3">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
+            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
               <RefreshCw className="w-4 h-4 text-terracotta-500" />
               <span>4. Hak Pengguna & Penghapusan Data</span>
             </h2>
@@ -150,19 +127,20 @@ export default function PrivacyPolicyPage() {
           </section>
         </div>
 
-        {/* Footer Navigation */}
-        <div className="pt-8 border-t border-[#E8DFD1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-sand-500">
-          <div>LOOK.U AI ATELIER • JAKARTA, INDONESIA</div>
+        {/* Cross Link */}
+        <div className="pt-8 border-t border-[#E8DFD1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#66635E]">
+          <div>look.u · Kebijakan Privasi</div>
           <div className="flex items-center gap-4">
-            <Link href="/terms" className="hover:text-charcoal-900 transition-colors underline">
-              Syarat & Ketentuan
+            <Link href="/terms" className="hover:text-[#141414] transition-colors underline underline-offset-4">
+              Syarat &amp; Ketentuan
             </Link>
-            <Link href="/about" className="hover:text-charcoal-900 transition-colors underline">
-              Tentang Kami
+            <Link href="/about" className="hover:text-[#141414] transition-colors underline underline-offset-4">
+              Ringkasan Riset
             </Link>
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

@@ -1060,7 +1060,7 @@ export default function AdminCMSPage() {
   if (checkingAuth) {
     return (
       <div className="min-h-screen bg-[#FAF8F4] text-[#1A1714] flex items-center justify-center p-6">
-        <div className="text-xs font-mono uppercase tracking-widest text-[#70685F]">
+        <div className="text-xs font-medium uppercase tracking-[0.08em] text-[#70685F]">
           Memverifikasi Sesi Atelier...
         </div>
       </div>
@@ -1094,9 +1094,9 @@ export default function AdminCMSPage() {
       <header className="sticky top-0 z-40 bg-[#181A18] text-white border-b border-white/10 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link href="/" className="font-serif italic font-bold text-2xl text-white flex items-baseline">
-              look<span className="text-terracotta-500 not-italic">.</span>u
-              <span className="font-mono text-[9px] not-italic ml-2 uppercase font-bold text-amber-400 tracking-wider">
+            <Link href="/" className="font-sans font-semibold tracking-[-0.03em] text-2xl text-white flex items-baseline">
+              look<span className="text-terracotta-500">.</span>u
+              <span className="font-mono text-[11px] ml-2 uppercase font-bold text-amber-400 tracking-wider">
                 ATELIER CMS
               </span>
             </Link>
@@ -1138,11 +1138,11 @@ export default function AdminCMSPage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-mono text-[10px] uppercase font-bold tracking-widest text-terracotta-600">
+                <span className="font-mono text-[10px] uppercase font-bold tracking-[0.08em] text-terracotta-600">
                   LIVE ATELIER ANALYTICS & AFFILIATE CONVERSION
                 </span>
               </div>
-              <h1 className="font-serif text-2xl font-bold text-charcoal-900">
+              <h1 className="font-semibold tracking-tight text-2xl text-charcoal-900">
                 Dashboard Manajemen Kurasi & Afiliasi Look.u
               </h1>
               <p className="text-xs text-sand-500">
@@ -1166,7 +1166,7 @@ export default function AdminCMSPage() {
                   <Sparkles className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-3xl font-serif font-bold text-charcoal-900">
+              <div className="text-3xl font-semibold tracking-tight text-charcoal-900">
                 {metrics?.totalLookbook ?? lookbookItems.length}
                 <span className="text-xs font-sans font-normal text-sand-400 ml-1.5">Outfit</span>
               </div>
@@ -1184,7 +1184,7 @@ export default function AdminCMSPage() {
                   <ShoppingBag className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-3xl font-serif font-bold text-[#EE4D2D]">
+              <div className="text-3xl font-semibold tracking-tight text-[#EE4D2D]">
                 {metrics?.totalActiveShopeeLinks ?? 0}
                 <span className="text-xs font-sans font-normal text-sand-400 ml-1.5">Tautan</span>
               </div>
@@ -1201,7 +1201,7 @@ export default function AdminCMSPage() {
                   <MousePointerClick className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-3xl font-serif font-bold text-emerald-700">
+              <div className="text-3xl font-semibold tracking-tight text-emerald-700">
                 {metrics?.affiliateStats?.totalClicks ?? 0}
                 <span className="text-xs font-sans font-normal text-sand-400 ml-1.5">Klik</span>
               </div>
@@ -1218,7 +1218,7 @@ export default function AdminCMSPage() {
                   <Package className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-3xl font-serif font-bold text-charcoal-900">
+              <div className="text-3xl font-semibold tracking-tight text-charcoal-900">
                 {metrics?.totalCatalogItems ?? catalog.length}
                 <span className="text-xs font-sans font-normal text-sand-400 ml-1.5">Item</span>
               </div>
@@ -1359,7 +1359,7 @@ export default function AdminCMSPage() {
                     📊
                   </div>
                   <div>
-                    <h4 className="font-serif font-bold text-sm text-charcoal-900">
+                    <h4 className="font-semibold tracking-tight text-sm text-charcoal-900">
                       Google Sheets Live Kurasi Sync
                     </h4>
                     <p className="text-[11px] text-sand-600">
@@ -1468,7 +1468,7 @@ export default function AdminCMSPage() {
                         {/* Top Badges */}
                         <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none gap-1">
                           <span
-                            className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase tracking-wider truncate ${
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider truncate ${
                               hybridInfo.layer === "real_ootd"
                                 ? "bg-emerald-900/90 text-emerald-50"
                                 : "bg-black/75 text-white"
@@ -1479,7 +1479,7 @@ export default function AdminCMSPage() {
                               : "✦ Lapis 1 · Editorial + SKU"}
                           </span>
                           {isGolden && (
-                            <span className="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[9px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 shadow-xs shrink-0">
+                            <span className="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 shadow-xs shrink-0">
                               ⭐ GOLDEN
                             </span>
                           )}
@@ -1500,7 +1500,7 @@ export default function AdminCMSPage() {
                           <span className="text-terracotta-600 font-semibold">{look.vibe}</span>
                         </div>
 
-                        <h3 className="font-serif font-bold text-sm text-charcoal-900 leading-snug line-clamp-1">
+                        <h3 className="font-semibold tracking-tight text-sm text-charcoal-900 leading-snug line-clamp-1">
                           {look.title}
                         </h3>
 
@@ -1531,7 +1531,7 @@ export default function AdminCMSPage() {
                           {(look.outfit?.items || []).slice(0, 4).map((it, idx) => (
                             <span
                               key={idx}
-                              className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
+                              className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${
                                 it.shopeeUrl
                                   ? "bg-orange-50 border-orange-200 text-[#EE4D2D] font-bold"
                                   : "bg-sand-50 border-sand-200 text-sand-600"
@@ -1601,7 +1601,7 @@ export default function AdminCMSPage() {
             {filteredLookbook.length === 0 && (
               <div className="text-center py-16 bg-white rounded-3xl border border-sand-300 space-y-3">
                 <Sparkles className="w-8 h-8 text-sand-400 mx-auto" />
-                <h3 className="font-serif font-bold text-base text-charcoal-900">
+                <h3 className="font-semibold tracking-tight text-base text-charcoal-900">
                   Tidak ada outfit yang cocok dengan filter
                 </h3>
                 <p className="text-xs text-sand-500">
@@ -1638,7 +1638,7 @@ export default function AdminCMSPage() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-mono font-bold text-terracotta-600 bg-terracotta-50 px-2 py-0.5 rounded-full border border-terracotta-200 uppercase">
+                      <span className="text-[11px] font-mono font-bold text-terracotta-600 bg-terracotta-50 px-2 py-0.5 rounded-full border border-terracotta-200 uppercase">
                         {preset.overallVibe}
                       </span>
                       <span className="text-[10px] font-mono text-sand-400">
@@ -1646,7 +1646,7 @@ export default function AdminCMSPage() {
                       </span>
                     </div>
 
-                    <h3 className="font-serif font-bold text-base text-charcoal-900 leading-snug">
+                    <h3 className="font-semibold tracking-tight text-base text-charcoal-900 leading-snug">
                       {preset.title}
                     </h3>
                     <p className="text-xs text-sand-500 line-clamp-2">
@@ -1809,7 +1809,7 @@ export default function AdminCMSPage() {
                           <span>Buka Shopee ↗</span>
                         </a>
                       ) : (
-                        <span className="text-[9px] font-mono text-sand-400">Query Shopee</span>
+                        <span className="text-[11px] font-mono text-sand-400">Query Shopee</span>
                       )}
 
                       <div className="flex items-center gap-1.5">
@@ -1862,7 +1862,7 @@ export default function AdminCMSPage() {
         {activeTab === "ai" && (
           <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8DFD1] shadow-tactile space-y-6 max-w-4xl">
             <div className="space-y-1">
-              <h2 className="font-serif font-bold text-xl text-charcoal-900">
+              <h2 className="font-semibold tracking-tight text-xl text-charcoal-900">
                 Tuning Otak & Prompt AI Stylist (Gemini 2.5 Flash)
               </h2>
               <p className="text-xs text-sand-500">
@@ -1939,7 +1939,7 @@ export default function AdminCMSPage() {
             {/* Export Cards */}
             <div className="p-6 rounded-3xl bg-white border border-[#E8DFD1] shadow-tactile space-y-4">
               <div className="space-y-1">
-                <h3 className="font-serif font-bold text-lg text-charcoal-900">
+                <h3 className="font-semibold tracking-tight text-lg text-charcoal-900">
                   Ekspor Database Resmi (.JSON)
                 </h3>
                 <p className="text-xs text-sand-500">
@@ -1969,7 +1969,7 @@ export default function AdminCMSPage() {
             {/* Import Area */}
             <div className="p-6 rounded-3xl bg-white border border-[#E8DFD1] shadow-tactile space-y-4">
               <div className="space-y-1">
-                <h3 className="font-serif font-bold text-lg text-charcoal-900">
+                <h3 className="font-semibold tracking-tight text-lg text-charcoal-900">
                   Impor Data Baru Massal (JSON Array)
                 </h3>
                 <p className="text-xs text-sand-500">
@@ -2082,10 +2082,10 @@ export default function AdminCMSPage() {
           <div className="relative w-full max-w-3xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-sand-300 my-8 space-y-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-sand-200 pb-4">
               <div>
-                <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-terracotta-600">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-terracotta-600">
                   LOOKBOOK CURATION & SHOPEE AFFILIATE ENGINE
                 </span>
-                <h3 className="font-serif font-bold text-xl text-charcoal-900">
+                <h3 className="font-semibold tracking-tight text-xl text-charcoal-900">
                   {editingLook.id.startsWith("custom_look_") ? "Tambah Outfit Lookbook Baru" : "Edit Outfit Lookbook"}
                 </h3>
               </div>
@@ -2439,7 +2439,7 @@ export default function AdminCMSPage() {
                           <span className="font-mono font-bold text-[11px] uppercase text-charcoal-900">
                             {slotLabels[idx] || `Item #${idx + 1} (${it.category})`}
                           </span>
-                          <span className="text-[9px] font-mono uppercase bg-white px-2 py-0.5 rounded border border-sand-200">
+                          <span className="text-[11px] font-mono uppercase bg-white px-2 py-0.5 rounded border border-sand-200">
                             Slot {it.category}
                           </span>
                         </div>
@@ -2544,7 +2544,7 @@ export default function AdminCMSPage() {
                         <div className="space-y-1 pt-1">
                           <label className="text-[10px] font-mono font-bold text-charcoal-900 flex items-center justify-between">
                             <span>📸 Path Lokal (/products/*.webp) atau URL Gambar CDN Item Satuan:</span>
-                            <span className="text-[9px] text-emerald-700 font-normal">Kosongkan = Pakai Auto Packshot Studio Bersih</span>
+                            <span className="text-[11px] text-emerald-700 font-normal">Kosongkan = Pakai Auto Packshot Studio Bersih</span>
                           </label>
                           <input
                             type="text"
@@ -2648,7 +2648,7 @@ export default function AdminCMSPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
           <div className="relative w-full max-w-2xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-sand-300 my-8 space-y-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-sand-200 pb-4">
-              <h3 className="font-serif font-bold text-xl text-charcoal-900">
+              <h3 className="font-semibold tracking-tight text-xl text-charcoal-900">
                 Edit Formula OOTD
               </h3>
               <button onClick={() => setIsPresetModalOpen(false)} className="p-1 rounded-full hover:bg-sand-100">
@@ -2802,7 +2802,7 @@ export default function AdminCMSPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
           <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-sand-300 my-8 space-y-6">
             <div className="flex items-center justify-between border-b border-sand-200 pb-4">
-              <h3 className="font-serif font-bold text-xl text-charcoal-900">
+              <h3 className="font-semibold tracking-tight text-xl text-charcoal-900">
                 Edit Produk Katalog
               </h3>
               <button onClick={() => setIsCatalogModalOpen(false)} className="p-1 rounded-full hover:bg-sand-100">

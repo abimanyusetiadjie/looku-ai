@@ -39,8 +39,8 @@ export default function Error({
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 flex flex-col justify-between p-6 sm:p-10">
       <header className="flex items-center justify-between max-w-5xl mx-auto w-full">
-        <div className="font-serif italic font-bold text-2xl text-[#181A18] flex items-baseline">
-          look<span className="text-terracotta-500 not-italic">.</span>u
+        <div className="font-sans font-semibold tracking-[-0.03em] text-2xl text-[#181A18] flex items-baseline">
+          look<span className="text-terracotta-500">.</span>u
         </div>
         <span className="font-mono text-[10px] uppercase font-bold text-sand-500 tracking-wider">
           SYSTEM RECOVERY
@@ -53,10 +53,10 @@ export default function Error({
         </div>
 
         <div className="space-y-2">
-          <div className="font-mono text-xs font-bold text-rose-600 uppercase tracking-widest">
+          <div className="font-mono text-xs font-bold text-rose-600 uppercase tracking-[0.08em]">
             TERJADI KENDALA SISTEM
           </div>
-          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#181A18] tracking-tight">
+          <h1 className="font-semibold tracking-tight text-3xl sm:text-5xl text-[#181A18]">
             Sesi Kurasi Terhenti Sejenak
           </h1>
           <p className="text-xs sm:text-sm text-sand-500 leading-relaxed max-w-md mx-auto">

@@ -26,13 +26,11 @@ export default function StudioPageClient() {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#FAF8F5] text-[#181A18]">
-      <div className="hidden md:block">
-        <Navbar
-          onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
-          onOpenQuiz={() => setIsQuizOpen(true)}
-        />
-      </div>
+    <div className="min-h-[100dvh] flex flex-col bg-[#FAF8F5] text-[#141414]">
+      <Navbar
+        onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
+        onOpenQuiz={() => setIsQuizOpen(true)}
+      />
 
       <main className="flex-1 w-full">
         <MixMatchStudio

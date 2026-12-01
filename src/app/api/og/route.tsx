@@ -6,9 +6,9 @@ export const runtime = "edge";
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const title = searchParams.get("title") || "Flat-Lay Mix & Match Studio & AI Stylist";
-    const vibe = searchParams.get("vibe") || "Hybrid RAG 913 SKU Packshot · Zero Hallucination";
-    const tone = searchParams.get("tone") || "0% Model Manusia · 17 Brand Resmi Indonesia";
+    const title = searchParams.get("title") || "B2B Fashion Intelligence & AI Studio";
+    const vibe = searchParams.get("vibe") || "1.000 SKU UCSD Amazon 2023 · Hybrid RAG Zero Hallucination";
+    const tone = searchParams.get("tone") || "100% Packshot Murni · ML Demand Forecast & SUS";
 
     return new ImageResponse(
       (
@@ -30,25 +30,26 @@ export async function GET(req: NextRequest) {
           {/* Top Brand Bar */}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "baseline" }}>
-              <span style={{ fontSize: "42px", fontWeight: "900", fontStyle: "italic", letterSpacing: "-1px" }}>
+              <span style={{ fontSize: "42px", fontWeight: "700", letterSpacing: "-1.5px" }}>
                 look
               </span>
-              <span style={{ fontSize: "42px", fontWeight: "900", color: "#BA5D38" }}>.</span>
-              <span style={{ fontSize: "42px", fontWeight: "900", fontStyle: "italic", letterSpacing: "-1px" }}>
+              <span style={{ fontSize: "42px", fontWeight: "700", color: "#BA5D38" }}>.</span>
+              <span style={{ fontSize: "42px", fontWeight: "700", letterSpacing: "-1.5px" }}>
                 u
               </span>
               <span
                 style={{
-                  fontSize: "14px",
-                  letterSpacing: "3px",
+                  fontSize: "13px",
+                  letterSpacing: "1.5px",
                   textTransform: "uppercase",
                   marginLeft: "16px",
                   color: "#D7CABC",
                   borderLeft: "2px solid #BA5D38",
                   paddingLeft: "12px",
+                  fontWeight: "600",
                 }}
               >
-                AI FASHION ATELIER
+                FASHION INTELLIGENCE
               </span>
             </div>
 
@@ -85,7 +86,7 @@ export async function GET(req: NextRequest) {
               }}
             >
               <span>*</span>
-              <span>FLAT-LAY STUDIO · HYBRID RAG 913 SKU</span>
+              <span>FLAT-LAY STUDIO · HYBRID RAG 1.000 SKU</span>
             </div>
 
             <div

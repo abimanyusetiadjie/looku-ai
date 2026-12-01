@@ -1,7 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, FileText, Scale, ShoppingCart, Sparkles, AlertCircle } from "lucide-react";
+import { FileText, Scale, ShoppingCart, Sparkles, AlertCircle } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -18,49 +20,24 @@ const termsBreadcrumb = buildBreadcrumbSchema([
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 pb-20">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-charcoal-900">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(termsBreadcrumb) }}
       />
-      {/* Header Bar */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-[#E8DFD1]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-charcoal-900/70 hover:text-charcoal-900 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Beranda</span>
-          </Link>
-
-          <div className="font-serif italic font-bold text-xl text-[#181A18] flex items-baseline">
-            look<span className="text-terracotta-500 not-italic">.</span>u
-            <span className="font-mono text-[9px] not-italic ml-1.5 uppercase font-bold text-sand-500 tracking-wider">
-              Legal
-            </span>
-          </div>
-
-          <Link
-            href="/privacy"
-            className="text-xs font-bold text-terracotta-600 hover:text-charcoal-900 transition-colors uppercase tracking-wider"
-          >
-            Kebijakan Privasi →
-          </Link>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
         {/* Title Badge */}
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <FileText className="w-4 h-4 text-terracotta-500" />
-            <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-terracotta-600">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-terracotta-600">
               TERMS OF SERVICE & USER AGREEMENT
             </span>
           </div>
-          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#181A18] tracking-tight">
+          <h1 className="font-semibold tracking-tight text-3xl sm:text-5xl text-[#181A18]">
             Syarat & Ketentuan Layanan
           </h1>
           <p className="text-xs font-mono text-sand-500">
@@ -72,7 +49,7 @@ export default function TermsPage() {
         <div className="space-y-8 text-xs sm:text-sm text-charcoal-900/80 leading-relaxed">
           {/* Section 1 */}
           <section className="space-y-3">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
+            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-terracotta-500" />
               <span>1. Deskripsi & Sifat Layanan AI</span>
             </h2>
@@ -89,7 +66,7 @@ export default function TermsPage() {
 
           {/* Section 2 */}
           <section className="space-y-3">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
+            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
               <ShoppingCart className="w-4 h-4 text-terracotta-500" />
               <span>2. Keterbukaan Program Afiliasi (Affiliate Disclosure)</span>
             </h2>
@@ -107,7 +84,7 @@ export default function TermsPage() {
 
           {/* Section 3 */}
           <section className="space-y-3">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
+            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
               <Scale className="w-4 h-4 text-terracotta-500" />
               <span>3. Hak Kekayaan Intelektual</span>
             </h2>
@@ -123,7 +100,7 @@ export default function TermsPage() {
 
           {/* Section 4 */}
           <section className="space-y-3">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
+            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-terracotta-500" />
               <span>4. Batasan Tanggung Jawab</span>
             </h2>
@@ -138,19 +115,20 @@ export default function TermsPage() {
           </section>
         </div>
 
-        {/* Footer Navigation */}
-        <div className="pt-8 border-t border-[#E8DFD1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-sand-500">
-          <div>LOOK.U AI ATELIER • JAKARTA, INDONESIA</div>
+        {/* Cross Link */}
+        <div className="pt-8 border-t border-[#E8DFD1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#66635E]">
+          <div>look.u · Syarat &amp; Ketentuan</div>
           <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-charcoal-900 transition-colors underline">
+            <Link href="/privacy" className="hover:text-[#141414] transition-colors underline underline-offset-4">
               Kebijakan Privasi
             </Link>
-            <Link href="/about" className="hover:text-charcoal-900 transition-colors underline">
-              Tentang Kami
+            <Link href="/about" className="hover:text-[#141414] transition-colors underline underline-offset-4">
+              Ringkasan Riset
             </Link>
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

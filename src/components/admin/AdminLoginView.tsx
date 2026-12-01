@@ -55,7 +55,7 @@ export default function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
             <ArrowLeft className="w-4 h-4" />
             <span>Beranda</span>
           </Link>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FAF8F4] border border-[#E8E2D9] text-[10px] font-semibold uppercase tracking-widest text-[#70685F]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FAF8F4] border border-[#E8E2D9] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#70685F]">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
             Protected
           </span>
@@ -65,7 +65,7 @@ export default function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#1A1714] text-[#FAF8F4] flex items-center justify-center mb-4">
             <Lock className="w-5 h-5" />
           </div>
-          <h1 className="font-serif text-3xl text-[#1A1714] tracking-tight mb-2">
+          <h1 className="font-semibold tracking-tight text-3xl text-[#1A1714] mb-2">
             Atelier Admin Portal
           </h1>
           <p className="text-xs text-[#70685F] leading-relaxed">
@@ -77,7 +77,7 @@ export default function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
           <div>
             <label
               htmlFor="admin-pin-input"
-              className="block text-[11px] font-bold uppercase tracking-widest text-[#5C5349] mb-2"
+              className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5C5349] mb-2"
             >
               PIN Akses Internal
             </label>

@@ -220,7 +220,7 @@ export default function SavedLooksDrawer({
                     <Bookmark className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-serif font-bold text-lg">Lemari Koleksi Kamu</h3>
+                    <h3 className="font-semibold tracking-tight text-lg">Lemari Koleksi Kamu</h3>
                     <p className="text-[10px] font-mono text-[#D7CABC] uppercase tracking-wider">
                       {savedOutfits.length} Formula OOTD • Dominasi {dominantVibe}
                     </p>
@@ -238,7 +238,7 @@ export default function SavedLooksDrawer({
               {/* Capsule Wardrobe Summary */}
               <div className="p-3.5 mx-5 mt-4 rounded-2xl bg-sand-100 border border-sand-200 space-y-1.5 shadow-2xs shrink-0">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-charcoal-900 font-serif">Karakter Lemari Kapsul</span>
+                  <span className="font-semibold text-charcoal-900 tracking-tight">Karakter Lemari Kapsul</span>
                   <span className="text-[10px] font-mono font-bold text-terracotta-600 bg-terracotta-50 px-2 py-0.5 rounded-full border border-terracotta-100 uppercase tracking-wider">
                     {savedOutfits.length} OUTFIT
                   </span>
@@ -255,7 +255,7 @@ export default function SavedLooksDrawer({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Cloud className="w-4 h-4 text-charcoal-900" />
-                    <span className="font-bold text-charcoal-900 font-serif text-xs">Lemari Cloud Sync</span>
+                    <span className="font-semibold text-charcoal-900 tracking-tight text-xs">Lemari Cloud Sync</span>
                   </div>
                   {syncStatus && (
                     <span className="text-[10px] font-mono font-bold text-charcoal-900 bg-sand-100 px-2 py-0.5 rounded-full border border-sand-200">
@@ -296,7 +296,7 @@ export default function SavedLooksDrawer({
                     <div className="w-12 h-12 rounded-full bg-[#E8DFD1] text-[#A89582] flex items-center justify-center mx-auto shadow-inner">
                       <Bookmark className="w-5 h-5" />
                     </div>
-                    <h4 className="font-serif font-bold text-base text-[#181A18]">
+                    <h4 className="font-semibold tracking-tight text-base text-[#181A18]">
                       Lemari Koleksi Masih Kosong
                     </h4>
                     <p className="text-xs text-[#A89582] max-w-xs mx-auto leading-relaxed">
@@ -361,7 +361,7 @@ export default function SavedLooksDrawer({
                               <span className="text-[10px] font-mono uppercase text-terracotta-600 font-semibold tracking-wider">
                                 {outfit.overallVibe}
                               </span>
-                              <h4 className="font-serif font-bold text-base text-[#181A18]">
+                              <h4 className="font-semibold tracking-tight text-base text-[#181A18]">
                                 {outfit.title}
                               </h4>
                               {(outfit as any).notes ? (
@@ -369,7 +369,7 @@ export default function SavedLooksDrawer({
                                   📝 {(outfit as any).notes}
                                 </p>
                               ) : (
-                                <p className="text-xs text-[#A89582] line-clamp-1 italic">
+                                <p className="text-xs text-[#A89582] line-clamp-1">
                                   &ldquo;{outfit.tagline}&rdquo;
                                 </p>
                               )}
