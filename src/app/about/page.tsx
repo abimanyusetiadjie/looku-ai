@@ -282,9 +282,15 @@ export default function AboutPage() {
               </div>
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                 <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Harmoni Warna</span>
-                <span className="font-serif text-xl text-[#141414]">{prop?.colorHarmonyPct ?? 94.4}%</span>
+                <span className="font-serif text-xl text-[#141414]">{prop?.colorHarmonyPct ?? 100}%</span>
               </div>
             </div>
+
+            <p className="text-[11px] text-[#66635E] leading-relaxed">
+              *Baseline 0 (<code>{v0?.modelUsed ?? "gemini-2.5-flash"}</code>) menghitung budget dari estimasi harga &amp; URL ASIN Amazon rekaan sendiri (<strong>{v0?.hallucinationRatePct ?? 100}% halusinasi</strong>).{" "}
+              Seluruh 1.000/1.000 vektor 256-d SKU tersimpan di <code>rag-index.json</code>{" "}
+              ({evalReport?.queryEmbeddingsUsed > 0 ? `${evalReport.queryEmbeddingsUsed}/36 query vector 256-d aktif` : "run benchmark ini menguji graceful BM25 + Stage-3 Knapsack fallback saat kuota harian Free Tier 1.000 embed/hari terpakai indeks"}).
+            </p>
           </div>
 
           {/* B2B Sales ML Summary Card */}

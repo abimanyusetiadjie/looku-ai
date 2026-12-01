@@ -90,7 +90,7 @@ export function buildRootStructuredData() {
         },
         image: `${SITE_URL}/api/og`,
         description:
-          "look.u (LookU) adalah platform Flat-Lay Mix & Match Studio 4-Slot, Personal Color Fit Check, dan AI Fashion Stylist berbasis 3-Stage Hybrid RAG (913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia).",
+          "look.u (LookU) adalah platform B2B E-Commerce Fashion dengan Flat-Lay Mix & Match Studio 4-Slot, Dashboard Prediksi Permintaan ML Zero-Leakage (8.156 SKU & 16.326 transaksi McAuley-Lab/Amazon-Reviews-2023 UC San Diego), Evaluasi SUS, dan 3-Stage Hybrid RAG pada 1.000 SKU terkurasi dari 732 brand nyata.",
         areaServed: {
           "@type": "Country",
           name: "Indonesia",

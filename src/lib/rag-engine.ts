@@ -229,21 +229,25 @@ function parseIndonesianBudget(text: string): { value: number | null; explicitNu
     }
   }
   if (/\b(hemat|murah|mahasiswa|kantong pelajar|low budget|terjangkau)\b/.test(s)) {
-    return { value: 450_000, explicitNumeric: false };
+    return { value: 1_200_000, explicitNumeric: false };
   }
   return { value: null, explicitNumeric: false };
 }
 
 const COLOR_KEYWORDS: Array<{ re: RegExp; canonical: string }> = [
-  { re: /\b(putih|white|broken white|ivory|off white)\b/i, canonical: "Broken White" },
-  { re: /\b(hitam|black|charcoal)\b/i, canonical: "Charcoal Black" },
-  { re: /\b(navy|dongker|biru tua)\b/i, canonical: "Deep Navy" },
-  { re: /\b(sage|olive|hijau|matcha|army)\b/i, canonical: "Sage Olive" },
-  { re: /\b(sand|cream|krem|beige|oat|khaki|nude|mocca|taupe)\b/i, canonical: "Warm Sand" },
-  { re: /\b(terracotta|coklat|cokelat|camel|caramel|brown|espresso)\b/i, canonical: "Caramel Terracotta" },
-  { re: /\b(pink|dusty rose|rose|coral|peach|blush)\b/i, canonical: "Dusty Rose" },
-  { re: /\b(denim|biru|blue|sky|powder blue)\b/i, canonical: "Soft Denim Blue" },
-  { re: /\b(abu|grey|gray|stone)\b/i, canonical: "Stone Grey" },
+  { re: /\b(putih|white|broken white|ivory|off white|cream|ecru)\b/i, canonical: "White / Ivory" },
+  { re: /\b(hitam|black|jet|onyx)\b/i, canonical: "Black" },
+  { re: /\b(navy|dongker|biru tua|indigo)\b/i, canonical: "Navy" },
+  { re: /\b(sage|olive|hijau|matcha|army|green|emerald|teal)\b/i, canonical: "Olive / Green" },
+  { re: /\b(sand|krem|beige|oat|khaki|nude|taupe|camel)\b/i, canonical: "Beige / Sand" },
+  { re: /\b(coklat|cokelat|brown|espresso|mocha|chocolate)\b/i, canonical: "Brown / Earth" },
+  { re: /\b(terracotta|oranye|orange|amber|tangerine)\b/i, canonical: "Terracotta / Orange" },
+  { re: /\b(pink|dusty rose|rose|coral|peach|blush)\b/i, canonical: "Rose / Pink" },
+  { re: /\b(denim|biru|blue|sky|cobalt|chambray)\b/i, canonical: "Blue / Denim" },
+  { re: /\b(abu|grey|gray|charcoal|silver|slate)\b/i, canonical: "Charcoal / Gray" },
+  { re: /\b(merah|red|burgundy|maroon|wine)\b/i, canonical: "Burgundy / Red" },
+  { re: /\b(kuning|yellow|mustard|gold)\b/i, canonical: "Mustard / Gold" },
+  { re: /\b(ungu|purple|lavender|plum|lilac)\b/i, canonical: "Plum / Lavender" },
 ];
 
 export function extractRagIntent(
@@ -356,11 +360,11 @@ export function extractRagIntent(
     if (ck.re.test(s)) pushColor(ck.canonical);
   }
   if (/\b(lebih gelap|warna gelap|gelap aja|dark tone)\b/.test(s)) {
-    ["Charcoal Black", "Deep Navy", "Caramel Terracotta"].forEach(pushColor);
+    ["Black", "Navy", "Brown / Earth"].forEach(pushColor);
   } else if (/\b(lebih terang|lebih cerah|warna cerah|pastel|soft tone)\b/.test(s)) {
-    ["Broken White", "Warm Sand", "Dusty Rose", "Soft Denim Blue"].forEach(pushColor);
+    ["White / Ivory", "Beige / Sand", "Rose / Pink", "Blue / Denim"].forEach(pushColor);
   } else if (/\b(lebih netral|warna netral|earth tone|earthy)\b/.test(s)) {
-    ["Broken White", "Warm Sand", "Sage Olive", "Stone Grey"].forEach(pushColor);
+    ["White / Ivory", "Beige / Sand", "Olive / Green", "Charcoal / Gray", "Neutral Stone"].forEach(pushColor);
   }
   if (vision?.recommendedColors?.length) {
     for (const rc of vision.recommendedColors) {
@@ -470,7 +474,7 @@ export function extractRagIntent(
     neededSlots.push("aksesoris");
   } else if (
     maxTotalBudgetRp &&
-    maxTotalBudgetRp <= 520_000 &&
+    maxTotalBudgetRp <= 1_450_000 &&
     !hijabRequired &&
     !ownedItem &&
     !explicitRequestedSlots.includes("outer_hijab")

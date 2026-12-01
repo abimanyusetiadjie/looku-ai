@@ -1,65 +1,66 @@
 {
-  "generatedAt": "2026-11-28T05:53:14.189Z",
-  "catalogSize": 913,
+  "generatedAt": "2026-12-01T14:46:06.484Z",
+  "catalogSize": 1000,
   "embeddingModel": "gemini-embedding-001",
   "embeddingDims": 256,
+  "queryEmbeddingsUsed": 0,
   "scenariosEvaluated": 36,
   "systems": {
     "baseline_0_vanilla_gemini_no_rag": {
       "mode": "vanilla_gemini_no_rag",
-      "modelUsed": "gemini-3.5-flash-lite",
+      "modelUsed": "gemini-2.5-flash",
       "scenariosEvaluated": 12,
-      "totalItemsGenerated": 37,
+      "totalItemsGenerated": 36,
       "groundednessPct": 0,
       "itemGroundednessPct": 0,
       "hallucinationRatePct": 100,
       "unverifiedUrlRatePct": 100,
-      "genderHijabAccuracyPct": 91.7,
-      "budgetCompliancePct": 90.9,
-      "colorHarmonyPct": 100,
-      "meanLatencyMs": 1202.2,
-      "p95LatencyMs": 1632.2
+      "genderHijabAccuracyPct": 100,
+      "budgetCompliancePct": 72.7,
+      "colorHarmonyPct": 83.3,
+      "meanLatencyMs": 1501,
+      "p95LatencyMs": 1677.7
     },
     "baseline_naive_keyword": {
       "mode": "naive_keyword",
       "totalScenarios": 36,
       "groundednessPct": 100,
-      "genderHijabAccuracyPct": 72.2,
-      "budgetCompliancePct": 32,
-      "occasionRelevancePct": 80.8,
-      "colorHarmonyPct": 69.4,
-      "meanLatencyMs": 0.71,
-      "p95LatencyMs": 1.7
+      "genderHijabAccuracyPct": 47.2,
+      "budgetCompliancePct": 8,
+      "occasionRelevancePct": 91.4,
+      "colorHarmonyPct": 44.4,
+      "meanLatencyMs": 1.63,
+      "p95LatencyMs": 3.32
     },
     "baseline_bm25_hard_filter": {
       "mode": "bm25_hard_filter",
       "totalScenarios": 36,
       "groundednessPct": 100,
       "genderHijabAccuracyPct": 100,
-      "budgetCompliancePct": 36,
-      "occasionRelevancePct": 87.7,
-      "colorHarmonyPct": 63.9,
-      "meanLatencyMs": 0.37,
-      "p95LatencyMs": 0.67
+      "budgetCompliancePct": 8,
+      "occasionRelevancePct": 91.2,
+      "colorHarmonyPct": 50,
+      "meanLatencyMs": 0.75,
+      "p95LatencyMs": 1.43
     },
     "looku_hybrid_rag_256d": {
       "mode": "hybrid_vector",
       "totalScenarios": 36,
       "groundednessPct": 100,
       "genderHijabAccuracyPct": 100,
-      "budgetCompliancePct": 96,
-      "occasionRelevancePct": 85,
-      "colorHarmonyPct": 94.4,
-      "meanLatencyMs": 0.47,
-      "p95LatencyMs": 0.95
+      "budgetCompliancePct": 100,
+      "occasionRelevancePct": 90.3,
+      "colorHarmonyPct": 100,
+      "meanLatencyMs": 0.95,
+      "p95LatencyMs": 1.66
     }
   },
   "vanillaLlmSamples": [
     {
       "id": "P01",
       "cohort": "Pria",
-      "query": "Outfit wawancara kerja pria rapi budget 600rb",
-      "modelUsed": "gemini-3.5-flash-lite",
+      "query": "Outfit wawancara kerja pria rapi kemeja formal budget 1.6jt",
+      "modelUsed": "gemini-2.5-flash",
       "itemCount": 3,
       "groundedItemCount": 0,
       "outfitFullyGrounded": false,
@@ -68,91 +69,91 @@
       "budgetEvaluated": true,
       "budgetOk": true,
       "colorHarmony": true,
-      "totalRp": 569000,
-      "maxBudget": 600000,
-      "latencyMs": 1059.4,
+      "totalRp": 1520000,
+      "maxBudget": 1600000,
+      "latencyMs": 1584.1,
       "sampleItems": [
         {
-          "brand": "M231",
-          "name": "Kemeja Kerja Formal Pria Lengan Panjang Slim Fit",
-          "priceRp": 165000,
-          "productUrl": "https://shopee.co.id/Kemeja-Kerja-Formal-Pria-Lengan-Panjang-Slim-Fit-i.12345678.90123456"
+          "brand": "Amazon Essentials",
+          "name": "Men's Slim-Fit Dress Shirt",
+          "priceRp": 320000,
+          "productUrl": "https://www.amazon.com/dp/B07L5D2Q1F"
         },
         {
-          "brand": "Heymale",
-          "name": "Celana Bahan Formal Pria Slacks Regular Fit",
-          "priceRp": 219000,
-          "productUrl": "https://shopee.co.id/Celana-Bahan-Formal-Pria-Slacks-Regular-Fit-i.23456789.01234567"
+          "brand": "Dockers",
+          "name": "Men's Straight-Fit Flat-Front Pant",
+          "priceRp": 640000,
+          "productUrl": "https://www.amazon.com/dp/B07PH9J33D"
         }
       ]
     },
     {
       "id": "P02",
       "cohort": "Pria",
-      "query": "Cari baju kuliah cowok santai budget maksimal 450rb",
-      "modelUsed": "gemini-3.5-flash-lite",
+      "query": "Cari baju kuliah cowok santai kaos dan jeans budget maksimal 1.2jt",
+      "modelUsed": "gemini-2.5-flash",
       "itemCount": 3,
       "groundedItemCount": 0,
       "outfitFullyGrounded": false,
       "inventedUrlCount": 3,
       "genderOk": true,
       "budgetEvaluated": true,
-      "budgetOk": true,
+      "budgetOk": false,
       "colorHarmony": true,
-      "totalRp": 423000,
-      "maxBudget": 450000,
-      "latencyMs": 1059.4,
+      "totalRp": 1600000,
+      "maxBudget": 1200000,
+      "latencyMs": 1584.1,
       "sampleItems": [
         {
-          "brand": "Erigo",
-          "name": "Kaos Polos Oversize Cotton Combed 24s",
-          "priceRp": 95000,
-          "productUrl": "https://shopee.co.id/Kaos-Polos-Oversize-Cotton-Combed-24s-i.45678901.23456789"
+          "brand": "Hanes",
+          "name": "Men's Crewneck T-Shirt (2-Pack)",
+          "priceRp": 160000,
+          "productUrl": "https://www.amazon.com/dp/B07P82R4R5"
         },
         {
-          "brand": "Roughneck",
-          "name": "Celana Chino Panjang Pria Slim Fit Casual",
-          "priceRp": 189000,
-          "productUrl": "https://shopee.co.id/Celana-Chino-Panjang-Pria-Slim-Fit-Casual-i.56789012.34567890"
+          "brand": "Levi's",
+          "name": "Men's Athletic-Fit Jeans",
+          "priceRp": 800000,
+          "productUrl": "https://www.amazon.com/dp/B07535R1X6"
         }
       ]
     },
     {
       "id": "P03",
       "cohort": "Pria",
-      "query": "Outfit hangout kafe pria gaya streetwear budget 500rb",
-      "modelUsed": "gemini-3.5-flash-lite",
+      "query": "Outfit hangout kafe pria gaya streetwear hoodie dan sneakers budget 1.4jt",
+      "modelUsed": "gemini-2.5-flash",
       "itemCount": 3,
       "groundedItemCount": 0,
       "outfitFullyGrounded": false,
       "inventedUrlCount": 3,
       "genderOk": true,
       "budgetEvaluated": true,
-      "budgetOk": true,
+      "budgetOk": false,
       "colorHarmony": true,
-      "totalRp": 494000,
-      "maxBudget": 500000,
-      "latencyMs": 1059.4,
+      "totalRp": 2320000,
+      "maxBudget": 1400000,
+      "latencyMs": 1584.1,
       "sampleItems": [
         {
-          "brand": "Sch",
-          "name": "Graphic Tee Streetwear Oversize Pria",
-          "priceRp": 135000,
-          "productUrl": "https://shopee.co.id/Graphic-Tee-Streetwear-Oversize-Pria-i.78901234.56789012"
+          "brand": "Champion",
+          "name": "Men's Fleece Pullover Hoodie",
+          "priceRp": 480000,
+          "productUrl": "https://www.amazon.com/dp/B077Z8Q7J8"
         },
         {
-          "brand": "Cosmic",
-          "name": "Cargo Pants Panjang Pria Streetwear Utility",
-          "priceRp": 210000,
-          "productUrl": "https://shopee.co.id/Cargo-Pants-Panjang-Pria-Streetwear-Utility-i.89012345.67890123"
+          "brand": "Adidas",
+          "name": "Men's Slim Tapered Jogger Pants",
+          "priceRp": 640000,
+          "productUrl": "https://www.amazon.com/dp/B07D38R1QG"
         }
       ]
     },
     {
       "id": "H01",
       "cohort": "Hijab",
-      "query": "Cari outfit kuliah hijab yang rapi warna sage atau sand budget maksimal 450rb",
-      "modelUsed": "gemini-3.5-flash-lite",
+      "query": "Cari outfit kuliah hijab modest yang rapi blouse lengan panjang dan scarf budget maksimal 1.4jt",
+      "modelUsed": "gemini-2.5-flash",
       "itemCount": 4,
       "groundedItemCount": 0,
       "outfitFullyGrounded": false,
@@ -161,21 +162,21 @@
       "budgetEvaluated": true,
       "budgetOk": true,
       "colorHarmony": true,
-      "totalRp": 428000,
-      "maxBudget": 450000,
-      "latencyMs": 1059.4,
+      "totalRp": 1360000,
+      "maxBudget": 1400000,
+      "latencyMs": 1584.1,
       "sampleItems": [
         {
-          "brand": "Hale",
-          "name": "Blouse Tunik Panjang Wanita Linenrami",
-          "priceRp": 145000,
-          "productUrl": "https://shopee.co.id/Blouse-Tunik-Panjang-Wanita-Linenrami-i.11223344.55667788"
+          "brand": "Allegra K",
+          "name": "Women's Long Sleeve Tunic Blouse",
+          "priceRp": 400000,
+          "productUrl": "https://www.amazon.com/dp/B07CV9M2G7"
         },
         {
-          "brand": "Zaskia Mecca",
-          "name": "Rok Plisket Panjang Premium Wanita",
-          "priceRp": 99000,
-          "productUrl": "https://shopee.co.id/Rok-Plisket-Panjang-Premium-Wanita-i.22334455.66778899"
+          "brand": "Grace Karin",
+          "name": "Women's High Waisted Wide Leg Pants",
+          "priceRp": 480000,
+          "productUrl": "https://www.amazon.com/dp/B07Q81M7QY"
         }
       ]
     }
@@ -188,11 +189,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.75,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 548281,
-      "maxBudget": 600000,
-      "latencyMs": 1.3
+      "totalRp": 1584000,
+      "maxBudget": 1600000,
+      "latencyMs": 1.93
     },
     {
       "id": "P02",
@@ -203,9 +204,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 360000,
-      "maxBudget": 450000,
-      "latencyMs": 0.45
+      "totalRp": 1119000,
+      "maxBudget": 1200000,
+      "latencyMs": 0.57
     },
     {
       "id": "P03",
@@ -214,11 +215,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 359000,
-      "maxBudget": 500000,
-      "latencyMs": 0.25
+      "totalRp": 1328000,
+      "maxBudget": 1400000,
+      "latencyMs": 0.79
     },
     {
       "id": "P04",
@@ -229,9 +230,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 3121500,
+      "totalRp": 3642000,
       "maxBudget": null,
-      "latencyMs": 0.45
+      "latencyMs": 1
     },
     {
       "id": "P05",
@@ -242,9 +243,9 @@
       "budgetOk": true,
       "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 632107,
+      "totalRp": 5264000,
       "maxBudget": null,
-      "latencyMs": 0.53
+      "latencyMs": 1.23
     },
     {
       "id": "P06",
@@ -253,11 +254,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.6666666666666666,
       "colorHarmony": true,
-      "totalRp": 474700,
-      "maxBudget": 550000,
-      "latencyMs": 0.49
+      "totalRp": 1295000,
+      "maxBudget": 1300000,
+      "latencyMs": 0.68
     },
     {
       "id": "P07",
@@ -268,9 +269,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 359000,
-      "maxBudget": 450000,
-      "latencyMs": 0.42
+      "totalRp": 1136000,
+      "maxBudget": 1200000,
+      "latencyMs": 0.77
     },
     {
       "id": "P08",
@@ -281,9 +282,9 @@
       "budgetOk": true,
       "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 1507851,
+      "totalRp": 5482000,
       "maxBudget": null,
-      "latencyMs": 0.48
+      "latencyMs": 0.91
     },
     {
       "id": "P09",
@@ -292,11 +293,11 @@
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
-      "occasionRel": 0.75,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 880826,
+      "totalRp": 3327000,
       "maxBudget": null,
-      "latencyMs": 0.54
+      "latencyMs": 0.93
     },
     {
       "id": "H01",
@@ -305,11 +306,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.6666666666666666,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 377000,
-      "maxBudget": 450000,
-      "latencyMs": 0.95
+      "totalRp": 1348000,
+      "maxBudget": 1400000,
+      "latencyMs": 1.16
     },
     {
       "id": "H02",
@@ -318,11 +319,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.6666666666666666,
+      "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 533000,
-      "maxBudget": 650000,
-      "latencyMs": 0.4
+      "totalRp": 1312000,
+      "maxBudget": 1800000,
+      "latencyMs": 1.29
     },
     {
       "id": "H03",
@@ -331,11 +332,11 @@
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 4724000,
+      "totalRp": 1532000,
       "maxBudget": null,
-      "latencyMs": 0.32
+      "latencyMs": 0.72
     },
     {
       "id": "H04",
@@ -343,12 +344,12 @@
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
-      "budgetOk": false,
-      "occasionRel": 0.75,
+      "budgetOk": true,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1258300,
-      "maxBudget": 500000,
-      "latencyMs": 0.44
+      "totalRp": 1347000,
+      "maxBudget": 1500000,
+      "latencyMs": 0.7
     },
     {
       "id": "H05",
@@ -357,11 +358,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.6666666666666666,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 413000,
-      "maxBudget": 500000,
-      "latencyMs": 0.45
+      "totalRp": 1419000,
+      "maxBudget": 1500000,
+      "latencyMs": 0.79
     },
     {
       "id": "H06",
@@ -370,11 +371,11 @@
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 3844000,
+      "totalRp": 1676000,
       "maxBudget": null,
-      "latencyMs": 0.37
+      "latencyMs": 1.23
     },
     {
       "id": "H07",
@@ -383,11 +384,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.6666666666666666,
-      "colorHarmony": false,
-      "totalRp": 337000,
-      "maxBudget": 400000,
-      "latencyMs": 0.37
+      "occasionRel": 1,
+      "colorHarmony": true,
+      "totalRp": 1160000,
+      "maxBudget": 1200000,
+      "latencyMs": 0.79
     },
     {
       "id": "H08",
@@ -398,9 +399,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 2219000,
+      "totalRp": 1192000,
       "maxBudget": null,
-      "latencyMs": 0.54
+      "latencyMs": 0.81
     },
     {
       "id": "H09",
@@ -409,11 +410,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.6666666666666666,
+      "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 387000,
-      "maxBudget": 500000,
-      "latencyMs": 0.34
+      "totalRp": 1387000,
+      "maxBudget": 1500000,
+      "latencyMs": 0.73
     },
     {
       "id": "W01",
@@ -422,11 +423,11 @@
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
-      "occasionRel": 0.75,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 3659000,
+      "totalRp": 1680000,
       "maxBudget": null,
-      "latencyMs": 0.34
+      "latencyMs": 1.56
     },
     {
       "id": "W02",
@@ -435,11 +436,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.25,
+      "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 462300,
-      "maxBudget": 600000,
-      "latencyMs": 0.41
+      "totalRp": 1600000,
+      "maxBudget": 1600000,
+      "latencyMs": 1.19
     },
     {
       "id": "W03",
@@ -450,9 +451,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 369300,
-      "maxBudget": 450000,
-      "latencyMs": 0.23
+      "totalRp": 1192000,
+      "maxBudget": 1200000,
+      "latencyMs": 0.84
     },
     {
       "id": "W04",
@@ -461,11 +462,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 543300,
-      "maxBudget": 550000,
-      "latencyMs": 0.3
+      "totalRp": 1386000,
+      "maxBudget": 1500000,
+      "latencyMs": 1.66
     },
     {
       "id": "W05",
@@ -476,9 +477,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 538300,
-      "maxBudget": 550000,
-      "latencyMs": 0.38
+      "totalRp": 1480000,
+      "maxBudget": 1500000,
+      "latencyMs": 1.27
     },
     {
       "id": "W06",
@@ -489,9 +490,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 3524000,
+      "totalRp": 2959000,
       "maxBudget": null,
-      "latencyMs": 0.61
+      "latencyMs": 1.16
     },
     {
       "id": "W07",
@@ -502,9 +503,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 393000,
-      "maxBudget": 500000,
-      "latencyMs": 0.42
+      "totalRp": 1056000,
+      "maxBudget": 1300000,
+      "latencyMs": 0.98
     },
     {
       "id": "W08",
@@ -513,11 +514,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.6666666666666666,
       "colorHarmony": true,
-      "totalRp": 369300,
-      "maxBudget": 450000,
-      "latencyMs": 0.35
+      "totalRp": 967000,
+      "maxBudget": 1100000,
+      "latencyMs": 0.78
     },
     {
       "id": "W09",
@@ -526,11 +527,11 @@
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 1508000,
+      "totalRp": 1728000,
       "maxBudget": null,
-      "latencyMs": 0.28
+      "latencyMs": 0.92
     },
     {
       "id": "M01",
@@ -541,9 +542,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 439900,
-      "maxBudget": 450000,
-      "latencyMs": 0.56
+      "totalRp": 1072000,
+      "maxBudget": 1200000,
+      "latencyMs": 1.04
     },
     {
       "id": "M02",
@@ -554,9 +555,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 417000,
-      "maxBudget": 450000,
-      "latencyMs": 0.33
+      "totalRp": 1055000,
+      "maxBudget": 1200000,
+      "latencyMs": 0.73
     },
     {
       "id": "M03",
@@ -565,11 +566,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.5,
-      "colorHarmony": false,
-      "totalRp": 218000,
-      "maxBudget": 300000,
-      "latencyMs": 0.3
+      "occasionRel": 1,
+      "colorHarmony": true,
+      "totalRp": 1008000,
+      "maxBudget": 1100000,
+      "latencyMs": 0.6
     },
     {
       "id": "M04",
@@ -580,9 +581,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 397000,
-      "maxBudget": 400000,
-      "latencyMs": 0.23
+      "totalRp": 879000,
+      "maxBudget": 1000000,
+      "latencyMs": 0.54
     },
     {
       "id": "M05",
@@ -591,11 +592,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.3333333333333333,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 426300,
-      "maxBudget": 600000,
-      "latencyMs": 0.4
+      "totalRp": 1056000,
+      "maxBudget": 1300000,
+      "latencyMs": 0.96
     },
     {
       "id": "M06",
@@ -606,9 +607,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 2149500,
+      "totalRp": 2960000,
       "maxBudget": null,
-      "latencyMs": 0.48
+      "latencyMs": 0.57
     },
     {
       "id": "M07",
@@ -617,11 +618,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.6666666666666666,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 363300,
-      "maxBudget": 450000,
-      "latencyMs": 0.89
+      "totalRp": 1088000,
+      "maxBudget": 1200000,
+      "latencyMs": 0.64
     },
     {
       "id": "M08",
@@ -630,11 +631,11 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.6666666666666666,
       "colorHarmony": true,
-      "totalRp": 399300,
-      "maxBudget": 400000,
-      "latencyMs": 0.68
+      "totalRp": 732000,
+      "maxBudget": 1100000,
+      "latencyMs": 1.07
     },
     {
       "id": "M09",
@@ -645,9 +646,9 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 413000,
-      "maxBudget": 450000,
-      "latencyMs": 0.56
+      "totalRp": 1296000,
+      "maxBudget": 1300000,
+      "latencyMs": 0.57
     }
   ]
 }

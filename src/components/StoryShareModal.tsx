@@ -398,7 +398,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                 <div className="grid grid-cols-3 border-b border-neutral-300 pb-2 text-[9px] font-mono uppercase tracking-wider text-[#181A18]/60">
                   <div>LOOK.U STUDIO</div>
                   <div className="text-center">FLAT-LAY PACKSHOT</div>
-                  <div className="text-right">913 SKU</div>
+                  <div className="text-right">1.000 SKU</div>
                 </div>
 
                 {/* Hero Image (~45% Height) */}
