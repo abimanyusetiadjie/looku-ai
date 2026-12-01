@@ -191,4 +191,9 @@ Split: **`6,524` latih (80%) / `1,632` uji (20%)** · **Paket Fitur Terpilih (be
 - `highDemandClassifier`: `data/models/high_demand_classifier_best.joblib` (`641.8 KB`, SHA256: `7ad1a236b5954243`)
 - `kmeansPortfolio`: `data/models/kmeans_portfolio_k4.joblib` (`5.2 KB`, SHA256: `bda777b3cdb99ebb`)
 
+---
+
+## 7. Paket Visualisasi Statis Siap Bab 4 (300 DPI PNG — 100% Sinkron)
+Seluruh 10 gambar berurutan kronologis (`Fig_4_01` s.d. `Fig_4_10`, diverifikasi anti-drift terhadap metrik di atas) beserta caption formal Word/LaTeX tersimpan di `data/figures_bab4/` dengan panduan lengkap pada `data/figures_bab4/DAFTAR_GAMBAR_BAB4.md`.
+
 > **Catatan Privasi:** Sesuai kebijakan privasi data global & UU PDP, dataset McAuley-Lab/Amazon-Reviews-2023 tidak memuat kolom usia pembeli. Segmentasi ML pada dashboard ini berfokus pada portofolio produk B2B nyata, sedangkan data demografi rentang usia konsumen Indonesia dihimpun secara jujur melalui survei primer di halaman /kuesioner.
