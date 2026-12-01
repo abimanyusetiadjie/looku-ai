@@ -335,10 +335,17 @@ export default function B2BSalesDashboard() {
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
             <Link
+              href="/sus"
+              className="h-9 px-4 rounded-lg border border-black/12 bg-white hover:border-black/40 text-xs font-medium text-[#141414] inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span>Dashboard SUS</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link
               href="/kuesioner"
               className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
             >
-              <span>Evaluasi SUS</span>
+              <span>Isi Kuesioner SUS</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -417,7 +424,7 @@ export default function B2BSalesDashboard() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 pb-3.5 text-xs sm:text-[13px] inline-flex items-center gap-2 border-b-[2px] transition-colors cursor-pointer ${
+              className={`shrink-0 pb-3.5 text-xs sm:text-[13px] inline-flex items-center gap-2 border-b-[2px] cursor-pointer ${
                 active
                   ? "border-[#141414] text-[#141414] font-semibold"
                   : "border-transparent text-[#8E8A84] hover:text-[#141414]"

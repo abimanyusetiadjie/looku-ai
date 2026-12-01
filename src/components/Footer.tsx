@@ -39,6 +39,12 @@ export default function Footer() {
             <Link href="/about" className="hover:text-[#141414] transition-colors">
               Riset &amp; Benchmark
             </Link>
+            <Link href="/analytics" className="hover:text-[#141414] transition-colors">
+              Analitik B2B
+            </Link>
+            <Link href="/sus" className="hover:text-[#141414] transition-colors">
+              Dashboard SUS
+            </Link>
             <Link href="/kuesioner" className="hover:text-[#141414] transition-colors">
               Kuesioner SUS
             </Link>

@@ -252,19 +252,40 @@ CREATE TABLE IF NOT EXISTS public.affiliate_clicks (
 ALTER TABLE public.affiliate_clicks ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow affiliate click inserts." ON public.affiliate_clicks FOR INSERT WITH CHECK (true);
 
--- Table: kuesioner_responses (SUS & AI validation research persistence)
+-- Table: kuesioner_responses (SUS & AI/B2B validation research persistence)
 CREATE TABLE IF NOT EXISTS public.kuesioner_responses (
     id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    respondent_name TEXT DEFAULT 'Anonim',
+    respondent_role TEXT DEFAULT 'Pembeli / Konsumen Online',
+    age_group TEXT DEFAULT '18-24',
+    evaluation_phase TEXT DEFAULT 'after_redesign',
     sus_answers JSONB NOT NULL,
     sus_score NUMERIC(5,2),
     validation_answers JSONB NOT NULL,
     validation_avg NUMERIC(4,2),
+    tasks_completed JSONB DEFAULT '[]'::jsonb,
+    task_completion_sec INTEGER,
     feedback TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
+ALTER TABLE public.kuesioner_responses ADD COLUMN IF NOT EXISTS respondent_name TEXT DEFAULT 'Anonim';
+ALTER TABLE public.kuesioner_responses ADD COLUMN IF NOT EXISTS respondent_role TEXT DEFAULT 'Pembeli / Konsumen Online';
+ALTER TABLE public.kuesioner_responses ADD COLUMN IF NOT EXISTS age_group TEXT DEFAULT '18-24';
+ALTER TABLE public.kuesioner_responses ADD COLUMN IF NOT EXISTS evaluation_phase TEXT DEFAULT 'after_redesign';
+ALTER TABLE public.kuesioner_responses ADD COLUMN IF NOT EXISTS tasks_completed JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE public.kuesioner_responses ADD COLUMN IF NOT EXISTS task_completion_sec INTEGER;
+
 ALTER TABLE public.kuesioner_responses ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow kuesioner response inserts." ON public.kuesioner_responses FOR INSERT WITH CHECK (true);
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'kuesioner_responses' AND policyname = 'Allow kuesioner response inserts.') THEN
+    CREATE POLICY "Allow kuesioner response inserts." ON public.kuesioner_responses FOR INSERT WITH CHECK (true);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'kuesioner_responses' AND policyname = 'Allow anonymous SUS research read.') THEN
+    CREATE POLICY "Allow anonymous SUS research read." ON public.kuesioner_responses FOR SELECT USING (true);
+  END IF;
+END $$;
 
 -- Table & RPC: Distributed Serverless Rate Limiting
 CREATE TABLE IF NOT EXISTS public.rate_limits (

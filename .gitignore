@@ -45,3 +45,4 @@ next-env.d.ts
 /data/time_epoch.json
 /data/look_u 300 data.csv
 /data/verified-live-images.json
+/data/sus-responses.json
