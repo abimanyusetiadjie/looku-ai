@@ -1,0 +1,73 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  predictSingleSku,
+  buildComparisonVerdict,
+  type ForecastHorizonDays,
+  type RetailMomentKey,
+} from "@/lib/b2b-analytics";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const skuIdA = typeof body.skuIdA === "string" ? body.skuIdA.trim() : "";
+    const skuIdB = typeof body.skuIdB === "string" ? body.skuIdB.trim() : "";
+    const rawHorizon = Number(body.horizonDays);
+    const horizonDays: ForecastHorizonDays =
+      rawHorizon === 30 || rawHorizon === 60 || rawHorizon === 90 ? rawHorizon : 90;
+    const discountPct = Number.isFinite(Number(body.discountPct))
+      ? Math.max(0, Math.min(30, Math.round(Number(body.discountPct))))
+      : 0;
+    const validMoments: RetailMomentKey[] = ["normal", "back_to_campus", "lebaran", "harbolnas"];
+    const moment: RetailMomentKey = validMoments.includes(body.moment) ? body.moment : "normal";
+
+    if (!skuIdA) {
+      return NextResponse.json(
+        { ok: false, error: "skuIdA wajib diisi untuk menjalankan prediksi." },
+        { status: 400 }
+      );
+    }
+
+    const primary = predictSingleSku({
+      skuId: skuIdA,
+      horizonDays,
+      discountPct,
+      moment,
+    });
+
+    if (!primary) {
+      return NextResponse.json(
+        { ok: false, error: `SKU '${skuIdA}' tidak ditemukan dalam katalog.` },
+        { status: 404 }
+      );
+    }
+
+    let comparison = null;
+    let verdict = null;
+    if (skuIdB && skuIdB !== skuIdA) {
+      comparison = predictSingleSku({
+        skuId: skuIdB,
+        horizonDays,
+        discountPct,
+        moment,
+      });
+      if (comparison) {
+        verdict = buildComparisonVerdict(primary, comparison);
+      }
+    }
+
+    return NextResponse.json({
+      ok: true,
+      primary,
+      comparison,
+      verdict,
+    });
+  } catch (err: any) {
+    console.error("[/api/b2b/predict] error:", err);
+    return NextResponse.json(
+      { ok: false, error: "Gagal menjalankan simulasi prediksi SKU." },
+      { status: 500 }
+    );
+  }
+}

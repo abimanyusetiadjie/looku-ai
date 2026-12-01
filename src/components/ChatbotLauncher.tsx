@@ -42,11 +42,12 @@ export default function ChatbotLauncher() {
     };
   }, []);
 
-  // Keep primary visual workspaces clutter-free (no overlapping floating FAB on Home, Studio, Lookbook, Admin, or Kuesioner)
+  // Keep primary visual workspaces clutter-free (no overlapping floating FAB on Home, Studio, Lookbook, Analytics, Admin, or Kuesioner)
   if (
     pathname === "/" ||
     pathname?.startsWith("/studio") ||
     pathname?.startsWith("/lookbook") ||
+    pathname?.startsWith("/analytics") ||
     pathname?.startsWith("/admin") ||
     pathname?.startsWith("/kuesioner")
   ) {

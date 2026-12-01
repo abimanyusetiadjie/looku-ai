@@ -43,7 +43,7 @@ const NAV_LINKS = [
   { name: "Beranda", href: "/" },
   { name: "Studio", href: "/studio" },
   { name: "Katalog", href: "/lookbook" },
-  { name: "Lemari", href: "/profile?tab=wardrobe" },
+  { name: "Analitik", href: "/analytics" },
   { name: "Riset", href: "/about" },
 ];
 
