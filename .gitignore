@@ -47,3 +47,5 @@ next-env.d.ts
 /data/verified-live-images.json
 /data/sus-responses.json
 /data/raw/amazon_2023/*.csv
+/data/models/*.joblib
+__pycache__/

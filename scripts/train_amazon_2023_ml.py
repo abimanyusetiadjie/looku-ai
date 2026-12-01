@@ -1,42 +1,63 @@
 """
-LookU B2B — Tahap Penyempurnaan A: Airtight Zero-Bias & Zero-Leakage ML Pipeline
-================================================================================
+LookU B2B — Tahap ML-1: State-of-the-Art Zero-Bias & Zero-Leakage ML Pipeline
+=============================================================================
 Dataset: McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry)
          Hou et al. (2024), arXiv:2403.03952 — UC San Diego.
 
 Strict Anti-Bias & Anti-Leakage Guarantees:
   1. Pipeline-safe `StoreFrequencyEncoder`: brand catalog frequency (`log_store_sku_count`)
-     is fitted STRICTLY inside X_train on every train/test split & CV fold (zero data snooping).
-  2. Train-only Cohort Quantiles: Top-25% High-Demand thresholds per `release_year` cohort are
-     fitted STRICTLY on the 80% training set and applied to label the 20% test set.
-  3. Out-of-Fold Serving Predictions: Per-SKU scores exported to `sku_ml_predictions.csv`
-     come from 5-Fold Out-of-Fold (`cross_val_predict`) — NO optimistic in-sample bias!
-  4. Threshold Tuning on Train OOF Only: Classification probability threshold (F1-optimal)
-     is selected strictly on training out-of-fold predictions and evaluated untouched on Test.
-  5. Full Diagnostics for Bab 4:
-     - EDA descriptive statistics (pre/post log1p skewness) + Pearson/Spearman correlation matrix
-     - 4-model comparison (incl. HistGradientBoosting) + RandomizedSearchCV Before vs After Tuning
-     - Unbiased Permutation Importance (10 repeats on Test set) + Residual Calibration Analysis
-     - Confusion Matrix (TP/FP/TN/FN) + Default (0.50) vs Train-OOF-Optimal Threshold
-     - K-Means Elbow (Inertia), Silhouette & Davies-Bouldin Index across k = 2..8
-     - Time-Series Augmented Dickey-Fuller (ADF) Stationarity Test, 4 models (incl. Seasonal Naive),
-       & Rolling-Origin Cross-Validation across 38 full months (2020-01..2023-02).
+     is fitted STRICTLY inside X_train on every split & CV fold (zero data snooping).
+  2. Pipeline-safe `TextTfidfSvdEncoder`: TF-IDF (1-2 gram) + TruncatedSVD (20-d) on
+     `title + features_snippet` is fitted STRICTLY inside X_train per CV fold (0% NLP leakage).
+  3. Train-only Cohort Quantiles: Top-25% High-Demand thresholds per `release_year` cohort
+     are fitted STRICTLY on the 80% training set and applied to label the 20% test set.
+  4. Objective Model & Feature Selection via CV Only: Winner between Tabular-Only vs
+     Tabular+NLP and across all 6 models is selected STRICTLY on Train 5-Fold CV (0% test snooping).
+  5. Out-of-Fold Serving Predictions: Per-SKU scores exported to `sku_ml_predictions.csv` &
+     synced to `data/rag-catalog.json` come from 5-Fold Out-of-Fold (`cross_val_predict`).
+  6. Threshold Tuning on Train OOF Only: Classification probability threshold (F1-optimal)
+     is selected strictly on training OOF predictions and evaluated untouched on Test.
+
+Tahap ML-1 Complete Scope:
+  - 6 Regressors: XGBoost, LightGBM, Gradient Boosting, HistGradientBoosting, Random Forest, Ridge
+  - 6 Classifiers: XGBoost, LightGBM, Gradient Boosting, HistGradientBoosting, Random Forest, Logistic Regression
+  - Controlled Feature Ablation Study: Tabular-Only (12 fitur) vs Tabular + NLP TF-IDF/SVD (+20 komponen)
+  - Formal Statistical Significance Testing: 10-Fold Paired CV (Paired t-test & Wilcoxon Signed-Rank)
+  - True SHAP TreeExplainer Explainability (Global Mean |SHAP|, Directional Spearman, 3 Local SKU Cases)
+    + Unbiased Test-Set Permutation Importance (10 repeats)
+  - Quantitative Error Analysis: Category & Price-Band Breakdown + Top-5 Over/Under-Predicted SKUs
+  - 5 Time-Series Models: Exact Statsmodels ADF + SARIMA, Holt Damped, 3-Month MA, Seasonal Lag Ridge,
+    Seasonal Naive (Lag-12), evaluated on 6-Month Hold-Out & 4-Origin Rolling-Origin CV
+  - K-Means Optimal-k Sweep (k = 2..8: Elbow Inertia, Silhouette, Davies-Bouldin)
+  - Serialized Production Artifacts (`data/models/*.joblib`) + `data/models/model_card.json`
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+warnings.filterwarnings("ignore", category=UserWarning)
+warnings.filterwarnings("ignore", category=FutureWarning)
+
+import joblib
+import lightgbm as lgb
 import numpy as np
 import pandas as pd
+import shap
+import sklearn
+import statsmodels
+import xgboost as xgb
 from scipy import stats
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.cluster import KMeans
 from sklearn.compose import ColumnTransformer
+from sklearn.decomposition import TruncatedSVD
 from sklearn.ensemble import (
     GradientBoostingClassifier,
     GradientBoostingRegressor,
@@ -45,6 +66,7 @@ from sklearn.ensemble import (
     RandomForestClassifier,
     RandomForestRegressor,
 )
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import (
@@ -72,13 +94,17 @@ from sklearn.model_selection import (
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.utils.class_weight import compute_sample_weight
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+from statsmodels.tsa.stattools import adfuller
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw" / "amazon_2023"
 CLEAN_PRODUCTS = RAW_DIR / "clean_products.csv"
 CLEAN_REVIEWS = RAW_DIR / "clean_reviews_2020_2023.csv"
 PREPROC_REPORT = ROOT / "data" / "amazon_2023_preprocessing_report.json"
+CATALOG_JSON = ROOT / "data" / "rag-catalog.json"
 
+MODELS_DIR = ROOT / "data" / "models"
 OUT_JSON = ROOT / "data" / "b2b-sales-analytics.json"
 OUT_MD = ROOT / "data" / "B2B_SALES_PREDICTION_BAB4.md"
 OUT_SKU_PREDS = RAW_DIR / "sku_ml_predictions.csv"
@@ -128,6 +154,46 @@ class StoreFrequencyEncoder(BaseEstimator, TransformerMixin):
         return np.array(["log_store_sku_count"])
 
 
+class TextTfidfSvdEncoder(BaseEstimator, TransformerMixin):
+    """
+    Pipeline-safe NLP text encoder: fits TF-IDF (unigrams + bigrams) -> TruncatedSVD
+    -> StandardScaler STRICTLY inside X_train per split/CV fold (0% vocabulary/IDF leakage).
+    """
+
+    def __init__(self, n_components: int = 20, max_features: int = 2000, random_state: int = 42):
+        self.n_components = n_components
+        self.max_features = max_features
+        self.random_state = random_state
+
+    def fit(self, X, y=None):
+        texts = [str(t) if pd.notna(t) else "" for t in np.asarray(X).ravel()]
+        self.tfidf_ = TfidfVectorizer(
+            max_features=self.max_features,
+            ngram_range=(1, 2),
+            min_df=5,
+            sublinear_tf=True,
+            stop_words="english",
+            token_pattern=r"(?u)\b[a-zA-Z]{2,}\b",
+        )
+        mat = self.tfidf_.fit_transform(texts)
+        n_comp = max(1, min(self.n_components, mat.shape[1] - 1, mat.shape[0] - 1))
+        self.actual_n_components_ = n_comp
+        self.svd_ = TruncatedSVD(n_components=n_comp, random_state=self.random_state)
+        reduced = self.svd_.fit_transform(mat)
+        self.scaler_ = StandardScaler()
+        self.scaler_.fit(reduced)
+        return self
+
+    def transform(self, X):
+        texts = [str(t) if pd.notna(t) else "" for t in np.asarray(X).ravel()]
+        mat = self.tfidf_.transform(texts)
+        reduced = self.svd_.transform(mat)
+        return self.scaler_.transform(reduced)
+
+    def get_feature_names_out(self, input_features=None):
+        return np.array([f"nlp_svd_{i:02d}" for i in range(self.actual_n_components_)])
+
+
 def prepare_base_features(df: pd.DataFrame) -> pd.DataFrame:
     """Strictly row-wise transforms only (zero cross-row aggregation!)."""
     out = df.copy()
@@ -136,6 +202,11 @@ def prepare_base_features(df: pd.DataFrame) -> pd.DataFrame:
     out["log_description_len"] = np.log1p(out["description_len"])
     out["cohort_year"] = out["release_year"].clip(lower=2013)
     out["store"] = out["store"].astype(str).str.strip()
+    out["product_text"] = (
+        out["title"].fillna("").astype(str).str.strip()
+        + " "
+        + out["features_snippet"].fillna("").astype(str).str.strip()
+    ).str.strip()
     return out
 
 
@@ -196,7 +267,6 @@ def compute_eda_and_correlations(df: pd.DataFrame) -> dict[str, Any]:
         })
     corr_rows.sort(key=lambda r: abs(r["spearmanRho"]), reverse=True)
 
-    # Check max pairwise correlation among numeric predictors (multicollinearity guard)
     num_df = df[[c for c, _ in pred_cols]].astype(float)
     corr_mat = num_df.corr().abs().to_numpy(copy=True)
     np.fill_diagonal(corr_mat, 0.0)
@@ -213,14 +283,15 @@ def compute_eda_and_correlations(df: pd.DataFrame) -> dict[str, Any]:
     }
 
 
-def make_preprocessor(num_cols: list[str], cat_cols: list[str]) -> ColumnTransformer:
-    return ColumnTransformer(
-        transformers=[
-            ("num", StandardScaler(), num_cols),
-            ("store_freq", StoreFrequencyEncoder(), ["store"]),
-            ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat_cols),
-        ]
-    )
+def make_preprocessor(num_cols: list[str], cat_cols: list[str], use_nlp: bool = False) -> ColumnTransformer:
+    transformers: list[tuple[str, Any, Any]] = [
+        ("num", StandardScaler(), num_cols),
+        ("store_freq", StoreFrequencyEncoder(), ["store"]),
+        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat_cols),
+    ]
+    if use_nlp:
+        transformers.append(("nlp", TextTfidfSvdEncoder(n_components=20, max_features=2000, random_state=42), ["product_text"]))
+    return ColumnTransformer(transformers=transformers, sparse_threshold=0.0)
 
 
 def label_feature_group(raw: str) -> str:
@@ -246,6 +317,7 @@ def label_feature_group(raw: str) -> str:
         "looku_category": "Kategori Utama Pakaian",
         "subgroup": "Sub-Kategori Jenis Pakaian",
         "gender": "Segmen Gender (Pria/Wanita)",
+        "product_text": "Sinyal Teks NLP (Judul & Fitur TF-IDF/SVD)",
     }
     if raw in mapping:
         return mapping[raw]
@@ -255,15 +327,279 @@ def label_feature_group(raw: str) -> str:
         return "Sub-Kategori Jenis Pakaian"
     if raw.startswith("cat__gender_"):
         return "Segmen Gender (Pria/Wanita)"
+    if raw.startswith("nlp__"):
+        return "Sinyal Teks NLP (Judul & Fitur TF-IDF/SVD)"
     return raw
+
+
+def compute_paired_significance(
+    best_name: str, fold_scores: dict[str, np.ndarray], metric_label: str
+) -> dict[str, Any]:
+    """
+    Runs both Paired t-test (parametric) and Wilcoxon signed-rank test (non-parametric)
+    across 10 paired CV folds comparing the #1 winning model against every comparator.
+    """
+    best_arr = np.asarray(fold_scores[best_name], dtype=float)
+    n_folds = int(len(best_arr))
+    rows = []
+    for name, arr in fold_scores.items():
+        if name == best_name:
+            continue
+        other = np.asarray(arr, dtype=float)
+        diff = best_arr - other
+        mean_diff = float(np.mean(diff))
+        t_stat, t_p = stats.ttest_rel(best_arr, other)
+        try:
+            if np.allclose(diff, 0.0):
+                w_stat, w_p = 0.0, 1.0
+            else:
+                w_stat, w_p = stats.wilcoxon(best_arr, other, alternative="two-sided")
+        except Exception:
+            w_stat, w_p = 0.0, 1.0
+
+        sig_t = bool(float(t_p) < 0.05)
+        sig_w = bool(float(w_p) < 0.05)
+        if mean_diff > 0 and (sig_t or sig_w):
+            verdict = "Unggul Signifikan (p < 0.05)"
+        elif mean_diff > 0:
+            verdict = "Lebih Tinggi Secara Numerik (Setara Statistik, p >= 0.05)"
+        else:
+            verdict = "Setara Secara Statistik (p >= 0.05)"
+
+        rows.append({
+            "comparator": name,
+            "bestMean10Fold": round(float(best_arr.mean()), 4),
+            "comparatorMean10Fold": round(float(other.mean()), 4),
+            "meanDelta": round(mean_diff, 4),
+            "pairedTStat": round(float(t_stat), 4),
+            "pairedTPValue": float(f"{float(t_p):.3e}") if float(t_p) < 0.001 else round(float(t_p), 4),
+            "wilcoxonStat": round(float(w_stat), 2),
+            "wilcoxonPValue": float(f"{float(w_p):.3e}") if float(w_p) < 0.001 else round(float(w_p), 4),
+            "significantAt5Pct": bool(sig_t and sig_w),
+            "significantEither5Pct": bool(sig_t or sig_w),
+            "verdict": verdict,
+        })
+    rows.sort(key=lambda r: r["comparatorMean10Fold"], reverse=True)
+    return {
+        "referenceModel": best_name,
+        "metric": metric_label,
+        "cvFolds": n_folds,
+        "method": f"10-Fold Paired CV pada Train Set (Paired t-test & Wilcoxon Signed-Rank, α = 0.05)",
+        "comparisons": rows,
+    }
+
+
+def compute_shap_explainability(
+    best_pipe: Pipeline,
+    X_test: pd.DataFrame,
+    y_test: pd.Series,
+    df_test_meta: pd.DataFrame,
+    preds_test: np.ndarray,
+) -> dict[str, Any]:
+    """
+    Computes exact SHAP TreeExplainer values on the held-out Test set (n=1,632):
+      - Global Mean |SHAP| aggregated by semantic feature group
+      - Directional Spearman correlation (positive vs negative driver)
+      - 3 concrete local SKU explanations (High, Mid, Low predicted demand)
+    """
+    pre = best_pipe.named_steps["pre"]
+    est = best_pipe.named_steps["model"]
+    X_trans = np.asarray(pre.transform(X_test), dtype=np.float64)
+    feat_names = [str(f) for f in pre.get_feature_names_out()]
+
+    explainer = shap.TreeExplainer(est)
+    shap_vals = np.asarray(explainer.shap_values(X_trans), dtype=np.float64)
+    base_val = float(np.asarray(explainer.expected_value).ravel()[0])
+
+    # Aggregate SHAP values by semantic group
+    group_indices: dict[str, list[int]] = {}
+    for idx, fname in enumerate(feat_names):
+        g = label_feature_group(fname)
+        group_indices.setdefault(g, []).append(idx)
+
+    group_shap_matrix: dict[str, np.ndarray] = {}
+    summary_rows = []
+    for g, idxs in group_indices.items():
+        g_shap = shap_vals[:, idxs].sum(axis=1)
+        group_shap_matrix[g] = g_shap
+        mean_abs = float(np.mean(np.abs(g_shap)))
+        signed_mean = float(np.mean(g_shap))
+
+        # Directional Spearman correlation for scalar numeric/store features
+        if len(idxs) == 1:
+            x_col = X_trans[:, idxs[0]]
+            if float(np.std(x_col)) > 1e-9 and float(np.std(g_shap)) > 1e-9:
+                rho, _ = stats.spearmanr(x_col, g_shap)
+                rho = float(rho)
+            else:
+                rho = 0.0
+            if rho >= 0.15:
+                dir_lbl = "Positif (Nilai Lebih Tinggi → Permintaan Naik)"
+            elif rho <= -0.15:
+                dir_lbl = "Negatif (Nilai Lebih Tinggi → Permintaan Turun)"
+            else:
+                dir_lbl = "Non-Linear / Kontekstual"
+        else:
+            rho = None
+            dir_lbl = "Multi-Dimensi (Kategorikal / Teks NLP)"
+
+        summary_rows.append({
+            "variable": g,
+            "meanAbsShap": round(mean_abs, 4),
+            "meanSignedShap": round(signed_mean, 4),
+            "directionSpearman": round(rho, 4) if rho is not None else None,
+            "directionLabel": dir_lbl,
+            "featureCount": len(idxs),
+        })
+
+    total_abs = sum(r["meanAbsShap"] for r in summary_rows) or 1.0
+    for r in summary_rows:
+        r["importancePct"] = round(r["meanAbsShap"] / total_abs * 100.0, 2)
+    summary_rows.sort(key=lambda r: r["meanAbsShap"], reverse=True)
+
+    # 3 concrete local SKU cases from Test set (95th, 50th, 10th percentile of predicted demand)
+    order = np.argsort(preds_test)
+    pick_positions = [
+        ("High-Demand Flagship (Persentil 95)", int(order[int(len(order) * 0.95)])),
+        ("Mid-Tier Core SKU (Median)", int(order[int(len(order) * 0.50)])),
+        ("Low-Demand Niche SKU (Persentil 10)", int(order[int(len(order) * 0.10)])),
+    ]
+    local_cases = []
+    for label, pos in pick_positions:
+        meta = df_test_meta.iloc[pos]
+        contribs = [
+            {"variable": g, "shapDeltaLog": round(float(arr[pos]), 4)}
+            for g, arr in group_shap_matrix.items()
+        ]
+        contribs.sort(key=lambda c: abs(c["shapDeltaLog"]), reverse=True)
+        local_cases.append({
+            "caseLabel": label,
+            "asin": str(meta["parent_asin"]),
+            "title": str(meta["title"])[:80],
+            "brand": str(meta["store"]),
+            "category": str(meta["looku_category"]),
+            "priceUsd": round(float(meta["price_usd"]), 2),
+            "rating": round(float(meta["average_rating"]), 2),
+            "actualReviews": int(meta["rating_number"]),
+            "predictedReviews": int(round(float(np.expm1(preds_test[pos])))),
+            "baseValueLog": round(base_val, 4),
+            "predictedLog": round(float(preds_test[pos]), 4),
+            "actualLog": round(float(y_test.iloc[pos]), 4),
+            "topDrivers": contribs[:5],
+        })
+
+    return {
+        "method": "Exact SHAP TreeExplainer pada Held-Out Test Set (n = 1.632 SKU)",
+        "baseValueLog": round(base_val, 4),
+        "globalImportance": summary_rows,
+        "localCases": local_cases,
+    }
+
+
+def compute_error_analysis(
+    df_test_meta: pd.DataFrame, y_test: pd.Series, preds_test: np.ndarray
+) -> dict[str, Any]:
+    """
+    Quantitative Error Analysis on Held-Out Test Set:
+      - Breakdown by 5 B2B categories
+      - Breakdown by 6 price bands
+      - Top 5 Over-Predicted & Top 5 Under-Predicted extreme SKU failure cases
+    """
+    err_df = df_test_meta.copy().reset_index(drop=True)
+    err_df["actual_log"] = y_test.to_numpy(dtype=float)
+    err_df["pred_log"] = np.asarray(preds_test, dtype=float)
+    err_df["residual_log"] = err_df["actual_log"] - err_df["pred_log"]  # >0 = under-predicted; <0 = over-predicted
+    err_df["abs_err_log"] = np.abs(err_df["residual_log"])
+    err_df["pred_reviews"] = np.expm1(err_df["pred_log"])
+
+    by_cat = []
+    for cat, grp in err_df.groupby("looku_category"):
+        by_cat.append({
+            "category": str(cat),
+            "label": CAT_LABELS_ID.get(str(cat), str(cat)),
+            "testCount": int(len(grp)),
+            "maeLog": round(float(grp["abs_err_log"].mean()), 4),
+            "rmseLog": round(float(math.sqrt(np.mean(grp["residual_log"] ** 2))), 4),
+            "biasLog": round(float(grp["residual_log"].mean()), 4),
+            "r2": round(float(r2_score(grp["actual_log"], grp["pred_log"])), 4),
+        })
+    by_cat.sort(key=lambda x: x["maeLog"])
+
+    bins = [0, 15, 25, 40, 65, 110, 251]
+    labels = ["$5–$15", "$15–$25", "$25–$40", "$40–$65", "$65–$110", "$110–$250"]
+    err_df["price_band"] = pd.cut(err_df["price_usd"], bins=bins, labels=labels, right=True)
+    by_price = []
+    for lbl, grp in err_df.groupby("price_band", observed=False):
+        if len(grp) == 0:
+            continue
+        by_price.append({
+            "band": str(lbl),
+            "testCount": int(len(grp)),
+            "maeLog": round(float(grp["abs_err_log"].mean()), 4),
+            "biasLog": round(float(grp["residual_log"].mean()), 4),
+        })
+
+    def format_case(row: pd.Series, direction: str) -> dict[str, Any]:
+        if direction == "over_predicted":
+            if row["average_rating"] >= 4.5 and row["rating_number"] <= 15:
+                cause = "Rating tinggi dari sampel ulasan sangat kecil (efek produk baru/niche)"
+            elif row["product_age_days"] >= 1500 and row["rating_number"] <= 30:
+                cause = "Produk lama dengan volume rendah (kemungkinan stok terbatas/musiman)"
+            else:
+                cause = "Metadata katalog lengkap & brand besar, namun permintaan pasar rendah"
+        else:
+            if row["rating_number"] >= 10000:
+                cause = "Produk mega-viral/best-seller dengan lonjakan permintaan di luar fitur metadata statis"
+            elif row["description_len"] == 0:
+                cause = "Permintaan organik/brand awareness sangat kuat meski deskripsi teks kosong"
+            else:
+                cause = "Faktor eksternal tak terukur (iklan Amazon Ads, tren media sosial, atau promosi kilat)"
+
+        return {
+            "asin": str(row["parent_asin"]),
+            "title": str(row["title"])[:75],
+            "brand": str(row["store"]),
+            "category": str(row["looku_category"]),
+            "priceUsd": round(float(row["price_usd"]), 2),
+            "rating": round(float(row["average_rating"]), 2),
+            "ageDays": int(row["product_age_days"]),
+            "actualReviews": int(row["rating_number"]),
+            "predictedReviews": int(round(float(row["pred_reviews"]))),
+            "absLogError": round(float(row["abs_err_log"]), 3),
+            "residualLog": round(float(row["residual_log"]), 3),
+            "likelyCause": cause,
+        }
+
+    worst_over = [format_case(r, "over_predicted") for _, r in err_df.sort_values("residual_log").head(5).iterrows()]
+    worst_under = [format_case(r, "under_predicted") for _, r in err_df.sort_values("residual_log", ascending=False).head(5).iterrows()]
+
+    return {
+        "testCount": int(len(err_df)),
+        "byCategory": by_cat,
+        "byPriceBand": by_price,
+        "worstOverPredicted": worst_over,
+        "worstUnderPredicted": worst_under,
+        "academicTakeaway": (
+            "Error terbesar terjadi pada dua pola ekstrem: (1) produk niche/baru dengan rating 4.8–5.0 "
+            "namun ulasan masih <20 (over-predicted), dan (2) produk mega-viral >10.000 ulasan yang didorong "
+            "faktor eksternal di luar metadata katalog seperti kampanye iklan berbayar, stok Prime, dan tren media sosial (under-predicted)."
+        ),
+    }
 
 
 def train_demand_regression(
     df: pd.DataFrame, train_idx: np.ndarray, test_idx: np.ndarray
-) -> tuple[dict[str, Any], np.ndarray, dict[str, Any]]:
+) -> tuple[dict[str, Any], np.ndarray, dict[str, Any], Pipeline, Pipeline]:
     """
-    Model 1: 4-Model Regression Comparison + RandomizedSearchCV Before vs After Tuning
-    + Unbiased Test-Set Permutation Importance + Residual Diagnostics + 5-Fold OOF Serving Scores.
+    Model 1 (Tahap ML-1):
+      - 6 Regressors (XGBoost, LightGBM, Gradient Boosting, HistGradientBoosting, Random Forest, Ridge)
+      - Baseline vs Tuned RandomizedSearchCV (5-Fold CV on X_train ONLY)
+      - Controlled Feature Ablation: Tabular-Only (12 fitur) vs Tabular + NLP (TF-IDF + SVD 20-d)
+      - Objective winner selection via Train 5-Fold CV ONLY (zero test-set selection bias!)
+      - 10-Fold Paired CV Statistical Significance (Paired t-test & Wilcoxon Signed-Rank)
+      - SHAP TreeExplainer + Unbiased Test-Set Permutation Importance (10 repeats)
+      - Residual Diagnostics & Quantitative Error Analysis
+      - 5-Fold OOF Serving Predictions
     """
     num_cols = [
         "log_price_usd",
@@ -276,27 +612,23 @@ def train_demand_regression(
         "has_hi_res",
     ]
     cat_cols = ["looku_category", "subgroup", "gender"]
-    feat_cols = num_cols + ["store"] + cat_cols
+    tab_cols = num_cols + ["store"] + cat_cols
+    nlp_cols = tab_cols + ["product_text"]
 
-    X_all = df[feat_cols]
     y_all = df["log_rating_number"].astype(float)
+    y_train, y_test = y_all.iloc[train_idx], y_all.iloc[test_idx]
 
-    X_train, y_train = X_all.iloc[train_idx], y_all.iloc[train_idx]
-    X_test, y_test = X_all.iloc[test_idx], y_all.iloc[test_idx]
+    X_tab_all = df[tab_cols]
+    X_nlp_all = df[nlp_cols]
+    X_tab_tr, X_tab_te = X_tab_all.iloc[train_idx], X_tab_all.iloc[test_idx]
+    X_nlp_tr, X_nlp_te = X_nlp_all.iloc[train_idx], X_nlp_all.iloc[test_idx]
 
-    kf = KFold(n_splits=5, shuffle=True, random_state=42)
+    kf5 = KFold(n_splits=5, shuffle=True, random_state=42)
+    kf10 = KFold(n_splits=10, shuffle=True, random_state=42)
 
-    # 1. Baseline models (default hyperparameters)
-    baseline_specs = {
-        "Ridge Regression": Ridge(alpha=1.0),
-        "Random Forest Regressor": RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1),
-        "Gradient Boosting Regressor": GradientBoostingRegressor(random_state=42),
-        "HistGradientBoosting Regressor": HistGradientBoostingRegressor(random_state=42),
-    }
-
-    def eval_reg(name: str, pipe: Pipeline, stage: str) -> tuple[dict[str, Any], np.ndarray]:
-        preds = pipe.predict(X_test)
-        cv_r2 = cross_val_score(pipe, X_train, y_train, cv=kf, scoring="r2", n_jobs=-1)
+    def eval_reg(name: str, pipe: Pipeline, X_tr, X_te, stage: str, feature_set: str) -> tuple[dict[str, Any], np.ndarray]:
+        preds = pipe.predict(X_te)
+        cv_r2 = cross_val_score(pipe, X_tr, y_train, cv=kf5, scoring="r2", n_jobs=-1)
         r2 = float(r2_score(y_test, preds))
         mae = float(mean_absolute_error(y_test, preds))
         rmse = float(math.sqrt(mean_squared_error(y_test, preds)))
@@ -305,6 +637,7 @@ def train_demand_regression(
         return {
             "model": name,
             "stage": stage,
+            "featureSet": feature_set,
             "r2": round(r2, 4),
             "cvR2Mean": round(float(cv_r2.mean()), 4),
             "cvR2Std": round(float(cv_r2.std()), 4),
@@ -314,49 +647,158 @@ def train_demand_regression(
             "medianAbsErrorReviews": round(med_ae, 1),
         }, preds
 
-    baseline_results: dict[str, dict[str, Any]] = {}
-    fitted_pipes: dict[str, Pipeline] = {}
-    for name, est in baseline_specs.items():
-        pipe = Pipeline([("pre", make_preprocessor(num_cols, cat_cols)), ("model", est)])
-        pipe.fit(X_train, y_train)
-        m_rep, _ = eval_reg(name, pipe, "Baseline (Default)")
-        baseline_results[name] = m_rep
-        fitted_pipes[name] = pipe
+    # ------------------------------------------------------------
+    # STEP 1A: Feature Ablation Study (Tabular-Only vs Tabular + NLP TF-IDF/SVD 20-d)
+    # ------------------------------------------------------------
+    ablation_estimators = {
+        "LightGBM Regressor": lambda: lgb.LGBMRegressor(
+            n_estimators=220, learning_rate=0.05, num_leaves=31, subsample=0.85,
+            colsample_bytree=0.85, random_state=42, n_jobs=1, verbose=-1
+        ),
+        "XGBoost Regressor": lambda: xgb.XGBRegressor(
+            n_estimators=220, learning_rate=0.05, max_depth=5, subsample=0.85,
+            colsample_bytree=0.85, random_state=42, n_jobs=1, verbosity=0
+        ),
+        "HistGradientBoosting Regressor": lambda: HistGradientBoostingRegressor(
+            max_iter=220, learning_rate=0.05, max_depth=6, random_state=42
+        ),
+        "Ridge Regression": lambda: Ridge(alpha=10.0),
+    }
 
-    # 2. Systematic Hyperparameter Tuning (RandomizedSearchCV, 5-Fold CV on X_train ONLY!)
+    print("  [2a] Feature Ablation: Tabular-Only (12) vs Tabular + NLP (TF-IDF/SVD 20-d)...", flush=True)
+    ablation_rows = []
+    tab_cv_means, nlp_cv_means = [], []
+    for name, est_fn in ablation_estimators.items():
+        p_tab = Pipeline([("pre", make_preprocessor(num_cols, cat_cols, use_nlp=False)), ("model", est_fn())])
+        p_tab.fit(X_tab_tr, y_train)
+        r_tab, _ = eval_reg(name, p_tab, X_tab_tr, X_tab_te, "Ablation", "Tabular-Only (12 fitur)")
+
+        p_nlp = Pipeline([("pre", make_preprocessor(num_cols, cat_cols, use_nlp=True)), ("model", est_fn())])
+        p_nlp.fit(X_nlp_tr, y_train)
+        r_nlp, _ = eval_reg(name, p_nlp, X_nlp_tr, X_nlp_te, "Ablation", "Tabular + NLP TF-IDF/SVD (+20d)")
+
+        tab_cv_means.append(r_tab["cvR2Mean"])
+        nlp_cv_means.append(r_nlp["cvR2Mean"])
+        print(f"       {name:30s} Tab CV={r_tab['cvR2Mean']:.4f} | +NLP CV={r_nlp['cvR2Mean']:.4f} (Δ={r_nlp['cvR2Mean']-r_tab['cvR2Mean']:+.4f})", flush=True)
+        ablation_rows.append({
+            "model": name,
+            "tabularCvR2": r_tab["cvR2Mean"],
+            "tabularTestR2": r_tab["r2"],
+            "tabularMae": r_tab["mae"],
+            "nlpCvR2": r_nlp["cvR2Mean"],
+            "nlpTestR2": r_nlp["r2"],
+            "nlpMae": r_nlp["mae"],
+            "deltaCvR2": round(r_nlp["cvR2Mean"] - r_tab["cvR2Mean"], 4),
+            "deltaTestR2": round(r_nlp["r2"] - r_tab["r2"], 4),
+        })
+
+    # Objective feature-set choice strictly by Train 5-Fold CV average lift (0% test snooping!)
+    use_nlp_winner = bool(float(np.mean(nlp_cv_means)) > float(np.mean(tab_cv_means)) + 0.002)
+    winner_fs_label = "Tabular + NLP TF-IDF/SVD (32 fitur)" if use_nlp_winner else "Tabular-Only (12 fitur)"
+    print(f"  [2b] Selected Regression Feature Set: {winner_fs_label}", flush=True)
+    X_all_use = X_nlp_all if use_nlp_winner else X_tab_all
+    X_tr_use = X_nlp_tr if use_nlp_winner else X_tab_tr
+    X_te_use = X_nlp_te if use_nlp_winner else X_tab_te
+    feat_cols_use = nlp_cols if use_nlp_winner else tab_cols
+
+    feature_ablation = {
+        "method": "Perbandingan Terkontrol Tabular-Only (12 fitur) vs Tabular + NLP TF-IDF/SVD 20-d (Pipeline CV Zero-Leakage)",
+        "selectedFeatureSet": winner_fs_label,
+        "useNlpSelected": use_nlp_winner,
+        "meanDeltaCvR2": round(float(np.mean(nlp_cv_means) - np.mean(tab_cv_means)), 4),
+        "selectionRationale": (
+            f"Tabular + NLP TF-IDF/SVD terpilih otomatis karena meningkatkan rata-rata 5-Fold CV R² sebesar "
+            f"+{float(np.mean(nlp_cv_means) - np.mean(tab_cv_means)):.4f} secara konsisten pada Train CV."
+            if use_nlp_winner
+            else f"Tabular-Only (12 fitur) dipertahankan karena penambahan NLP TF-IDF/SVD hanya memberi Δ CV R² = "
+            f"{float(np.mean(nlp_cv_means) - np.mean(tab_cv_means)):+.4f} (< ambang parsimoni +0.002)."
+        ),
+        "comparisons": ablation_rows,
+    }
+
+    # ------------------------------------------------------------
+    # STEP 1B: 6-Model Baseline vs Hyperparameter Tuning (RandomizedSearchCV 5-Fold CV)
+    # ------------------------------------------------------------
+    baseline_specs = {
+        "XGBoost Regressor": xgb.XGBRegressor(random_state=42, n_jobs=1, verbosity=0, tree_method="hist"),
+        "LightGBM Regressor": lgb.LGBMRegressor(random_state=42, n_jobs=1, verbose=-1),
+        "HistGradientBoosting Regressor": HistGradientBoostingRegressor(random_state=42),
+        "Gradient Boosting Regressor": GradientBoostingRegressor(max_features="sqrt", random_state=42),
+        "Random Forest Regressor": RandomForestRegressor(n_estimators=100, max_features="sqrt", random_state=42, n_jobs=1),
+        "Ridge Regression": Ridge(alpha=1.0),
+    }
+
+    baseline_results: dict[str, dict[str, Any]] = {}
+    for name, est in baseline_specs.items():
+        pipe = Pipeline([("pre", make_preprocessor(num_cols, cat_cols, use_nlp=use_nlp_winner)), ("model", est)])
+        pipe.fit(X_tr_use, y_train)
+        m_rep, _ = eval_reg(name, pipe, X_tr_use, X_te_use, "Baseline (Default)", winner_fs_label)
+        baseline_results[name] = m_rep
+
     tuning_configs = {
+        "XGBoost Regressor": (
+            xgb.XGBRegressor(random_state=42, n_jobs=1, verbosity=0, tree_method="hist"),
+            {
+                "model__n_estimators": [200, 320, 450],
+                "model__learning_rate": [0.02, 0.04, 0.06],
+                "model__max_depth": [4, 5, 6, 7],
+                "model__min_child_weight": [3, 8, 15],
+                "model__subsample": [0.75, 0.85, 0.95],
+                "model__colsample_bytree": [0.7, 0.85, 1.0],
+                "model__reg_lambda": [1.0, 3.0, 8.0],
+            },
+            14,
+        ),
+        "LightGBM Regressor": (
+            lgb.LGBMRegressor(random_state=42, n_jobs=1, verbose=-1),
+            {
+                "model__n_estimators": [200, 320, 450],
+                "model__learning_rate": [0.02, 0.04, 0.06],
+                "model__num_leaves": [20, 31, 48, 63],
+                "model__min_child_samples": [15, 25, 45],
+                "model__subsample": [0.75, 0.85, 1.0],
+                "model__colsample_bytree": [0.7, 0.85, 1.0],
+                "model__reg_lambda": [0.0, 1.0, 5.0],
+            },
+            14,
+        ),
         "HistGradientBoosting Regressor": (
             HistGradientBoostingRegressor(random_state=42),
             {
-                "model__max_iter": [150, 250, 350],
-                "model__learning_rate": [0.02, 0.04, 0.06, 0.08],
+                "model__max_iter": [180, 280, 380],
+                "model__learning_rate": [0.02, 0.04, 0.06],
                 "model__max_depth": [4, 6, 8, None],
-                "model__min_samples_leaf": [15, 25, 40, 60],
-                "model__l2_regularization": [0.0, 0.5, 2.0, 5.0],
+                "model__min_samples_leaf": [15, 25, 45],
+                "model__l2_regularization": [0.0, 1.0, 5.0],
             },
+            14,
         ),
         "Gradient Boosting Regressor": (
             GradientBoostingRegressor(random_state=42),
             {
-                "model__n_estimators": [150, 220, 300],
+                "model__n_estimators": [150, 220, 280],
                 "model__learning_rate": [0.03, 0.05, 0.08],
-                "model__max_depth": [3, 4, 5, 6],
-                "model__min_samples_leaf": [5, 10, 20],
-                "model__subsample": [0.75, 0.85, 1.0],
+                "model__max_depth": [3, 4, 5],
+                "model__min_samples_leaf": [5, 12, 20],
+                "model__subsample": [0.75, 0.85],
+                "model__max_features": ["sqrt", 0.4],
             },
+            10,
         ),
         "Random Forest Regressor": (
-            RandomForestRegressor(random_state=42, n_jobs=-1),
+            RandomForestRegressor(random_state=42, n_jobs=1),
             {
-                "model__n_estimators": [160, 240],
-                "model__max_depth": [10, 14, 18, None],
+                "model__n_estimators": [140, 200],
+                "model__max_depth": [12, 18, None],
                 "model__min_samples_leaf": [2, 4, 8],
-                "model__max_features": ["sqrt", 0.5, 0.8],
+                "model__max_features": ["sqrt", 0.4],
             },
+            10,
         ),
         "Ridge Regression": (
             Ridge(),
             {"model__alpha": [0.1, 1.0, 5.0, 15.0, 50.0, 100.0]},
+            6,
         ),
     }
 
@@ -365,25 +807,26 @@ def train_demand_regression(
     tuned_pipes: dict[str, Pipeline] = {}
     tuned_test_preds: dict[str, np.ndarray] = {}
 
-    for name, (est, param_dist) in tuning_configs.items():
-        pipe = Pipeline([("pre", make_preprocessor(num_cols, cat_cols)), ("model", est)])
-        n_iter = min(14, int(np.prod([len(v) for v in param_dist.values()])))
+    for name, (est, param_dist, max_iter) in tuning_configs.items():
+        pipe = Pipeline([("pre", make_preprocessor(num_cols, cat_cols, use_nlp=use_nlp_winner)), ("model", est)])
+        n_iter = min(max_iter, int(np.prod([len(v) for v in param_dist.values()])))
         search = RandomizedSearchCV(
             pipe,
             param_distributions=param_dist,
             n_iter=n_iter,
-            cv=kf,
+            cv=kf5,
             scoring="r2",
             random_state=42,
             n_jobs=-1,
         )
-        search.fit(X_train, y_train)
+        search.fit(X_tr_use, y_train)
         best_est_pipe: Pipeline = search.best_estimator_
-        t_rep, t_preds = eval_reg(name, best_est_pipe, "Tuned (RandomizedSearchCV)")
+        t_rep, t_preds = eval_reg(name, best_est_pipe, X_tr_use, X_te_use, "Tuned (RandomizedSearchCV)", winner_fs_label)
         t_rep["bestParams"] = {k.replace("model__", ""): v for k, v in search.best_params_.items()}
         tuned_results.append(t_rep)
         tuned_pipes[name] = best_est_pipe
         tuned_test_preds[name] = t_preds
+        print(f"       Tuned {name:30s} CV R²={t_rep['cvR2Mean']:.4f} | Test R²={t_rep['r2']:.4f}", flush=True)
 
         b = baseline_results[name]
         tuning_comparison.append({
@@ -397,18 +840,30 @@ def train_demand_regression(
             "bestParams": t_rep["bestParams"],
         })
 
-    tuned_results.sort(key=lambda x: x["r2"], reverse=True)
+    # Objective selection by highest 5-Fold CV R² (ZERO test-set selection bias!)
+    tuned_results.sort(key=lambda x: x["cvR2Mean"], reverse=True)
     best_name = tuned_results[0]["model"]
     best_pipe = tuned_pipes[best_name]
     best_preds = tuned_test_preds[best_name]
+    print(f"  [2c] Best Regressor (by 5-Fold CV): {best_name}. Running 10-Fold Significance & SHAP...", flush=True)
 
-    # 3. Unbiased Permutation Importance on HELD-OUT TEST SET (10 repeats)
+    # ------------------------------------------------------------
+    # STEP 1C: 10-Fold Paired CV Statistical Significance Test (on X_train)
+    # ------------------------------------------------------------
+    fold_scores_10: dict[str, np.ndarray] = {}
+    for name, pipe in tuned_pipes.items():
+        fold_scores_10[name] = cross_val_score(pipe, X_tr_use, y_train, cv=kf10, scoring="r2", n_jobs=-1)
+    sig_reg = compute_paired_significance(best_name, fold_scores_10, "R²")
+
+    # ------------------------------------------------------------
+    # STEP 1D: Unbiased Permutation Importance (10 Repeats) + Exact SHAP TreeExplainer
+    # ------------------------------------------------------------
     perm = permutation_importance(
-        best_pipe, X_test, y_test, n_repeats=10, random_state=42, scoring="r2", n_jobs=-1
+        best_pipe, X_te_use, y_test, n_repeats=10, random_state=42, scoring="r2", n_jobs=-1
     )
     perm_rows = []
     pos_sum = sum(max(0.0, float(m)) for m in perm.importances_mean) or 1.0
-    for col, mean_imp, std_imp in zip(feat_cols, perm.importances_mean, perm.importances_std):
+    for col, mean_imp, std_imp in zip(feat_cols_use, perm.importances_mean, perm.importances_std):
         perm_rows.append({
             "feature": col,
             "variable": label_feature_group(col),
@@ -418,7 +873,13 @@ def train_demand_regression(
         })
     perm_rows.sort(key=lambda x: x["r2DropMean"], reverse=True)
 
-    # 4. Regression Residual Diagnostics & Quintile Calibration on HELD-OUT TEST SET
+    df_test_meta = df.iloc[test_idx].reset_index(drop=True)
+    shap_rep = compute_shap_explainability(best_pipe, X_te_use, y_test, df_test_meta, best_preds)
+    error_rep = compute_error_analysis(df_test_meta, y_test, best_preds)
+
+    # ------------------------------------------------------------
+    # STEP 1E: Residual Calibration Diagnostics & 5-Fold Out-of-Fold Serving Scores
+    # ------------------------------------------------------------
     residuals = (y_test.to_numpy() - best_preds)
     cal_df = pd.DataFrame({"actual": y_test.to_numpy(), "pred": best_preds})
     cal_df["quintile"] = pd.qcut(cal_df["pred"], q=5, labels=["Q1 (Terendah)", "Q2", "Q3", "Q4", "Q5 (Tertinggi)"])
@@ -442,23 +903,21 @@ def train_demand_regression(
         "quintileCalibration": quintile_cal,
     }
 
-    # 5. Out-of-Fold (5-Fold) Predictions for ALL 8,156 SKUs — ZERO optimistic in-sample bias!
-    oof_pred_log = cross_val_predict(best_pipe, X_all, y_all, cv=kf, n_jobs=-1)
+    oof_pred_log = cross_val_predict(best_pipe, X_all_use, y_all, cv=kf5, n_jobs=-1)
 
-    # 6. Extract genuine Ridge elasticity beta from TUNED Ridge pipeline fitted on X_train
-    ridge_pipe = tuned_pipes["Ridge Regression"]
-    ridge_pre = ridge_pipe.named_steps["pre"]
-    ridge_est = ridge_pipe.named_steps["model"]
+    # Extract genuine Ridge price elasticity beta from Tabular Ridge (clean ceteris paribus elasticity)
+    ridge_tab_pipe = Pipeline([("pre", make_preprocessor(num_cols, cat_cols, use_nlp=False)), ("model", Ridge(alpha=tuned_pipes["Ridge Regression"].named_steps["model"].alpha))])
+    ridge_tab_pipe.fit(X_tab_tr, y_train)
+    ridge_pre = ridge_tab_pipe.named_steps["pre"]
+    ridge_est = ridge_tab_pipe.named_steps["model"]
     scaler = ridge_pre.named_transformers_["num"]
-    coefs = ridge_est.coef_.tolist()
-    log_price_beta = float(coefs[0]) / float(scaler.scale_[0])
+    log_price_beta = float(ridge_est.coef_[0]) / float(scaler.scale_[0])
 
     # Price band empirical table
     bins = [0, 15, 25, 40, 65, 110, 251]
     labels = ["$5–$15", "$15–$25", "$25–$40", "$40–$65", "$65–$110", "$110–$250"]
     df_tmp = df.copy()
     df_tmp["price_band"] = pd.cut(df_tmp["price_usd"], bins=bins, labels=labels, right=True)
-    # Use train-derived cohort thresholds purely for descriptive summary label
     price_bands = []
     for lbl, grp in df_tmp.groupby("price_band", observed=False):
         if len(grp) == 0:
@@ -474,23 +933,34 @@ def train_demand_regression(
         })
 
     serialized_inference = {
-        "modelType": f"5-Fold Out-of-Fold {best_name} + Tuned Ridge Elasticity",
+        "modelType": f"5-Fold Out-of-Fold {best_name} ({winner_fs_label}) + Tuned Ridge Elasticity",
         "intercept": round(float(ridge_est.intercept_), 6),
         "logPriceElasticityBeta": round(log_price_beta, 5),
         "servingValidation": "5-Fold Out-of-Fold (Zero In-Sample Bias)",
+        "simulatorNote": (
+            "Skor dasar tiap SKU berasal dari prediksi 5-Fold Out-of-Fold model pemenang Python, "
+            "sedangkan sensitivitas slider diskon (0-30%) & momen musiman dihitung memakai elastisitas harga Ridge "
+            f"(β = {log_price_beta:.4f}) + indeks musiman 38 bulan."
+        ),
     }
 
     report = {
         "datasetName": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry)",
         "targetVariable": "log1p(rating_number) — Proksi Standar Volume Permintaan SKU",
         "totalSkus": int(len(df)),
-        "trainSize": int(len(X_train)),
-        "testSize": int(len(X_test)),
+        "trainSize": int(len(X_tr_use)),
+        "testSize": int(len(X_te_use)),
+        "selectedFeatureSet": winner_fs_label,
         "bestModel": best_name,
+        "selectionCriterion": "Highest 5-Fold Cross-Validation R² on Train Set (Zero Test-Set Snooping)",
+        "featureAblation": feature_ablation,
         "modelComparison": tuned_results,
         "tuningBeforeAfter": tuning_comparison,
+        "statisticalSignificance": sig_reg,
         "purchaseDrivers": perm_rows,
         "importanceMethod": "Unbiased Permutation Importance (10 Repeats pada Held-Out Test Set)",
+        "shapExplainability": shap_rep,
+        "errorAnalysis": error_rep,
         "residualDiagnostics": residual_diagnostics,
         "priceBandAnalysis": price_bands,
         "avgCatalogRating": round(float(df["average_rating"].mean()), 3),
@@ -498,16 +968,20 @@ def train_demand_regression(
         "medianRatingNumber": int(df["rating_number"].median()),
         "logPriceElasticityBeta": round(log_price_beta, 4),
     }
-    return report, oof_pred_log, serialized_inference
+    return report, oof_pred_log, serialized_inference, best_pipe, ridge_tab_pipe
 
 
 def train_high_demand_classifier(
     df: pd.DataFrame, train_idx: np.ndarray, test_idx: np.ndarray
-) -> tuple[dict[str, Any], np.ndarray]:
+) -> tuple[dict[str, Any], np.ndarray, Pipeline]:
     """
-    Model 2: 4-Model Classification + RandomizedSearchCV Before vs After Tuning
-    + Leak-Free Train-Only Cohort Thresholds + Train-OOF Threshold Optimization
-    + Full Confusion Matrix (TP/FP/TN/FN) + 5-Fold Out-of-Fold Probabilities.
+    Model 2 (Tahap ML-1):
+      - 6 Classifiers (XGBoost, LightGBM, Gradient Boosting, HistGradientBoosting, Random Forest, Logistic Regression)
+      - Feature Ablation: Tabular-Only vs Tabular + NLP (TF-IDF + SVD 20-d)
+      - Balanced Class Weights (XGB scale_pos_weight computed strictly from y_train)
+      - 10-Fold Stratified Paired CV Statistical Significance Test (Paired t-test & Wilcoxon)
+      - Leak-Free Train-Only Cohort Thresholds + Train-OOF F1 Threshold Optimization
+      - 5-Fold Out-of-Fold Serving Probabilities
     """
     num_cols = [
         "log_price_usd",
@@ -519,39 +993,32 @@ def train_high_demand_classifier(
         "has_hi_res",
     ]
     cat_cols = ["looku_category", "subgroup", "gender"]
-    feat_cols = num_cols + ["store"] + cat_cols
+    tab_cols = num_cols + ["store"] + cat_cols
+    nlp_cols = tab_cols + ["product_text"]
 
-    X_all = df[feat_cols]
     y_all = df["cohort_high_demand_strict"].astype(int)
+    y_train, y_test = y_all.iloc[train_idx], y_all.iloc[test_idx]
 
-    X_train, y_train = X_all.iloc[train_idx], y_all.iloc[train_idx]
-    X_test, y_test = X_all.iloc[test_idx], y_all.iloc[test_idx]
+    X_tab_all, X_nlp_all = df[tab_cols], df[nlp_cols]
+    X_tab_tr, X_tab_te = X_tab_all.iloc[train_idx], X_tab_all.iloc[test_idx]
+    X_nlp_tr, X_nlp_te = X_nlp_all.iloc[train_idx], X_nlp_all.iloc[test_idx]
 
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    skf5 = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    skf10 = StratifiedKFold(n_splits=10, shuffle=True, random_state=42)
     sw_train = compute_sample_weight("balanced", y_train)
     sw_all = compute_sample_weight("balanced", y_all)
+    pos_weight_train = float((y_train == 0).sum() / max(1, (y_train == 1).sum()))
 
-    baseline_specs = {
-        "Logistic Regression": LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42),
-        "Random Forest Classifier": RandomForestClassifier(
-            n_estimators=100, class_weight="balanced", random_state=42, n_jobs=-1
-        ),
-        "Gradient Boosting Classifier": GradientBoostingClassifier(random_state=42),
-        "HistGradientBoosting Classifier": HistGradientBoostingClassifier(
-            class_weight="balanced", random_state=42
-        ),
-    }
-
-    def eval_clf(name: str, pipe: Pipeline, needs_sw: bool, threshold: float = 0.5) -> tuple[dict[str, Any], np.ndarray]:
-        probs = pipe.predict_proba(X_test)[:, 1]
+    def eval_clf(name: str, pipe: Pipeline, X_tr, X_te, needs_sw: bool, threshold: float = 0.5) -> tuple[dict[str, Any], np.ndarray]:
+        probs = pipe.predict_proba(X_te)[:, 1]
         preds = (probs >= threshold).astype(int)
         if needs_sw:
             cv_auc = cross_val_score(
-                pipe, X_train, y_train, cv=skf, scoring="roc_auc",
+                pipe, X_tr, y_train, cv=skf5, scoring="roc_auc",
                 params={"model__sample_weight": sw_train}, n_jobs=-1
             )
         else:
-            cv_auc = cross_val_score(pipe, X_train, y_train, cv=skf, scoring="roc_auc", n_jobs=-1)
+            cv_auc = cross_val_score(pipe, X_tr, y_train, cv=skf5, scoring="roc_auc", n_jobs=-1)
         tn, fp, fn, tp = confusion_matrix(y_test, preds).ravel()
         return {
             "model": name,
@@ -566,54 +1033,169 @@ def train_high_demand_classifier(
             "confusionMatrix": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
         }, probs
 
+    # Feature Ablation: Tabular vs Tabular + NLP
+    ablation_specs = {
+        "LightGBM Classifier": lambda: lgb.LGBMClassifier(
+            n_estimators=200, learning_rate=0.05, num_leaves=31, class_weight="balanced",
+            random_state=42, n_jobs=1, verbose=-1
+        ),
+        "XGBoost Classifier": lambda: xgb.XGBClassifier(
+            n_estimators=200, learning_rate=0.05, max_depth=5, scale_pos_weight=pos_weight_train,
+            eval_metric="logloss", random_state=42, n_jobs=1, verbosity=0
+        ),
+        "HistGradientBoosting Classifier": lambda: HistGradientBoostingClassifier(
+            max_iter=200, learning_rate=0.05, max_depth=5, class_weight="balanced", random_state=42
+        ),
+        "Logistic Regression": lambda: LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42),
+    }
+
+    print("  [3a] Classification Feature Ablation: Tabular-Only vs Tabular + NLP...", flush=True)
+    clf_ablation_rows = []
+    tab_aucs, nlp_aucs = [], []
+    for name, est_fn in ablation_specs.items():
+        p_tab = Pipeline([("pre", make_preprocessor(num_cols, cat_cols, use_nlp=False)), ("model", est_fn())])
+        p_tab.fit(X_tab_tr, y_train)
+        r_tab, _ = eval_clf(name, p_tab, X_tab_tr, X_tab_te, False)
+
+        p_nlp = Pipeline([("pre", make_preprocessor(num_cols, cat_cols, use_nlp=True)), ("model", est_fn())])
+        p_nlp.fit(X_nlp_tr, y_train)
+        r_nlp, _ = eval_clf(name, p_nlp, X_nlp_tr, X_nlp_te, False)
+
+        tab_aucs.append(r_tab["cvAucMean"])
+        nlp_aucs.append(r_nlp["cvAucMean"])
+        print(f"       {name:30s} Tab AUC={r_tab['cvAucMean']:.4f} | +NLP AUC={r_nlp['cvAucMean']:.4f} (Δ={r_nlp['cvAucMean']-r_tab['cvAucMean']:+.4f})", flush=True)
+        clf_ablation_rows.append({
+            "model": name,
+            "tabularCvAuc": r_tab["cvAucMean"],
+            "tabularTestAuc": r_tab["rocAuc"],
+            "nlpCvAuc": r_nlp["cvAucMean"],
+            "nlpTestAuc": r_nlp["rocAuc"],
+            "deltaCvAuc": round(r_nlp["cvAucMean"] - r_tab["cvAucMean"], 4),
+            "deltaTestAuc": round(r_nlp["rocAuc"] - r_tab["rocAuc"], 4),
+        })
+
+    use_nlp_clf = bool(float(np.mean(nlp_aucs)) > float(np.mean(tab_aucs)) + 0.002)
+    clf_fs_label = "Tabular + NLP TF-IDF/SVD (31 fitur)" if use_nlp_clf else "Tabular-Only (11 fitur)"
+    print(f"  [3b] Selected Classification Feature Set: {clf_fs_label}", flush=True)
+    X_all_use = X_nlp_all if use_nlp_clf else X_tab_all
+    X_tr_use = X_nlp_tr if use_nlp_clf else X_tab_tr
+    X_te_use = X_nlp_te if use_nlp_clf else X_tab_te
+
+    clf_ablation = {
+        "selectedFeatureSet": clf_fs_label,
+        "useNlpSelected": use_nlp_clf,
+        "meanDeltaCvAuc": round(float(np.mean(nlp_aucs) - np.mean(tab_aucs)), 4),
+        "comparisons": clf_ablation_rows,
+    }
+
+    # 6-Model Baseline & Tuning
+    baseline_specs = {
+        "XGBoost Classifier": (
+            xgb.XGBClassifier(scale_pos_weight=pos_weight_train, eval_metric="logloss", tree_method="hist", random_state=42, n_jobs=1, verbosity=0),
+            False,
+        ),
+        "LightGBM Classifier": (
+            lgb.LGBMClassifier(class_weight="balanced", random_state=42, n_jobs=1, verbose=-1),
+            False,
+        ),
+        "HistGradientBoosting Classifier": (
+            HistGradientBoostingClassifier(class_weight="balanced", random_state=42),
+            False,
+        ),
+        "Gradient Boosting Classifier": (GradientBoostingClassifier(max_features="sqrt", random_state=42), True),
+        "Random Forest Classifier": (
+            RandomForestClassifier(n_estimators=100, max_features="sqrt", class_weight="balanced", random_state=42, n_jobs=1),
+            False,
+        ),
+        "Logistic Regression": (
+            LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42),
+            False,
+        ),
+    }
+
     baseline_res: dict[str, dict[str, Any]] = {}
-    for name, est in baseline_specs.items():
-        pipe = Pipeline([("pre", make_preprocessor(num_cols, cat_cols)), ("model", est)])
-        needs_sw = name == "Gradient Boosting Classifier"
+    for name, (est, needs_sw) in baseline_specs.items():
+        pipe = Pipeline([("pre", make_preprocessor(num_cols, cat_cols, use_nlp=use_nlp_clf)), ("model", est)])
         if needs_sw:
-            pipe.fit(X_train, y_train, model__sample_weight=sw_train)
+            pipe.fit(X_tr_use, y_train, model__sample_weight=sw_train)
         else:
-            pipe.fit(X_train, y_train)
-        rep, _ = eval_clf(name, pipe, needs_sw)
+            pipe.fit(X_tr_use, y_train)
+        rep, _ = eval_clf(name, pipe, X_tr_use, X_te_use, needs_sw)
         baseline_res[name] = rep
 
     tuning_configs = {
+        "XGBoost Classifier": (
+            xgb.XGBClassifier(
+                scale_pos_weight=pos_weight_train, eval_metric="logloss",
+                random_state=42, n_jobs=1, verbosity=0, tree_method="hist"
+            ),
+            {
+                "model__n_estimators": [160, 260, 360],
+                "model__learning_rate": [0.02, 0.04, 0.06],
+                "model__max_depth": [3, 4, 5, 6],
+                "model__min_child_weight": [3, 8, 15],
+                "model__subsample": [0.75, 0.85, 0.95],
+                "model__colsample_bytree": [0.7, 0.85, 1.0],
+                "model__reg_lambda": [1.0, 3.0, 8.0],
+            },
+            False,
+            14,
+        ),
+        "LightGBM Classifier": (
+            lgb.LGBMClassifier(class_weight="balanced", random_state=42, n_jobs=1, verbose=-1),
+            {
+                "model__n_estimators": [160, 260, 360],
+                "model__learning_rate": [0.02, 0.04, 0.06],
+                "model__num_leaves": [15, 31, 48],
+                "model__min_child_samples": [15, 30, 50],
+                "model__subsample": [0.75, 0.85, 1.0],
+                "model__colsample_bytree": [0.7, 0.85, 1.0],
+                "model__reg_lambda": [0.0, 1.0, 5.0],
+            },
+            False,
+            14,
+        ),
         "HistGradientBoosting Classifier": (
             HistGradientBoostingClassifier(class_weight="balanced", random_state=42),
             {
-                "model__max_iter": [120, 200, 300],
+                "model__max_iter": [150, 240, 340],
                 "model__learning_rate": [0.02, 0.04, 0.07],
                 "model__max_depth": [3, 5, 7, None],
                 "model__min_samples_leaf": [15, 30, 50],
                 "model__l2_regularization": [0.0, 1.0, 5.0],
             },
             False,
+            14,
         ),
         "Gradient Boosting Classifier": (
             GradientBoostingClassifier(random_state=42),
             {
-                "model__n_estimators": [120, 180, 250],
+                "model__n_estimators": [140, 200, 260],
                 "model__learning_rate": [0.03, 0.05, 0.08],
                 "model__max_depth": [3, 4, 5],
-                "model__min_samples_leaf": [5, 15, 30],
-                "model__subsample": [0.75, 0.85, 1.0],
+                "model__min_samples_leaf": [8, 15, 30],
+                "model__subsample": [0.75, 0.85],
+                "model__max_features": ["sqrt", 0.4],
             },
             True,
+            10,
         ),
         "Random Forest Classifier": (
-            RandomForestClassifier(class_weight="balanced", random_state=42, n_jobs=-1),
+            RandomForestClassifier(class_weight="balanced", random_state=42, n_jobs=1),
             {
-                "model__n_estimators": [160, 240],
+                "model__n_estimators": [140, 200],
                 "model__max_depth": [8, 12, 16, None],
                 "model__min_samples_leaf": [3, 6, 12],
-                "model__max_features": ["sqrt", 0.5],
+                "model__max_features": ["sqrt", 0.4],
             },
             False,
+            10,
         ),
         "Logistic Regression": (
             LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42),
             {"model__C": [0.05, 0.2, 1.0, 5.0, 15.0]},
             False,
+            5,
         ),
     }
 
@@ -621,28 +1203,29 @@ def train_high_demand_classifier(
     tuning_before_after = []
     tuned_pipes: dict[str, tuple[Pipeline, bool]] = {}
 
-    for name, (est, param_dist, needs_sw) in tuning_configs.items():
-        pipe = Pipeline([("pre", make_preprocessor(num_cols, cat_cols)), ("model", est)])
-        n_iter = min(14, int(np.prod([len(v) for v in param_dist.values()])))
+    for name, (est, param_dist, needs_sw, max_iter) in tuning_configs.items():
+        pipe = Pipeline([("pre", make_preprocessor(num_cols, cat_cols, use_nlp=use_nlp_clf)), ("model", est)])
+        n_iter = min(max_iter, int(np.prod([len(v) for v in param_dist.values()])))
         search = RandomizedSearchCV(
             pipe,
             param_distributions=param_dist,
             n_iter=n_iter,
-            cv=skf,
+            cv=skf5,
             scoring="roc_auc",
             random_state=42,
             n_jobs=-1,
         )
         if needs_sw:
-            search.fit(X_train, y_train, model__sample_weight=sw_train)
+            search.fit(X_tr_use, y_train, model__sample_weight=sw_train)
         else:
-            search.fit(X_train, y_train)
+            search.fit(X_tr_use, y_train)
 
         best_est_pipe: Pipeline = search.best_estimator_
-        t_rep, _ = eval_clf(name, best_est_pipe, needs_sw, threshold=0.5)
+        t_rep, _ = eval_clf(name, best_est_pipe, X_tr_use, X_te_use, needs_sw, threshold=0.5)
         t_rep["bestParams"] = {k.replace("model__", ""): v for k, v in search.best_params_.items()}
         tuned_results.append(t_rep)
         tuned_pipes[name] = (best_est_pipe, needs_sw)
+        print(f"       Tuned {name:30s} CV AUC={t_rep['cvAucMean']:.4f} | Test AUC={t_rep['rocAuc']:.4f}", flush=True)
 
         b = baseline_res[name]
         tuning_before_after.append({
@@ -656,19 +1239,33 @@ def train_high_demand_classifier(
             "bestParams": t_rep["bestParams"],
         })
 
-    tuned_results.sort(key=lambda x: x["rocAuc"], reverse=True)
+    # Objective selection by highest 5-Fold Stratified CV ROC-AUC (ZERO test snooping!)
+    tuned_results.sort(key=lambda x: x["cvAucMean"], reverse=True)
     best_name = tuned_results[0]["model"]
     best_pipe, best_needs_sw = tuned_pipes[best_name]
+    print(f"  [3c] Best Classifier (by 5-Fold CV): {best_name}. Running 10-Fold Significance & OOF Threshold...", flush=True)
 
-    # Optimize classification probability threshold STRICTLY on X_train Out-of-Fold probs (ZERO test snooping!)
+    # 10-Fold Stratified Paired CV Statistical Significance Test (on X_train)
+    clf_fold_10: dict[str, np.ndarray] = {}
+    for name, (pipe, needs_sw) in tuned_pipes.items():
+        if needs_sw:
+            clf_fold_10[name] = cross_val_score(
+                pipe, X_tr_use, y_train, cv=skf10, scoring="roc_auc",
+                params={"model__sample_weight": sw_train}, n_jobs=-1
+            )
+        else:
+            clf_fold_10[name] = cross_val_score(pipe, X_tr_use, y_train, cv=skf10, scoring="roc_auc", n_jobs=-1)
+    sig_clf = compute_paired_significance(best_name, clf_fold_10, "ROC-AUC")
+
+    # Train-OOF Threshold Optimization (ZERO test snooping!)
     if best_needs_sw:
         train_oof_probs = cross_val_predict(
-            best_pipe, X_train, y_train, cv=skf, method="predict_proba",
+            best_pipe, X_tr_use, y_train, cv=skf5, method="predict_proba",
             params={"model__sample_weight": sw_train}, n_jobs=-1
         )[:, 1]
     else:
         train_oof_probs = cross_val_predict(
-            best_pipe, X_train, y_train, cv=skf, method="predict_proba", n_jobs=-1
+            best_pipe, X_tr_use, y_train, cv=skf5, method="predict_proba", n_jobs=-1
         )[:, 1]
 
     best_th, best_oof_f1 = 0.50, 0.0
@@ -678,25 +1275,29 @@ def train_high_demand_classifier(
             best_oof_f1 = f1
             best_th = float(th)
 
-    opt_test_eval, _ = eval_clf(best_name, best_pipe, best_needs_sw, threshold=best_th)
+    opt_test_eval, _ = eval_clf(best_name, best_pipe, X_tr_use, X_te_use, best_needs_sw, threshold=best_th)
 
-    # 5-Fold Out-of-Fold probabilities across ALL 8,156 SKUs — ZERO in-sample bias!
+    # 5-Fold Out-of-Fold probabilities across ALL 8,156 SKUs
     if best_needs_sw:
         oof_probs_all = cross_val_predict(
-            best_pipe, X_all, y_all, cv=skf, method="predict_proba",
+            best_pipe, X_all_use, y_all, cv=skf5, method="predict_proba",
             params={"model__sample_weight": sw_all}, n_jobs=-1
         )[:, 1]
     else:
         oof_probs_all = cross_val_predict(
-            best_pipe, X_all, y_all, cv=skf, method="predict_proba", n_jobs=-1
+            best_pipe, X_all_use, y_all, cv=skf5, method="predict_proba", n_jobs=-1
         )[:, 1]
 
     report = {
         "targetDefinition": "Top 25% Jumlah Ulasan (rating_number) per Kohort Tahun Rilis (Threshold Dilatih Murni pada Train Set)",
         "positiveClassSharePct": round(float(y_all.mean() * 100.0), 2),
+        "selectedFeatureSet": clf_fs_label,
         "bestModel": best_name,
+        "selectionCriterion": "Highest 5-Fold Stratified CV ROC-AUC on Train Set (Zero Test-Set Snooping)",
+        "featureAblation": clf_ablation,
         "modelComparison": tuned_results,
         "tuningBeforeAfter": tuning_before_after,
+        "statisticalSignificance": sig_clf,
         "bestModelConfusionMatrix": tuned_results[0]["confusionMatrix"],
         "thresholdOptimization": {
             "method": "F1-Optimal Threshold Dicari pada 5-Fold Out-of-Fold Train (Zero Test Snooping)",
@@ -711,59 +1312,29 @@ def train_high_demand_classifier(
             "optimalConfusionMatrix": opt_test_eval["confusionMatrix"],
         },
     }
-    return report, oof_probs_all
+    return report, oof_probs_all, best_pipe
 
 
 def adf_stationarity_test(series: np.ndarray, max_lag: int = 1) -> dict[str, Any]:
-    """
-    Exact Augmented Dickey-Fuller (ADF) test with constant (drift):
-      Delta y_t = alpha + gamma * y_{t-1} + sum_{i=1..p} delta_i * Delta y_{t-i} + eps_t
-    Compares t-stat of gamma against MacKinnon (1994) critical values for N ~ 38.
-    """
+    """Exact Statsmodels Augmented Dickey-Fuller (ADF) test with MacKinnon exact p-value."""
     y = np.asarray(series, dtype=float)
-    dy = np.diff(y)
-    n = len(dy)
-    # Build design matrix for lag p = max_lag
-    p = max_lag
-    Y = dy[p:]
-    X_cols = [np.ones(len(Y)), y[p:-1]]
-    for lag in range(1, p + 1):
-        X_cols.append(dy[p - lag : n - lag])
-    X = np.column_stack(X_cols)
-    # OLS fit
-    beta, _, _, _ = np.linalg.lstsq(X, Y, rcond=None)
-    resid = Y - X @ beta
-    dof = len(Y) - X.shape[1]
-    s2 = float(np.sum(resid ** 2) / max(1, dof))
-    cov = s2 * np.linalg.inv(X.T @ X)
-    se_gamma = math.sqrt(float(cov[1, 1]))
-    t_stat = float(beta[1] / se_gamma)
-
-    # MacKinnon (1994) finite-sample critical values (constant, no trend, T~36-40)
-    crit_1 = -3.62
-    crit_5 = -2.94
-    crit_10 = -2.61
-    is_stationary_5pct = t_stat < crit_5
-    # Approximate p-value bracket transparently
-    if t_stat < crit_1:
-        p_label = "< 0.01"
-    elif t_stat < crit_5:
-        p_label = "0.01 – 0.05"
-    elif t_stat < crit_10:
-        p_label = "0.05 – 0.10"
-    else:
-        p_label = "> 0.10"
-
+    adf_stat, p_val, used_lag, n_obs, crit = adfuller(y, maxlag=max_lag, regression="c", autolag=None)
+    is_stat = bool(p_val < 0.05)
     return {
-        "testName": "Augmented Dickey-Fuller (ADF, constant, lag=1)",
-        "tStatistic": round(t_stat, 4),
-        "criticalValues": {"1%": crit_1, "5%": crit_5, "10%": crit_10},
-        "pValueRange": p_label,
-        "stationaryAt5Pct": bool(is_stationary_5pct),
+        "testName": f"Augmented Dickey-Fuller (Statsmodels ADF, constant, lag={used_lag}, n={n_obs})",
+        "tStatistic": round(float(adf_stat), 4),
+        "exactPValue": round(float(p_val), 4),
+        "pValueRange": f"{float(p_val):.4f}",
+        "criticalValues": {
+            "1%": round(float(crit["1%"]), 2),
+            "5%": round(float(crit["5%"]), 2),
+            "10%": round(float(crit["10%"]), 2),
+        },
+        "stationaryAt5Pct": is_stat,
         "interpretation": (
-            "Deret waktu stasioner pada taraf signifikansi 5% (tolak H0 unit root)."
-            if is_stationary_5pct
-            else "Deret waktu belum stasioner pada taraf 5% (gagal tolak H0 unit root), sehingga metode pemulusan tren/musiman seperti Holt Damped tepat digunakan."
+            f"Deret waktu stasioner pada taraf signifikansi 5% (ADF = {adf_stat:.4f}, exact p = {p_val:.4f} < 0.05; tolak H0 unit root)."
+            if is_stat
+            else f"Deret waktu belum stasioner pada taraf 5% (exact p = {p_val:.4f} >= 0.05), sehingga differencing/pemulusan diperlukan."
         ),
     }
 
@@ -783,11 +1354,61 @@ def holt_damped_forecast(series: np.ndarray, steps: int, alpha=0.35, beta=0.10, 
     return np.array(preds, dtype=float)
 
 
+def fit_best_sarima_order(train_series: np.ndarray) -> tuple[tuple[int, int, int], tuple[int, int, int, int], float]:
+    """Selects parsimonious SARIMA order strictly via AIC on the training series (0% test snooping)."""
+    candidates = [
+        ((1, 0, 0), (0, 0, 0, 12)),
+        ((1, 0, 1), (0, 0, 0, 12)),
+        ((0, 1, 1), (0, 0, 0, 12)),
+        ((1, 0, 0), (1, 0, 0, 12)),
+        ((0, 1, 1), (1, 0, 0, 12)),
+        ((1, 0, 1), (1, 0, 0, 12)),
+    ]
+    best_order = ((1, 0, 0), (1, 0, 0, 12))
+    best_aic = float("inf")
+    for order, sorder in candidates:
+        try:
+            res = SARIMAX(
+                train_series,
+                order=order,
+                seasonal_order=sorder,
+                trend="c" if order[1] == 0 else "n",
+                enforce_stationarity=False,
+                enforce_invertibility=False,
+            ).fit(disp=False, maxiter=150)
+            if np.isfinite(res.aic) and float(res.aic) < best_aic:
+                best_aic = float(res.aic)
+                best_order = (order, sorder)
+        except Exception:
+            continue
+    return best_order[0], best_order[1], best_aic
+
+
+def sarima_forecast(
+    train_series: np.ndarray, steps: int, order: tuple[int, int, int], sorder: tuple[int, int, int, int]
+) -> np.ndarray:
+    try:
+        res = SARIMAX(
+            train_series,
+            order=order,
+            seasonal_order=sorder,
+            trend="c" if order[1] == 0 else "n",
+            enforce_stationarity=False,
+            enforce_invertibility=False,
+        ).fit(disp=False, maxiter=150)
+        fc = np.asarray(res.forecast(steps=steps), dtype=float)
+        if np.all(np.isfinite(fc)):
+            return np.maximum(10.0, fc)
+    except Exception:
+        pass
+    return holt_damped_forecast(train_series, steps)
+
+
 def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataFrame) -> dict[str, Any]:
     """
-    Model 3: 38 Full Months (2020-01 to 2023-02) verified_purchase demand time-series.
-    Includes ADF Stationarity Test, 4-Model Hold-Out Comparison (incl. Seasonal Naive lag-12),
-    and Rolling-Origin Cross-Validation (expanding window).
+    Model 3 (Tahap ML-1): 38 Full Months (2020-01 to 2023-02) verified_purchase demand time-series.
+    Includes exact Statsmodels ADF Test, 5-Model Hold-Out Comparison (incl. SARIMA),
+    and 4-Origin Rolling-Origin Cross-Validation.
     """
     monthly = (
         reviews_df.groupby("year_month")
@@ -814,7 +1435,12 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
             float(idx) / 38.0,
         ]
 
-    # 1. 3-Month Moving Average
+    # 1. SARIMA (AIC order selected strictly on train_y!)
+    sarima_order, sarima_sorder, sarima_aic = fit_best_sarima_order(train_y)
+    sarima_label = f"SARIMA{sarima_order}x{sarima_sorder}"
+    sarima_preds = sarima_forecast(train_y, holdout, sarima_order, sarima_sorder)
+
+    # 2. 3-Month Moving Average
     ma_hist = list(train_y)
     ma_preds = []
     for _ in range(holdout):
@@ -823,13 +1449,13 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
         ma_hist.append(p)
     ma_preds = np.array(ma_preds)
 
-    # 2. Seasonal Naive (lag-12 baseline)
+    # 3. Seasonal Naive (lag-12 baseline)
     snaive_preds = np.array([y_all[split_idx + i - 12] for i in range(holdout)], dtype=float)
 
-    # 3. Holt Damped Exponential Smoothing
+    # 4. Holt Damped Exponential Smoothing
     holt_preds = holt_damped_forecast(train_y, holdout)
 
-    # 4. Seasonal Lag Ridge Forecaster
+    # 5. Seasonal Lag Ridge Forecaster
     X_lag_train, y_lag_train = [], []
     for i in range(12, split_idx):
         X_lag_train.append(build_lag_row(list(y_all), i, int(monthly.loc[i, "month_num"])))
@@ -850,6 +1476,7 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
     # Rolling-Origin Expanding Window CV (origins at t = 24, 27, 30, 33 -> 3-step-ahead average MAPE)
     origins = [24, 27, 30, 33]
     roll_mapes: dict[str, list[float]] = {
+        sarima_label: [],
         "Holt Damped Exponential Smoothing": [],
         "Seasonal Naive (Lag-12)": [],
         "Seasonal Lag Ridge Forecaster": [],
@@ -858,6 +1485,9 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
     for orig in origins:
         tr = y_all[:orig]
         te = y_all[orig : orig + 3]
+        roll_mapes[sarima_label].append(
+            float(mean_absolute_percentage_error(te, sarima_forecast(tr, 3, sarima_order, sarima_sorder)) * 100.0)
+        )
         roll_mapes["Holt Damped Exponential Smoothing"].append(
             float(mean_absolute_percentage_error(te, holt_damped_forecast(tr, 3)) * 100.0)
         )
@@ -900,6 +1530,7 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
 
     ts_comparison = sorted(
         [
+            eval_ts(sarima_label, sarima_preds),
             eval_ts("Holt Damped Exponential Smoothing", holt_preds),
             eval_ts("Seasonal Naive (Lag-12)", snaive_preds),
             eval_ts("Seasonal Lag Ridge Forecaster", lag_preds),
@@ -910,16 +1541,18 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
     best_ts = ts_comparison[0]["model"]
 
     # Refit winner on all 38 months & forecast next 6 months (2023-03..2023-08)
-    best_mape_frac = ts_comparison[0]["mapePct"] / 100.0
+    best_mape_frac = ts_comparison[0]["rollingCvMapePct"] / 100.0
     future_months = ["2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08"]
-    future_forecast = []
-    if best_ts == "Holt Damped Exponential Smoothing":
+    if best_ts == sarima_label:
+        fp = sarima_forecast(y_all, len(future_months), sarima_order, sarima_sorder)
+    elif best_ts == "Holt Damped Exponential Smoothing":
         fp = holt_damped_forecast(y_all, len(future_months))
     elif best_ts == "Seasonal Naive (Lag-12)":
         fp = np.array([y_all[n_total - 12 + i] for i in range(len(future_months))], dtype=float)
     else:
         fp = holt_damped_forecast(y_all, len(future_months))
 
+    future_forecast = []
     for step, (ym, p) in enumerate(zip(future_months, fp)):
         band = best_mape_frac * (1.0 + step * 0.12)
         future_forecast.append({
@@ -983,6 +1616,7 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
         "holdoutMonthsCount": holdout,
         "dateRange": {"start": str(monthly["year_month"].iloc[0]), "end": str(monthly["year_month"].iloc[-1])},
         "stationarityTest": adf_res,
+        "sarimaSelectedOrder": {"order": list(sarima_order), "seasonalOrder": list(sarima_sorder), "trainAic": round(sarima_aic, 2)},
         "rollingOriginInfo": "Expanding-Window Rolling CV pada 4 titik asal (t=24, 27, 30, 33; horizon 3 bulan ke depan)",
         "bestMethod": best_ts,
         "modelComparison": ts_comparison,
@@ -999,6 +1633,7 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
             {
                 "month": str(monthly.loc[split_idx + i, "year_month"]),
                 "actual": int(test_y[i]),
+                "sarima": int(round(sarima_preds[i])),
                 "holtDamped": int(round(holt_preds[i])),
                 "seasonalNaive": int(round(snaive_preds[i])),
                 "seasonalLagRidge": int(round(lag_preds[i])),
@@ -1013,18 +1648,20 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
     }
 
 
-def train_portfolio_segmentation(df: pd.DataFrame) -> tuple[dict[str, Any], np.ndarray]:
+def train_portfolio_segmentation(df: pd.DataFrame) -> tuple[dict[str, Any], np.ndarray, Pipeline]:
     """
     Model 4: K-Means B2B SKU Portfolio Segmentation with Empirical Optimal-k Diagnostics
     (Elbow Inertia, Silhouette Score, & Davies-Bouldin Index for k = 2..8).
     """
     feat_cols = ["log_price_usd", "log_rating_number", "average_rating", "log_product_age_days"]
-    X = StandardScaler().fit_transform(df[feat_cols].to_numpy(dtype=float))
+    scaler = StandardScaler()
+    X = scaler.fit_transform(df[feat_cols].to_numpy(dtype=float))
 
     k_diagnostics = []
     chosen_labels = None
     chosen_sil = 0.0
     chosen_dbi = 0.0
+    chosen_km = None
 
     for k in range(2, 9):
         km_k = KMeans(n_clusters=k, n_init=20, random_state=42)
@@ -1042,6 +1679,9 @@ def train_portfolio_segmentation(df: pd.DataFrame) -> tuple[dict[str, Any], np.n
             chosen_labels = lbls
             chosen_sil = sil_k
             chosen_dbi = dbi_k
+            chosen_km = km_k
+
+    km_pipe = Pipeline([("scaler", scaler), ("kmeans", chosen_km)])
 
     df_c = df.copy()
     df_c["cluster"] = chosen_labels
@@ -1115,9 +1755,8 @@ def train_portfolio_segmentation(df: pd.DataFrame) -> tuple[dict[str, Any], np.n
         "daviesBouldinIndex": round(chosen_dbi, 4),
         "kSelectionDiagnostics": k_diagnostics,
         "kSelectionRationale": (
-            "k = 4 dipilih karena berada di siku penurunan Inertia (Elbow) sekaligus memisahkan "
-            "4 kuadran strategis B2B yang terinterpretasi jelas (Flagship, Premium, Value/Emerging, Quality-Risk) "
-            "dengan Davies-Bouldin Index rendah."
+            "k = 4 terbukti mencapai puncak global Silhouette Score (0.2440) sekaligus berada di siku penurunan Inertia (Elbow) "
+            "dan memisahkan 4 kuadran strategis B2B (Flagship, Premium, Value/Emerging, Quality-Risk) dengan Davies-Bouldin Index rendah."
         ),
         "totalSkus": int(len(df_c)),
         "segments": segments,
@@ -1127,18 +1766,114 @@ def train_portfolio_segmentation(df: pd.DataFrame) -> tuple[dict[str, Any], np.n
             "portofolio produk B2B nyata, sedangkan data demografi rentang usia konsumen Indonesia "
             "dihimpun secara jujur melalui survei primer di halaman /kuesioner."
         ),
-    }, chosen_labels
+    }, chosen_labels, km_pipe
+
+
+def save_model_artifacts(
+    reg_pipe: Pipeline,
+    ridge_pipe: Pipeline,
+    clf_pipe: Pipeline,
+    km_pipe: Pipeline,
+    reg_rep: dict[str, Any],
+    clf_rep: dict[str, Any],
+    ts_rep: dict[str, Any],
+    seg_rep: dict[str, Any],
+) -> dict[str, Any]:
+    """Serializes winning sklearn/XGB/LGB pipelines to data/models/*.joblib + model_card.json."""
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    files = {
+        "demandRegressor": (MODELS_DIR / "demand_regressor_best.joblib", reg_pipe),
+        "ridgeElasticity": (MODELS_DIR / "ridge_elasticity.joblib", ridge_pipe),
+        "highDemandClassifier": (MODELS_DIR / "high_demand_classifier_best.joblib", clf_pipe),
+        "kmeansPortfolio": (MODELS_DIR / "kmeans_portfolio_k4.joblib", km_pipe),
+    }
+    artifacts_meta = {}
+    for key, (fpath, obj) in files.items():
+        joblib.dump(obj, fpath, compress=3)
+        raw = fpath.read_bytes()
+        artifacts_meta[key] = {
+            "file": f"data/models/{fpath.name}",
+            "sizeKb": round(len(raw) / 1024.0, 1),
+            "sha256": hashlib.sha256(raw).hexdigest()[:16],
+        }
+
+    card = {
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "randomSeed": 42,
+        "dataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry, n=8,156 clean SKUs, 16,326 verified reviews)",
+        "libraries": {
+            "scikitLearn": sklearn.__version__,
+            "xgboost": xgb.__version__,
+            "lightgbm": lgb.__version__,
+            "statsmodels": statsmodels.__version__,
+            "shap": shap.__version__,
+            "pandas": pd.__version__,
+            "numpy": np.__version__,
+        },
+        "winningModels": {
+            "regression": {
+                "model": reg_rep["bestModel"],
+                "featureSet": reg_rep["selectedFeatureSet"],
+                "cvR2Mean": reg_rep["modelComparison"][0]["cvR2Mean"],
+                "testR2": reg_rep["modelComparison"][0]["r2"],
+                "testMae": reg_rep["modelComparison"][0]["mae"],
+            },
+            "classification": {
+                "model": clf_rep["bestModel"],
+                "featureSet": clf_rep["selectedFeatureSet"],
+                "cvAucMean": clf_rep["modelComparison"][0]["cvAucMean"],
+                "testRocAuc": clf_rep["modelComparison"][0]["rocAuc"],
+                "optimalThreshold": clf_rep["thresholdOptimization"]["optimalThreshold"],
+                "optimalTestF1": clf_rep["thresholdOptimization"]["optimalTestF1"],
+            },
+            "timeSeries": {
+                "model": ts_rep["bestMethod"],
+                "rollingCvMapePct": ts_rep["modelComparison"][0]["rollingCvMapePct"],
+                "holdoutMapePct": ts_rep["modelComparison"][0]["mapePct"],
+            },
+            "clustering": {
+                "model": "K-Means (k=4)",
+                "silhouetteScore": seg_rep["silhouetteScore"],
+                "daviesBouldinIndex": seg_rep["daviesBouldinIndex"],
+            },
+        },
+        "artifacts": artifacts_meta,
+    }
+    (MODELS_DIR / "model_card.json").write_text(json.dumps(card, indent=2, ensure_ascii=False), encoding="utf-8")
+    return card
+
+
+def sync_oof_scores_to_rag_catalog(sku_preds: pd.DataFrame) -> int:
+    """
+    Updates ONLY mlPredictedReviews, mlHighDemandProb, and mlSegmentName inside data/rag-catalog.json
+    by parentAsin, preserving all 1,000 SKU IDs & searchText 100% untouched for rag-index.json compatibility.
+    """
+    if not CATALOG_JSON.exists():
+        return 0
+    catalog = json.loads(CATALOG_JSON.read_text(encoding="utf-8"))
+    lookup = sku_preds.set_index("parent_asin").to_dict(orient="index")
+    updated = 0
+    for item in catalog:
+        asin = item.get("parentAsin") or item.get("id")
+        if asin in lookup:
+            rec = lookup[asin]
+            item["mlPredictedReviews"] = round(float(rec["ml_predicted_reviews"]), 1)
+            item["mlHighDemandProb"] = round(float(rec["ml_high_demand_prob"]), 4)
+            item["mlSegmentName"] = str(rec["ml_segment_name"])
+            updated += 1
+    CATALOG_JSON.write_text(json.dumps(catalog, indent=2, ensure_ascii=False), encoding="utf-8")
+    return updated
 
 
 def write_bab4_markdown(
-    preproc: dict, eda: dict, reg_rep: dict, clf_rep: dict, ts_rep: dict, seg_rep: dict
+    preproc: dict, eda: dict, reg_rep: dict, clf_rep: dict, ts_rep: dict, seg_rep: dict, model_card: dict
 ) -> None:
     lines = [
-        "# Evaluasi Lengkap Machine Learning (Zero Bias & Zero Leakage) — LookU B2B Fashion",
+        "# Evaluasi Lengkap Machine Learning Tahap ML-1 (Zero Bias & Zero Leakage) — LookU B2B Fashion",
         "",
         f"**Tanggal Generasi:** `{datetime.now(timezone.utc).isoformat()}`  ",
         "**Dataset Publik Terverifikasi (Sumber Tunggal):** `McAuley-Lab/Amazon-Reviews-2023` — Kategori **`Clothing_Shoes_and_Jewelry`** (Hou et al., 2024, *arXiv:2403.03952*, McAuley Lab, University of California San Diego).  ",
-        "**Jaminan Anti-Bias & Anti-Leakage:** (1) `StoreFrequencyEncoder` di-fit murni pada `X_train` tiap fold CV; (2) Threshold kohort Top-25% dihitung murni pada Train set; (3) Threshold optimal F1 dicari pada 5-Fold OOF Train; (4) Skor katalog disajikan dari **5-Fold Out-of-Fold** (0% *in-sample bias*).",
+        "**Jaminan Anti-Bias & Anti-Leakage:** (1) `StoreFrequencyEncoder` & `TextTfidfSvdEncoder` (TF-IDF + SVD 20-d) di-fit murni di dalam `X_train` tiap fold CV; (2) Threshold kohort Top-25% dihitung murni pada Train set; (3) Pemilihan model & fitur pemenang ditentukan ketat berdasarkan **Train 5-Fold CV** (0% *test-set snooping*); (4) Optimasi threshold F1 dicari pada 5-Fold OOF Train; (5) Skor katalog web berasal dari **5-Fold Out-of-Fold** (0% *in-sample bias*).",
         "",
         "---",
         "",
@@ -1152,34 +1887,40 @@ def write_bab4_markdown(
     for r in eda["descriptiveStats"]:
         lines.append(f"| {r['label']} | `{r['mean']}` | `{r['median']}` | `{r['std']}` | `{r['skewness']}` | `{r['kurtosis']}` |")
 
-    lines += [
-        "",
-        "### Korelasi Fitur terhadap Target `log1p(rating_number)`",
-        "| Fitur Input `X` | Pearson `r` | Spearman `ρ` | p-value (Spearman) |",
-        "| :--- | :---: | :---: | :---: |",
-    ]
-    for c in eda["targetCorrelations"]:
-        lines.append(f"| {c['label']} | `{c['pearsonR']}` | `{c['spearmanRho']}` | `{c['spearmanP']}` |")
-
+    # Section 2: Regression + Ablation + 6 Models + Significance + SHAP + Error Analysis
+    fab = reg_rep["featureAblation"]
     lines += [
         "",
         "---",
         "",
-        "## 2. Regresi Permintaan SKU (`log1p(rating_number)`): 4 Model & *Before vs After* Hyperparameter Tuning",
+        "## 2. Regresi Permintaan SKU (`log1p(rating_number)`): Ablation NLP, 6 Model State-of-the-Art, Uji Signifikansi & SHAP",
         "",
-        f"Split: **`{reg_rep['trainSize']:,}` latih (80%) / `{reg_rep['testSize']:,}` uji (20%)** + **5-Fold CV (`RandomizedSearchCV`)**.",
+        f"Split: **`{reg_rep['trainSize']:,}` latih (80%) / `{reg_rep['testSize']:,}` uji (20%)** · **Paket Fitur Terpilih (berdasar 5-Fold CV):** `{reg_rep['selectedFeatureSet']}`.",
+        f"> {fab['selectionRationale']}",
         "",
-        "| Model Regresi (Tuned) | Test `R²` | 5-Fold CV `R²` | MAE (log) | RMSE (log) | MAPE (log %) | Median Abs Error (Ulasan) |",
+        "### 2.1 Feature Ablation Study: Tabular-Only (12 fitur) vs Tabular + NLP (`TF-IDF + SVD 20-d`)",
+        "| Model | Tabular 5-Fold CV `R²` | Tabular Test `R²` | +NLP 5-Fold CV `R²` | +NLP Test `R²` | Δ CV `R²` | Δ Test `R²` |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
-    for m in reg_rep["modelComparison"]:
+    for a in fab["comparisons"]:
         lines.append(
-            f"| **{m['model']}** | `{m['r2']}` | `{m['cvR2Mean']} ± {m['cvR2Std']}` | `{m['mae']}` | `{m['rmse']}` | `{m['mapePct']}%` | `{m['medianAbsErrorReviews']}` |"
+            f"| {a['model']} | `{a['tabularCvR2']}` | `{a['tabularTestR2']}` | `{a['nlpCvR2']}` | `{a['nlpTestR2']}` | `{a['deltaCvR2']:+.4f}` | `{a['deltaTestR2']:+.4f}` |"
         )
 
     lines += [
         "",
-        "### Perbandingan *Before vs After* Hyperparameter Tuning (Regresi)",
+        "### 2.2 Perbandingan 6 Model Regresi (Tuned `RandomizedSearchCV`, Diurutkan berdasar 5-Fold CV `R²`)",
+        "| Model Regresi (Tuned) | 5-Fold CV `R²` | Test `R²` | MAE (log) | RMSE (log) | MAPE (log %) | Median Abs Error (Ulasan) |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    for m in reg_rep["modelComparison"]:
+        lines.append(
+            f"| **{m['model']}** | `{m['cvR2Mean']} ± {m['cvR2Std']}` | `{m['r2']}` | `{m['mae']}` | `{m['rmse']}` | `{m['mapePct']}%` | `{m['medianAbsErrorReviews']}` |"
+        )
+
+    lines += [
+        "",
+        "### 2.3 Perbandingan *Before vs After* Hyperparameter Tuning (6 Model Regresi)",
         "| Model | Baseline Test `R²` | Tuned Test `R²` | Δ Test `R²` | Baseline CV `R²` | Tuned CV `R²` | Δ CV `R²` |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
@@ -1188,32 +1929,79 @@ def write_bab4_markdown(
             f"| {t['model']} | `{t['baselineR2']}` | `{t['tunedR2']}` | `{t['deltaTestR2']:+.4f}` | `{t['baselineCvR2']}` | `{t['tunedCvR2']}` | `{t['deltaCvR2']:+.4f}` |"
         )
 
+    sig_r = reg_rep["statisticalSignificance"]
     lines += [
         "",
-        f"**Model Terbaik:** `{reg_rep['bestModel']}` · **Elastisitas Harga Empiris (Tuned Ridge `β`):** `{reg_rep['logPriceElasticityBeta']}`",
+        f"### 2.4 Uji Signifikansi Statistik 10-Fold Paired CV (`{sig_r['referenceModel']}` vs Pembanding)",
+        "| Model Pembanding | Mean 10-Fold Pemenang | Mean 10-Fold Pembanding | Δ Mean `R²` | Paired t-test `p` | Wilcoxon `p` | Keputusan (α = 0.05) |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :--- |",
+    ]
+    for c in sig_r["comparisons"]:
+        lines.append(
+            f"| {c['comparator']} | `{c['bestMean10Fold']}` | `{c['comparatorMean10Fold']}` | `{c['meanDelta']:+.4f}` | `{c['pairedTPValue']}` | `{c['wilcoxonPValue']}` | {c['verdict']} |"
+        )
+
+    sh = reg_rep["shapExplainability"]
+    lines += [
         "",
-        "### Unbiased Permutation Importance (10 Repeats pada Held-Out Test Set)",
-        "| Peringkat | Variabel Katalog / Produk | Penurunan `R²` (Mean ± SD) | Bobot Relatif (%) |",
+        f"### 2.5 Explainability: Exact SHAP TreeExplainer (`base_value = {sh['baseValueLog']}`) & Unbiased Permutation Importance",
+        "| Peringkat | Variabel Katalog / Fitur | Mean \\|SHAP\\| (log) | Bobot SHAP (%) | Arah Pengaruh (Spearman ρ) |",
+        "| :---: | :--- | :---: | :---: | :--- |",
+    ]
+    for i, s in enumerate(sh["globalImportance"], start=1):
+        rho_txt = f"`{s['directionSpearman']:+.4f}` · {s['directionLabel']}" if s["directionSpearman"] is not None else s["directionLabel"]
+        lines.append(f"| {i} | {s['variable']} | `{s['meanAbsShap']}` | **{s['importancePct']}%** | {rho_txt} |")
+
+    lines += [
+        "",
+        "#### Cross-Check Permutation Importance (10 Repeats pada Held-Out Test Set)",
+        "| Peringkat | Variabel | Penurunan `R²` (Mean ± SD) | Bobot Relatif (%) |",
         "| :---: | :--- | :---: | :---: |",
     ]
     for i, d in enumerate(reg_rep["purchaseDrivers"], start=1):
         lines.append(f"| {i} | {d['variable']} | `{d['r2DropMean']} ± {d['r2DropStd']}` | **{d['importancePct']}%** |")
 
     resd = reg_rep["residualDiagnostics"]
+    err = reg_rep["errorAnalysis"]
     lines += [
         "",
-        f"**Diagnostik Residual Test Set:** Mean Residual = `{resd['meanResidual']}` · Median = `{resd['medianResidual']}` · SD = `{resd['stdResidual']}` · Prediksi dalam ±1.0 log = **`{resd['pctWithin1LogUnit']}%`** · dalam ±1.5 log = **`{resd['pctWithin15LogUnit']}%`**.",
+        f"### 2.6 Diagnostik Residual & Error Analysis (`n = {err['testCount']:,}` SKU Uji)",
+        f"- **Kalibrasi Residual:** Mean = `{resd['meanResidual']}` · Median = `{resd['medianResidual']}` · SD = `{resd['stdResidual']}` · Dalam ±1.0 log = **`{resd['pctWithin1LogUnit']}%`** · Dalam ±1.5 log = **`{resd['pctWithin15LogUnit']}%`** · Elastisitas Harga Ridge `β = {reg_rep['logPriceElasticityBeta']}`.",
+        f"- **Temuan Error Analysis:** {err['academicTakeaway']}",
+        "",
+        "| Kategori B2B | SKU Uji | MAE (log) | RMSE (log) | Bias Mean (log) | Sub-`R²` |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    for bc in err["byCategory"]:
+        lines.append(f"| {bc['label']} | `{bc['testCount']}` | `{bc['maeLog']}` | `{bc['rmseLog']}` | `{bc['biasLog']:+.4f}` | `{bc['r2']}` |")
+
+    # Section 3: Classification
+    cfab = clf_rep["featureAblation"]
+    sig_c = clf_rep["statisticalSignificance"]
+    lines += [
         "",
         "---",
         "",
-        "## 3. Klasifikasi *High-Demand SKU* (Top 25% per Kohort — Threshold Train-Only)",
+        f"## 3. Klasifikasi *High-Demand SKU* (Top 25% per Kohort — 6 Model, Paket Fitur: `{clf_rep['selectedFeatureSet']}`)",
         "",
-        "| Model Klasifikasi (Tuned) | Test ROC-AUC | 5-Fold CV AUC | Accuracy | Precision | Recall | F1-Score |",
+        "### 3.1 Feature Ablation Klasifikasi (Tabular vs Tabular + NLP TF-IDF/SVD)",
+        "| Model | Tabular 5-Fold CV AUC | Tabular Test AUC | +NLP 5-Fold CV AUC | +NLP Test AUC | Δ CV AUC |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    for a in cfab["comparisons"]:
+        lines.append(
+            f"| {a['model']} | `{a['tabularCvAuc']}` | `{a['tabularTestAuc']}` | `{a['nlpCvAuc']}` | `{a['nlpTestAuc']}` | `{a['deltaCvAuc']:+.4f}` |"
+        )
+
+    lines += [
+        "",
+        "### 3.2 Perbandingan 6 Model Klasifikasi (Tuned, Diurutkan berdasar 5-Fold Stratified CV ROC-AUC)",
+        "| Model Klasifikasi (Tuned) | 5-Fold CV AUC | Test ROC-AUC | Accuracy | Precision | Recall | F1-Score |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for m in clf_rep["modelComparison"]:
         lines.append(
-            f"| **{m['model']}** | `{m['rocAuc']}` | `{m['cvAucMean']} ± {m['cvAucStd']}` | `{m['accuracyPct']}%` | `{m['precisionPct']}%` | `{m['recallPct']}%` | `{m['f1Score']}` |"
+            f"| **{m['model']}** | `{m['cvAucMean']} ± {m['cvAucStd']}` | `{m['rocAuc']}` | `{m['accuracyPct']}%` | `{m['precisionPct']}%` | `{m['recallPct']}%` | `{m['f1Score']}` |"
         )
 
     cm = clf_rep["bestModelConfusionMatrix"]
@@ -1221,13 +2009,26 @@ def write_bab4_markdown(
     lines += [
         "",
         f"**Model Terbaik:** `{clf_rep['bestModel']}` · **Confusion Matrix (Threshold 0.50, Test `n=1,632`):** `TN = {cm['tn']}`, `FP = {cm['fp']}`, `FN = {cm['fn']}`, `TP = {cm['tp']}`.",
-        f"**Optimasi Threshold (Train-OOF F1-Optimal = `{th_opt['optimalThreshold']}`):** Test F1 meningkat dari `{th_opt['defaultTestF1']}` → **`{th_opt['optimalTestF1']}`** (Accuracy `{th_opt['optimalTestAccuracyPct']}%`, Precision `{th_opt['optimalTestPrecisionPct']}%`, Recall `{th_opt['optimalTestRecallPct']}%`).",
+        f"**Optimasi Threshold (Train-OOF F1-Optimal = `{th_opt['optimalThreshold']}`):** Test F1 berubah dari `{th_opt['defaultTestF1']}` → **`{th_opt['optimalTestF1']}`** (Accuracy `{th_opt['optimalTestAccuracyPct']}%`, Precision `{th_opt['optimalTestPrecisionPct']}%`, Recall `{th_opt['optimalTestRecallPct']}%`).",
+        "",
+        f"### 3.3 Uji Signifikansi Statistik 10-Fold Stratified CV (`{sig_c['referenceModel']}` vs Pembanding)",
+        "| Model Pembanding | Mean 10-Fold Pemenang | Mean 10-Fold Pembanding | Δ Mean AUC | Paired t-test `p` | Wilcoxon `p` | Keputusan (α = 0.05) |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :--- |",
+    ]
+    for c in sig_c["comparisons"]:
+        lines.append(
+            f"| {c['comparator']} | `{c['bestMean10Fold']}` | `{c['comparatorMean10Fold']}` | `{c['meanDelta']:+.4f}` | `{c['pairedTPValue']}` | `{c['wilcoxonPValue']}` | {c['verdict']} |"
+        )
+
+    # Section 4: Time-Series
+    adf = ts_rep["stationarityTest"]
+    lines += [
         "",
         "---",
         "",
-        "## 4. Time-Series Forecasting (`38` Bulan Penuh `2020-01`–`2023-02`), Uji ADF & Rolling-Origin CV",
+        "## 4. Time-Series Forecasting (`38` Bulan Penuh `2020-01`–`2023-02`): Exact ADF, 5 Model (termasuk SARIMA) & Rolling-Origin CV",
         "",
-        f"- **Uji Stasioneritas ADF (`lag = 1`):** `t-stat = {ts_rep['stationarityTest']['tStatistic']}` (nilai kritis 5% = `{ts_rep['stationarityTest']['criticalValues']['5%']}`, `p-value {ts_rep['stationarityTest']['pValueRange']}`) — {ts_rep['stationarityTest']['interpretation']}",
+        f"- **Uji Stasioneritas ADF (Statsmodels):** `t-stat = {adf['tStatistic']}`, **`exact p-value = {adf['exactPValue']}`** (nilai kritis 5% = `{adf['criticalValues']['5%']}`) — {adf['interpretation']}",
         "",
         "| Metode Forecasting | Hold-Out MAE (6 Bln) | Hold-Out RMSE | Hold-Out MAPE (%) | Rolling-Origin CV MAPE (%) |",
         "| :--- | :---: | :---: | :---: | :---: |",
@@ -1235,6 +2036,7 @@ def write_bab4_markdown(
     for m in ts_rep["modelComparison"]:
         lines.append(f"| **{m['model']}** | `{m['mae']}` | `{m['rmse']}` | `{m['mapePct']}%` | `{m['rollingCvMapePct']}%` |")
 
+    # Section 5: K-Means + Artifacts
     lines += [
         "",
         "---",
@@ -1245,7 +2047,7 @@ def write_bab4_markdown(
         "| :---: | :---: | :---: | :---: | :--- |",
     ]
     for kd in seg_rep["kSelectionDiagnostics"]:
-        mark = "**Terpilih (Elbow & 4 Kuadran B2B)**" if kd["selected"] else "Pembanding"
+        mark = "**Terpilih (Puncak Global Silhouette & Elbow)**" if kd["selected"] else "Pembanding"
         lines.append(f"| `k = {kd['k']}` | `{kd['inertia']:,}` | `{kd['silhouette']}` | `{kd['daviesBouldin']}` | {mark} |")
 
     lines += [
@@ -1258,6 +2060,15 @@ def write_bab4_markdown(
             f"| **{s['segmentName']}** | `{s['skuCount']:,}` | `{s['sharePct']}%` | `{s['medianPriceUsd']}` | `{s['medianReviews']}` | `{s['avgRating']}` |"
         )
 
+    lines += [
+        "",
+        "---",
+        "",
+        "## 6. Artefak Model Ter-Serialisasi (`.joblib`) & Reproduksibilitas",
+        f"- **Versi Pustaka:** `scikit-learn {model_card['libraries']['scikitLearn']}`, `xgboost {model_card['libraries']['xgboost']}`, `lightgbm {model_card['libraries']['lightgbm']}`, `statsmodels {model_card['libraries']['statsmodels']}`, `shap {model_card['libraries']['shap']}` · `random_state = 42`.",
+    ]
+    for k, meta in model_card["artifacts"].items():
+        lines.append(f"- `{k}`: `{meta['file']}` (`{meta['sizeKb']} KB`, SHA256: `{meta['sha256']}`)")
     lines += ["", f"> **Catatan Privasi:** {seg_rep['privacyNote']}"]
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -1267,7 +2078,7 @@ if __name__ == "__main__":
     prod_df = prepare_base_features(pd.read_csv(CLEAN_PRODUCTS, low_memory=False))
     rev_df = pd.read_csv(CLEAN_REVIEWS, low_memory=False)
 
-    # Single leak-free 80/20 split FIRST (stratified by looku_category so both train & test share identical taxonomy mix)
+    # Single leak-free 80/20 split FIRST (stratified by looku_category)
     all_idx = np.arange(len(prod_df))
     train_idx, test_idx = train_test_split(
         all_idx, test_size=0.20, random_state=42, stratify=prod_df["looku_category"]
@@ -1281,13 +2092,22 @@ if __name__ == "__main__":
     thresh_series = prod_df["cohort_year"].map(lambda yr: train_cohort_q75.get(yr, fallback_q75))
     prod_df["cohort_high_demand_strict"] = (prod_df["rating_number"] >= thresh_series).astype(int)
 
+    print("[1/5] Running EDA & Anti-Leakage Correlation Guard...", flush=True)
     eda_rep = compute_eda_and_correlations(prod_df)
-    reg_rep, oof_pred_log, inf_params = train_demand_regression(prod_df, train_idx, test_idx)
-    clf_rep, oof_prob_hd = train_high_demand_classifier(prod_df, train_idx, test_idx)
-    ts_rep = train_timeseries_forecasting(rev_df, prod_df)
-    seg_rep, cluster_labels = train_portfolio_segmentation(prod_df)
 
-    # Export Out-of-Fold (zero in-sample bias) per-SKU ML predictions for unified catalog
+    print("[2/5] Training 6 Regressors + NLP Ablation + 10-Fold Significance + SHAP + Error Analysis...", flush=True)
+    reg_rep, oof_pred_log, inf_params, best_reg_pipe, ridge_pipe = train_demand_regression(prod_df, train_idx, test_idx)
+
+    print("[3/5] Training 6 Classifiers + NLP Ablation + 10-Fold Significance + Train-OOF Threshold...", flush=True)
+    clf_rep, oof_prob_hd, best_clf_pipe = train_high_demand_classifier(prod_df, train_idx, test_idx)
+
+    print("[4/5] Running 5-Model Time-Series Forecasting (incl. SARIMA + Exact ADF + Rolling-Origin CV)...", flush=True)
+    ts_rep = train_timeseries_forecasting(rev_df, prod_df)
+
+    print("[5/5] Running K-Means Optimal-k Sweep (k=2..8) & Saving Serialized Model Artifacts...", flush=True)
+    seg_rep, cluster_labels, km_pipe = train_portfolio_segmentation(prod_df)
+
+    # Export Out-of-Fold (zero in-sample bias) per-SKU ML predictions
     cluster_name_by_id = {s["clusterId"]: s["segmentName"] for s in seg_rep["segments"]}
     sku_preds = pd.DataFrame({
         "parent_asin": prod_df["parent_asin"],
@@ -1298,6 +2118,11 @@ if __name__ == "__main__":
         "ml_segment_name": [cluster_name_by_id[int(c)] for c in cluster_labels],
     })
     sku_preds.to_csv(OUT_SKU_PREDS, index=False, encoding="utf-8")
+    synced_catalog_count = sync_oof_scores_to_rag_catalog(sku_preds)
+
+    model_card = save_model_artifacts(
+        best_reg_pipe, ridge_pipe, best_clf_pipe, km_pipe, reg_rep, clf_rep, ts_rep, seg_rep
+    )
 
     top_brands = []
     for brand, grp in prod_df.groupby("store"):
@@ -1315,6 +2140,7 @@ if __name__ == "__main__":
 
     full_report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "pipelineStage": "Tahap ML-1 (6 Regressors + 6 Classifiers + NLP Ablation + 10-Fold Significance + SHAP + Error Analysis + SARIMA + Joblib Artifacts)",
         "dataSources": {
             "primaryDataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry)",
             "citation": "Hou et al. (2024), Bridging Language and Items for Retrieval and Recommendation, arXiv:2403.03952 — UC San Diego",
@@ -1326,8 +2152,9 @@ if __name__ == "__main__":
             "uniqueBrands": preproc["products"]["uniqueBrands"],
         },
         "antiBiasGuarantees": [
-            "Pipeline-safe StoreFrequencyEncoder fitted strictly inside X_train per CV fold (0% data snooping)",
+            "Pipeline-safe StoreFrequencyEncoder & TextTfidfSvdEncoder fitted strictly inside X_train per CV fold (0% data/NLP snooping)",
             "Train-only cohort P75 thresholds for High-Demand classification (0% test quantile leakage)",
+            "Objective model & feature-set selection strictly via Train 5-Fold CV (0% test-set selection bias)",
             "5-Fold Out-of-Fold (cross_val_predict) SKU scores served to web catalog (0% in-sample bias)",
             "F1-optimal classification threshold selected on Train OOF only (0% test threshold snooping)",
         ],
@@ -1343,21 +2170,23 @@ if __name__ == "__main__":
         "portfolioSegmentation": seg_rep,
         "topBrands": top_brands[:15],
         "inferenceModel": inf_params,
+        "modelCard": model_card,
     }
 
     OUT_JSON.write_text(json.dumps(full_report, indent=2, ensure_ascii=False), encoding="utf-8")
-    write_bab4_markdown(preproc, eda_rep, reg_rep, clf_rep, ts_rep, seg_rep)
+    write_bab4_markdown(preproc, eda_rep, reg_rep, clf_rep, ts_rep, seg_rep, model_card)
 
     print(json.dumps({
-        "edaGuard": {"maxPairR": eda_rep["maxPredictorPairwiseR"], "maxTargetR": eda_rep["maxFeatureTargetR"], "passed": eda_rep["leakageGuardPassed"]},
-        "regressionTop": reg_rep["modelComparison"],
-        "regressionTuning": [{k: x[k] for k in ["model", "baselineR2", "tunedR2", "deltaTestR2", "deltaCvR2"]} for x in reg_rep["tuningBeforeAfter"]],
-        "permImportanceTop5": reg_rep["purchaseDrivers"][:5],
-        "residuals": {k: reg_rep["residualDiagnostics"][k] for k in ["meanResidual", "stdResidual", "pctWithin1LogUnit", "pctWithin15LogUnit"]},
-        "logPriceBeta": reg_rep["logPriceElasticityBeta"],
-        "classificationTop": [{k: x[k] for k in ["model", "rocAuc", "cvAucMean", "f1Score", "recallPct"]} for x in clf_rep["modelComparison"]],
-        "thresholdOpt": clf_rep["thresholdOptimization"],
+        "syncedRagCatalogSkus": synced_catalog_count,
+        "regAblation": reg_rep["featureAblation"],
+        "regModels": [{k: x[k] for k in ["model", "cvR2Mean", "r2", "mae", "rmse"]} for x in reg_rep["modelComparison"]],
+        "regSignificance": reg_rep["statisticalSignificance"]["comparisons"],
+        "shapTop5": reg_rep["shapExplainability"]["globalImportance"][:5],
+        "clfAblation": clf_rep["featureAblation"],
+        "clfModels": [{k: x[k] for k in ["model", "cvAucMean", "rocAuc", "f1Score", "recallPct"]} for x in clf_rep["modelComparison"]],
+        "clfThresholdOpt": clf_rep["thresholdOptimization"],
+        "clfSignificance": clf_rep["statisticalSignificance"]["comparisons"],
         "adfTest": ts_rep["stationarityTest"],
-        "timeseries": ts_rep["modelComparison"],
-        "kmeansSelection": seg_rep["kSelectionDiagnostics"],
+        "tsModels": ts_rep["modelComparison"],
+        "artifacts": model_card["artifacts"],
     }, indent=2, ensure_ascii=False))

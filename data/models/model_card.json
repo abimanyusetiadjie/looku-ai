@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-12-01T15:51:25.779060+00:00",
+  "randomSeed": 42,
+  "dataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry, n=8,156 clean SKUs, 16,326 verified reviews)",
+  "libraries": {
+    "scikitLearn": "1.9.0",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0",
+    "statsmodels": "0.15.0",
+    "shap": "0.54.1",
+    "pandas": "3.0.5",
+    "numpy": "2.3.5"
+  },
+  "winningModels": {
+    "regression": {
+      "model": "XGBoost Regressor",
+      "featureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
+      "cvR2Mean": 0.4856,
+      "testR2": 0.5053,
+      "testMae": 1.2375
+    },
+    "classification": {
+      "model": "XGBoost Classifier",
+      "featureSet": "Tabular + NLP TF-IDF/SVD (31 fitur)",
+      "cvAucMean": 0.759,
+      "testRocAuc": 0.7689,
+      "optimalThreshold": 0.37,
+      "optimalTestF1": 0.5395
+    },
+    "timeSeries": {
+      "model": "Holt Damped Exponential Smoothing",
+      "rollingCvMapePct": 12.88,
+      "holdoutMapePct": 13.92
+    },
+    "clustering": {
+      "model": "K-Means (k=4)",
+      "silhouetteScore": 0.244,
+      "daviesBouldinIndex": 1.2793
+    }
+  },
+  "artifacts": {
+    "demandRegressor": {
+      "file": "data/models/demand_regressor_best.joblib",
+      "sizeKb": 1025.0,
+      "sha256": "0350c993ca4fe44b"
+    },
+    "ridgeElasticity": {
+      "file": "data/models/ridge_elasticity.joblib",
+      "sizeKb": 29.1,
+      "sha256": "9c8aab9d23d24975"
+    },
+    "highDemandClassifier": {
+      "file": "data/models/high_demand_classifier_best.joblib",
+      "sizeKb": 641.8,
+      "sha256": "7ad1a236b5954243"
+    },
+    "kmeansPortfolio": {
+      "file": "data/models/kmeans_portfolio_k4.joblib",
+      "sizeKb": 5.2,
+      "sha256": "bda777b3cdb99ebb"
+    }
+  }
+}
