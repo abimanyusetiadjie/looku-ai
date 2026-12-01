@@ -315,7 +315,7 @@ export default function StoryShareModal({ outfit, onClose }: StoryShareModalProp
                     LOOK<span className="text-[#C69365] font-bold">.</span>U
                   </div>
                   <div className="text-[9px] font-mono tracking-[0.25em] text-white/50 uppercase">
-                    HYBRID RAG · 913 SKU
+                    HYBRID RAG · 1.000 SKU
                   </div>
                 </div>
 

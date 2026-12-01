@@ -189,7 +189,7 @@ export default function UxDesignSystemHub() {
               <Sparkles className="w-4 h-4 text-[#141414]" />
             </div>
             <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
-              {UX_REDUCTION_METRICS.totalVerifiedPackshots} Packshot 0-Model
+              {UX_REDUCTION_METRICS.totalVerifiedPackshots.toLocaleString("id-ID")} SKU UCSD 2023
             </p>
             <p className="text-xs text-[#66635E]">
               0 overlay menutupi foto · 0 floating FAB di {UX_REDUCTION_METRICS.floatingFabHiddenOnPrimaryRoutes} rute
@@ -377,7 +377,7 @@ export default function UxDesignSystemHub() {
                 <div className="pt-3 space-y-1">
                   <span className="text-[10px] font-mono text-[#B85D3B]">Tabular Monospace · Metadata &amp; Harga</span>
                   <p className="font-mono text-xs text-[#141414]">
-                    913 SKU · Rp 499.000 · R² 0.9594 · SUS 86.94 (A)
+                    1.000 SKU · $29.99 · R² 0.4942 · AUC 0.7570
                   </p>
                 </div>
               </div>
@@ -436,19 +436,19 @@ export default function UxDesignSystemHub() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-xl border border-black/[0.08] p-3 bg-white flex items-center gap-3">
                     <img
-                      src="/catalog-id/pk_0206_tenuedeattire_10361186.webp"
-                      alt="Contoh Packshot COS"
+                      src="https://m.media-amazon.com/images/I/91-mgHZCfWL._AC_UL1500_.jpg"
+                      alt="Contoh Kartu Produk Katalog UCSD"
                       className="w-16 h-20 object-contain bg-[#FAF9F7] rounded-lg p-1.5"
                     />
                     <div className="space-y-0.5 text-xs">
-                      <p className="text-[10px] font-mono uppercase text-[#8E8A84]">TENUE DE ATTIRE</p>
+                      <p className="text-[10px] font-mono uppercase text-[#8E8A84]">ADIDAS · UCSD 2023</p>
                       <p className="font-medium text-[#141414]">Aturan 0-Overlay</p>
-                      <p className="text-[11px] text-[#66635E]">Foto baju bebas stiker/teks.</p>
+                      <p className="text-[11px] text-[#66635E]">Foto produk bebas stiker/teks.</p>
                     </div>
                   </div>
                   <div className="rounded-xl border border-black/[0.08] p-4 bg-[#FAF9F7] space-y-1">
                     <span className="text-[10px] uppercase tracking-wider text-[#8E8A84]">Standar KPI B2B</span>
-                    <p className="font-serif text-2xl text-[#141414]">913 SKU</p>
+                    <p className="font-serif text-2xl text-[#141414]">1.000 SKU</p>
                     <p className="text-[11px] text-[#66635E]">1 angka fokus + 1 keterangan ringkas.</p>
                   </div>
                 </div>

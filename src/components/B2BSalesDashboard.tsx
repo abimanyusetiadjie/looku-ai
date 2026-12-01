@@ -1,494 +1,509 @@
 "use client";
 
-import React, { useEffect, useMemo, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  TrendingUp,
-  Users,
+  ArrowRight,
   BarChart3,
-  Package,
-  SlidersHorizontal,
-  ArrowUpRight,
-  Search,
-  Sparkles,
   CheckCircle2,
-  AlertTriangle,
+  Database,
+  Filter,
+  GitCompare,
   Layers,
+  Loader2,
+  Search,
   ShieldCheck,
-  Target,
-  Scale,
+  Sparkles,
+  TrendingUp,
 } from "lucide-react";
 import type {
-  B2BSkuSummary,
-  B2BSkuPrediction,
   B2BComparisonVerdict,
+  B2BSkuPrediction,
+  B2BSkuSummary,
   ForecastHorizonDays,
   RetailMomentKey,
 } from "@/lib/b2b-analytics";
 
-type DashboardTab = "simulator" | "forecast" | "demographics" | "ranking";
+type TabKey = "simulator" | "timeseries" | "models" | "catalog";
 
-const CAT_FILTER_OPTIONS = [
-  { id: "all", label: "Semua Kategori" },
-  { id: "atasan", label: "Atasan" },
-  { id: "bawahan", label: "Bawahan" },
-  { id: "outer_hijab", label: "Outer & Hijab" },
-  { id: "sepatu", label: "Sepatu" },
-  { id: "aksesoris", label: "Aksesoris" },
-];
-
-const MOMENT_OPTIONS: Array<{ id: RetailMomentKey; label: string }> = [
-  { id: "normal", label: "Bulan Normal" },
-  { id: "back_to_campus", label: "Back-to-Campus" },
-  { id: "lebaran", label: "Ramadan & Lebaran" },
-  { id: "harbolnas", label: "Harbolnas / Akhir Tahun" },
-];
-
-function formatRp(amount: number): string {
-  if (!Number.isFinite(amount)) return "Rp 0";
-  return `Rp ${Math.round(amount).toLocaleString("id-ID")}`;
+function fmtUsd(v: number): string {
+  return `$${Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-function formatRpCompact(amount: number): string {
-  if (amount >= 1_000_000_000) {
-    return `Rp ${(amount / 1_000_000_000).toFixed(2).replace(".", ",")} M`;
-  }
-  if (amount >= 1_000_000) {
-    return `Rp ${(amount / 1_000_000).toFixed(1).replace(".", ",")} jt`;
-  }
-  return formatRp(amount);
+function fmtRp(v: number): string {
+  return `Rp ${Math.round(v || 0).toLocaleString("id-ID")}`;
 }
 
-function velocityBadgeClass(tier: string): string {
-  switch (tier) {
-    case "Best-Seller":
-      return "bg-[#141414] text-white border-[#141414]";
-    case "Fast-Moving":
-      return "bg-[#FAF4EE] text-[#9A4929] border-[#E7CFC0]";
-    case "Steady":
-      return "bg-[#F4F3F0] text-[#4A4844] border-black/10";
-    default:
-      return "bg-white text-[#8E8A84] border-black/15";
-  }
-}
+const CAT_LABELS: Record<string, string> = {
+  atasan: "Atasan & Dress",
+  bawahan: "Bawahan",
+  outer_hijab: "Outer & Knitwear",
+  sepatu: "Sepatu & Footwear",
+  aksesoris: "Tas & Aksesoris",
+};
+
+const TIER_STYLES: Record<string, string> = {
+  "High-Demand": "bg-[#1F5E3B]/10 text-[#1F5E3B] border-[#1F5E3B]/20",
+  "Above-Average": "bg-[#B85D3B]/10 text-[#B85D3B] border-[#B85D3B]/20",
+  Moderate: "bg-[#141414]/5 text-[#141414] border-[#141414]/15",
+  "Low-Demand": "bg-stone-100 text-[#66635E] border-stone-200",
+};
 
 export default function B2BSalesDashboard() {
-  const [activeTab, setActiveTab] = useState<DashboardTab>("simulator");
-  const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [report, setReport] = useState<any | null>(null);
+  const [activeTab, setActiveTab] = useState<TabKey>("simulator");
+  const [loadingInit, setLoadingInit] = useState(true);
+  const [initError, setInitError] = useState<string | null>(null);
+  const [report, setReport] = useState<any>(null);
   const [catalog, setCatalog] = useState<B2BSkuSummary[]>([]);
 
-  // Simulator State (Produk A vs Produk B)
+  // Simulator controls
   const [skuIdA, setSkuIdA] = useState<string>("");
   const [skuIdB, setSkuIdB] = useState<string>("");
-  const [compareMode, setCompareMode] = useState<boolean>(true);
-  const [horizonDays, setHorizonDays] = useState<ForecastHorizonDays>(90);
-  const [discountPct, setDiscountPct] = useState<number>(10);
-  const [moment, setMoment] = useState<RetailMomentKey>("normal");
-  const [catFilterA, setCatFilterA] = useState<string>("atasan");
-  const [catFilterB, setCatFilterB] = useState<string>("bawahan");
   const [searchA, setSearchA] = useState<string>("");
   const [searchB, setSearchB] = useState<string>("");
+  const [horizonDays, setHorizonDays] = useState<ForecastHorizonDays>(90);
+  const [discountPct, setDiscountPct] = useState<number>(10);
+  const [moment, setMoment] = useState<RetailMomentKey>("peak_holiday");
+  const [simLoading, setSimLoading] = useState(false);
+  const [simResult, setSimResult] = useState<{
+    primary: B2BSkuPrediction;
+    comparison: B2BSkuPrediction | null;
+    verdict: B2BComparisonVerdict | null;
+  } | null>(null);
 
-  const [predicting, setPredicting] = useState<boolean>(false);
-  const [predA, setPredA] = useState<B2BSkuPrediction | null>(null);
-  const [predB, setPredB] = useState<B2BSkuPrediction | null>(null);
-  const [verdict, setVerdict] = useState<B2BComparisonVerdict | null>(null);
-
-  // Forecast Tab State
-  const [forecastSeriesKey, setForecastSeriesKey] = useState<string>("total");
-
-  // Ranking Tab State
-  const [rankCategory, setRankCategory] = useState<string>("all");
-  const [rankTier, setRankTier] = useState<string>("all");
-  const [rankBrand, setRankBrand] = useState<string>("all");
-  const [rankSearch, setRankSearch] = useState<string>("");
-  const [rankSort, setRankSort] = useState<"units" | "revenue" | "price">("units");
+  // Tab 4 catalog filters
+  const [catFilter, setCatFilter] = useState<string>("all");
+  const [segmentFilter, setSegmentFilter] = useState<string>("all");
+  const [tableQuery, setTableQuery] = useState<string>("");
+  const [sortBy, setSortBy] = useState<"prob" | "reviews" | "price_asc" | "price_desc" | "rating">("prob");
 
   useEffect(() => {
-    let cancelled = false;
+    let active = true;
     (async () => {
       try {
-        const res = await fetch("/api/b2b/analytics");
+        const res = await fetch("/api/b2b/analytics", { cache: "no-store" });
         const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || "Gagal memuat analitik");
-        if (cancelled) return;
+        if (!res.ok || !data.ok) throw new Error(data.error || "Gagal memuat data analitik B2B.");
+        if (!active) return;
+
         setReport(data.report);
         const list: B2BSkuSummary[] = data.catalogSummaries || [];
         setCatalog(list);
 
-        // Pre-pick a crisp real Atasan (Baju A) and real Bawahan (Celana B) so page loads ready
-        const defaultTop =
-          list.find((x) => x.category === "atasan" && (x.subCategory === "shirt" || x.subCategory === "tshirt")) ||
-          list.find((x) => x.category === "atasan") ||
-          list[0];
-        const defaultBottom =
-          list.find((x) => x.category === "bawahan" && (x.subCategory === "chino" || x.subCategory === "trousers")) ||
-          list.find((x) => x.category === "bawahan") ||
+        // Pick default meaningful pair: Top Atasan vs Top Bawahan (real Amazon 2023 SKUs)
+        const defA =
+          list.find((x) => x.category === "atasan" && x.rating >= 4.4 && x.reviewCount >= 200) || list[0];
+        const defB =
+          list.find((x) => x.category === "bawahan" && x.rating >= 4.4 && x.reviewCount >= 200) ||
+          list.find((x) => x.id !== defA?.id) ||
           list[1];
 
-        if (defaultTop) setSkuIdA(defaultTop.id);
-        if (defaultBottom) setSkuIdB(defaultBottom.id);
-      } catch (e: any) {
-        if (!cancelled) setErrorMsg(e?.message || "Gagal memuat dashboard analitik B2B.");
+        if (defA) setSkuIdA(defA.id);
+        if (defB) setSkuIdB(defB.id);
+      } catch (err: any) {
+        if (active) setInitError(err?.message || "Gagal memuat dashboard analitik.");
       } finally {
-        if (!cancelled) setLoading(false);
+        if (active) setLoadingInit(false);
       }
     })();
     return () => {
-      cancelled = true;
+      active = false;
     };
   }, []);
 
-  const runPrediction = useCallback(
-    async (opts: {
-      idA: string;
-      idB: string;
-      cmp: boolean;
-      horizon: ForecastHorizonDays;
-      disc: number;
-      mom: RetailMomentKey;
-    }) => {
-      if (!opts.idA) return;
-      setPredicting(true);
+  // Run live ML inference whenever scenario changes
+  useEffect(() => {
+    if (!skuIdA) return;
+    let cancelled = false;
+    setSimLoading(true);
+    (async () => {
       try {
         const res = await fetch("/api/b2b/predict", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            skuIdA: opts.idA,
-            skuIdB: opts.cmp ? opts.idB : undefined,
-            horizonDays: opts.horizon,
-            discountPct: opts.disc,
-            moment: opts.mom,
+            skuIdA,
+            skuIdB: skuIdB && skuIdB !== skuIdA ? skuIdB : "",
+            horizonDays,
+            discountPct,
+            moment,
           }),
         });
         const data = await res.json();
-        if (res.ok && data.ok) {
-          setPredA(data.primary);
-          setPredB(data.comparison || null);
-          setVerdict(data.verdict || null);
+        if (!cancelled && res.ok && data.ok) {
+          setSimResult({
+            primary: data.primary,
+            comparison: data.comparison,
+            verdict: data.verdict,
+          });
         }
       } catch {
+        // Keep last valid result
       } finally {
-        setPredicting(false);
+        if (!cancelled) setSimLoading(false);
       }
-    },
-    []
-  );
-
-  useEffect(() => {
-    if (!skuIdA) return;
-    void runPrediction({
-      idA: skuIdA,
-      idB: skuIdB,
-      cmp: compareMode,
-      horizon: horizonDays,
-      disc: discountPct,
-      mom: moment,
-    });
-  }, [skuIdA, skuIdB, compareMode, horizonDays, discountPct, moment, runPrediction]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [skuIdA, skuIdB, horizonDays, discountPct, moment]);
 
   const optionsA = useMemo(() => {
     const q = searchA.trim().toLowerCase();
-    const list = catalog
-      .filter((x) => catFilterA === "all" || x.category === catFilterA)
-      .filter((x) => !q || `${x.brand} ${x.name} ${x.subgroup} ${x.colorName}`.toLowerCase().includes(q))
-      .slice(0, 150);
-    if (skuIdA && !list.some((x) => x.id === skuIdA)) {
-      const selected = catalog.find((x) => x.id === skuIdA);
-      if (selected) return [selected, ...list];
-    }
-    return list;
-  }, [catalog, catFilterA, searchA, skuIdA]);
+    const list = q
+      ? catalog.filter(
+          (x) =>
+            x.name.toLowerCase().includes(q) ||
+            x.brand.toLowerCase().includes(q) ||
+            x.subgroup.toLowerCase().includes(q) ||
+            x.id.toLowerCase().includes(q)
+        )
+      : catalog;
+    return list.slice(0, 80);
+  }, [catalog, searchA]);
 
   const optionsB = useMemo(() => {
     const q = searchB.trim().toLowerCase();
-    const list = catalog
-      .filter((x) => catFilterB === "all" || x.category === catFilterB)
-      .filter((x) => !q || `${x.brand} ${x.name} ${x.subgroup} ${x.colorName}`.toLowerCase().includes(q))
-      .slice(0, 150);
-    if (skuIdB && !list.some((x) => x.id === skuIdB)) {
-      const selected = catalog.find((x) => x.id === skuIdB);
-      if (selected) return [selected, ...list];
-    }
-    return list;
-  }, [catalog, catFilterB, searchB, skuIdB]);
+    const list = q
+      ? catalog.filter(
+          (x) =>
+            x.name.toLowerCase().includes(q) ||
+            x.brand.toLowerCase().includes(q) ||
+            x.subgroup.toLowerCase().includes(q) ||
+            x.id.toLowerCase().includes(q)
+        )
+      : catalog;
+    return list.slice(0, 80);
+  }, [catalog, searchB]);
 
-  const applyPresetPair = (type: "kemeja_chino" | "tshirt_jeans" | "hijab_sneakers") => {
-    setSearchA("");
-    setSearchB("");
-    setCompareMode(true);
-    if (type === "kemeja_chino") {
-      setCatFilterA("atasan");
-      setCatFilterB("bawahan");
-      const a = catalog.find((x) => x.subCategory === "shirt") || catalog.find((x) => x.category === "atasan");
-      const b = catalog.find((x) => x.subCategory === "chino" || x.subCategory === "trousers") || catalog.find((x) => x.category === "bawahan");
-      if (a) setSkuIdA(a.id);
-      if (b) setSkuIdB(b.id);
-    } else if (type === "tshirt_jeans") {
-      setCatFilterA("atasan");
-      setCatFilterB("bawahan");
-      const a = catalog.find((x) => x.subCategory === "tshirt") || catalog.find((x) => x.category === "atasan");
-      const b = catalog.find((x) => x.subCategory === "jeans" || x.subCategory === "cargo") || catalog.find((x) => x.category === "bawahan");
-      if (a) setSkuIdA(a.id);
-      if (b) setSkuIdB(b.id);
-    } else {
-      setCatFilterA("outer_hijab");
-      setCatFilterB("sepatu");
-      const a = catalog.find((x) => x.subCategory === "hijab" || x.category === "outer_hijab");
-      const b = catalog.find((x) => x.subCategory === "sneakers" || x.category === "sepatu");
-      if (a) setSkuIdA(a.id);
-      if (b) setSkuIdB(b.id);
-    }
-  };
+  const filteredTable = useMemo(() => {
+    const q = tableQuery.trim().toLowerCase();
+    const arr = catalog.filter((x) => {
+      if (catFilter !== "all" && x.category !== catFilter) return false;
+      if (segmentFilter !== "all" && x.mlSegmentName !== segmentFilter) return false;
+      if (
+        q &&
+        !x.name.toLowerCase().includes(q) &&
+        !x.brand.toLowerCase().includes(q) &&
+        !x.subgroup.toLowerCase().includes(q) &&
+        !x.id.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+    arr.sort((a, b) => {
+      if (sortBy === "prob") return b.mlHighDemandProbPct - a.mlHighDemandProbPct;
+      if (sortBy === "reviews") return b.reviewCount - a.reviewCount;
+      if (sortBy === "price_asc") return a.priceUsd - b.priceUsd;
+      if (sortBy === "price_desc") return b.priceUsd - a.priceUsd;
+      return b.rating - a.rating;
+    });
+    return arr;
+  }, [catalog, catFilter, segmentFilter, tableQuery, sortBy]);
 
-  const handleSimulateFromRanking = (sku: B2BSkuSummary, slot: "A" | "B") => {
-    if (slot === "A") {
-      setCatFilterA(sku.category);
-      setSearchA("");
-      setSkuIdA(sku.id);
-    } else {
-      setCompareMode(true);
-      setCatFilterB(sku.category);
-      setSearchB("");
-      setSkuIdB(sku.id);
-    }
+  const applyQuickPair = (catA: string, catB: string) => {
+    const a = catalog.find((x) => x.category === catA && x.rating >= 4.3);
+    const b = catalog.find((x) => x.category === catB && x.rating >= 4.3 && x.id !== a?.id);
+    if (a) setSkuIdA(a.id);
+    if (b) setSkuIdB(b.id);
     setActiveTab("simulator");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const uniqueBrands = useMemo(() => {
-    return Array.from(new Set(catalog.map((x) => x.brand))).sort();
-  }, [catalog]);
-
-  const filteredRanking = useMemo(() => {
-    const q = rankSearch.trim().toLowerCase();
-    return catalog
-      .filter((x) => rankCategory === "all" || x.category === rankCategory)
-      .filter((x) => rankTier === "all" || x.velocityTier === rankTier)
-      .filter((x) => rankBrand === "all" || x.brand === rankBrand)
-      .filter((x) => !q || `${x.brand} ${x.name} ${x.subgroup} ${x.colorName}`.toLowerCase().includes(q))
-      .sort((a, b) => {
-        if (rankSort === "revenue") return b.projected90dRevenueRp - a.projected90dRevenueRp;
-        if (rankSort === "price") return b.priceRp - a.priceRp;
-        return b.predicted90dUnits - a.predicted90dUnits;
-      });
-  }, [catalog, rankCategory, rankTier, rankBrand, rankSearch, rankSort]);
-
-  if (loading) {
+  if (loadingInit) {
     return (
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-14 space-y-6">
-        <div className="h-8 w-80 bg-black/[0.06] rounded-lg animate-pulse" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 rounded-2xl bg-[#FAF9F7] border border-black/[0.07] animate-pulse" />
-          ))}
-        </div>
-        <div className="h-96 rounded-2xl bg-[#FAF9F7] border border-black/[0.07] animate-pulse" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+        <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#141414]" />
+        <p className="mt-3 text-sm text-[#66635E]">
+          Memuat model ML &amp; katalog McAuley-Lab/Amazon-Reviews-2023 (UCSD)...
+        </p>
       </div>
     );
   }
 
-  if (errorMsg || !report) {
+  if (initError || !report) {
     return (
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-16 text-center">
-        <p className="text-sm text-red-700">{errorMsg || "Data analitik tidak tersedia."}</p>
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+        <p className="text-sm text-red-700">{initError || "Data analitik tidak ditemukan."}</p>
       </div>
     );
   }
 
-  const revModel = report.revenueModel;
-  const tsForecast = report.timeSeriesForecast;
-  const demo = report.demographicsAndSegments;
-  const catIntel = report.catalogIntelligence;
-  const bestRev = revModel.modelComparison[0];
-  const bestTs = tsForecast.modelComparison[0];
-  const fastAndBestCount =
-    (catIntel.velocityTierCounts["Best-Seller"] || 0) + (catIntel.velocityTierCounts["Fast-Moving"] || 0);
+  const bestReg = report.demandRegression?.modelComparison?.[0];
+  const bestClf = report.highDemandClassification?.modelComparison?.[0];
+  const bestTs = report.timeSeriesForecast?.modelComparison?.[0];
+  const seg = report.portfolioSegmentation;
+  const ds = report.dataSources;
+
+  // Build SVG time-series coordinates cleanly
+  const histSeries: Array<{ month: string; orders: number }> =
+    report.timeSeriesForecast?.historicalMonthly || [];
+  const futSeries: Array<{ month: string; predictedOrders: number; lowerBound: number; upperBound: number }> =
+    report.timeSeriesForecast?.futureForecast6m || [];
+  const allPoints = [
+    ...histSeries.map((h) => ({ label: h.month, val: h.orders, isFut: false, lo: h.orders, hi: h.orders })),
+    ...futSeries.map((f) => ({
+      label: f.month,
+      val: f.predictedOrders,
+      isFut: true,
+      lo: f.lowerBound,
+      hi: f.upperBound,
+    })),
+  ];
+  const maxY = Math.max(...allPoints.map((p) => p.hi), 700);
+  const minY = Math.max(0, Math.min(...allPoints.map((p) => p.lo)) - 60);
+  const svgW = 860;
+  const svgH = 260;
+  const padL = 46;
+  const padR = 20;
+  const padT = 18;
+  const padB = 34;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+  const toX = (i: number) => padL + (i / Math.max(1, allPoints.length - 1)) * plotW;
+  const toY = (v: number) => padT + (1 - (v - minY) / Math.max(1, maxY - minY)) * plotH;
+
+  const histPath = histSeries
+    .map((h, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(h.orders).toFixed(1)}`)
+    .join(" ");
+  const futStartIdx = Math.max(0, histSeries.length - 1);
+  const futPath =
+    histSeries.length > 0 && futSeries.length > 0
+      ? [
+          `M${toX(futStartIdx).toFixed(1)},${toY(histSeries[futStartIdx].orders).toFixed(1)}`,
+          ...futSeries.map(
+            (f, j) => `L${toX(histSeries.length + j).toFixed(1)},${toY(f.predictedOrders).toFixed(1)}`
+          ),
+        ].join(" ")
+      : "";
 
   return (
-    <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-8 sm:py-10 space-y-8">
-      {/* ================================================================ */}
-      {/* 1. EDITORIAL HEADER & EXECUTIVE KPI STRIP                        */}
-      {/* ================================================================ */}
-      <header className="space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
-          <div className="space-y-2 max-w-2xl">
-            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#8E8A84]">
-              LookU B2B Commerce Intelligence · {catIntel.totalSkus} SKU · {catIntel.uniqueBrands} Brand Indonesia
-            </p>
-            <h1 className="font-serif text-3xl sm:text-4xl text-[#141414] tracking-tight leading-tight">
-              Dashboard Prediksi Penjualan &amp; Segmentasi Usia
-            </h1>
-            <p className="text-sm text-[#66635E] leading-relaxed">
-              Pilih produk spesifik (mis. Baju A vs Celana B) untuk melihat proyeksi penjualan 30–90 hari, siapa pembelinya berdasarkan rentang usia &amp; gender, variabel pendorong pembelian, serta rekomendasi strategi stok B2B.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/studio"
-              className="h-9 px-4 rounded-lg border border-black/12 bg-white hover:border-black/40 text-xs font-medium text-[#141414] inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>Studio Flat-Lay</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-            <Link
-              href="/sus"
-              className="h-9 px-4 rounded-lg border border-black/12 bg-white hover:border-black/40 text-xs font-medium text-[#141414] inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>Dashboard SUS</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-            <Link
-              href="/kuesioner"
-              className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>Isi Kuesioner SUS</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 pb-24">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-stone-200">
+        <div>
+          <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#B85D3B]">
+            Divisi Analitik &amp; Prediksi B2B (Anggota 3) · Zero Target Leakage
+          </p>
+          <h1 className="mt-1.5 font-serif text-3xl sm:text-4xl text-[#141414] tracking-tight">
+            Dashboard Prediksi Permintaan &amp; Portofolio Fashion
+          </h1>
+          <p className="mt-2 text-sm text-[#66635E] max-w-3xl leading-relaxed">
+            Dilatih pada dataset riset publik resmi{" "}
+            <strong className="text-[#141414]">McAuley-Lab/Amazon-Reviews-2023</strong> (
+            <em>Clothing, Shoes &amp; Jewelry</em> — Hou et al., 2024, UC San Diego):{" "}
+            <span className="font-mono text-[#141414]">
+              {ds?.rawProductsCount?.toLocaleString("id-ID")} raw → {ds?.cleanProductsCount?.toLocaleString("id-ID")} SKU bersih
+            </span>{" "}
+            &amp;{" "}
+            <span className="font-mono text-[#141414]">
+              {ds?.rawReviewsCount?.toLocaleString("id-ID")} raw → {ds?.cleanReviewsCount?.toLocaleString("id-ID")} transaksi terverifikasi
+            </span>
+            .
+          </p>
         </div>
-
-        {/* 4 Minimalist Executive KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#8E8A84]">
-              <span>Proyeksi 90 Hari</span>
-              <TrendingUp className="w-4 h-4 text-[#B85D3B]" />
-            </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
-              {catIntel.totalProjected90dUnits.toLocaleString("id-ID")} unit
-            </p>
-            <p className="text-xs text-[#66635E]">
-              Estimasi omset {formatRpCompact(catIntel.totalProjected90dRevenueRp)}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#8E8A84]">
-              <span>Akurasi Model ML</span>
-              <ShieldCheck className="w-4 h-4 text-[#141414]" />
-            </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
-              R² {bestRev.r2.toFixed(3)} · MAPE {bestTs.mapePct}%
-            </p>
-            <p className="text-xs text-[#66635E]">
-              {bestRev.model} &amp; {bestTs.model}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#8E8A84]">
-              <span>Produk Cepat Laku</span>
-              <Package className="w-4 h-4 text-[#141414]" />
-            </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
-              {fastAndBestCount} / {catIntel.totalSkus} SKU
-            </p>
-            <p className="text-xs text-[#66635E]">
-              {catIntel.velocityTierCounts["Best-Seller"] || 0} Best-Seller · {catIntel.velocityTierCounts["Slow-Moving"] || 0} Slow-Moving
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#8E8A84]">
-              <span>Margin &amp; Retur Fashion</span>
-              <Users className="w-4 h-4 text-[#B85D3B]" />
-            </div>
-            <p className="font-serif text-2xl sm:text-[26px] text-[#141414]">
-              {revModel.avgProfitMarginPct}% · {revModel.returnRatePct}%
-            </p>
-            <p className="text-xs text-[#66635E]">
-              K-Means 4 Segmen (Silhouette {demo.kmeansSilhouetteScore})
-            </p>
-          </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/kuesioner"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-stone-300 rounded-md text-[#141414] hover:bg-[#FAF9F7] transition-colors"
+          >
+            Survei Usia &amp; SUS (/kuesioner)
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+          <Link
+            href="/lookbook"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#141414] text-white rounded-md hover:bg-stone-800 transition-colors"
+          >
+            Katalog {catalog.length.toLocaleString("id-ID")} SKU
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
-      </header>
-
-      {/* ================================================================ */}
-      {/* 2. CLEAN UNDERLINE NAVIGATION TABS                               */}
-      {/* ================================================================ */}
-      <div className="border-b border-black/[0.08] flex items-center gap-6 overflow-x-auto no-scrollbar">
-        {[
-          { id: "simulator" as const, label: "Simulator Produk (A vs B)", icon: Scale },
-          { id: "forecast" as const, label: "Prediksi Tren & Evaluasi ML", icon: TrendingUp },
-          { id: "demographics" as const, label: "Pembeli, Usia & Variabel", icon: Users },
-          { id: "ranking" as const, label: `Baju Paling Laku (${catIntel.totalSkus} SKU)`, icon: BarChart3 },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 pb-3.5 text-xs sm:text-[13px] inline-flex items-center gap-2 border-b-[2px] cursor-pointer ${
-                active
-                  ? "border-[#141414] text-[#141414] font-semibold"
-                  : "border-transparent text-[#8E8A84] hover:text-[#141414]"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
       </div>
 
-      {/* ================================================================ */}
-      {/* TAB 1: INTERACTIVE SKU SIMULATOR (BAJU A vs CELANA B)            */}
-      {/* ================================================================ */}
+      {/* Top 4 Executive KPI Cards — 100% Honest Trained Metrics */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6">
+        <div className="p-4 rounded-xl bg-[#FAF9F7] border border-stone-200/80">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+            Regresi Permintaan (Zero Leakage)
+          </p>
+          <p className="mt-1.5 font-serif text-2xl sm:text-3xl text-[#141414]">
+            R² {bestReg?.r2}
+          </p>
+          <p className="mt-1 text-xs text-[#66635E]">
+            {bestReg?.model} · CV {bestReg?.cvR2Mean} · β Harga {report.demandRegression?.logPriceElasticityBeta}
+          </p>
+        </div>
+
+        <div className="p-4 rounded-xl bg-[#FAF9F7] border border-stone-200/80">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+            Klasifikasi High-Demand (Top 25%)
+          </p>
+          <p className="mt-1.5 font-serif text-2xl sm:text-3xl text-[#1F5E3B]">
+            AUC {bestClf?.rocAuc}
+          </p>
+          <p className="mt-1 text-xs text-[#66635E]">
+            {bestClf?.model} · Recall {bestClf?.recallPct}% · F1 {bestClf?.f1Score}
+          </p>
+        </div>
+
+        <div className="p-4 rounded-xl bg-[#FAF9F7] border border-stone-200/80">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+            Time-Series Hold-Out (6 Bln)
+          </p>
+          <p className="mt-1.5 font-serif text-2xl sm:text-3xl text-[#B85D3B]">
+            MAPE {bestTs?.mapePct}%
+          </p>
+          <p className="mt-1 text-xs text-[#66635E]">
+            {bestTs?.model} · {report.timeSeriesForecast?.fullMonthsCount} bln penuh (2020–2023)
+          </p>
+        </div>
+
+        <div className="p-4 rounded-xl bg-[#FAF9F7] border border-stone-200/80">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+            Portofolio B2B (K-Means k=4)
+          </p>
+          <p className="mt-1.5 font-serif text-2xl sm:text-3xl text-[#141414]">
+            {ds?.cleanProductsCount?.toLocaleString("id-ID")} SKU
+          </p>
+          <p className="mt-1 text-xs text-[#66635E]">
+            Silhouette {seg?.silhouetteScore} · {ds?.uniqueBrands?.toLocaleString("id-ID")} brand nyata
+          </p>
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="mt-7 border-b border-stone-200 overflow-x-auto">
+        <div className="flex gap-6 min-w-max">
+          {[
+            { key: "simulator", label: "Simulator SKU A vs B", icon: GitCompare },
+            { key: "timeseries", label: "Time-Series & CRISP-DM Funnel", icon: TrendingUp },
+            { key: "models", label: "Evaluasi ML, Driver & K-Means", icon: BarChart3 },
+            { key: "catalog", label: `Peringkat ${catalog.length.toLocaleString("id-ID")} SKU & Kategori`, icon: Layers },
+          ].map((t) => {
+            const Icon = t.icon;
+            const active = activeTab === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setActiveTab(t.key as TabKey)}
+                className={`inline-flex items-center gap-2 pb-3 text-sm font-medium border-b-2 transition-colors ${
+                  active
+                    ? "border-[#141414] text-[#141414]"
+                    : "border-transparent text-[#66635E] hover:text-[#141414]"
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* =================================================================== */}
+      {/* TAB 1: SIMULATOR SKU A VS B (REAL TRAINED ML INFERENCE)             */}
+      {/* =================================================================== */}
       {activeTab === "simulator" && (
-        <section className="space-y-6">
-          {/* Scenario Control Bar */}
-          <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 space-y-5">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#141414]">
-                <SlidersHorizontal className="w-4 h-4 text-[#B85D3B]" />
-                <span>Skenario Prediksi &amp; Pemilihan Produk</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] text-[#8E8A84] mr-1">Contoh cepat:</span>
+        <div className="mt-6 space-y-6">
+          {/* Quick Pairs + Scenario Bar */}
+          <div className="p-5 rounded-xl bg-[#FAF9F7] border border-stone-200 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-mono uppercase tracking-wider text-[#66635E]">
+                Inferensi Model Terlatih · Elastisitas Harga Ridge (β = {report.demandRegression?.logPriceElasticityBeta}) &amp; Indeks Musiman 38 Bulan
+              </p>
+              <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
-                  onClick={() => applyPresetPair("kemeja_chino")}
-                  className="px-3 py-1.5 rounded-full bg-white border border-black/12 hover:border-black/40 text-[11px] text-[#141414] cursor-pointer transition-colors"
+                  onClick={() => applyQuickPair("atasan", "bawahan")}
+                  className="px-2.5 py-1 text-xs rounded border border-stone-300 bg-white hover:bg-stone-100"
                 >
-                  Kemeja vs Celana Chino
+                  Atasan vs Bawahan
                 </button>
                 <button
                   type="button"
-                  onClick={() => applyPresetPair("tshirt_jeans")}
-                  className="px-3 py-1.5 rounded-full bg-white border border-black/12 hover:border-black/40 text-[11px] text-[#141414] cursor-pointer transition-colors"
+                  onClick={() => applyQuickPair("sepatu", "outer_hijab")}
+                  className="px-2.5 py-1 text-xs rounded border border-stone-300 bg-white hover:bg-stone-100"
                 >
-                  T-Shirt vs Jeans/Cargo
+                  Sepatu vs Outer/Knit
                 </button>
                 <button
                   type="button"
-                  onClick={() => applyPresetPair("hijab_sneakers")}
-                  className="px-3 py-1.5 rounded-full bg-white border border-black/12 hover:border-black/40 text-[11px] text-[#141414] cursor-pointer transition-colors"
+                  onClick={() => applyQuickPair("atasan", "aksesoris")}
+                  className="px-2.5 py-1 text-xs rounded border border-stone-300 bg-white hover:bg-stone-100"
                 >
-                  Hijab/Outer vs Sneakers
+                  Atasan vs Tas/Aksesoris
                 </button>
               </div>
             </div>
 
-            {/* Scenario Controls: Horizon, Discount, Moment, Compare Toggle */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-medium text-[#66635E]">Periode Prediksi</label>
-                <div className="grid grid-cols-3 gap-1.5">
+            {/* Product Selectors A & B */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-lg bg-white border border-stone-200">
+                <label className="text-xs font-mono uppercase tracking-wider text-[#B85D3B] font-semibold">
+                  Produk A (SKU Utama)
+                </label>
+                <input
+                  type="text"
+                  value={searchA}
+                  onChange={(e) => setSearchA(e.target.value)}
+                  placeholder="Cari nama produk, brand, atau ASIN..."
+                  className="mt-2 w-full px-3 py-1.5 text-xs border border-stone-200 rounded-md focus:outline-none focus:border-[#141414]"
+                />
+                <select
+                  aria-label="Pilih Produk A"
+                  value={skuIdA}
+                  onChange={(e) => setSkuIdA(e.target.value)}
+                  className="mt-2 w-full px-3 py-2 text-xs border border-stone-300 rounded-md bg-white text-[#141414]"
+                >
+                  {optionsA.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      [{s.subgroup}] {s.brand} — {s.name.slice(0, 52)} ({fmtUsd(s.priceUsd)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="p-4 rounded-lg bg-white border border-stone-200">
+                <label className="text-xs font-mono uppercase tracking-wider text-[#141414] font-semibold">
+                  Produk B (SKU Pembanding)
+                </label>
+                <input
+                  type="text"
+                  value={searchB}
+                  onChange={(e) => setSearchB(e.target.value)}
+                  placeholder="Cari nama produk pembanding..."
+                  className="mt-2 w-full px-3 py-1.5 text-xs border border-stone-200 rounded-md focus:outline-none focus:border-[#141414]"
+                />
+                <select
+                  aria-label="Pilih Produk B"
+                  value={skuIdB}
+                  onChange={(e) => setSkuIdB(e.target.value)}
+                  className="mt-2 w-full px-3 py-2 text-xs border border-stone-300 rounded-md bg-white text-[#141414]"
+                >
+                  {optionsB.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      [{s.subgroup}] {s.brand} — {s.name.slice(0, 52)} ({fmtUsd(s.priceUsd)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Scenario Parameters */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-stone-200/80">
+              <div>
+                <p className="text-xs font-medium text-[#141414]">Horizon Proyeksi</p>
+                <div className="mt-2 flex gap-2">
                   {([30, 60, 90] as ForecastHorizonDays[]).map((h) => (
                     <button
                       key={h}
                       type="button"
                       onClick={() => setHorizonDays(h)}
-                      className={`h-9 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                      className={`flex-1 py-1.5 text-xs font-medium rounded-md border ${
                         horizonDays === h
                           ? "bg-[#141414] text-white border-[#141414]"
-                          : "bg-white text-[#141414] border-black/12 hover:border-black/35"
+                          : "bg-white text-[#141414] border-stone-300 hover:bg-stone-50"
                       }`}
                     >
                       {h} Hari
@@ -497,332 +512,334 @@ export default function B2BSalesDashboard() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label htmlFor="b2b-discount" className="text-[11px] font-medium text-[#66635E] flex justify-between">
-                  <span>Strategi Diskon / Promo</span>
-                  <span className="font-mono font-semibold text-[#141414]">{discountPct}%</span>
-                </label>
-                <select
-                  id="b2b-discount"
+              <div>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-medium text-[#141414]">Skenario Diskon Harga</p>
+                  <span className="text-xs font-mono font-semibold text-[#B85D3B]">{discountPct}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={30}
+                  step={5}
                   value={discountPct}
                   onChange={(e) => setDiscountPct(Number(e.target.value))}
-                  className="w-full h-9 px-3 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
-                >
-                  {[0, 5, 10, 15, 20, 25].map((d) => (
-                    <option key={d} value={d}>
-                      {d === 0 ? "0% — Harga Normal (Margin Maksimal)" : `Diskon ${d}%`}
-                    </option>
-                  ))}
-                </select>
+                  className="mt-2.5 w-full accent-[#141414]"
+                />
+                <p className="text-[11px] text-[#66635E]">
+                  Menggunakan elastisitas empiris Ridge (β = {report.demandRegression?.logPriceElasticityBeta})
+                </p>
               </div>
 
-              <div className="space-y-1.5">
-                <label htmlFor="b2b-moment" className="text-[11px] font-medium text-[#66635E]">
-                  Momen / Musim Penjualan
-                </label>
+              <div>
+                <p className="text-xs font-medium text-[#141414]">Periode Musiman Kalender</p>
                 <select
-                  id="b2b-moment"
+                  aria-label="Periode Musiman"
                   value={moment}
                   onChange={(e) => setMoment(e.target.value as RetailMomentKey)}
-                  className="w-full h-9 px-3 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
+                  className="mt-2 w-full px-3 py-1.5 text-xs border border-stone-300 rounded-md bg-white text-[#141414]"
                 >
-                  {MOMENT_OPTIONS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label}
-                    </option>
-                  ))}
+                  <option value="peak_holiday">Puncak Akhir Tahun (Des – Jan)</option>
+                  <option value="mid_year">Musim Semi &amp; Mid-Year (Mar – Jul)</option>
+                  <option value="normal">Rata-Rata Kalender Tahunan (1.00×)</option>
+                  <option value="transition">Periode Transisi / Off-Peak (Feb &amp; Sep – Nov)</option>
                 </select>
               </div>
-
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-medium text-[#66635E] block">Mode Analisis</span>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setCompareMode(true)}
-                    className={`h-9 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                      compareMode
-                        ? "bg-[#141414] text-white border-[#141414]"
-                        : "bg-white text-[#141414] border-black/12 hover:border-black/35"
-                    }`}
-                  >
-                    Bandingkan A vs B
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCompareMode(false)}
-                    className={`h-9 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                      !compareMode
-                        ? "bg-[#141414] text-white border-[#141414]"
-                        : "bg-white text-[#141414] border-black/12 hover:border-black/35"
-                    }`}
-                  >
-                    1 Produk Detail
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Product Selectors A & B */}
-            <div className={`grid grid-cols-1 ${compareMode ? "lg:grid-cols-2" : ""} gap-4 pt-2 border-t border-black/[0.06]`}>
-              {/* Selector A */}
-              <div className="rounded-xl bg-white border border-black/[0.08] p-4 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B85D3B] font-semibold">
-                    Produk A (Mis. Baju / Atasan)
-                  </span>
-                  <select
-                    aria-label="Filter Kategori Produk A"
-                    value={catFilterA}
-                    onChange={(e) => {
-                      const nextCat = e.target.value;
-                      setCatFilterA(nextCat);
-                      const first = catalog.find((x) => nextCat === "all" || x.category === nextCat);
-                      if (first) setSkuIdA(first.id);
-                    }}
-                    className="h-7 px-2 rounded-md bg-[#FAF9F7] border border-black/10 text-[11px] text-[#141414] outline-none cursor-pointer"
-                  >
-                    {CAT_FILTER_OPTIONS.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                  <div className="sm:col-span-5 relative">
-                    <Search className="w-3.5 h-3.5 text-[#8E8A84] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={searchA}
-                      onChange={(e) => setSearchA(e.target.value)}
-                      placeholder="Cari brand / baju A..."
-                      className="w-full h-9 pl-8 pr-2.5 rounded-lg bg-[#FAF9F7] border border-black/10 text-xs text-[#141414] outline-none focus:border-black/40"
-                    />
-                  </div>
-                  <select
-                    aria-label="Pilih Produk A"
-                    value={skuIdA}
-                    onChange={(e) => setSkuIdA(e.target.value)}
-                    className="sm:col-span-7 h-9 px-2.5 rounded-lg bg-white border border-black/15 text-xs text-[#141414] outline-none cursor-pointer"
-                  >
-                    {optionsA.map((it) => (
-                      <option key={it.id} value={it.id}>
-                        {it.brand} — {it.name} ({formatRp(it.priceRp)})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Selector B */}
-              {compareMode && (
-                <div className="rounded-xl bg-white border border-black/[0.08] p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#141414] font-semibold">
-                      Produk B (Mis. Celana / Pembanding)
-                    </span>
-                    <select
-                      aria-label="Filter Kategori Produk B"
-                      value={catFilterB}
-                      onChange={(e) => {
-                        const nextCat = e.target.value;
-                        setCatFilterB(nextCat);
-                        const first = catalog.find((x) => (nextCat === "all" || x.category === nextCat) && x.id !== skuIdA);
-                        if (first) setSkuIdB(first.id);
-                      }}
-                      className="h-7 px-2 rounded-md bg-[#FAF9F7] border border-black/10 text-[11px] text-[#141414] outline-none cursor-pointer"
-                    >
-                      {CAT_FILTER_OPTIONS.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                    <div className="sm:col-span-5 relative">
-                      <Search className="w-3.5 h-3.5 text-[#8E8A84] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="text"
-                        value={searchB}
-                        onChange={(e) => setSearchB(e.target.value)}
-                        placeholder="Cari brand / celana B..."
-                        className="w-full h-9 pl-8 pr-2.5 rounded-lg bg-[#FAF9F7] border border-black/10 text-xs text-[#141414] outline-none focus:border-black/40"
-                      />
-                    </div>
-                    <select
-                      aria-label="Pilih Produk B"
-                      value={skuIdB}
-                      onChange={(e) => setSkuIdB(e.target.value)}
-                      className="sm:col-span-7 h-9 px-2.5 rounded-lg bg-white border border-black/15 text-xs text-[#141414] outline-none cursor-pointer"
-                    >
-                      {optionsB.map((it) => (
-                        <option key={it.id} value={it.id}>
-                          {it.brand} — {it.name} ({formatRp(it.priceRp)})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 
-          {/* Executive Comparison Verdict Banner */}
-          {compareMode && verdict && predA && predB && (
-            <div className="rounded-2xl bg-[#141414] text-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="space-y-1.5 max-w-3xl">
-                <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.15em] text-[#E6B39A]">
+          {/* Verdict Banner */}
+          {simResult?.verdict && (
+            <div className="p-5 rounded-xl border border-[#141414]/15 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#1F5E3B]">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Kesimpulan Strategi B2B · Produk A vs Produk B</span>
+                  Verdict Komparasi Berbasis Model ML Terlatih
+                  {simLoading && <Loader2 className="w-3 h-3 animate-spin ml-1" />}
                 </div>
-                <p className="text-sm sm:text-[15px] font-medium leading-relaxed">{verdict.summary}</p>
-                <p className="text-xs text-white/70 leading-relaxed">{verdict.allocationRecommendation}</p>
+                <p className="text-sm font-medium text-[#141414]">{simResult.verdict.summary}</p>
+                <p className="text-xs text-[#66635E]">{simResult.verdict.allocationRecommendation}</p>
               </div>
-              <div className="flex flex-wrap gap-2 shrink-0">
-                <div className="px-3.5 py-2 rounded-xl bg-white/10 text-xs">
-                  <span className="text-white/60 block text-[10px] uppercase">Unggul Volume</span>
-                  <span className="font-semibold">
-                    {verdict.winnerUnits === "TIE" ? "Seimbang" : `Produk ${verdict.winnerUnits}`}
-                  </span>
-                </div>
-                <div className="px-3.5 py-2 rounded-xl bg-white/10 text-xs">
-                  <span className="text-white/60 block text-[10px] uppercase">Unggul Omset</span>
-                  <span className="font-semibold">
-                    {verdict.winnerRevenue === "TIE" ? "Seimbang" : `Produk ${verdict.winnerRevenue}`}
-                  </span>
-                </div>
-                <div className="px-3.5 py-2 rounded-xl bg-white/10 text-xs">
-                  <span className="text-white/60 block text-[10px] uppercase">Unggul Laba</span>
-                  <span className="font-semibold">
-                    {verdict.winnerProfit === "TIE" ? "Seimbang" : `Produk ${verdict.winnerProfit}`}
-                  </span>
-                </div>
+              <div className="shrink-0 text-right">
+                <span className="inline-block px-3 py-1.5 text-xs font-mono rounded-md bg-[#FAF9F7] border border-stone-200 text-[#141414]">
+                  Indeks Musiman: {simResult.primary.scenario.empiricalSeasonIndex.toFixed(3)}× · Band ±
+                  {simResult.primary.mlInference.holdoutMapePct}%
+                </span>
               </div>
             </div>
           )}
 
-          {/* Side-by-Side Prediction Cards */}
-          <div className={`grid grid-cols-1 ${compareMode && predB ? "xl:grid-cols-2" : ""} gap-6 ${predicting ? "opacity-70 transition-opacity" : ""}`}>
-            {predA && <SkuPredictionCard label="Produk A" data={predA} accent="terracotta" />}
-            {compareMode && predB && <SkuPredictionCard label="Produk B" data={predB} accent="ink" />}
-          </div>
-        </section>
-      )}
-
-      {/* ================================================================ */}
-      {/* TAB 2: TIME-SERIES FORECASTING & ML MODEL COMPARISON (BAB 4)     */}
-      {/* ================================================================ */}
-      {activeTab === "forecast" && (
-        <section className="space-y-6">
-          {/* Monthly Trend & 3-Month Forecast SVG Chart */}
-          <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                  Time-Series Demand Forecast · 12 Bulan Aktual + 3 Bulan Proyeksi
-                </p>
-                <h2 className="font-serif text-2xl text-[#141414]">
-                  Tren &amp; Prediksi Penjualan Pakaian per Kategori
-                </h2>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  { id: "total", label: "Semua Fashion" },
-                  { id: "atasan", label: "Atasan" },
-                  { id: "bawahan", label: "Bawahan" },
-                  { id: "outer_hijab", label: "Outer & Hijab" },
-                  { id: "sepatu", label: "Sepatu" },
-                  { id: "aksesoris", label: "Aksesoris" },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setForecastSeriesKey(opt.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs border transition-colors cursor-pointer ${
-                      forecastSeriesKey === opt.id
-                        ? "bg-[#141414] text-white border-[#141414]"
-                        : "bg-[#FAF9F7] text-[#4A4844] border-black/10 hover:border-black/35"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <ForecastLineChart series={tsForecast.monthlySeries} categoryKey={forecastSeriesKey} />
-
-            {/* 5 Category Forecast Summary Strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2">
-              {tsForecast.categoryForecasts.map((cf: any) => (
-                <div
-                  key={cf.category}
-                  className="rounded-xl bg-[#FAF9F7] border border-black/[0.07] p-4 space-y-1"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-[#141414]">{cf.label.split(" (")[0]}</span>
-                    <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
-                        cf.growthPct >= 0
-                          ? "bg-[#EDF5F0] text-[#1F5E3B]"
-                          : "bg-[#FDF0EC] text-[#9A4929]"
-                      }`}
-                    >
-                      {cf.growthPct >= 0 ? "+" : ""}
-                      {cf.growthPct}%
-                    </span>
+          {/* Side-by-Side Comparison Cards A & B */}
+          {simResult && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {[
+                { label: "PRODUK A", accent: "text-[#B85D3B]", data: simResult.primary },
+                ...(simResult.comparison
+                  ? [{ label: "PRODUK B", accent: "text-[#141414]", data: simResult.comparison }]
+                  : []),
+              ].map(({ label, accent, data }) => (
+                <div key={label} className="rounded-xl border border-stone-200 bg-white overflow-hidden flex flex-col">
+                  {/* Product Header */}
+                  <div className="p-5 flex gap-4 border-b border-stone-100">
+                    <div className="w-24 h-28 shrink-0 rounded-lg bg-[#FAF9F7] border border-stone-200/80 overflow-hidden flex items-center justify-center p-1.5">
+                      <img
+                        src={data.sku.imageUrl}
+                        alt={data.sku.name}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`text-[11px] font-mono font-semibold uppercase tracking-wider ${accent}`}>
+                          {label} · {data.sku.id}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 text-[11px] font-medium rounded border ${
+                            TIER_STYLES[data.mlInference.demandTier] || TIER_STYLES.Moderate
+                          }`}
+                        >
+                          {data.mlInference.demandTier}
+                        </span>
+                      </div>
+                      <h3 className="mt-1 font-medium text-sm text-[#141414] line-clamp-2">{data.sku.name}</h3>
+                      <p className="mt-1 text-xs text-[#66635E]">
+                        {data.sku.brand} · {data.sku.subgroup} ·{" "}
+                        {data.sku.gender === "wanita" ? "Wanita" : "Pria"}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                        <span className="font-semibold text-[#141414]">
+                          {fmtUsd(data.mlInference.effectivePriceUsd)}
+                          <span className="font-normal text-[#66635E]">
+                            {" "}
+                            ({fmtRp(data.mlInference.effectivePriceRp)})
+                          </span>
+                        </span>
+                        <span className="text-[#66635E]">
+                          ★ {data.sku.rating} ({data.sku.reviewCount.toLocaleString("id-ID")} ulasan)
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <p className="font-serif text-xl text-[#141414]">
-                    {cf.forecast90dUnits.toLocaleString("id-ID")} unit
-                  </p>
-                  <p className="text-[11px] text-[#8E8A84]">
-                    Porsi {cf.sharePct}% · Prev 90h: {cf.prev90dUnits}
-                  </p>
+
+                  {/* Key ML Output Strip */}
+                  <div className="grid grid-cols-3 divide-x divide-stone-100 bg-[#FAF9F7] border-b border-stone-100">
+                    <div className="p-3.5">
+                      <p className="text-[10px] font-mono uppercase text-[#66635E]">Prob. High-Demand</p>
+                      <p className="mt-1 font-serif text-xl text-[#1F5E3B]">
+                        {data.mlInference.highDemandProbPct}%
+                      </p>
+                      <p className="text-[10px] text-[#66635E]">GB Classifier</p>
+                    </div>
+                    <div className="p-3.5">
+                      <p className="text-[10px] font-mono uppercase text-[#66635E]">
+                        Indeks Permintaan ({horizonDays}h)
+                      </p>
+                      <p className="mt-1 font-serif text-xl text-[#141414]">
+                        {data.mlInference.projectedHorizonDemandIndex}
+                      </p>
+                      <p className="text-[10px] text-[#66635E]">
+                        Band {data.mlInference.lowerBoundIndex}–{data.mlInference.upperBoundIndex}
+                      </p>
+                    </div>
+                    <div className="p-3.5">
+                      <p className="text-[10px] font-mono uppercase text-[#66635E]">Efek Diskon &amp; Musim</p>
+                      <p className="mt-1 font-serif text-xl text-[#B85D3B]">
+                        {data.mlInference.priceLiftPct >= 0 ? "+" : ""}
+                        {data.mlInference.priceLiftPct}%
+                      </p>
+                      <p className="text-[10px] text-[#66635E]">
+                        Musim {data.mlInference.seasonLiftPct >= 0 ? "+" : ""}
+                        {data.mlInference.seasonLiftPct}%
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Feature Breakdown & B2B Strategy */}
+                  <div className="p-5 space-y-4 flex-1">
+                    <div>
+                      <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+                        Klaster Portofolio K-Means
+                      </p>
+                      <p className="mt-0.5 text-sm font-medium text-[#141414]">
+                        {data.mlInference.portfolioSegment}
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+                        Faktor Penggerak Model (Feature Attribution)
+                      </p>
+                      {data.featureBreakdown.map((fb) => (
+                        <div key={fb.variable} className="p-2.5 rounded-lg bg-[#FAF9F7] border border-stone-200/60">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-medium text-[#141414]">{fb.variable}</span>
+                            <span
+                              className={`font-mono text-[11px] ${
+                                fb.modelDirection === "positive"
+                                  ? "text-[#1F5E3B]"
+                                  : fb.modelDirection === "negative"
+                                  ? "text-[#B85D3B]"
+                                  : "text-[#66635E]"
+                              }`}
+                            >
+                              {fb.observedValue}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11px] text-[#66635E]">{fb.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E]">
+                        Rekomendasi Strategi B2B
+                      </p>
+                      {data.b2bRecommendations.map((rec, i) => (
+                        <p key={i} className="text-xs text-[#141414] leading-relaxed flex gap-2">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1F5E3B] shrink-0 mt-0.5" />
+                          <span>{rec}</span>
+                        </p>
+                      ))}
+                    </div>
+
+                    {/* Cross-sell bundles */}
+                    {data.crossSellBundles.length > 0 && (
+                      <div className="pt-3 border-t border-stone-100">
+                        <p className="text-[11px] font-mono uppercase tracking-wider text-[#66635E] mb-2">
+                          Kandidat Paket Bundling (Katalog UCSD Sama)
+                        </p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {data.crossSellBundles.map((b) => (
+                            <div
+                              key={b.id}
+                              className="p-2 rounded-lg border border-stone-200/80 bg-[#FAF9F7] text-center"
+                            >
+                              <div className="h-14 flex items-center justify-center bg-white rounded mb-1.5 p-1">
+                                <img
+                                  src={b.imageUrl}
+                                  alt={b.name}
+                                  className="max-h-full max-w-full object-contain"
+                                />
+                              </div>
+                              <p className="text-[10px] font-medium text-[#141414] line-clamp-1">{b.brand}</p>
+                              <p className="text-[10px] text-[#66635E] line-clamp-1">{b.subgroup}</p>
+                              <p className="text-[10px] font-mono text-[#1F5E3B] mt-0.5">
+                                {fmtUsd(b.priceUsd)}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
+          )}
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* TAB 2: TIME-SERIES FORECASTING (38 MONTHS) & CRISP-DM FUNNEL        */}
+      {/* =================================================================== */}
+      {activeTab === "timeseries" && (
+        <div className="mt-6 space-y-6">
+          {/* SVG Time-Series Chart */}
+          <div className="p-6 rounded-xl border border-stone-200 bg-white">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-[#B85D3B]">
+                  38 Bulan Penuh Transaksi verified_purchase ({report.timeSeriesForecast?.dateRange?.start} –{" "}
+                  {report.timeSeriesForecast?.dateRange?.end})
+                </p>
+                <h2 className="font-serif text-xl text-[#141414]">
+                  Tren Permintaan Bulanan &amp; Proyeksi 6 Bulan ({bestTs?.model})
+                </h2>
+              </div>
+              <div className="flex items-center gap-4 text-xs text-[#66635E]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3 h-0.5 bg-[#141414] inline-block" /> Historis Aktual
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3 h-0.5 bg-[#B85D3B] inline-block" /> Forecast 6 Bln (±{bestTs?.mapePct}%)
+                </span>
+              </div>
+            </div>
+
+            <div className="w-full overflow-x-auto">
+              <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[640px] h-auto">
+                {[0, 0.25, 0.5, 0.75, 1].map((t) => {
+                  const val = Math.round(minY + t * (maxY - minY));
+                  const y = toY(val);
+                  return (
+                    <g key={t}>
+                      <line x1={padL} x2={svgW - padR} y1={y} y2={y} stroke="#E7E5E4" strokeDasharray="3 3" />
+                      <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill="#66635E">
+                        {val}
+                      </text>
+                    </g>
+                  );
+                })}
+                {/* Forecast confidence polygon */}
+                {futSeries.length > 0 && (
+                  <polygon
+                    fill="#B85D3B"
+                    fillOpacity="0.12"
+                    points={[
+                      ...futSeries.map((f, j) => `${toX(histSeries.length + j).toFixed(1)},${toY(f.upperBound).toFixed(1)}`),
+                      ...futSeries
+                        .slice()
+                        .reverse()
+                        .map(
+                          (f, j) =>
+                            `${toX(histSeries.length + (futSeries.length - 1 - j)).toFixed(1)},${toY(f.lowerBound).toFixed(1)}`
+                        ),
+                    ].join(" ")}
+                  />
+                )}
+                <path d={histPath} fill="none" stroke="#141414" strokeWidth="2.2" />
+                {futPath && (
+                  <path d={futPath} fill="none" stroke="#B85D3B" strokeWidth="2.2" strokeDasharray="5 4" />
+                )}
+                {allPoints.map((p, i) =>
+                  i % 4 === 0 || i === allPoints.length - 1 ? (
+                    <text key={p.label} x={toX(i)} y={svgH - 8} textAnchor="middle" fontSize="9.5" fill="#66635E">
+                      {p.label}
+                    </text>
+                  ) : null
+                )}
+              </svg>
+            </div>
           </div>
 
-          {/* 2 Academic ML Evaluation Comparison Tables */}
+          {/* 3-Method Forecasting Hold-Out Comparison & 12-Month Seasonality */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Revenue Regression Model Comparison */}
-            <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-              <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                  Evaluasi Model Regresi (80/20 Split + 5-Fold CV · n={revModel.totalOrders.toLocaleString("id-ID")})
-                </p>
-                <h3 className="font-serif text-xl text-[#141414]">Komparasi 3 Model Prediksi Nilai Penjualan</h3>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+            <div className="p-5 rounded-xl border border-stone-200 bg-white">
+              <h3 className="font-serif text-lg text-[#141414]">
+                Komparasi 3 Model Forecasting (Hold-Out 6 Bulan Terakhir)
+              </h3>
+              <p className="text-xs text-[#66635E] mt-1">
+                Train: 32 bulan (`2020-01`–`2022-08`) · Uji Hold-Out: 6 bulan (`2022-09`–`2023-02`)
+              </p>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-black/10 text-[10px] uppercase tracking-wider text-[#8E8A84]">
-                      <th className="py-2.5 pr-3">Model</th>
-                      <th className="py-2.5 px-2 text-right">Test R²</th>
-                      <th className="py-2.5 px-2 text-right">CV R²</th>
-                      <th className="py-2.5 px-2 text-right">MAE</th>
-                      <th className="py-2.5 pl-2 text-right">MAPE</th>
+                    <tr className="border-b border-stone-200 text-left text-[#66635E]">
+                      <th className="py-2 pr-3">Metode Forecasting</th>
+                      <th className="py-2 px-2 text-right">MAE</th>
+                      <th className="py-2 px-2 text-right">RMSE</th>
+                      <th className="py-2 pl-2 text-right">MAPE</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-black/[0.06]">
-                    {revModel.modelComparison.map((row: any, idx: number) => (
-                      <tr key={row.model} className={idx === 0 ? "bg-[#FAF9F7] font-medium" : ""}>
-                        <td className="py-3 pr-3 text-[#141414]">
-                          {row.model}
-                          {idx === 0 && (
-                            <span className="ml-2 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#141414] text-white">
-                              Terbaik
-                            </span>
-                          )}
+                  <tbody className="divide-y divide-stone-100">
+                    {(report.timeSeriesForecast?.modelComparison || []).map((m: any, idx: number) => (
+                      <tr key={m.model} className={idx === 0 ? "bg-[#FAF9F7] font-semibold" : ""}>
+                        <td className="py-2.5 pr-3 text-[#141414]">
+                          {m.model} {idx === 0 && <span className="ml-1 text-[10px] text-[#1F5E3B]">(Terpilih)</span>}
                         </td>
-                        <td className="py-3 px-2 text-right font-mono">{row.r2.toFixed(4)}</td>
-                        <td className="py-3 px-2 text-right font-mono text-[#66635E]">
-                          {row.cvR2Mean.toFixed(3)}
-                        </td>
-                        <td className="py-3 px-2 text-right font-mono">${row.mae}</td>
-                        <td className="py-3 pl-2 text-right font-mono">{row.mapePct}%</td>
+                        <td className="py-2.5 px-2 text-right font-mono">{m.mae}</td>
+                        <td className="py-2.5 px-2 text-right font-mono">{m.rmse}</td>
+                        <td className="py-2.5 pl-2 text-right font-mono text-[#B85D3B]">{m.mapePct}%</td>
                       </tr>
                     ))}
                   </tbody>
@@ -830,489 +847,432 @@ export default function B2BSalesDashboard() {
               </div>
             </div>
 
-            {/* Time-Series Holdout Comparison */}
-            <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-              <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                  Hold-Out Test {tsForecast.holdoutMonths} Bulan Terakhir ({tsForecast.trainingMonths} Bln Latih)
-                </p>
-                <h3 className="font-serif text-xl text-[#141414]">Komparasi 3 Metode Forecasting</h3>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-black/10 text-[10px] uppercase tracking-wider text-[#8E8A84]">
-                      <th className="py-2.5 pr-3">Metode Forecasting</th>
-                      <th className="py-2.5 px-2 text-right">MAE (Unit)</th>
-                      <th className="py-2.5 px-2 text-right">RMSE (Unit)</th>
-                      <th className="py-2.5 pl-2 text-right">MAPE</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/[0.06]">
-                    {tsForecast.modelComparison.map((row: any, idx: number) => (
-                      <tr key={row.model} className={idx === 0 ? "bg-[#FAF9F7] font-medium" : ""}>
-                        <td className="py-3 pr-3 text-[#141414]">
-                          {row.model}
-                          {idx === 0 && (
-                            <span className="ml-2 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#141414] text-white">
-                              Terpilih
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-2 text-right font-mono">{row.mae}</td>
-                        <td className="py-3 px-2 text-right font-mono">{row.rmse}</td>
-                        <td className="py-3 pl-2 text-right font-mono">{row.mapePct}%</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          {/* Discount Elasticity + Verified Data Sources */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-              <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                  Analisis Sensitivitas Harga &amp; Promo
-                </p>
-                <h3 className="font-serif text-xl text-[#141414]">Dampak Diskon terhadap Order, Margin &amp; Retur</h3>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-black/10 text-[10px] uppercase tracking-wider text-[#8E8A84]">
-                      <th className="py-2">Diskon</th>
-                      <th className="py-2 text-right">Pesanan</th>
-                      <th className="py-2 text-right">Rata Qty</th>
-                      <th className="py-2 text-right">Rata Order</th>
-                      <th className="py-2 text-right">Rata Margin</th>
-                      <th className="py-2 text-right">Retur</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/[0.06]">
-                    {revModel.discountElasticity.map((d: any) => (
-                      <tr key={d.discountPct}>
-                        <td className="py-2.5 font-mono font-semibold text-[#141414]">{d.discountPct}%</td>
-                        <td className="py-2.5 text-right font-mono">{d.orders.toLocaleString("id-ID")}</td>
-                        <td className="py-2.5 text-right font-mono">{d.avgQuantity}</td>
-                        <td className="py-2.5 text-right font-mono">${d.avgOrderValueUsd}</td>
-                        <td className="py-2.5 text-right font-mono text-[#1F5E3B]">${d.avgMarginUsd}</td>
-                        <td className="py-2.5 text-right font-mono text-[#66635E]">{d.returnRatePct}%</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 sm:p-6 space-y-4">
-              <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                  Transparansi Sumber Data
-                </p>
-                <h3 className="font-serif text-xl text-[#141414]">Arsitektur 3 Sumber Data</h3>
-              </div>
-              <div className="space-y-3">
-                {report.dataSources.map((src: any) => (
-                  <div key={src.id} className="rounded-xl bg-white border border-black/[0.07] p-3.5 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#141414]">{src.name}</span>
-                      <span className="text-[11px] font-mono text-[#B85D3B] shrink-0">
-                        {src.rows.toLocaleString("id-ID")} baris
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#66635E] leading-relaxed">{src.role}</p>
+            <div className="p-5 rounded-xl border border-stone-200 bg-white">
+              <h3 className="font-serif text-lg text-[#141414]">Indeks Musiman Empiris 12 Bulan</h3>
+              <p className="text-xs text-[#66635E] mt-1">
+                Rasio volume transaksi bulanan aktual terhadap rata-rata 38 bulan (1.00 = rata-rata)
+              </p>
+              <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 gap-2">
+                {(report.timeSeriesForecast?.monthlySeasonality || []).map((m: any) => (
+                  <div
+                    key={m.monthNum}
+                    className={`p-2.5 rounded-lg border text-center ${
+                      m.seasonalityIndex >= 1.1
+                        ? "bg-[#B85D3B]/10 border-[#B85D3B]/30"
+                        : "bg-[#FAF9F7] border-stone-200/80"
+                    }`}
+                  >
+                    <p className="text-[11px] font-medium text-[#141414]">{m.monthLabel.slice(0, 3)}</p>
+                    <p className="text-sm font-mono font-semibold text-[#141414] mt-0.5">
+                      {m.seasonalityIndex.toFixed(2)}×
+                    </p>
+                    <p className="text-[10px] text-[#66635E]">{m.avgOrders}/bln</p>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-        </section>
+
+          {/* CRISP-DM Raw -> Clean Funnel Transparency */}
+          <div className="p-6 rounded-xl border border-stone-200 bg-[#FAF9F7]">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#141414]">
+              <Database className="w-4 h-4 text-[#B85D3B]" />
+              Transparansi CRISP-DM Data Cleaning Funnel (Data Mentah Kotor → Data Bersih)
+            </div>
+            <p className="mt-1 text-xs text-[#66635E]">
+              Seluruh file mentah (`raw_meta_30k.csv` &amp; `raw_reviews_50k.csv`) disimpan terpisah dari hasil bersih
+              untuk audit akademik Bab 3 &amp; Bab 4.
+            </p>
+            <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div className="p-4 rounded-lg bg-white border border-stone-200">
+                <p className="text-xs font-semibold text-[#141414] mb-2">
+                  Funnel Produk (`30.000` Raw → `{ds?.cleanProductsCount?.toLocaleString("id-ID")}` Clean SKU)
+                </p>
+                <div className="space-y-2">
+                  {(report.preprocessingFunnel?.products || []).map((st: any) => (
+                    <div key={st.stage} className="flex items-start justify-between gap-3 text-xs border-b border-stone-100 pb-2 last:border-0">
+                      <div>
+                        <p className="font-medium text-[#141414]">{st.stage}</p>
+                        <p className="text-[11px] text-[#66635E]">{st.reason}</p>
+                      </div>
+                      <div className="text-right font-mono shrink-0">
+                        <p className="text-[#141414] font-semibold">{st.rows.toLocaleString("id-ID")}</p>
+                        {st.removed > 0 && <p className="text-[10px] text-[#B85D3B]">-{st.removed.toLocaleString("id-ID")}</p>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-lg bg-white border border-stone-200">
+                <p className="text-xs font-semibold text-[#141414] mb-2">
+                  Funnel Transaksi (`50.000` Raw → `{ds?.cleanReviewsCount?.toLocaleString("id-ID")}` Verified 2020–2023)
+                </p>
+                <div className="space-y-2">
+                  {(report.preprocessingFunnel?.reviews || []).map((st: any) => (
+                    <div key={st.stage} className="flex items-start justify-between gap-3 text-xs border-b border-stone-100 pb-2 last:border-0">
+                      <div>
+                        <p className="font-medium text-[#141414]">{st.stage}</p>
+                        <p className="text-[11px] text-[#66635E]">{st.reason}</p>
+                      </div>
+                      <div className="text-right font-mono shrink-0">
+                        <p className="text-[#141414] font-semibold">{st.rows.toLocaleString("id-ID")}</p>
+                        {st.removed > 0 && <p className="text-[10px] text-[#B85D3B]">-{st.removed.toLocaleString("id-ID")}</p>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
-      {/* ================================================================ */}
-      {/* TAB 3: DEMOGRAPHICS (WHO BUYS, WHAT AGE) & PURCHASE VARIABLES    */}
-      {/* ================================================================ */}
-      {activeTab === "demographics" && (
-        <section className="space-y-6">
-          {/* Age Group x 5 Categories Heatmap Matrix */}
-          <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-              <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                  Matriks Segmentasi Demografi · n={demo.totalBuyerRecords.toLocaleString("id-ID")} Pembeli Nyata
-                </p>
-                <h2 className="font-serif text-2xl text-[#141414]">
-                  Rentang Usia Mana yang Paling Banyak Membeli Kategori Apa?
-                </h2>
+      {/* =================================================================== */}
+      {/* TAB 3: ML BENCHMARK, FEATURE IMPORTANCE & K-MEANS PORTFOLIO         */}
+      {/* =================================================================== */}
+      {activeTab === "models" && (
+        <div className="mt-6 space-y-6">
+          {/* Regression & Classification Benchmark Tables */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="p-5 rounded-xl border border-stone-200 bg-white">
+              <h3 className="font-serif text-lg text-[#141414]">
+                1. Komparasi 3 Model Regresi Permintaan (`log1p(rating_number)`)
+              </h3>
+              <p className="text-xs text-[#66635E] mt-1">
+                80/20 Split ({report.demandRegression?.trainSize?.toLocaleString("id-ID")} latih /{" "}
+                {report.demandRegression?.testSize?.toLocaleString("id-ID")} uji) + 5-Fold CV · 0% Target Leakage
+              </p>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-stone-200 text-left text-[#66635E]">
+                      <th className="py-2 pr-2">Model</th>
+                      <th className="py-2 px-2 text-right">Test R²</th>
+                      <th className="py-2 px-2 text-right">CV R²</th>
+                      <th className="py-2 px-2 text-right">MAE</th>
+                      <th className="py-2 pl-2 text-right">RMSE</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {(report.demandRegression?.modelComparison || []).map((m: any, i: number) => (
+                      <tr key={m.model} className={i === 0 ? "bg-[#FAF9F7] font-semibold" : ""}>
+                        <td className="py-2.5 pr-2 text-[#141414]">{m.model}</td>
+                        <td className="py-2.5 px-2 text-right font-mono text-[#1F5E3B]">{m.r2}</td>
+                        <td className="py-2.5 px-2 text-right font-mono">
+                          {m.cvR2Mean} ± {m.cvR2Std}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-mono">{m.mae}</td>
+                        <td className="py-2.5 pl-2 text-right font-mono">{m.rmse}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <span className="text-xs text-[#66635E]">
-                Gender Global Fashion: Pria {demo.overallGenderSplitPct.pria}% · Wanita {demo.overallGenderSplitPct.wanita}%
-              </span>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-black/10 text-[10px] uppercase tracking-wider text-[#8E8A84]">
-                    <th className="py-3 pr-4">Rentang Usia &amp; Profil</th>
-                    <th className="py-3 px-2 text-center">Atasan</th>
-                    <th className="py-3 px-2 text-center">Bawahan</th>
-                    <th className="py-3 px-2 text-center">Outer/Hijab</th>
-                    <th className="py-3 px-2 text-center">Sepatu</th>
-                    <th className="py-3 px-2 text-center">Aksesoris</th>
-                    <th className="py-3 pl-4">Produk Paling Dicari</th>
-                    <th className="py-3 pl-3 text-right">Order/Thn</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-black/[0.06]">
-                  {demo.ageCategoryMatrix.map((row: any) => (
-                    <tr key={row.ageGroup} className="hover:bg-[#FAF9F7]/70">
-                      <td className="py-3.5 pr-4">
-                        <div className="font-semibold text-[#141414]">{row.ageGroup} tahun</div>
-                        <div className="text-[11px] text-[#8E8A84]">
-                          {row.personaLabel} · {row.totalBuyers} pembeli ({row.overallSharePct}%)
-                        </div>
-                      </td>
-                      {(["atasan", "bawahan", "outer_hijab", "sepatu", "aksesoris"] as const).map((catKey) => {
-                        const cell = row.categories[catKey];
-                        const pct = cell?.sharePct || 0;
-                        const heatBg =
-                          pct >= 28
-                            ? "bg-[#141414] text-white"
-                            : pct >= 20
-                            ? "bg-[#EFE5DC] text-[#141414]"
-                            : pct >= 14
-                            ? "bg-[#FAF6F1] text-[#141414]"
-                            : "bg-white text-[#66635E]";
-                        return (
-                          <td key={catKey} className="py-2.5 px-1.5 text-center">
-                            <div className={`rounded-lg py-2 px-2 border border-black/[0.06] ${heatBg}`}>
-                              <div className="font-mono font-semibold text-xs">{pct}%</div>
-                              <div className="text-[10px] opacity-75">{cell?.count} trx</div>
-                            </div>
-                          </td>
-                        );
-                      })}
-                      <td className="py-3.5 pl-4">
-                        <div className="flex flex-wrap gap-1">
-                          {row.topProducts.slice(0, 2).map((tp: any) => (
-                            <span
-                              key={tp.name}
-                              className="px-2 py-0.5 rounded-full bg-[#FAF9F7] border border-black/10 text-[10px] text-[#141414]"
-                            >
-                              {tp.name} ({tp.sharePct}%)
-                            </span>
-                          ))}
-                        </div>
-                        <div className="text-[10px] text-[#8E8A84] mt-1">
-                          Ukuran favorit: {row.topSizes.join(", ")} · Diskon: {row.discountAdoptionPct}%
-                        </div>
-                      </td>
-                      <td className="py-3.5 pl-3 text-right font-mono font-semibold text-[#141414]">
-                        {row.avgAnnualOrders}x
-                      </td>
+            <div className="p-5 rounded-xl border border-stone-200 bg-white">
+              <h3 className="font-serif text-lg text-[#141414]">
+                2. Komparasi 3 Model Klasifikasi High-Demand (Top 25%/Kohort)
+              </h3>
+              <p className="text-xs text-[#66635E] mt-1">
+                Stratified 80/20 Split + 5-Fold CV · Balanced Class Weighting · Tanpa Fitur Usia di X
+              </p>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-stone-200 text-left text-[#66635E]">
+                      <th className="py-2 pr-2">Model</th>
+                      <th className="py-2 px-2 text-right">ROC-AUC</th>
+                      <th className="py-2 px-2 text-right">CV AUC</th>
+                      <th className="py-2 px-2 text-right">Recall</th>
+                      <th className="py-2 pl-2 text-right">F1</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {(report.highDemandClassification?.modelComparison || []).map((m: any, i: number) => (
+                      <tr key={m.model} className={i === 0 ? "bg-[#FAF9F7] font-semibold" : ""}>
+                        <td className="py-2.5 pr-2 text-[#141414]">{m.model}</td>
+                        <td className="py-2.5 px-2 text-right font-mono text-[#1F5E3B]">{m.rocAuc}</td>
+                        <td className="py-2.5 px-2 text-right font-mono">{m.cvAucMean}</td>
+                        <td className="py-2.5 px-2 text-right font-mono">{m.recallPct}%</td>
+                        <td className="py-2.5 pl-2 text-right font-mono">{m.f1Score}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
-          {/* Purchase Variables (Feature Importance) + K-Means 4 Buyer Personas */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Purchase Variables */}
-            <div className="lg:col-span-5 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-5">
-              <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                  Feature Importance · Model Tree Ensemble
-                </p>
-                <h3 className="font-serif text-xl text-[#141414]">Variabel Pembelian Terkuat</h3>
-                <p className="text-xs text-[#66635E] mt-1">
-                  Kontribusi tiap variabel terhadap nilai transaksi fashion (tanpa target leakage).
-                </p>
-              </div>
-              <div className="space-y-3">
-                {revModel.purchaseDrivers.slice(0, 8).map((drv: any) => (
-                  <div key={drv.variable} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-[#141414] font-medium">{drv.variable}</span>
-                      <span className="font-mono text-[#66635E]">{drv.importancePct}%</span>
+          {/* Feature Importance + Price Band Table */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="p-5 rounded-xl border border-stone-200 bg-white">
+              <h3 className="font-serif text-lg text-[#141414]">
+                Variabel Pengaruh Permintaan Produk (Feature Importance)
+              </h3>
+              <p className="text-xs text-[#66635E] mt-1">
+                Diekstrak dari model {bestReg?.model} pada {ds?.cleanProductsCount?.toLocaleString("id-ID")} SKU bersih
+              </p>
+              <div className="mt-4 space-y-3">
+                {(report.demandRegression?.purchaseDrivers || []).slice(0, 8).map((d: any) => (
+                  <div key={d.variable}>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="text-[#141414] font-medium">{d.variable}</span>
+                      <span className="font-mono text-[#B85D3B] font-semibold">{d.importancePct}%</span>
                     </div>
-                    <div className="h-2 rounded-full bg-[#F2F0EC] overflow-hidden">
+                    <div className="h-2 rounded-full bg-stone-100 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#141414]"
-                        style={{ width: `${Math.max(2, Math.min(100, drv.importancePct))}%` }}
+                        className="h-full bg-[#141414] rounded-full"
+                        style={{ width: `${Math.min(100, (d.importancePct / 40) * 100)}%` }}
                       />
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="pt-3 border-t border-black/[0.06] space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8A84]">
-                  Distribusi Metode Pembayaran
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {revModel.paymentDistribution.map((pm: any) => (
-                    <span
-                      key={pm.method}
-                      className="px-2.5 py-1 rounded-lg bg-[#FAF9F7] border border-black/[0.07] text-[11px] text-[#141414]"
-                    >
-                      {pm.method}: <span className="font-mono font-semibold">{pm.sharePct}%</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
             </div>
 
-            {/* 4 K-Means Buyer Personas */}
-            <div className="lg:col-span-7 rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                    K-Means Clustering (k=4 · Silhouette {demo.kmeansSilhouetteScore})
-                  </p>
-                  <h3 className="font-serif text-xl text-[#141414]">4 Persona Pembeli &amp; Strategi Penjualan B2B</h3>
-                </div>
-                <Target className="w-5 h-5 text-[#B85D3B]" />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {demo.buyerSegments.map((seg: any) => (
-                  <div
-                    key={seg.clusterId}
-                    className="rounded-xl bg-white border border-black/[0.08] p-4 flex flex-col justify-between gap-3"
-                  >
-                    <div className="space-y-1.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="text-sm font-semibold text-[#141414] leading-snug">{seg.segmentName}</h4>
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#FAF9F7] border border-black/10 shrink-0">
-                          {seg.sharePct}%
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
-                        <div className="rounded-lg bg-[#FAF9F7] p-2">
-                          <span className="text-[#8E8A84] block text-[10px]">Rata Usia</span>
-                          <span className="font-mono font-semibold text-[#141414]">{seg.avgAge} thn</span>
-                        </div>
-                        <div className="rounded-lg bg-[#FAF9F7] p-2">
-                          <span className="text-[#8E8A84] block text-[10px]">Frekuensi</span>
-                          <span className="font-mono font-semibold text-[#141414]">{seg.avgAnnualOrders}x/thn</span>
-                        </div>
-                        <div className="rounded-lg bg-[#FAF9F7] p-2">
-                          <span className="text-[#8E8A84] block text-[10px]">Pakai Diskon</span>
-                          <span className="font-mono font-semibold text-[#141414]">{seg.discountSensitivityPct}%</span>
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-[#66635E] pt-1">
-                        Favorit: <span className="font-medium text-[#141414]">{seg.topSubgroup}</span>
-                      </p>
-                    </div>
-                    <p className="text-[11px] text-[#4A4844] bg-[#FAF9F7] rounded-lg p-2.5 border border-black/[0.05] leading-relaxed">
-                      {seg.recommendedStrategy}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Sub-Category Granular Table (Kemeja vs T-Shirt vs Celana vs Hijab vs Sneakers) */}
-          <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-            <div>
-              <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                Detail per Jenis Pakaian
-              </p>
-              <h3 className="font-serif text-xl text-[#141414]">
-                Profil Usia Dominan &amp; Puncak Musim per Sub-Kategori (Kemeja, T-Shirt, Celana, Hijab, Sepatu)
+            <div className="p-5 rounded-xl border border-stone-200 bg-white">
+              <h3 className="font-serif text-lg text-[#141414]">
+                Performa Empiris Rentang Harga Katalog (USD)
               </h3>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-black/10 text-[10px] uppercase tracking-wider text-[#8E8A84]">
-                    <th className="py-2.5 pr-3">Jenis Pakaian</th>
-                    <th className="py-2.5 px-2 text-right">Porsi Pasar</th>
-                    <th className="py-2.5 px-2">Usia Dominan</th>
-                    <th className="py-2.5 px-2">Puncak Musim</th>
-                    <th className="py-2.5 px-2 text-right">Pakai Diskon</th>
-                    <th className="py-2.5 pl-2">Warna Paling Laris</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-black/[0.06]">
-                  {Object.values(demo.subgroupProfiles)
-                    .filter((sg: any) => sg.subgroup !== "Aksesoris Pelengkap")
-                    .sort((a: any, b: any) => b.demandSharePct - a.demandSharePct)
-                    .map((sg: any) => (
-                      <tr key={sg.subgroup} className="hover:bg-[#FAF9F7]/70">
-                        <td className="py-2.5 pr-3 font-medium text-[#141414]">{sg.subgroup}</td>
-                        <td className="py-2.5 px-2 text-right font-mono">{sg.demandSharePct}%</td>
-                        <td className="py-2.5 px-2">
-                          <span className="px-2 py-0.5 rounded-full bg-[#FAF4EE] text-[#9A4929] font-mono text-[11px]">
-                            {sg.dominantAgeGroup} thn ({sg.ageDistributionPct[sg.dominantAgeGroup]}%)
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-2 text-[#4A4844]">{sg.peakSeason}</td>
-                        <td className="py-2.5 px-2 text-right font-mono">{sg.discountUsagePct}%</td>
-                        <td className="py-2.5 pl-2 text-[#66635E]">{sg.topColors.slice(0, 3).join(", ")}</td>
+              <p className="text-xs text-[#66635E] mt-1">
+                Elastisitas log-harga empiris Ridge: β = {report.demandRegression?.logPriceElasticityBeta}
+              </p>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-stone-200 text-left text-[#66635E]">
+                      <th className="py-2 pr-2">Rentang Harga</th>
+                      <th className="py-2 px-2 text-right">SKU</th>
+                      <th className="py-2 px-2 text-right">Med. Ulasan</th>
+                      <th className="py-2 px-2 text-right">Rating</th>
+                      <th className="py-2 pl-2 text-right">High-Demand</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {(report.demandRegression?.priceBandAnalysis || []).map((b: any) => (
+                      <tr key={b.band}>
+                        <td className="py-2.5 pr-2 font-medium text-[#141414]">{b.band}</td>
+                        <td className="py-2.5 px-2 text-right font-mono">{b.skuCount.toLocaleString("id-ID")}</td>
+                        <td className="py-2.5 px-2 text-right font-mono">{b.medianReviews.toLocaleString("id-ID")}</td>
+                        <td className="py-2.5 px-2 text-right font-mono">★ {b.avgRating}</td>
+                        <td className="py-2.5 pl-2 text-right font-mono text-[#1F5E3B]">{b.highDemandSharePct}%</td>
                       </tr>
                     ))}
-                </tbody>
-              </table>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </section>
+
+          {/* K-Means B2B Portfolio Segmentation */}
+          <div className="p-6 rounded-xl border border-stone-200 bg-white">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-[#B85D3B]">
+                  {seg?.algorithm} · Silhouette Score = {seg?.silhouetteScore}
+                </p>
+                <h3 className="font-serif text-xl text-[#141414]">
+                  4 Klaster Strategi Portofolio Produk B2B ({seg?.totalSkus?.toLocaleString("id-ID")} SKU)
+                </h3>
+              </div>
+              <p className="text-xs text-[#66635E]">
+                Fitur: {(seg?.featuresUsed || []).join(" · ")}
+              </p>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+              {(seg?.segments || []).map((s: any) => (
+                <div key={s.clusterId} className="p-4 rounded-xl bg-[#FAF9F7] border border-stone-200/80 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <h4 className="font-medium text-sm text-[#141414]">{s.segmentName}</h4>
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-white border border-stone-200 text-[#141414]">
+                      {s.skuCount.toLocaleString("id-ID")} SKU ({s.sharePct}%)
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div className="p-2 rounded bg-white border border-stone-100">
+                      <p className="text-[10px] text-[#66635E]">Median Harga</p>
+                      <p className="font-mono font-semibold text-[#141414]">{fmtUsd(s.medianPriceUsd)}</p>
+                    </div>
+                    <div className="p-2 rounded bg-white border border-stone-100">
+                      <p className="text-[10px] text-[#66635E]">Med. Ulasan</p>
+                      <p className="font-mono font-semibold text-[#1F5E3B]">{s.medianReviews.toLocaleString("id-ID")}</p>
+                    </div>
+                    <div className="p-2 rounded bg-white border border-stone-100">
+                      <p className="text-[10px] text-[#66635E]">Rata Rating</p>
+                      <p className="font-mono font-semibold text-[#141414]">★ {s.avgRating}</p>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-[#66635E]">
+                    <strong className="text-[#141414]">Dominan:</strong> {(s.topSubgroups || []).join(" · ")}
+                  </p>
+                  <p className="text-xs text-[#141414] leading-relaxed">{s.recommendedStrategy}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Honest Privacy & Buyer Age Transparency Notice */}
+            <div className="mt-5 p-4 rounded-lg border border-stone-200 bg-[#FAF9F7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-[#1F5E3B] shrink-0 mt-0.5" />
+                <p className="text-xs text-[#66635E] leading-relaxed">
+                  <strong className="text-[#141414]">Transparansi Privasi Data &amp; Segmentasi Usia:</strong>{" "}
+                  {seg?.privacyNote}
+                </p>
+              </div>
+              <Link
+                href="/kuesioner"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#141414] text-white rounded-md hover:bg-stone-800"
+              >
+                Buka Survei Primer (/kuesioner)
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
       )}
 
-      {/* ================================================================ */}
-      {/* TAB 4: BEST-SELLER VS SLOW-MOVING RANKING (913 SKUs + 17 BRANDS) */}
-      {/* ================================================================ */}
-      {activeTab === "ranking" && (
-        <section className="space-y-6">
+      {/* =================================================================== */}
+      {/* TAB 4: RANKING 1,000 SKUs & 14 SUBGROUP BENCHMARKS                  */}
+      {/* =================================================================== */}
+      {activeTab === "catalog" && (
+        <div className="mt-6 space-y-6">
           {/* Filter Bar */}
-          <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-4 flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="w-3.5 h-3.5 text-[#8E8A84] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="p-4 rounded-xl bg-[#FAF9F7] border border-stone-200 flex flex-col md:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#66635E] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                value={rankSearch}
-                onChange={(e) => setRankSearch(e.target.value)}
-                placeholder="Cari nama produk, kemeja, celana, brand..."
-                className="w-full h-9 pl-8 pr-3 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none focus:border-black/40"
+                value={tableQuery}
+                onChange={(e) => setTableQuery(e.target.value)}
+                placeholder="Cari SKU, brand, atau sub-kategori..."
+                className="w-full pl-9 pr-3 py-2 text-xs border border-stone-300 rounded-md bg-white focus:outline-none focus:border-[#141414]"
               />
             </div>
-
-            <select
-              aria-label="Filter Kategori Peringkat"
-              value={rankCategory}
-              onChange={(e) => setRankCategory(e.target.value)}
-              className="h-9 px-3 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
-            >
-              {CAT_FILTER_OPTIONS.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Filter Status Kecepatan Jual"
-              value={rankTier}
-              onChange={(e) => setRankTier(e.target.value)}
-              className="h-9 px-3 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
-            >
-              <option value="all">Semua Status Laku</option>
-              <option value="Best-Seller">Best-Seller</option>
-              <option value="Fast-Moving">Fast-Moving</option>
-              <option value="Steady">Steady</option>
-              <option value="Slow-Moving">Slow-Moving (Watchlist)</option>
-            </select>
-
-            <select
-              aria-label="Filter Brand"
-              value={rankBrand}
-              onChange={(e) => setRankBrand(e.target.value)}
-              className="h-9 px-3 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
-            >
-              <option value="all">Semua 17 Brand</option>
-              {uniqueBrands.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Urutkan Peringkat"
-              value={rankSort}
-              onChange={(e) => setRankSort(e.target.value as "units" | "revenue" | "price")}
-              className="h-9 px-3 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
-            >
-              <option value="units">Urut: Terlaris (Unit 90h)</option>
-              <option value="revenue">Urut: Proyeksi Omset Tertinggi</option>
-              <option value="price">Urut: Harga Tertinggi</option>
-            </select>
+            <div className="flex flex-wrap gap-2">
+              <select
+                aria-label="Filter Kategori"
+                value={catFilter}
+                onChange={(e) => setCatFilter(e.target.value)}
+                className="px-3 py-2 text-xs border border-stone-300 rounded-md bg-white"
+              >
+                <option value="all">Semua 5 Kategori</option>
+                {Object.entries(CAT_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Filter Klaster K-Means"
+                value={segmentFilter}
+                onChange={(e) => setSegmentFilter(e.target.value)}
+                className="px-3 py-2 text-xs border border-stone-300 rounded-md bg-white"
+              >
+                <option value="all">Semua 4 Klaster K-Means</option>
+                {(seg?.segments || []).map((s: any) => (
+                  <option key={s.segmentName} value={s.segmentName}>
+                    {s.segmentName}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Urutkan"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="px-3 py-2 text-xs border border-stone-300 rounded-md bg-white"
+              >
+                <option value="prob">Urut: Prob. High-Demand ML</option>
+                <option value="reviews">Urut: Ulasan Aktual Terbanyak</option>
+                <option value="rating">Urut: Rating Tertinggi</option>
+                <option value="price_asc">Urut: Harga Termurah</option>
+                <option value="price_desc">Urut: Harga Termahal</option>
+              </select>
+            </div>
           </div>
 
-          {/* Product Ranking Table */}
-          <div className="rounded-2xl bg-white border border-black/[0.08] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-black/[0.07] flex items-center justify-between text-xs text-[#66635E]">
-              <span>
-                Menampilkan <strong className="text-[#141414]">{Math.min(30, filteredRanking.length)}</strong> dari{" "}
-                <strong className="text-[#141414]">{filteredRanking.length}</strong> produk
+          {/* SKU Ranking Table */}
+          <div className="rounded-xl border border-stone-200 bg-white overflow-hidden">
+            <div className="px-5 py-3 border-b border-stone-100 flex items-center justify-between text-xs text-[#66635E]">
+              <span className="inline-flex items-center gap-1.5">
+                <Filter className="w-3.5 h-3.5" />
+                Menampilkan {Math.min(40, filteredTable.length)} dari {filteredTable.length.toLocaleString("id-ID")} SKU
               </span>
-              <span>Klik &ldquo;Pilih A&rdquo; atau &ldquo;Pilih B&rdquo; untuk simulasi perbandingan</span>
+              <span>Klik &ldquo;Pilih A&rdquo; atau &ldquo;Pilih B&rdquo; untuk simulasi langsung</span>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-black/[0.08] bg-[#FAF9F7] text-[10px] uppercase tracking-wider text-[#8E8A84]">
-                    <th className="py-3 pl-5 pr-3">Produk</th>
-                    <th className="py-3 px-2">Jenis</th>
-                    <th className="py-3 px-2 text-right">Harga</th>
-                    <th className="py-3 px-2 text-right">Prediksi 90h</th>
-                    <th className="py-3 px-2 text-right">Proyeksi Omset</th>
-                    <th className="py-3 px-2">Usia Dominan</th>
-                    <th className="py-3 px-2">Status</th>
-                    <th className="py-3 pl-2 pr-5 text-right">Simulasi</th>
+                  <tr className="border-b border-stone-200 bg-[#FAF9F7] text-left text-[#66635E]">
+                    <th className="py-2.5 pl-4 pr-3">Produk &amp; Brand</th>
+                    <th className="py-2.5 px-2">Sub-Kategori</th>
+                    <th className="py-2.5 px-2 text-right">Harga</th>
+                    <th className="py-2.5 px-2 text-right">Ulasan / Rating</th>
+                    <th className="py-2.5 px-2 text-right">Prob. ML</th>
+                    <th className="py-2.5 px-2">Klaster K-Means</th>
+                    <th className="py-2.5 pl-2 pr-4 text-right">Simulasi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/[0.06]">
-                  {filteredRanking.slice(0, 30).map((sku) => (
-                    <tr key={sku.id} className="hover:bg-[#FAF9F7]/60">
-                      <td className="py-3 pl-5 pr-3">
-                        <div className="flex items-center gap-3">
+                <tbody className="divide-y divide-stone-100">
+                  {filteredTable.slice(0, 40).map((s) => (
+                    <tr key={s.id} className="hover:bg-[#FAF9F7]/70">
+                      <td className="py-2.5 pl-4 pr-3">
+                        <div className="flex items-center gap-3 min-w-[220px]">
                           <img
-                            src={sku.imageUrl}
-                            alt={sku.name}
-                            loading="lazy"
-                            className="w-11 h-11 rounded-lg object-contain bg-[#FAF9F7] border border-black/[0.06] shrink-0 p-1"
+                            src={s.imageUrl}
+                            alt={s.name}
+                            className="w-10 h-12 rounded object-contain bg-[#FAF9F7] border border-stone-200 p-0.5 shrink-0"
                           />
                           <div className="min-w-0">
-                            <p className="text-[10px] font-mono uppercase tracking-wider text-[#8E8A84]">
-                              {sku.brand}
+                            <p className="font-medium text-[#141414] line-clamp-1">{s.name}</p>
+                            <p className="text-[11px] text-[#66635E]">
+                              {s.brand} · <span className="font-mono">{s.id}</span>
                             </p>
-                            <p className="font-medium text-[#141414] truncate max-w-[240px]">{sku.name}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-2 text-[#4A4844] whitespace-nowrap">{sku.subgroup}</td>
-                      <td className="py-3 px-2 text-right font-mono whitespace-nowrap">{formatRp(sku.priceRp)}</td>
-                      <td className="py-3 px-2 text-right font-mono font-semibold text-[#141414] whitespace-nowrap">
-                        {sku.predicted90dUnits} unit
+                      <td className="py-2.5 px-2 text-[#66635E] whitespace-nowrap">{s.subgroup}</td>
+                      <td className="py-2.5 px-2 text-right font-mono whitespace-nowrap">
+                        <div className="text-[#141414] font-medium">{fmtUsd(s.priceUsd)}</div>
+                        <div className="text-[10px] text-[#66635E]">{fmtRp(s.priceRp)}</div>
                       </td>
-                      <td className="py-3 px-2 text-right font-mono whitespace-nowrap">
-                        {formatRpCompact(sku.projected90dRevenueRp)}
+                      <td className="py-2.5 px-2 text-right font-mono whitespace-nowrap">
+                        <div className="text-[#141414]">{s.reviewCount.toLocaleString("id-ID")}</div>
+                        <div className="text-[10px] text-[#66635E]">★ {s.rating}</div>
                       </td>
-                      <td className="py-3 px-2 whitespace-nowrap">
-                        <span className="text-[11px] font-mono text-[#4A4844]">
-                          {sku.dominantAgeGroup} ({sku.dominantAgeSharePct}%)
-                        </span>
-                      </td>
-                      <td className="py-3 px-2 whitespace-nowrap">
+                      <td className="py-2.5 px-2 text-right whitespace-nowrap">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border ${velocityBadgeClass(
-                            sku.velocityTier
-                          )}`}
+                          className={`inline-block px-2 py-0.5 rounded border font-mono text-[11px] ${
+                            TIER_STYLES[s.demandTier] || TIER_STYLES.Moderate
+                          }`}
                         >
-                          {sku.velocityTier}
+                          {s.mlHighDemandProbPct}%
                         </span>
                       </td>
-                      <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
+                      <td className="py-2.5 px-2 text-[11px] text-[#66635E] max-w-[160px] truncate">
+                        {s.mlSegmentName}
+                      </td>
+                      <td className="py-2.5 pl-2 pr-4 text-right whitespace-nowrap">
+                        <div className="inline-flex gap-1">
                           <button
                             type="button"
-                            onClick={() => handleSimulateFromRanking(sku, "A")}
-                            className="px-2.5 py-1 rounded-md bg-[#141414] hover:bg-[#2F2F2F] text-white text-[10px] font-medium cursor-pointer transition-colors"
+                            onClick={() => {
+                              setSkuIdA(s.id);
+                              setActiveTab("simulator");
+                            }}
+                            className="px-2 py-1 text-[11px] rounded border border-[#B85D3B]/40 text-[#B85D3B] hover:bg-[#B85D3B] hover:text-white transition-colors"
                           >
                             Pilih A
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleSimulateFromRanking(sku, "B")}
-                            className="px-2.5 py-1 rounded-md bg-white hover:border-black/40 border border-black/15 text-[#141414] text-[10px] font-medium cursor-pointer transition-colors"
+                            onClick={() => {
+                              setSkuIdB(s.id);
+                              setActiveTab("simulator");
+                            }}
+                            className="px-2 py-1 text-[11px] rounded border border-stone-300 text-[#141414] hover:bg-[#141414] hover:text-white transition-colors"
                           >
                             Pilih B
                           </button>
@@ -1325,470 +1285,44 @@ export default function B2BSalesDashboard() {
             </div>
           </div>
 
-          {/* 17 Brand Performance Summary */}
-          <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                  Agregasi Performa Brand Lokal
-                </p>
-                <h3 className="font-serif text-xl text-[#141414]">Proyeksi 90 Hari — 17 Brand Resmi Indonesia</h3>
-              </div>
-              <Layers className="w-5 h-5 text-[#141414]" />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {catIntel.brandRankings.slice(0, 9).map((b: any, i: number) => (
-                <div
-                  key={b.brand}
-                  className="rounded-xl bg-white border border-black/[0.07] p-4 flex items-center justify-between gap-3"
-                >
-                  <div>
-                    <p className="text-[10px] font-mono text-[#8E8A84]">#{i + 1} · {b.skuCount} SKU</p>
-                    <p className="text-sm font-semibold text-[#141414]">{b.brand}</p>
-                    <p className="text-[11px] text-[#66635E]">Rata-rata {formatRp(b.avgPriceRp)}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-mono text-sm font-semibold text-[#141414]">
-                      {formatRpCompact(b.projected90dRevenueRp)}
-                    </p>
-                    <p className="text-[11px] font-mono text-[#B85D3B]">
-                      {b.projected90dUnits.toLocaleString("id-ID")} unit
-                    </p>
-                  </div>
-                </div>
-              ))}
+          {/* 14 Subgroup Benchmarks */}
+          <div className="p-5 rounded-xl border border-stone-200 bg-white">
+            <h3 className="font-serif text-lg text-[#141414]">
+              Benchmark 14 Sub-Kategori Pakaian ({ds?.cleanProductsCount?.toLocaleString("id-ID")} SKU Bersih)
+            </h3>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-stone-200 text-left text-[#66635E]">
+                    <th className="py-2 pr-3">Sub-Kategori</th>
+                    <th className="py-2 px-2 text-right">SKU</th>
+                    <th className="py-2 px-2 text-right">Med. Harga</th>
+                    <th className="py-2 px-2 text-right">Med. Ulasan</th>
+                    <th className="py-2 px-2 text-right">Kecepatan/Thn</th>
+                    <th className="py-2 px-2 text-right">Rating</th>
+                    <th className="py-2 pl-2 text-right">Porsi Wanita/Pria</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {(report.timeSeriesForecast?.subgroupBenchmarks || []).map((sg: any) => (
+                    <tr key={sg.subgroup}>
+                      <td className="py-2 pr-3 font-medium text-[#141414]">{sg.subgroup}</td>
+                      <td className="py-2 px-2 text-right font-mono">{sg.skuCount.toLocaleString("id-ID")}</td>
+                      <td className="py-2 px-2 text-right font-mono">{fmtUsd(sg.medianPriceUsd)}</td>
+                      <td className="py-2 px-2 text-right font-mono">{sg.medianReviews.toLocaleString("id-ID")}</td>
+                      <td className="py-2 px-2 text-right font-mono text-[#1F5E3B]">{sg.medianVelocityPerYear}/thn</td>
+                      <td className="py-2 px-2 text-right font-mono">★ {sg.avgRating}</td>
+                      <td className="py-2 pl-2 text-right font-mono text-[#66635E]">
+                        {sg.wanitaSharePct}% / {sg.priaSharePct}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
-        </section>
+        </div>
       )}
-    </div>
-  );
-}
-
-/* ========================================================================= */
-/* SUB-COMPONENT: SINGLE SKU PREDICTION CARD (USED SIDE-BY-SIDE FOR A vs B)  */
-/* ========================================================================= */
-function SkuPredictionCard({
-  label,
-  data,
-  accent,
-}: {
-  label: string;
-  data: B2BSkuPrediction;
-  accent: "terracotta" | "ink";
-}) {
-  const { sku, forecast, buyerProfile, variableImpacts, salesStrategy, crossSellBundles, scenario } = data;
-
-  return (
-    <article className="rounded-2xl bg-white border border-black/[0.09] overflow-hidden flex flex-col">
-      {/* Top Product Identity Strip */}
-      <div className="p-5 border-b border-black/[0.07] flex items-start gap-4 bg-[#FAF9F7]/60">
-        <div className="w-24 h-28 rounded-xl bg-white border border-black/[0.07] p-2 shrink-0 flex items-center justify-center">
-          <img
-            src={sku.imageUrl}
-            alt={sku.name}
-            className="w-full h-full object-contain"
-          />
-        </div>
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`text-[10px] font-mono uppercase tracking-[0.14em] px-2 py-0.5 rounded-full font-semibold ${
-                accent === "terracotta"
-                  ? "bg-[#FAF0E8] text-[#9A4929]"
-                  : "bg-[#141414] text-white"
-              }`}
-            >
-              {label}
-            </span>
-            <span
-              className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${velocityBadgeClass(
-                forecast.velocityTier
-              )}`}
-            >
-              {forecast.velocityTier} · Skor {forecast.demandScore}/100
-            </span>
-          </div>
-          <p className="text-[11px] font-mono uppercase tracking-wider text-[#8E8A84]">
-            {sku.brand} · {sku.subgroup}
-          </p>
-          <h3 className="font-serif text-lg text-[#141414] leading-snug line-clamp-2">{sku.name}</h3>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#66635E] pt-0.5">
-            <span className="font-semibold text-[#141414]">
-              {formatRp(forecast.effectivePriceRp)}
-              {scenario.discountPct > 0 && (
-                <span className="ml-1.5 line-through text-[#8E8A84] font-normal text-[11px]">
-                  {formatRp(sku.priceRp)}
-                </span>
-              )}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span
-                className="w-2.5 h-2.5 rounded-full border border-black/15"
-                style={{ backgroundColor: sku.colorHex }}
-              />
-              {sku.colorName}
-            </span>
-            <span>★ {sku.rating.toFixed(1)}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Body Content */}
-      <div className="p-5 space-y-5 flex-1">
-        {/* 1. Forecast Metrics Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div className="rounded-xl bg-[#FAF9F7] border border-black/[0.06] p-3">
-            <span className="text-[10px] uppercase tracking-wider text-[#8E8A84] block">
-              Prediksi {scenario.horizonDays}h
-            </span>
-            <span className="font-serif text-xl text-[#141414] block mt-0.5">
-              {forecast.predictedUnits.toLocaleString("id-ID")} unit
-            </span>
-            <span className="text-[10px] font-mono text-[#66635E]">
-              {forecast.lowerBoundUnits}–{forecast.upperBoundUnits} unit
-            </span>
-          </div>
-          <div className="rounded-xl bg-[#FAF9F7] border border-black/[0.06] p-3">
-            <span className="text-[10px] uppercase tracking-wider text-[#8E8A84] block">Proyeksi Omset</span>
-            <span className="font-serif text-xl text-[#141414] block mt-0.5">
-              {formatRpCompact(forecast.projectedRevenueRp)}
-            </span>
-            <span className="text-[10px] font-mono text-[#66635E]">
-              ~{forecast.dailyRunRate} unit/hari
-            </span>
-          </div>
-          <div className="rounded-xl bg-[#FAF9F7] border border-black/[0.06] p-3">
-            <span className="text-[10px] uppercase tracking-wider text-[#8E8A84] block">Estimasi Laba</span>
-            <span className="font-serif text-xl text-[#1F5E3B] block mt-0.5">
-              {formatRpCompact(forecast.projectedGrossProfitRp)}
-            </span>
-            <span className="text-[10px] font-mono text-[#66635E]">Margin {forecast.netMarginPct}%</span>
-          </div>
-          <div className="rounded-xl bg-[#FAF9F7] border border-black/[0.06] p-3">
-            <span className="text-[10px] uppercase tracking-wider text-[#8E8A84] block">Target Restock</span>
-            <span className="font-serif text-xl text-[#B85D3B] block mt-0.5">
-              {forecast.recommendedRestockUnits} unit
-            </span>
-            <span className="text-[10px] font-mono text-[#66635E]">
-              Risiko retur {forecast.returnRiskPct}%
-            </span>
-          </div>
-        </div>
-
-        {/* 2. Who Buys & What Age Bracket */}
-        <div className="rounded-xl border border-black/[0.08] p-4 space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                Siapa Pembelinya &amp; Rentang Usia
-              </p>
-              <p className="text-sm font-semibold text-[#141414]">
-                Dominan Usia {buyerProfile.dominantAgeGroup} Tahun ({buyerProfile.dominantAgeSharePct}%) —{" "}
-                <span className="font-normal text-[#66635E]">{buyerProfile.dominantAgeLabel}</span>
-              </p>
-            </div>
-            <span className="text-[11px] px-2.5 py-1 rounded-full bg-[#FAF9F7] border border-black/10 text-[#4A4844]">
-              {buyerProfile.modestAppealLabel}
-            </span>
-          </div>
-
-          {/* 5 Age Bars */}
-          <div className="space-y-2">
-            {buyerProfile.ageDistribution.map((ag) => {
-              const isDom = ag.ageGroup === buyerProfile.dominantAgeGroup;
-              return (
-                <div key={ag.ageGroup} className="grid grid-cols-12 items-center gap-2 text-[11px]">
-                  <span className={`col-span-3 font-mono ${isDom ? "font-semibold text-[#141414]" : "text-[#66635E]"}`}>
-                    {ag.ageGroup} thn
-                  </span>
-                  <div className="col-span-7 h-2 rounded-full bg-[#F2F0EC] overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${isDom ? "bg-[#B85D3B]" : "bg-[#141414]/65"}`}
-                      style={{ width: `${Math.min(100, ag.sharePct * 2.2)}%` }}
-                    />
-                  </div>
-                  <span className={`col-span-2 text-right font-mono ${isDom ? "font-semibold text-[#B85D3B]" : "text-[#66635E]"}`}>
-                    {ag.sharePct}%
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Gender + Sizes + Persona Footer */}
-          <div className="pt-2.5 border-t border-black/[0.06] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
-            <div className="space-y-1">
-              <span className="text-[#8E8A84] block">Proporsi Gender Pembeli</span>
-              <div className="h-2 rounded-full overflow-hidden flex bg-[#F2F0EC]">
-                <div className="bg-[#141414]" style={{ width: `${buyerProfile.genderSplit.priaPct}%` }} />
-                <div className="bg-[#C86D51]" style={{ width: `${buyerProfile.genderSplit.wanitaPct}%` }} />
-              </div>
-              <div className="flex justify-between font-mono text-[10px] text-[#4A4844]">
-                <span>Pria {buyerProfile.genderSplit.priaPct}%</span>
-                <span>Wanita {buyerProfile.genderSplit.wanitaPct}%</span>
-              </div>
-            </div>
-            <div className="space-y-1">
-              <span className="text-[#8E8A84] block">Ukuran Terlaris &amp; Segmen Persona</span>
-              <p className="text-[#141414] font-medium">
-                {buyerProfile.topSizes.map((s) => `${s.size} (${s.sharePct}%)`).join(" · ")}
-              </p>
-              <p className="text-[10px] text-[#66635E]">
-                Persona: <strong>{buyerProfile.matchedPersona.segmentName}</strong> ({buyerProfile.matchedPersona.avgAnnualOrders}x/thn)
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Variabel Pembelian Spesifik Produk */}
-        <div className="space-y-2.5">
-          <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-            Variabel Pendorong Pembelian Produk Ini
-          </p>
-          <div className="divide-y divide-black/[0.06] border border-black/[0.07] rounded-xl overflow-hidden">
-            {variableImpacts.map((v) => (
-              <div key={v.variable} className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs bg-white">
-                <div className="min-w-0">
-                  <p className="font-medium text-[#141414]">{v.variable}</p>
-                  <p className="text-[11px] text-[#8E8A84] truncate">{v.detail}</p>
-                </div>
-                <span
-                  className={`font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
-                    v.direction === "positive"
-                      ? "bg-[#EDF5F0] text-[#1F5E3B]"
-                      : v.direction === "negative"
-                      ? "bg-[#FDF0EC] text-[#9A4929]"
-                      : "bg-[#F4F3F0] text-[#66635E]"
-                  }`}
-                >
-                  {v.impactPct > 0 ? `+${v.impactPct}%` : `${v.impactPct}%`}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 4. Strategi Penjualan B2B */}
-        <div className="rounded-xl bg-[#FAF9F7] border border-black/[0.07] p-4 space-y-2.5">
-          <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#141414] font-semibold">
-            Rekomendasi Strategi Penjualan B2B
-          </p>
-          <ul className="space-y-2">
-            {salesStrategy.map((tip, idx) => (
-              <li key={idx} className="flex items-start gap-2 text-xs text-[#4A4844] leading-relaxed">
-                {tip.includes("Peringatan") ? (
-                  <AlertTriangle className="w-3.5 h-3.5 text-[#B85D3B] shrink-0 mt-0.5" />
-                ) : (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#141414] shrink-0 mt-0.5" />
-                )}
-                <span>{tip}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* 5. Cross-Sell Bundle Suggestions (AOV Uplift) */}
-        {crossSellBundles.length > 0 && (
-          <div className="space-y-2">
-            <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-              Rekomendasi Paket Cross-Sell (Kenaikan AOV)
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {crossSellBundles.map((b) => (
-                <div
-                  key={b.id}
-                  className="rounded-xl border border-black/[0.07] p-2.5 flex items-center gap-2.5 bg-white"
-                >
-                  <img
-                    src={b.imageUrl}
-                    alt={b.name}
-                    className="w-10 h-10 rounded-lg object-contain bg-[#FAF9F7] p-1 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-mono text-[#8E8A84] truncate">{b.brand}</p>
-                    <p className="text-[11px] font-medium text-[#141414] truncate">{b.name}</p>
-                    <p className="text-[10px] font-mono text-[#1F5E3B]">
-                      AOV +{b.aovUpliftPct}% ({formatRpCompact(b.combinedBundleRp)})
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </article>
-  );
-}
-
-/* ========================================================================= */
-/* SUB-COMPONENT: CLEAN RESPONSIVE SVG LINE & FORECAST CHART                 */
-/* ========================================================================= */
-function ForecastLineChart({
-  series,
-  categoryKey,
-}: {
-  series: Array<{
-    month: string;
-    label: string;
-    isForecast: boolean;
-    totalUnits: number;
-    lowerBound: number;
-    upperBound: number;
-    byCategory: Record<string, number>;
-  }>;
-  categoryKey: string;
-}) {
-  const values = series.map((pt) =>
-    categoryKey === "total" ? pt.totalUnits : pt.byCategory[categoryKey] ?? 0
-  );
-  const maxVal = Math.max(...values, 10) * 1.15;
-  const minVal = Math.max(0, Math.min(...values) * 0.78);
-  const span = Math.max(1, maxVal - minVal);
-
-  const W = 900;
-  const H = 260;
-  const padL = 48;
-  const padR = 24;
-  const padT = 22;
-  const padB = 42;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-
-  const getX = (i: number) => padL + (i / Math.max(1, series.length - 1)) * plotW;
-  const getY = (v: number) => padT + plotH - ((v - minVal) / span) * plotH;
-
-  const splitIdx = series.findIndex((s) => s.isForecast);
-  const actualPoints = series
-    .slice(0, splitIdx > 0 ? splitIdx : series.length)
-    .map((_, i) => `${getX(i).toFixed(1)},${getY(values[i]).toFixed(1)}`)
-    .join(" ");
-
-  const forecastPoints =
-    splitIdx > 0
-      ? series
-          .slice(splitIdx - 1)
-          .map((_, idx) => {
-            const i = splitIdx - 1 + idx;
-            return `${getX(i).toFixed(1)},${getY(values[i]).toFixed(1)}`;
-          })
-          .join(" ")
-      : "";
-
-  // Confidence band polygon for total fashion forecast
-  let ciPolygon = "";
-  if (categoryKey === "total" && splitIdx > 0) {
-    const upperPts = series.slice(splitIdx - 1).map((pt, idx) => {
-      const i = splitIdx - 1 + idx;
-      const v = pt.isForecast ? pt.upperBound : pt.totalUnits;
-      return `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`;
-    });
-    const lowerPts = [...series.slice(splitIdx - 1)].reverse().map((pt, revIdx) => {
-      const i = series.length - 1 - revIdx;
-      const v = pt.isForecast ? pt.lowerBound : pt.totalUnits;
-      return `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`;
-    });
-    ciPolygon = [...upperPts, ...lowerPts].join(" ");
-  }
-
-  const gridTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(minVal + t * span));
-
-  return (
-    <div className="w-full overflow-x-auto">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[640px] h-auto select-none">
-        {/* Horizontal Grid Lines */}
-        {gridTicks.map((tick, idx) => {
-          const y = getY(tick);
-          return (
-            <g key={idx}>
-              <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="rgba(20,20,20,0.07)" strokeWidth="1" />
-              <text x={padL - 8} y={y + 3.5} textAnchor="end" fontSize="10" fill="#8E8A84" fontFamily="monospace">
-                {tick}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Forecast Zone Shading */}
-        {splitIdx > 0 && (
-          <rect
-            x={getX(splitIdx - 1)}
-            y={padT}
-            width={W - padR - getX(splitIdx - 1)}
-            height={plotH}
-            fill="rgba(184,93,59,0.05)"
-          />
-        )}
-
-        {/* Confidence Interval Band */}
-        {ciPolygon && <polygon points={ciPolygon} fill="rgba(184,93,59,0.14)" />}
-
-        {/* Actual Line */}
-        <polyline fill="none" stroke="#141414" strokeWidth="2.2" points={actualPoints} />
-
-        {/* Forecast Dashed Line */}
-        {forecastPoints && (
-          <polyline
-            fill="none"
-            stroke="#B85D3B"
-            strokeWidth="2.4"
-            strokeDasharray="6 4"
-            points={forecastPoints}
-          />
-        )}
-
-        {/* Data Points + Labels */}
-        {series.map((pt, i) => {
-          const cx = getX(i);
-          const cy = getY(values[i]);
-          const shortLbl = pt.isForecast ? `+${i - splitIdx + 1} Bln` : pt.month.slice(2);
-          return (
-            <g key={pt.month}>
-              <circle
-                cx={cx}
-                cy={cy}
-                r={pt.isForecast ? 4.5 : 3.2}
-                fill={pt.isForecast ? "#B85D3B" : "#141414"}
-                stroke="#FFFFFF"
-                strokeWidth="1.5"
-              />
-              {(pt.isForecast || i % 2 === 0 || i === splitIdx - 1) && (
-                <text
-                  x={cx}
-                  y={cy - 9}
-                  textAnchor="middle"
-                  fontSize="10"
-                  fontWeight={pt.isForecast ? "700" : "500"}
-                  fill={pt.isForecast ? "#9A4929" : "#4A4844"}
-                  fontFamily="monospace"
-                >
-                  {values[i]}
-                </text>
-              )}
-              <text
-                x={cx}
-                y={H - 14}
-                textAnchor="middle"
-                fontSize="10"
-                fill={pt.isForecast ? "#9A4929" : "#8E8A84"}
-                fontWeight={pt.isForecast ? "600" : "400"}
-                fontFamily="monospace"
-              >
-                {shortLbl}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-      <div className="flex flex-wrap items-center justify-end gap-5 text-[11px] text-[#66635E] pt-1">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-4 h-0.5 bg-[#141414]" /> Data Historis Aktual (12 Bulan)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-4 h-0.5 border-t-2 border-dashed border-[#B85D3B]" /> Proyeksi ML (+30 / +60 / +90 Hari)
-        </span>
-      </div>
     </div>
   );
 }

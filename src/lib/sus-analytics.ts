@@ -133,13 +133,13 @@ export const VALIDATION_QUESTIONS: ValidationQuestionDef[] = [
     index: 1,
     code: "V2",
     label: "Relevansi Katalog & Studio AI",
-    text: "Katalog 913 packshot produk nyata dan Studio Mix & Match 4-Slot menghasilkan rekomendasi yang realistis serta sesuai budget.",
+    text: "Katalog 1.000 SKU produk nyata (Amazon Reviews 2023 UCSD) dan Studio Mix & Match 4-Slot menghasilkan rekomendasi yang realistis serta sesuai budget.",
   },
   {
     index: 2,
     code: "V3",
-    label: "Manfaat Dashboard B2B & Segmentasi Usia",
-    text: "Dashboard Analitik B2B (/analytics: prediksi penjualan Baju A vs Celana B dan profil rentang usia pembeli) membantu pengambilan keputusan strategi penjualan.",
+    label: "Manfaat Dashboard B2B & Prediksi ML",
+    text: "Dashboard Analitik B2B (/analytics: simulator SKU A vs B, Time-Series 38 bulan, dan 4 klaster portofolio K-Means) membantu pengambilan keputusan strategi pengadaan & penjualan.",
   },
   {
     index: 3,

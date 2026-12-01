@@ -271,7 +271,7 @@ export default function MixMatchStudio({
     label: "Balanced Harmony",
     ragLatencyMs: 0.4,
     budgetSatisfied: true,
-    catalogSize: 913,
+    catalogSize: 1000,
   });
   const [isShuffling, setIsShuffling] = useState<boolean>(true);
   const [savedFlag, setSavedFlag] = useState<boolean>(false);
@@ -364,7 +364,7 @@ export default function MixMatchStudio({
           label: data.colorHarmonyLabel || "Balanced Harmony",
           ragLatencyMs: data.ragLatencyMs || 0.4,
           budgetSatisfied: data.budgetSatisfied !== false,
-          catalogSize: data.catalogSize || 913,
+          catalogSize: data.catalogSize || 1000,
         });
       } catch {
       } finally {

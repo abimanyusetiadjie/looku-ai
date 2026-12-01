@@ -16,7 +16,7 @@ export default function Footer() {
               Look<span className="text-[#8C5A3C] font-bold">.</span>u
             </Link>
             <p className="text-xs text-[#66635E]">
-              Platform B2B E-Commerce Fashion Intelligence · 913 Packshot Resmi 17 Brand Indonesia
+              Platform B2B E-Commerce Fashion Intelligence · 1.000 SKU Terkurasi (McAuley-Lab/Amazon-Reviews-2023 UCSD)
             </p>
           </div>
 

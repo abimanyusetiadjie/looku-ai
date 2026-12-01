@@ -5,9 +5,9 @@ import Footer from "@/components/Footer";
 import B2BSalesDashboard from "@/components/B2BSalesDashboard";
 
 export const metadata: Metadata = {
-  title: "Dashboard B2B Prediksi Penjualan & Segmentasi Usia — LookU",
+  title: "Dashboard B2B Prediksi Permintaan & Analitik ML — LookU",
   description:
-    "Analitik B2B e-commerce fashion berbasis Machine Learning: prediksi penjualan per SKU (Baju A vs Celana B), tren kategori, variabel pembelian, dan segmentasi rentang usia pembeli.",
+    "Analitik B2B e-commerce fashion berbasis Machine Learning tanpa target leakage pada dataset resmi McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry — UC San Diego): Simulator SKU A vs B, Time-Series 38 bulan, CRISP-DM Cleaning Funnel, dan K-Means Portofolio B2B.",
 };
 
 export default function AnalyticsPage() {

@@ -7,13 +7,13 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "look.u (LookU) — Flat-Lay Mix & Match Studio, Personal Color Lab & Hybrid RAG 913 SKU",
+  title: "look.u (LookU) — Platform B2B E-Commerce Fashion Intelligence & Hybrid RAG 1.000 SKU",
   description:
-    "look.u (LookU) di looku.site adalah platform Mix & Match Studio Flat-Lay 4-Slot, Personal Color Fit Check kulit Nusantara, dan AI Fashion Stylist berbasis 3-Stage Hybrid RAG di atas 913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia.",
+    "look.u (LookU) di looku.site adalah platform B2B E-Commerce Fashion Intelligence, Mix & Match Studio 4-Slot, Dashboard Prediksi Permintaan ML, Evaluasi SUS, dan Hybrid RAG berbasis 1.000 SKU terkurasi dari McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).",
   path: "/",
   useAbsoluteTitle: true,
-  ogTitle: "look.u (LookU) — Flat-Lay Studio & Hybrid RAG 913 SKU",
-  ogVibe: "Hybrid RAG 913 SKU Packshot · 17 Brand Resmi · 0% Halusinasi",
+  ogTitle: "look.u (LookU) — B2B Fashion Intelligence & Hybrid RAG 1.000 SKU",
+  ogVibe: "1.000 SKU UCSD Amazon 2023 · Zero-Leakage ML · SUS · Hybrid RAG",
   ogTone: "AI Fashion Stylist & Personal Color Studio",
   keywords: [
     "looku",

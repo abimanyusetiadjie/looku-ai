@@ -9,12 +9,12 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Katalog Packshot Resmi Tanpa Manusia (913 SKU · 17 Brand Indonesia)",
+  title: "Katalog Produk Fashion B2B (1.000 SKU · McAuley-Lab/Amazon-Reviews-2023 UCSD)",
   description:
-    "Jelajahi 913 SKU packshot produk murni tanpa model manusia dari 17 brand resmi Indonesia (0% gambar AI) untuk Pria, Wanita, dan Hijab Modest di look.u (LookU). Klik Pasang di Studio untuk Kanvas Flat-Lay dan Personal Color Fit Check.",
+    "Jelajahi 1.000 SKU produk fashion terkurasi dari 8.156 SKU bersih McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry — UC San Diego) untuk Pria, Wanita, dan Modest di look.u (LookU). Klik Pasang di Studio untuk Kanvas Flat-Lay.",
   path: "/lookbook",
-  ogTitle: "Katalog 913 SKU Packshot Brand Resmi Indonesia",
-  ogVibe: "17 Brand Resmi Indonesia · 0% Model Manusia · 0% Gambar AI",
+  ogTitle: "Katalog 1.000 SKU Fashion B2B (UCSD Amazon 2023)",
+  ogVibe: "732 Brand Nyata · 1.000 SKU Terkurasi · Sumber Tunggal UCSD",
   ogTone: "Flat-Lay Mix & Match Studio + Hybrid RAG",
   keywords: [
     "looku katalog",
@@ -39,9 +39,9 @@ function buildCatalogCollectionSchema() {
     "@type": "CollectionPage",
     "@id": `${SITE_URL}/lookbook#collection`,
     url: `${SITE_URL}/lookbook`,
-    name: "Katalog 913 SKU Packshot Brand Resmi Indonesia — look.u (LookU)",
+    name: "Katalog 1.000 SKU Fashion B2B (McAuley-Lab/Amazon-Reviews-2023) — look.u (LookU)",
     description:
-      "Basis data 913 SKU packshot produk fashion resmi tanpa model manusia dari 17 brand Indonesia (Pria, Wanita, dan Hijab Modest) untuk Studio Flat-Lay 4-Slot, Hybrid RAG Chat, dan Personal Color Fit Check.",
+      "Basis data 1.000 SKU produk fashion terkurasi dari dataset riset resmi McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry — UC San Diego) untuk Studio Flat-Lay 4-Slot, Hybrid RAG Chat, dan Dashboard Analitik B2B.",
     inLanguage: "id-ID",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {

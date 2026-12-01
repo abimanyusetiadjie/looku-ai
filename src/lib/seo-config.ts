@@ -23,27 +23,27 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
   {
     question: "Apa itu look.u (LookU)?",
     answer:
-      "look.u (juga dikenal sebagai LookU di looku.site) adalah platform Flat-Lay Mix & Match Studio 4-Slot, Personal Color Fit Check kulit Nusantara, dan AI Fashion Stylist berbasis Multimodal Hybrid RAG (913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia). Pilih kepingan baju bebas, kunci slot favorit, klik Acak Serasi AI, atau chat kebutuhan gaya & budget tanpa halusinasi.",
+      "look.u (LookU di looku.site) adalah platform B2B E-Commerce Fashion Intelligence yang mengintegrasikan Dashboard Prediksi Permintaan ML (/analytics), Evaluasi Usability SUS (/sus), Design System & Audit Heuristik (/ux), Flat-Lay Studio 4-Slot, dan Hybrid RAG di atas 1.000 SKU terkurasi dari dataset akademik resmi McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).",
   },
   {
-    question: "Bagaimana look.u memastikan rekomendasi bebas halusinasi & sesuai budget?",
+    question: "Bagaimana look.u memastikan rekomendasi bebas halusinasi & analitik bebas data leakage?",
     answer:
-      "look.u menggunakan arsitektur 3-Stage Hybrid RAG (Hard Metadata Filter gender/hijab + BM25 & Vector Retrieval + Budget-Aware Outfit Assembler). Setiap produk, harga Rupiah, dan tautan Toko Resmi ditarik langsung dari 913 SKU packshot terindeks, bukan dikarang oleh LLM.",
+      "look.u menggunakan 3-Stage Hybrid RAG di atas 1.000 SKU terindeks (0% halusinasi) dan melatih model ML pada 8.156 SKU bersih & 16.326 transaksi verified_purchase (2020–2023) dari McAuley-Lab/Amazon-Reviews-2023 tanpa target leakage.",
   },
   {
     question: "Apakah look.u mendukung gaya Hijab Modest, Wanita, dan Pria?",
     answer:
-      "Ya. Filter keras (hard constraint) pada mesin Hybrid RAG kami memisahkan katalog Pria, Wanita, dan Hijab Modest secara ketat (100% bebas salah gender dan ramah hijab) serta menyelaraskan warna dengan Personal Color kulit Nusantara.",
+      "Ya. Filter keras (hard constraint) pada mesin Hybrid RAG kami memisahkan katalog Pria, Wanita, dan Modest secara ketat serta menyelaraskan warna dengan Personal Color.",
   },
   {
-    question: "Bagaimana cara mendapatkan pakaian yang direkomendasikan di look.u?",
+    question: "Dari mana sumber dataset katalog & gambar produk di look.u?",
     answer:
-      "Setiap kepingan di Mix & Match Studio, Chat AI, maupun Katalog 913 SKU dilengkapi nama brand resmi Indonesia, bahan, harga Rupiah riil, tautan langsung ke Toko Resmi, dan pencarian bersih Shopee Indonesia.",
+      "Seluruh katalog 1.000 SKU, harga USD, rating, ulasan, dan foto produk beresolusi tinggi bersumber tunggal dari dataset publik resmi McAuley-Lab/Amazon-Reviews-2023 kategori Clothing_Shoes_and_Jewelry (Hou et al., 2024, UC San Diego).",
   },
   {
     question: "Apakah layanan look.u (LookU) gratis digunakan?",
     answer:
-      "Ya, 100% gratis untuk publik: Flat-Lay Mix & Match Studio 4-Slot, Kunci Slot + Acak Serasi AI (Hybrid RAG), Personal Color Fit Check 5 rona kulit Nusantara, Export Kartu OOTD PNG, AI Fashion Chat + Vision Upload, Katalog 913 SKU Packshot, dan Lemari Digital.",
+      "Ya, seluruh fitur tersedia terbuka untuk publik & evaluasi akademik: Dashboard Prediksi ML B2B (/analytics), Studio Flat-Lay 4-Slot (/studio), Katalog 1.000 SKU (/lookbook), AI Fashion Assistant (/), Hub UI/UX (/ux), dan Kuesioner SUS (/kuesioner & /sus).",
   },
 ];
 
@@ -58,7 +58,7 @@ export function buildRootStructuredData() {
         name: BRAND_NAME,
         alternateName: BRAND_ALIASES,
         description:
-          "look.u (LookU) — Flat-Lay Mix & Match Studio 4-Slot, Personal Color Fit Check kulit Nusantara, Vision Mix & Match, dan 3-Stage Hybrid RAG 913 SKU packshot murni tanpa manusia dari 17 Brand Resmi Indonesia.",
+          "look.u (LookU) — Platform B2B E-Commerce Fashion Intelligence, Dashboard Prediksi Permintaan ML tanpa target leakage, Evaluasi SUS, Flat-Lay Studio 4-Slot, dan Hybrid RAG 1.000 SKU dari McAuley-Lab/Amazon-Reviews-2023 (UCSD).",
         inLanguage: "id-ID",
         publisher: {
           "@id": `${SITE_URL}/#organization`,
@@ -117,12 +117,12 @@ export function buildRootStructuredData() {
         alternateName: BRAND_ALIASES,
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
-        slogan: "Flat-Lay Mix & Match Studio & AI Stylist Berbasis 913 SKU Packshot Murni",
+        slogan: "B2B E-Commerce Fashion Intelligence & AI Studio Berbasis 1.000 SKU (UCSD Amazon 2023)",
       },
       {
         "@type": "WebApplication",
         "@id": `${SITE_URL}/#webapp`,
-        name: "look.u (LookU) — Flat-Lay Mix & Match Studio & AI Fashion Stylist",
+        name: "look.u (LookU) — B2B E-Commerce Fashion Intelligence & AI Studio",
         alternateName: BRAND_ALIASES,
         applicationCategory: "LifestyleApplication",
         operatingSystem: "All",
@@ -139,11 +139,11 @@ export function buildRootStructuredData() {
           priceCurrency: "IDR",
         },
         featureList: [
-          "Flat-Lay Mix & Match Studio 4-Slot dengan Kunci Slot & Acak Serasi AI (3-Stage Hybrid RAG <1 ms)",
-          "Personal Color Fit Check 5 Rona Kulit Nusantara & Export Kartu OOTD (PNG)",
-          "AI Fashion Chatbot Multi-Turn berbasis Hybrid RAG (913 SKU Packshot Murni, 0% Halusinasi)",
-          "Vision AI Mix & Match: Unggah Foto Baju Pribadi atau Selfie Personal Color",
-          "Katalog Explorer 17 Brand Resmi Indonesia (100% Packshot Tanpa Manusia)",
+          "Dashboard B2B Prediksi Permintaan ML & Time-Series 38 Bulan (McAuley-Lab/Amazon-Reviews-2023 UCSD)",
+          "Flat-Lay Mix & Match Studio 4-Slot dengan Kunci Slot & Acak Serasi AI (3-Stage Hybrid RAG)",
+          "AI Fashion Assistant Multi-Turn berbasis Hybrid RAG (1.000 SKU Terkurasi, 0% Halusinasi)",
+          "Hub Evaluasi Usability SUS (/sus & /kuesioner) & Design System / Heuristik Nielsen (/ux)",
+          "Katalog Explorer 732 Brand Nyata (1.000 SKU dari 8.156 SKU Bersih UCSD 2023)",
         ],
       },
     ],

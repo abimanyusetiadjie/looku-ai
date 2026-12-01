@@ -9,10 +9,10 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "Flat-Lay Mix & Match Studio 4-Slot, Personal Color Lab & Export OOTD",
   description:
-    "Racik padu padan 913 SKU packshot murni tanpa manusia (atasan, bawahan, hijab/outer, sepatu & tas) dari 17 brand resmi Indonesia di Studio look.u (LookU). Kunci slot favorit, klik Acak Serasi AI (Hybrid RAG), uji Personal Color 5 rona kulit Nusantara, lalu export Kartu OOTD PNG.",
+    "Racik padu padan 1.000 SKU produk fashion terkurasi (atasan, bawahan, outer, sepatu & tas) dari McAuley-Lab/Amazon-Reviews-2023 (UCSD) di Studio look.u (LookU). Kunci slot favorit, klik Acak Serasi AI (Hybrid RAG), uji Personal Color, lalu export Kartu OOTD PNG.",
   path: "/studio",
   ogTitle: "Flat-Lay Mix & Match Studio & Personal Color Lab",
-  ogVibe: "913 SKU Packshot 0-Model · Kunci Slot · Acak Serasi AI",
+  ogVibe: "1.000 SKU UCSD Amazon 2023 · Kunci Slot · Acak Serasi AI",
   ogTone: "Personal Color Fit Check Kulit Nusantara",
   keywords: [
     "studio ootd ai looku",
@@ -29,7 +29,7 @@ const studioHowToSchema = {
   "@type": "HowTo",
   name: "Cara Mix & Match Outfit dan Cek Personal Color di look.u (LookU) Studio",
   description:
-    "Panduan langkah demi langkah meracik padu padan Flat-Lay 4 slot dari 913 SKU packshot murni 17 brand resmi Indonesia, mengunci item favorit, klik Acak Serasi AI, mencocokkan Personal Color kulit Nusantara, dan mengekspor Kartu OOTD PNG di looku.site.",
+    "Panduan langkah demi langkah meracik padu padan Flat-Lay 4 slot dari 1.000 SKU terkurasi McAuley-Lab/Amazon-Reviews-2023 (UCSD), mengunci item favorit, klik Acak Serasi AI, mencocokkan Personal Color, dan mengekspor Kartu OOTD PNG di looku.site.",
   inLanguage: "id-ID",
   totalTime: "PT2M",
   step: [
@@ -43,7 +43,7 @@ const studioHowToSchema = {
       "@type": "HowToStep",
       position: 2,
       name: "Kunci Slot & Klik Acak Serasi AI",
-      text: "Pilih Atasan, Bawahan, Outer/Hijab, atau Sepatu dari 913 SKU packshot tanpa manusia 17 brand resmi Indonesia, kunci item favorit, lalu klik Acak Serasi AI agar Hybrid RAG melengkapi sisa slot secara serasi dan hemat budget.",
+      text: "Pilih Atasan, Bawahan, Outer/Knit, atau Sepatu dari 1.000 SKU nyata McAuley-Lab/Amazon-Reviews-2023 (UCSD), kunci item favorit, lalu klik Acak Serasi AI agar Hybrid RAG melengkapi sisa slot secara serasi.",
     },
     {
       "@type": "HowToStep",

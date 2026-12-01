@@ -79,31 +79,31 @@ const PROMPT_STARTERS = [
 const STUDIO_PREVIEW_TILES = [
   {
     slot: "Atasan",
-    brand: "Tenue de Attire",
-    name: "The Good Life Polo Navy",
-    img: "/catalog-id/pk_0206_tenuedeattire_10361186.webp",
-    href: "/studio?gender=pria",
+    brand: "adidas",
+    name: "Men's Basic Badge Of Sport Tee",
+    img: "https://m.media-amazon.com/images/I/91-mgHZCfWL._AC_UL1500_.jpg",
+    href: "/studio?sku=B08XC9Z2J5",
   },
   {
     slot: "Bawahan",
-    brand: "Ageless Galaxy",
-    name: "Chino Pants Olive",
-    img: "/catalog-id/pk_0235_agelessgalaxy_90767462.webp",
-    href: "/studio?gender=pria",
+    brand: "Levi's",
+    name: "501 Original Fit Jeans",
+    img: "https://m.media-amazon.com/images/I/61KZWAUBVbL._AC_UL1000_.jpg",
+    href: "/studio?sku=B0BGRHX51N",
   },
   {
-    slot: "Hijab",
-    brand: "Benang Jarum",
-    name: "Marchesa Scarf Zellige",
-    img: "/catalog-id/pk_0683_benangjarum_1527729016.webp",
-    href: "/studio?gender=hijab",
+    slot: "Outer",
+    brand: "GIVON",
+    name: "Lightweight Zip-Up Hoodie",
+    img: "https://m.media-amazon.com/images/I/71RQyv9lFiL._AC_UL1500_.jpg",
+    href: "/studio?sku=B077MX1WY1",
   },
   {
     slot: "Sepatu",
-    brand: "Cloxvox",
-    name: "Amora Flats Brown",
-    img: "/catalog-id/pk_0992_cloxvox_15536777036011.webp",
-    href: "/studio?gender=wanita",
+    brand: "Columbia",
+    name: "Newton Ridge Plus Boot",
+    img: "https://m.media-amazon.com/images/I/712x9M54aCL._AC_UL1500_.jpg",
+    href: "/studio?sku=B0BYMB3JMJ",
   },
 ];
 
@@ -236,8 +236,8 @@ export default function FashionAssistantWorkspace({
 
   // Live catalog stats & single-SKU showcase pieces
   const [catalogStats, setCatalogStats] = useState<{ total: number; embedded: number }>({
-    total: 913,
-    embedded: 913,
+    total: 1000,
+    embedded: 1000,
   });
   const [previewSkus, setPreviewSkus] = useState<RagCatalogSku[]>([]);
   const [previewCat, setPreviewCat] = useState<RagSkuCategory>("atasan");
@@ -650,7 +650,7 @@ export default function FashionAssistantWorkspace({
           <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-14 sm:pt-20 pb-16 sm:pb-24">
             <div className="max-w-2xl mx-auto text-center space-y-6">
               <div className="text-[11px] uppercase tracking-[0.2em] text-[#8E8A84]">
-                {catalogStats.total} Packshot Resmi · 17 Brand Indonesia
+                {catalogStats.total.toLocaleString("id-ID")} SKU Terkurasi · McAuley-Lab/Amazon-Reviews-2023 (UCSD)
               </div>
 
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-normal text-[#141414] tracking-tight leading-[1.1]">

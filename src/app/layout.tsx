@@ -34,11 +34,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: BRAND_DISPLAY,
   title: {
-    default: "look.u (LookU) — Flat-Lay Mix & Match Studio, Personal Color Lab & Hybrid RAG 913 SKU",
+    default: "look.u (LookU) — B2B Fashion Intelligence, Studio & Hybrid RAG 1.000 SKU",
     template: `%s | ${BRAND_DISPLAY}`,
   },
   description:
-    "look.u (LookU) adalah AI Fashion Assistant & Flat-Lay Mix & Match Studio Indonesia berbasis 3-Stage Hybrid RAG (913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia) dengan Kunci Slot, Acak Serasi AI, Personal Color kulit Nusantara, dan Vision Mix & Match.",
+    "look.u (LookU) adalah platform B2B E-Commerce Fashion Intelligence & AI Fashion Studio berbasis dataset resmi McAuley-Lab/Amazon-Reviews-2023 (1.000 SKU terkurasi dari 8.156 SKU bersih) dengan Prediksi Permintaan ML, Evaluasi SUS, dan 3-Stage Hybrid RAG.",
   manifest: "/manifest.webmanifest",
   authors: [{ name: "look.u (LookU) Atelier", url: SITE_URL }],
   creator: BRAND_DISPLAY,
@@ -99,9 +99,9 @@ export const metadata: Metadata = {
     "Modest Fashion Indonesia",
   ],
   openGraph: {
-    title: "look.u (LookU) — Flat-Lay Mix & Match Studio & Hybrid RAG 913 SKU",
+    title: "look.u (LookU) — B2B Fashion Intelligence & Hybrid RAG 1.000 SKU",
     description:
-      "Asisten styling fashion AI percakapan multi-turn & Studio Flat-Lay 4-Slot berbasis Hybrid RAG 913 SKU packshot tanpa manusia dari 17 brand resmi Indonesia, Vision Mix & Match, dan Personal Color Nusantara di looku.site.",
+      "Platform B2B E-Commerce Fashion berbasis McAuley-Lab/Amazon-Reviews-2023 (UCSD): Dashboard Prediksi Permintaan ML tanpa target leakage, Studio Flat-Lay 4-Slot, Evaluasi SUS, dan 3-Stage Hybrid RAG di looku.site.",
     url: SITE_URL,
     siteName: BRAND_DISPLAY,
     images: [
@@ -109,7 +109,7 @@ export const metadata: Metadata = {
         url: "/api/og",
         width: 1200,
         height: 630,
-        alt: "look.u (LookU) — Flat-Lay Mix & Match Studio & Hybrid RAG 913 SKU",
+        alt: "look.u (LookU) — B2B Fashion Intelligence & Hybrid RAG 1.000 SKU",
       },
     ],
     type: "website",
@@ -117,9 +117,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "look.u (LookU) — Flat-Lay Studio & Hybrid RAG 913 SKU",
+    title: "look.u (LookU) — B2B Fashion Intelligence & Hybrid RAG 1.000 SKU",
     description:
-      "Racik OOTD dari 913 SKU packshot murni 17 brand resmi Indonesia dengan Acak Serasi AI, cek Personal Color kulit Nusantara, dan export Kartu OOTD PNG di looku.site.",
+      "Analitik Prediksi Permintaan ML (UCSD Amazon 2023), Studio Flat-Lay 1.000 SKU, Evaluasi SUS, dan Hybrid RAG 0% Halusinasi di looku.site.",
     images: ["/api/og"],
   },
   other: {

@@ -3,10 +3,10 @@ import { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "look.u (LookU) — Flat-Lay Mix & Match Studio, Personal Color Lab & Hybrid RAG 913 SKU",
+    name: "look.u (LookU) — B2B Fashion Intelligence, Mix & Match Studio & Hybrid RAG 1.000 SKU",
     short_name: "look.u",
     description:
-      "Platform Flat-Lay Mix & Match Studio 4-Slot, Personal Color 5 rona kulit Nusantara, dan AI Fashion Stylist berbasis 3-Stage Hybrid RAG di atas 913 SKU packshot murni tanpa manusia dari 17 brand resmi Indonesia.",
+      "Platform B2B E-Commerce Fashion Intelligence, Mix & Match Studio 4-Slot, Dashboard Prediksi Permintaan ML tanpa target leakage, Evaluasi SUS, dan 3-Stage Hybrid RAG di atas 1.000 SKU terkurasi (McAuley-Lab/Amazon-Reviews-2023 UCSD).",
     start_url: "/",
     display: "standalone",
     background_color: "#FAF8F5",

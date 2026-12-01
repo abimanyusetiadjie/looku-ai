@@ -40,23 +40,23 @@ interface Message {
 const DEFAULT_WELCOME_MSG: Message = {
   id: "msg_welcome",
   sender: "stylist",
-  text: "Selamat datang di Look.u AI Fashion Assistant. Saya siap membantumu merakit padu-padan pakaian dari 913 SKU packshot murni tanpa manusia (17 brand resmi Indonesia).\n\nTanyakan outfit berdasarkan acara, gaya, dan batas budget — atau unggah foto baju/selfie untuk Mix & Match dan analisis warna seketika.",
+  text: "Selamat datang di Look.u AI Fashion Assistant. Saya siap membantumu merakit padu-padan pakaian dari 1.000 SKU nyata terkurasi (McAuley-Lab/Amazon-Reviews-2023 UCSD).\n\nTanyakan outfit berdasarkan acara, gaya, dan batas budget — atau unggah foto baju untuk Mix & Match seketika.",
   outfitMatch: {
-    id: "look_real_h04",
-    presetKey: "look_real_h04",
-    title: "Benang Jarum Earthy Modest & Cloxvox",
-    subtitle: "SIGNATURE LOOK · EARTHY MINIMALIST",
-    tagline: "Paduan atasan modest warna earthy sand dengan bawahan clean cut dan flats elegan dari brand resmi Indonesia.",
-    fabricNote: "Katun Linen & Voal Ultrafine",
-    image: "/catalog-id/pk_0683_benangjarum_1527729016.webp",
+    id: "B08XC9Z2J5",
+    presetKey: "B08XC9Z2J5",
+    title: "adidas Clean Sport & Levi's 501 Classic",
+    subtitle: "SIGNATURE LOOK · MINIMALIST CASUAL",
+    tagline: "Paduan atasan katun bersih dengan celana denim klasik dan outerwear ringan dari katalog UCSD Amazon Reviews 2023.",
+    fabricNote: "Cotton & Classic Denim",
+    image: "https://m.media-amazon.com/images/I/91-mgHZCfWL._AC_UL1500_.jpg",
     swatches: [
       { name: "Warm Sand", hex: "#C8B8A2" },
       { name: "Broken White", hex: "#FAF8F5" },
-      { name: "Nude Taupe", hex: "#B8A99A" },
+      { name: "Obsidian Ink", hex: "#141414" },
     ],
-    priceRange: "Rp 450.000 - Rp 950.000",
-    climateBadge: "RAG VERIFIED · 913 SKU",
-    studioParam: "look_real_h04",
+    priceRange: "$15 – $75 USD (Rp 240.000 – Rp 1.200.000)",
+    climateBadge: "RAG VERIFIED · 1.000 SKU",
+    studioParam: "B08XC9Z2J5",
     itemsSummary: "Atasan Modest Thenblank + Bawahan Clean Cut + Cloxvox Mules",
     items: [
       {
@@ -216,10 +216,10 @@ export default function FloatingChatbot({ initialOpen = false }: { initialOpen?:
                 subtitle: m.outfitMatch.subtitle || "LOOK.U EDITORIAL",
                 tagline: m.outfitMatch.tagline || "",
                 fabricNote: m.outfitMatch.fabricNote || "Linen & Katun Rayon",
-                image: m.outfitMatch.image || "/catalog-id/pk_0683_benangjarum_1527729016.webp",
+                image: m.outfitMatch.image || "https://m.media-amazon.com/images/I/91-mgHZCfWL._AC_UL1500_.jpg",
                 swatches: Array.isArray(m.outfitMatch.swatches) ? m.outfitMatch.swatches : [],
-                priceRange: m.outfitMatch.priceRange || "Rp 450.000 - Rp 950.000",
-                climateBadge: m.outfitMatch.climateBadge || "HYBRID RAG · 913 SKU",
+                priceRange: m.outfitMatch.priceRange || "$15 – $75 USD",
+                climateBadge: m.outfitMatch.climateBadge || "HYBRID RAG · 1.000 SKU",
                 studioParam: m.outfitMatch.studioParam || m.outfitMatch.id || "look_real_h04",
                 itemsSummary: m.outfitMatch.itemsSummary || m.outfitMatch.title || "",
                 items: Array.isArray(m.outfitMatch.items) ? m.outfitMatch.items : [],
@@ -532,7 +532,7 @@ export default function FloatingChatbot({ initialOpen = false }: { initialOpen?:
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                   </div>
                   <p className="text-[9px] uppercase tracking-[0.2em] text-[#181A18]/50 mt-0.5 font-mono">
-                    Gemini AI · Hybrid RAG 913 SKU
+                    Gemini AI · Hybrid RAG 1.000 SKU
                   </p>
                 </div>
               </div>

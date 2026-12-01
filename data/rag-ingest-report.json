@@ -1,33 +1,27 @@
 {
-  "generatedAt": "2026-11-28T05:52:51.742Z",
-  "rawSourcesScanned": {
-    "official_indonesian_brands_24": 913
+  "generatedAt": "2026-12-01T12:44:42.376083+00:00",
+  "datasetSource": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry, Hou et al. 2024, UCSD)",
+  "rawProductsScanned": 30000,
+  "cleanProductsPool": 8156,
+  "finalSkuCount": 1000,
+  "uniqueBrandsInCatalog": 732,
+  "fxBenchmarkUsdToIdr": 16000,
+  "categoryDistribution": {
+    "atasan": 300,
+    "sepatu": 250,
+    "outer_hijab": 180,
+    "bawahan": 150,
+    "aksesoris": 120
   },
-  "duplicatesRemoved": 0,
-  "spamTitlesCleaned": 0,
-  "deadUrlsFiltered": 0,
-  "finalSkuCount": 913,
-  "uniqueBrands": 17,
-  "uniqueLocalImages": 913,
-  "zeroAiImages": true,
-  "byCategory": {
-    "outer_hijab": 144,
-    "bawahan": 89,
-    "sepatu": 382,
-    "atasan": 181,
-    "aksesoris": 117
+  "genderDistribution": {
+    "wanita": 678,
+    "pria": 322
   },
-  "byGender": {
-    "unisex": 193,
-    "wanita": 447,
-    "pria": 273
-  },
-  "bySource": {
-    "official_indonesian_brand": 913
-  },
-  "priceRangeRp": {
-    "min": 59000,
-    "median": 499000,
-    "max": 2499000
+  "hijabFriendlyCount": 446,
+  "segmentDistribution": {
+    "Flagship High-Volume Best-Sellers": 439,
+    "Premium Mid-High Ticket Brands": 203,
+    "Quality-Risk & Low-Rating Assortment": 103,
+    "Value & Emerging Everyday Basics": 255
   }
 }

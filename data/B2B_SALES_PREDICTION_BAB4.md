@@ -1,58 +1,75 @@
-# Evaluasi Model Machine Learning — LookU B2B Sales Prediction & Demographic Segmentation
+# Evaluasi Model Machine Learning (Zero Target Leakage) — LookU B2B Fashion
 
-**Tanggal Generasi:** `2026-12-01T07:09:36.786826+00:00`  
-**Dataset Publik Terverifikasi:**
-1. `ecommerce_sales_34500.csv` — subset Fashion bertanggal 2023–2025 (**6,254** pesanan nyata, 23 bulan penuh).
-2. `fashion_shopping_trends.csv` — **3,900** transaksi ritel pakaian berkolom `Age`, `Gender`, 25 jenis item, warna, ukuran, diskon, & frekuensi belanja.
-3. `rag-catalog.json` — **913** SKU packshot resmi dari **17** brand lokal Indonesia.
+**Tanggal Generasi:** `2026-12-01T12:41:10.469938+00:00`  
+**Dataset Publik Terverifikasi (Sumber Tunggal):** `McAuley-Lab/Amazon-Reviews-2023` — Kategori **`Clothing_Shoes_and_Jewelry`** (Hou et al., 2024, *arXiv:2403.03952*, McAuley Lab, University of California San Diego).  
+**Ringkasan CRISP-DM Preprocessing:** `30,000` produk mentah → **`8,156` SKU bersih** (`4,093` brand) · `50,000` ulasan mentah → **`16,326` transaksi `verified_purchase`** (`38` bulan penuh `2020-01` s.d. `2023-02`).
 
 ---
 
-## 1. Komparasi 3 Model Prediksi Nilai Penjualan & Driver Pembelian
+## 1. Komparasi 3 Model Regresi Prediksi Permintaan SKU (`log1p(rating_number)`)
 
-Split data: **5,003** latih (80%) / **1,251** uji (20%) + **5-Fold Cross-Validation**.
+Split data: **`6,524` latih (80%) / `1,632` uji (20%)** + **5-Fold Cross-Validation**.  
+Seluruh fitur input `X` murni berupa atribut katalog & usia tayang (tanpa `rating_number` atau turunan target di `X` — **0% target leakage**).
 
-| Model | Test $R^2$ | 5-Fold CV $R^2$ | MAE (USD) | RMSE (USD) | MAPE (%) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Random Forest Regressor** | `0.9594` | `0.9789 ± 0.0146` | `1.79` | `15.95` | `1.45%` |
-| **Gradient Boosting Regressor** | `0.9593` | `0.9913 ± 0.0059` | `1.49` | `15.96` | `1.55%` |
-| **Ridge Regression** | `0.7965` | `0.7719 ± 0.0155` | `21.69` | `35.7` | `68.21%` |
+| Model Regresi | Test `R²` | 5-Fold CV `R²` | MAE (log) | RMSE (log) | MAPE (log %) | Median Abs Error (Ulasan) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Gradient Boosting Regressor** | `0.4942` | `0.4646 ± 0.0128` | `1.2281` | `1.5746` | `29.22%` | `416.1` |
+| **Random Forest Regressor** | `0.4837` | `0.4499 ± 0.0102` | `1.2477` | `1.5909` | `29.03%` | `432.3` |
+| **Ridge Regression** | `0.2694` | `0.263 ± 0.0126` | `1.5` | `1.8925` | `41.69%` | `425.0` |
 
-**Model Terbaik:** `Random Forest Regressor` | **Tingkat Retur Fashion:** `8.28%` | **Margin Laba Rata-rata:** `27.32%`
+**Model Terbaik:** `Gradient Boosting Regressor` · **Elastisitas Harga Empiris (Ridge `β`):** `-0.5922`
 
-### Variabel Pembelian Terkuat (Feature Importance)
-| Peringkat | Variabel Pembelian | Bobot Pengaruh (%) |
+### Peringkat Variabel Pengaruh Permintaan (Feature Importance)
+| Peringkat | Variabel Katalog / Produk | Bobot Pengaruh (%) |
 | :---: | :--- | :---: |
-| 1 | Harga Produk (Price) | **59.4%** |
-| 2 | Kuantitas per Order (Qty) | **40.04%** |
-| 3 | Persentase Diskon / Promo | **0.48%** |
-| 4 | Wilayah Pembeli | **0.04%** |
-| 5 | Durasi Pengiriman (Hari) | **0.02%** |
-| 6 | Usia Pembeli (Age) | **0.01%** |
-| 7 | Faktor Musiman / Bulan | **0.01%** |
-| 8 | Metode Pembayaran | **0.01%** |
+| 1 | Rating Kualitas Produk (1–5) | **35.44%** |
+| 2 | Usia Tayang Produk (Hari) | **17.65%** |
+| 3 | Skala Katalog Brand (Store SKUs) | **9.81%** |
+| 4 | Harga Produk (log USD) | **9.21%** |
+| 5 | Panjang Deskripsi Produk | **7.66%** |
+| 6 | Jumlah Foto Katalog Produk | **4.96%** |
+| 7 | Jumlah Kata Judul Produk | **4.11%** |
+| 8 | Kelengkapan Poin Fitur Produk | **3.88%** |
+| 9 | Sub-Kategori Jenis Pakaian | **3.4%** |
+| 10 | Kategori Utama Pakaian | **2.94%** |
 
 ---
 
-## 2. Komparasi 3 Model Time-Series Forecasting (Hold-Out 4 Bulan Terakhir)
+## 2. Komparasi 3 Model Klasifikasi *High-Demand SKU* (Top 25% per Kohort Tahun Rilis)
 
-| Metode Forecasting | MAE (Unit/Bln) | RMSE (Unit/Bln) | MAPE (%) |
+Proporsi kelas positif (*High-Demand*): **`25.05%`** (Stratified 80/20 Split + 5-Fold Stratified CV, tanpa kolom usia produk di `X`).
+
+| Model Klasifikasi | Test ROC-AUC | 5-Fold CV AUC | Accuracy | Precision | Recall | F1-Score |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Gradient Boosting Classifier** | `0.757` | `0.7525 ± 0.0145` | `66.12%` | `39.94%` | `69.93%` | `0.5084` |
+| **Random Forest Classifier** | `0.7503` | `0.7524 ± 0.0142` | `67.34%` | `40.91%` | `68.22%` | `0.5115` |
+| **Logistic Regression** | `0.7169` | `0.707 ± 0.0156` | `64.03%` | `38.32%` | `71.39%` | `0.4987` |
+
+**Model Klasifikasi Terbaik:** `Gradient Boosting Classifier`
+
+---
+
+## 3. Komparasi 3 Model Time-Series Forecasting (Hold-Out `6` Bulan Terakhir: `2022-09` s.d. `2023-02`)
+
+Data latih temporal: **`32` bulan** (`2020-01`–`2022-08`) · Data uji hold-out: **`6` bulan** (`2022-09`–`2023-02`).
+
+| Metode Forecasting | MAE (Transaksi/Bln) | RMSE (Transaksi/Bln) | MAPE (%) |
 | :--- | :---: | :---: | :---: |
-| **Seasonal Lag Ridge Forecaster** | `22.01` | `28.72` | `5.73%` |
-| **3-Month Moving Average** | `23.26` | `27.43` | `5.8%` |
-| **Holt Damped Exponential Smoothing** | `26.57` | `30.56` | `6.57%` |
+| **Holt Damped Exponential Smoothing** | `56.17` | `63.23` | `13.92%` |
+| **Seasonal Lag Ridge Forecaster** | `67.28` | `85.51` | `15.33%` |
+| **3-Month Moving Average** | `60.3` | `65.45` | `15.51%` |
 
-**Metode Forecasting Terpilih:** `Seasonal Lag Ridge Forecaster`
+**Metode Forecasting Terbaik:** `Holt Damped Exponential Smoothing`
 
 ---
 
-## 3. Segmentasi Pembeli (K-Means Clustering, k=4) & Demografi Rentang Usia
+## 4. Segmentasi Portofolio Produk B2B (K-Means `k = 4`, Silhouette Score = `0.244`)
 
-**Silhouette Score (k=4):** `0.4118`
+| Segmen Portofolio B2B | Jumlah SKU | Porsi (%) | Median Harga (USD) | Median Ulasan | Rata Rating | Top Sub-Kategori |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Flagship High-Volume Best-Sellers** | `3,555` | `43.6%` | `25.98` | `1966` | `4.3` | T-Shirt, Tops & Blouses, Activewear & Athleisure |
+| **Premium Mid-High Ticket Brands** | `1,656` | `20.3%` | `74.97` | `216` | `4.36` | Sneakers & Athletic Shoes, Sandals, Flats & Mules |
+| **Value & Emerging Everyday Basics** | `2,135` | `26.2%` | `27.99` | `139` | `4.32` | Activewear & Athleisure, T-Shirt, Tops & Blouses |
+| **Quality-Risk & Low-Rating Assortment** | `810` | `9.9%` | `22.99` | `31` | `3.46` | T-Shirt, Tops & Blouses, Dresses & Jumpsuits |
 
-| Segmen Pembeli | Porsi (%) | Rata-rata Usia | Order/Tahun | Sensitif Diskon | Kategori Dominan |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **VIP High-Frequency Repeaters** | `10.7%` | `44.7 thn` | `52.0x` | `42.7%` | Knitwear & Hoodie |
-| **Active Bi-Weekly Trend Buyers** | `26.4%` | `43.0 thn` | `29.0x` | `43.0%` | Knitwear & Hoodie |
-| **Mature Classic & Quality Shoppers** | `31.6%` | `58.1 thn` | `6.9x` | `42.1%` | Jaket & Outer |
-| **Gen-Z & Young Style Explorers** | `31.3%` | `30.5 thn` | `6.6x` | `44.1%` | Celana Panjang & Chino |
+> **Catatan Privasi & Metodologi:** Sesuai kebijakan privasi data global & UU PDP, dataset McAuley-Lab/Amazon-Reviews-2023 tidak memuat kolom usia pembeli. Segmentasi ML pada dashboard ini berfokus pada portofolio produk B2B nyata, sedangkan data demografi rentang usia konsumen Indonesia dihimpun secara jujur melalui survei primer di halaman /kuesioner.

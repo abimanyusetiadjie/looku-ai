@@ -35,16 +35,16 @@ function loadTelemetryReports() {
 export const metadata: Metadata = buildPageMetadata({
   title: "Riset & Arsitektur Platform B2B E-Commerce Fashion LookU",
   description:
-    "Pusat riset 3 divisi Capstone LookU B2B E-Commerce Fashion: Perancangan UI/UX & Heuristik Nielsen (/ux), Evaluasi Usability SUS (/sus), Prediksi Penjualan & Segmentasi Usia ML (/analytics), serta Benchmark Hybrid RAG 0% Halusinasi.",
+    "Pusat riset 3 divisi Capstone LookU B2B E-Commerce Fashion berbasis dataset tunggal resmi McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry — UC San Diego): UI/UX & Heuristik (/ux), Evaluasi SUS (/sus), Prediksi Permintaan ML (/analytics), & Hybrid RAG.",
   path: "/about",
   ogTitle: "Riset 3 Divisi & Benchmark LookU B2B",
-  ogVibe: "913 SKU Packshot · ML Sales & Age · SUS · Hybrid RAG 0% Halusinasi",
+  ogVibe: "1.000 SKU UCSD Amazon 2023 · Zero-Leakage ML · SUS · Hybrid RAG",
   ogTone: "Editorial Research Hub",
   keywords: [
     "looku b2b research",
     "system usability scale looku",
-    "prediksi penjualan fashion ml",
-    "benchmark hybrid rag fashion",
+    "prediksi permintaan fashion ml",
+    "amazon reviews 2023 fashion",
     "heuristik nielsen ecommerce",
   ],
 });
@@ -56,7 +56,7 @@ const aboutSchema = {
   url: `${SITE_URL}/about`,
   name: "Riset & Arsitektur 3 Divisi LookU B2B E-Commerce Fashion",
   description:
-    "Integrasi Perancangan UI/UX (/ux), Evaluasi SUS (/sus), Prediksi Penjualan & Segmentasi Usia (/analytics), dan Benchmark Hybrid RAG 913 SKU packshot murni tanpa manusia.",
+    "Integrasi Perancangan UI/UX (/ux), Evaluasi SUS (/sus), Prediksi Permintaan & Portofolio B2B ML (/analytics), dan Hybrid RAG pada 1.000 SKU terkurasi dari McAuley-Lab/Amazon-Reviews-2023 (UCSD).",
   inLanguage: "id-ID",
   mainEntity: { "@id": `${SITE_URL}/#organization` },
 };
@@ -74,9 +74,11 @@ export default function AboutPage() {
   const bB = sys.baseline_bm25_hard_filter;
   const prop = sys.looku_hybrid_rag_256d;
 
-  const bestRev = b2bReport?.revenueModel?.modelComparison?.[0];
+  const bestReg = b2bReport?.demandRegression?.modelComparison?.[0];
+  const bestClf = b2bReport?.highDemandClassification?.modelComparison?.[0];
   const bestTs = b2bReport?.timeSeriesForecast?.modelComparison?.[0];
-  const sil = b2bReport?.demographicsAndSegments?.kmeansSilhouetteScore;
+  const sil = b2bReport?.portfolioSegmentation?.silhouetteScore;
+  const ds = b2bReport?.dataSources;
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#141414]">
@@ -101,7 +103,10 @@ export default function AboutPage() {
             Platform B2B E-Commerce Fashion Berbasis Analitik Prediktif, Evaluasi SUS, &amp; Hybrid RAG.
           </h1>
           <p className="text-sm sm:text-base text-[#66635E] leading-relaxed">
-            <strong>Look.u</strong> di <span className="font-mono text-[#141414]">looku.site</span> memadukan <strong>913 packshot murni tanpa manusia</strong> dari <strong>17 brand resmi Indonesia</strong> dengan analitik penjualan &amp; segmentasi usia pembeli untuk membantu keputusan merchandising B2B secara objektif.
+            <strong>Look.u</strong> di <span className="font-mono text-[#141414]">looku.site</span> menggunakan satu sumber dataset riset publik resmi{" "}
+            <strong>McAuley-Lab/Amazon-Reviews-2023 (Clothing, Shoes &amp; Jewelry — Hou et al., 2024, UC San Diego)</strong>{" "}
+            dari hulu ke hilir: <strong>30.000 data produk mentah → 8.156 SKU bersih</strong> &amp;{" "}
+            <strong>50.000 ulasan mentah → 16.326 transaksi terverifikasi (2020–2023)</strong>, dengan <strong>1.000 SKU terkurasi</strong> aktif di katalog, Studio, Hybrid RAG, dan Simulator ML B2B.
           </p>
         </header>
 
@@ -178,10 +183,10 @@ export default function AboutPage() {
                   <TrendingUp className="w-4 h-4 text-[#E6B39A]" />
                 </div>
                 <h3 className="font-serif text-xl text-white">
-                  Dashboard Prediksi Penjualan &amp; Segmentasi Usia
+                  Dashboard Prediksi Permintaan &amp; Portofolio B2B
                 </h3>
                 <p className="text-xs text-white/75 leading-relaxed">
-                  Simulator perbandingan Produk A vs B (30–90 hari, diskon &amp; momen), forecasting kategori (MAPE {bestTs?.mapePct ?? 5.73}%), feature importance, &amp; K-Means 4 persona usia.
+                  Simulator Produk A vs B (elastisitas harga Ridge β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5922}), forecasting 38 bulan (MAPE {bestTs?.mapePct ?? 13.92}%), klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.757}), &amp; K-Means 4 klaster portofolio.
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium text-white">
@@ -199,7 +204,7 @@ export default function AboutPage() {
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B85D3B]">
-                  Evaluasi Mesin Pencarian Katalog (n=36 · 913 SKU)
+                  Evaluasi Mesin Pencarian Katalog (n=36 · {ingest?.finalSkuCount ?? 1000} SKU Aktif)
                 </p>
                 <h2 className="font-serif text-2xl text-[#141414]">
                   Benchmark 4 Arsitektur Hybrid RAG (0% Halusinasi)
@@ -264,16 +269,16 @@ export default function AboutPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
-                <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Total Katalog</span>
-                <span className="font-serif text-xl text-[#141414]">{ingest?.finalSkuCount ?? 913} SKU</span>
+                <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Katalog Aktif</span>
+                <span className="font-serif text-xl text-[#141414]">{ingest?.finalSkuCount ?? 1000} SKU</span>
               </div>
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
-                <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Packshot 0-Model</span>
-                <span className="font-serif text-xl text-[#1F5E3B]">100%</span>
+                <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Pool Bersih ML</span>
+                <span className="font-serif text-xl text-[#1F5E3B]">{(ds?.cleanProductsCount ?? 8156).toLocaleString("id-ID")}</span>
               </div>
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
-                <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Brand Resmi ID</span>
-                <span className="font-serif text-xl text-[#141414]">{ingest?.uniqueBrands ?? 17}</span>
+                <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Brand Katalog</span>
+                <span className="font-serif text-xl text-[#141414]">{ingest?.uniqueBrandsInCatalog ?? 732}</span>
               </div>
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                 <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Harmoni Warna</span>
@@ -287,41 +292,51 @@ export default function AboutPage() {
             <div className="space-y-4">
               <div>
                 <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#8E8A84]">
-                  Evaluasi Mesin ML B2B (6.254 + 3.900 Transaksi)
+                  Evaluasi ML Zero-Leakage (8.156 SKU · 16.326 Transaksi)
                 </p>
                 <h2 className="font-serif text-2xl text-[#141414]">
-                  Akurasi Prediksi Penjualan &amp; Demografi
+                  Akurasi Prediksi Permintaan &amp; Portofolio B2B
                 </h2>
               </div>
 
               <div className="space-y-2.5 text-xs">
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
-                    <p className="font-semibold text-[#141414]">Regresi Nilai Penjualan</p>
-                    <p className="text-[#66635E]">{bestRev?.model ?? "Random Forest Regressor"} (80/20 + 5-Fold CV)</p>
+                    <p className="font-semibold text-[#141414]">Regresi Permintaan SKU</p>
+                    <p className="text-[#66635E]">{bestReg?.model ?? "Gradient Boosting Regressor"} (80/20 + 5-Fold CV)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
-                    R² {bestRev?.r2 ?? 0.9594}
+                    R² {bestReg?.r2 ?? 0.4942}
                   </span>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
-                    <p className="font-semibold text-[#141414]">Time-Series Forecasting</p>
-                    <p className="text-[#66635E]">{bestTs?.model ?? "Seasonal Lag Ridge Forecaster"} (4-Bln Holdout)</p>
+                    <p className="font-semibold text-[#141414]">Klasifikasi High-Demand (Top 25%)</p>
+                    <p className="text-[#66635E]">{bestClf?.model ?? "Gradient Boosting Classifier"} (Kohort Tahun Rilis)</p>
+                  </div>
+                  <span className="font-mono font-semibold text-[#1F5E3B]">
+                    AUC {bestClf?.rocAuc ?? 0.757}
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
+                  <div>
+                    <p className="font-semibold text-[#141414]">Time-Series Forecasting (38 Bln)</p>
+                    <p className="text-[#66635E]">{bestTs?.model ?? "Holt Damped Exponential Smoothing"} (6-Bln Holdout)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#141414]">
-                    MAPE {bestTs?.mapePct ?? 5.73}%
+                    MAPE {bestTs?.mapePct ?? 13.92}%
                   </span>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
-                    <p className="font-semibold text-[#141414]">Segmentasi Pembeli K-Means</p>
-                    <p className="text-[#66635E]">4 Persona Usia × Kategori (n=3.900)</p>
+                    <p className="font-semibold text-[#141414]">Segmentasi Portofolio K-Means</p>
+                    <p className="text-[#66635E]">4 Klaster Strategi B2B (n=8.156 SKU nyata)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#B85D3B]">
-                    Silhouette {sil ?? 0.4118}
+                    Silhouette {sil ?? 0.244}
                   </span>
                 </div>
               </div>
@@ -329,10 +344,13 @@ export default function AboutPage() {
               <div className="space-y-1.5 pt-1 text-xs text-[#66635E]">
                 <p className="inline-flex items-center gap-1.5 text-[#141414] font-medium">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#1F5E3B]" />
-                  <span>17 Brand Lokal Resmi Indonesia Terverifikasi</span>
+                  <span>Sitasi Dataset Resmi Akademik (Sumber Tunggal)</span>
                 </p>
                 <p className="leading-relaxed text-[11px]">
-                  Benang Jarum, Buttonscarves, Tenue de Attire, Screamous, Cardinal, Prabu, Nappa Milano, Cloxvox, Zyta Delia, Hush Puppies ID, Obermain ID, Povilo, Russ &amp; Co, Ageless Galaxy, Mills, Torch, &amp; Hijack Sandals.
+                  Hou, Y., Li, J., He, Z., Yan, A., Chen, X., &amp; McAuley, J. (2024).{" "}
+                  <em>Bridging Language and Items for Retrieval and Recommendation</em> (arXiv:2403.03952).
+                  McAuley Lab, University of California San Diego — Kategori{" "}
+                  <code className="font-mono text-[#141414]">Clothing_Shoes_and_Jewelry</code>.
                 </p>
               </div>
             </div>

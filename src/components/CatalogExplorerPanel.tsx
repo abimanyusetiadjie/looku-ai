@@ -19,7 +19,7 @@ const PAGE_LIMIT = 24;
 
 export default function CatalogExplorerPanel() {
   const [items, setItems] = useState<RagCatalogSku[]>([]);
-  const [totalCatalog, setTotalCatalog] = useState<number>(913);
+  const [totalCatalog, setTotalCatalog] = useState<number>(1000);
   const [brandsList, setBrandsList] = useState<string[]>([]);
   const [matchedCount, setMatchedCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
@@ -58,7 +58,7 @@ export default function CatalogExplorerPanel() {
         const res = await fetch(`/api/catalog?${params.toString()}`);
         if (!res.ok) return;
         const data = await res.json();
-        setTotalCatalog(data.totalCatalog ?? 913);
+        setTotalCatalog(data.totalCatalog ?? 1000);
         setMatchedCount(data.matchedCount ?? 0);
         if (Array.isArray(data.brands) && data.brands.length > 0) setBrandsList(data.brands);
         setItems((prev) => (append ? [...prev, ...(data.items || [])] : data.items || []));
@@ -271,14 +271,12 @@ export default function CatalogExplorerPanel() {
 
                   <div className="flex items-center justify-between gap-2 pt-0.5">
                     <span className="font-mono text-xs text-[#141414]">
-                      Rp {sku.priceRp.toLocaleString("id-ID")}
+                      {sku.priceUsd ? `$${sku.priceUsd.toFixed(2)}` : `Rp ${sku.priceRp.toLocaleString("id-ID")}`}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-[#8E8A84] truncate max-w-[95px]">
-                      <span
-                        className="w-2 h-2 rounded-full border border-black/15 shrink-0"
-                        style={{ backgroundColor: sku.colorHex }}
-                      />
-                      <span className="truncate">{sku.colorName}</span>
+                    <span className="inline-flex items-center gap-1 text-[10px] text-[#8E8A84] truncate max-w-[110px]">
+                      <span>★ {sku.rating}</span>
+                      <span>·</span>
+                      <span>{sku.soldCount.toLocaleString("id-ID")}</span>
                     </span>
                   </div>
                 </div>
@@ -294,33 +292,24 @@ export default function CatalogExplorerPanel() {
                 </Link>
 
                 <div className="flex items-center gap-2.5 text-[10px] text-[#8E8A84]">
-                  {sku.productUrl && !sku.productUrl.includes("shopee.co.id") && (
+                  {sku.productUrl && (
                     <a
                       href={sku.productUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() =>
+                        trackAffiliateClick(
+                          "amazon",
+                          sku.shopeeQuery || `${sku.brand} ${sku.name}`,
+                          "outfit_card"
+                        )
+                      }
                       className="hover:text-[#141414] inline-flex items-center gap-0.5 transition-colors"
                     >
-                      <span>Toko</span>
+                      <span>Amazon</span>
                       <ArrowUpRight className="w-2.5 h-2.5" />
                     </a>
                   )}
-                  <a
-                    href={sku.shopeeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() =>
-                      trackAffiliateClick(
-                        "shopee",
-                        sku.shopeeQuery || `${sku.brand} ${sku.name}`,
-                        "outfit_card"
-                      )
-                    }
-                    className="hover:text-[#141414] inline-flex items-center gap-0.5 transition-colors"
-                  >
-                    <span>Shopee</span>
-                    <ArrowUpRight className="w-2.5 h-2.5" />
-                  </a>
                 </div>
               </div>
             </article>

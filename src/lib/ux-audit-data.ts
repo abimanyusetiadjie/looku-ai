@@ -48,8 +48,8 @@ export const UX_REDUCTION_METRICS = {
   linesAdded: 932,
   netLinesReduced: 758,
   floatingFabHiddenOnPrimaryRoutes: 9,
-  totalVerifiedPackshots: 913,
-  verifiedBrands: 17,
+  totalVerifiedPackshots: 1000,
+  verifiedBrands: 732,
   humanModelsInCatalogPct: 0,
   primaryRouteMaxBundleKb: 116, // /sus 116 kB, /analytics 111 kB, / 112 kB, /studio 110 kB, /lookbook 104 kB
 };
@@ -125,13 +125,13 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     measurableGain: "0 duplikasi kartu · 0 overlay di atas foto baju",
   },
   {
-    area: "Katalog Produk 913 SKU",
+    area: "Katalog Produk 1.000 SKU (UCSD 2023)",
     route: "/lookbook",
     beforeProblem:
       "Kartu katalog penuh pill kategori/rating/status di atas foto dan deskripsi panjang bertumpuk sehingga menyulitkan pemindaian cepat oleh buyer B2B.",
     afterSolution:
-      "Galeri COS × SSENSE dengan tab kategori underline, 3 baris tipografi tenang (Brand → Nama → Harga + Titik Warna), dan foto packshot 0-manusia murni.",
-    measurableGain: "0 badge menutupi packshot · scan produk lebih cepat",
+      "Galeri COS × SSENSE dengan tab kategori underline, 3 baris tipografi tenang (Brand → Nama → Harga USD + Rating & Ulasan), bersumber tunggal dari McAuley-Lab/Amazon-Reviews-2023.",
+    measurableGain: "0 badge menutupi foto produk · 1 sumber data konsisten",
   },
   {
     area: "Navigasi Desktop, Mobile & Footer",
@@ -186,7 +186,7 @@ export const B2B_PERSONAS: UserPersonaSpec[] = [
       "Bingung memasangkan item slow-moving dengan kategori pelengkap yang cocok.",
     ],
     lookuSolutions: [
-      { route: "/lookbook", label: "Katalog 913 Packshot", detail: "Filter instan 17 brand resmi, kategori, gender/hijab, & budget" },
+      { route: "/lookbook", label: "Katalog 1.000 SKU", detail: "Filter instan 732 brand nyata (UCSD 2023), kategori, gender/modest, & harga" },
       { route: "/studio", label: "Flat-Lay + Acak AI", detail: "Kunci 1 item lalu racik 3 pelengkap serasi + export kartu PNG" },
     ],
   },
@@ -204,7 +204,7 @@ export const B2B_PERSONAS: UserPersonaSpec[] = [
       "Tampilan web fashion terlalu ramai pop-up & banner promosi.",
     ],
     lookuSolutions: [
-      { route: "/", label: "Asisten Hybrid RAG", detail: "Rekomendasi 0% halusinasi dari 913 SKU nyata + Vision upload foto" },
+      { route: "/", label: "Asisten Hybrid RAG", detail: "Rekomendasi 0% halusinasi dari 1.000 SKU nyata + Vision upload foto" },
       { route: "/kuesioner", label: "Uji Tugas & SUS", detail: "5 skenario tugas jelas + pengisian SUS < 2 menit" },
     ],
   },
@@ -289,7 +289,7 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Flexibility and Efficiency of Use",
     principleEn: "Fleksibilitas & Efisiensi Penggunaan",
     evidenceInLooku:
-      "Tersedia tombol Pilih A / Pilih B langsung dari tabel 913 SKU di /analytics, shortcut Pasang di Studio dari Katalog, serta Mode Import CSV massal di /sus.",
+      "Tersedia tombol Pilih A / Pilih B langsung dari tabel 1.000 SKU di /analytics, shortcut Pasang di Studio dari Katalog, serta Mode Import CSV massal di /sus.",
     routesVerified: ["/lookbook", "/studio", "/analytics", "/sus"],
     defaultSeverity: 0,
     status: "Lolos",
@@ -335,7 +335,7 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
 
 export const SITE_ARCHITECTURE_ROUTES = [
   { route: "/", title: "Beranda & AI Fashion Assistant", owner: "Core + Anggota 1", b2bRole: "Konsultasi Hybrid RAG 0% Halusinasi & Vision Mix-Match" },
-  { route: "/lookbook", title: "Katalog 913 SKU Packshot", owner: "Anggota 1", b2bRole: "Galeri 17 brand resmi Indonesia bebas model manusia" },
+  { route: "/lookbook", title: "Katalog 1.000 SKU (UCSD 2023)", owner: "Anggota 1", b2bRole: "Galeri 732 brand nyata dari McAuley-Lab/Amazon-Reviews-2023" },
   { route: "/studio", title: "Studio Flat-Lay 4-Slot", owner: "Anggota 1", b2bRole: "Penyusunan paket bundling 4 slot, Kunci Slot & Personal Color" },
   { route: "/analytics", title: "Dashboard Prediksi & Segmentasi Usia", owner: "Anggota 3", b2bRole: "Time-Series Forecast, Simulator Produk A vs B, K-Means & Feature Importance" },
   { route: "/kuesioner", title: "Kuesioner SUS & 5 Tugas Uji", owner: "Anggota 2", b2bRole: "Pengumpulan responden ISO 9241-11 + 10 butir SUS + 4 validasi B2B" },

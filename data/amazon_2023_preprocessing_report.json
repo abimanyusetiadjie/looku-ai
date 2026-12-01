@@ -1,0 +1,165 @@
+{
+  "generatedAt": "2026-12-01T12:35:47.107850+00:00",
+  "citation": {
+    "dataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry)",
+    "paper": "Hou et al. (2024), Bridging Language and Items for Retrieval and Recommendation, arXiv:2403.03952",
+    "institution": "McAuley Lab, University of California San Diego (UCSD)",
+    "url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023"
+  },
+  "products": {
+    "rawFile": "data/raw/amazon_2023/raw_meta_30k.csv",
+    "cleanFile": "data/raw/amazon_2023/clean_products.csv",
+    "rawRows": 30000,
+    "cleanRows": 8156,
+    "retentionPct": 27.19,
+    "rawMissingCounts": {
+      "parent_asin": 0,
+      "title": 0,
+      "store": 73,
+      "price_raw": 13935,
+      "average_rating": 0,
+      "rating_number": 0,
+      "cat_l2": 0,
+      "cat_l3": 823,
+      "cat_l4": 1724,
+      "department_raw": 2092,
+      "date_first_available_raw": 635,
+      "image_large": 6
+    },
+    "funnel": [
+      {
+        "stage": "0. Data Mentah (Raw Hugging Face)",
+        "rows": 30000,
+        "removed": 0,
+        "reason": "Sampel awal meta_Clothing_Shoes_and_Jewelry.jsonl"
+      },
+      {
+        "stage": "1. Hapus Duplikat parent_asin",
+        "rows": 30000,
+        "removed": 0,
+        "reason": "Duplikasi identitas SKU unik"
+      },
+      {
+        "stage": "2. Filter Harga Valid (price > 0)",
+        "rows": 16065,
+        "removed": 13935,
+        "reason": "Harga kosong (None) atau non-numerik"
+      },
+      {
+        "stage": "3. Filter Ruang Lingkup Fashion Dewasa Siap Pakai",
+        "rows": 8352,
+        "removed": 7713,
+        "reason": "Mengeluarkan kategori luar ruang lingkup (Jewelry, Watches, Baby/Kids, Costumes/Novelty, Lingerie/Swimwear)"
+      },
+      {
+        "stage": "4. Filter Kelengkapan Metadata Wajib",
+        "rows": 8215,
+        "removed": 137,
+        "reason": "Brand (store), URL gambar, atau tanggal rilis (Date First Available) kosong/tidak valid"
+      },
+      {
+        "stage": "5. Penanganan Outlier Harga ($5–$250 USD)",
+        "rows": 8156,
+        "removed": 59,
+        "reason": "Menghapus outlier harga ekstrem di bawah $5 atau di atas $250 USD"
+      }
+    ],
+    "uniqueBrands": 4093,
+    "priceStatsUsd": {
+      "min": 5.0,
+      "median": 29.99,
+      "mean": 40.27,
+      "max": 250.0
+    },
+    "ratingNumberStats": {
+      "min": 1,
+      "median": 469,
+      "mean": 2531.1,
+      "p75VelocityPerYear": 578.96,
+      "max": 160540
+    },
+    "categoryDistribution": {
+      "atasan": 3231,
+      "sepatu": 2284,
+      "outer_hijab": 1070,
+      "aksesoris": 894,
+      "bawahan": 677
+    },
+    "subgroupDistribution": {
+      "T-Shirt, Tops & Blouses": 1054,
+      "Activewear & Athleisure": 961,
+      "Sneakers & Athletic Shoes": 941,
+      "Dresses & Jumpsuits": 794,
+      "Sandals, Flats & Mules": 782,
+      "Fashion Accessories": 690,
+      "Sweaters & Hoodies": 523,
+      "Jackets, Coats & Blazers": 457,
+      "Shirts & Polo": 422,
+      "Formal Shoes, Loafers & Heels": 362,
+      "Pants & Trousers": 265,
+      "Jeans & Denim": 216,
+      "Bags & Wallets": 204,
+      "Boots": 199,
+      "Shorts": 124,
+      "Scarves & Wraps": 90,
+      "Skirts": 72
+    },
+    "genderDistribution": {
+      "wanita": 5610,
+      "pria": 2546
+    }
+  },
+  "reviews": {
+    "rawFile": "data/raw/amazon_2023/raw_reviews_50k.csv",
+    "cleanFile": "data/raw/amazon_2023/clean_reviews_2020_2023.csv",
+    "rawRows": 50000,
+    "cleanRows": 16326,
+    "retentionPct": 32.65,
+    "funnel": [
+      {
+        "stage": "0. Data Mentah (Raw Hugging Face)",
+        "rows": 50000,
+        "removed": 0,
+        "reason": "Sampel awal review_Clothing_Shoes_and_Jewelry.jsonl"
+      },
+      {
+        "stage": "1. Hapus Duplikat Transaksi (user+asin+timestamp)",
+        "rows": 49985,
+        "removed": 15,
+        "reason": "Duplikasi log ulasan/pembelian"
+      },
+      {
+        "stage": "2. Filter Timestamp & Rating Valid (1–5)",
+        "rows": 49985,
+        "removed": 0,
+        "reason": "Timestamp rusak atau rating di luar skala 1–5"
+      },
+      {
+        "stage": "3. Filter Pembelian Terverifikasi (verified_purchase = True)",
+        "rows": 32425,
+        "removed": 17560,
+        "reason": "Membuang ulasan non-terverifikasi agar hanya mencerminkan transaksi pembelian nyata"
+      },
+      {
+        "stage": "4. Filter Jendela Waktu Terbaru (Jan 2020 – Feb 2023 · 38 Bulan Penuh)",
+        "rows": 16326,
+        "removed": 16099,
+        "reason": "Mengeluarkan data pra-2020 dan bulan parsial Mar 2023 (177 baris) agar deret waktu bulanan konsisten"
+      }
+    ],
+    "uniqueUsers": 2738,
+    "uniqueProducts": 13851,
+    "fullMonthsCount": 38,
+    "dateRange": {
+      "start": "2020-01",
+      "end": "2023-02"
+    },
+    "monthlyVolumeStats": {
+      "min": 228,
+      "median": 408.0,
+      "mean": 429.6,
+      "max": 660
+    },
+    "avgVerifiedRating": 4.235
+  }
+}

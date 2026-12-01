@@ -19,8 +19,18 @@ export async function POST(req: NextRequest) {
     const discountPct = Number.isFinite(Number(body.discountPct))
       ? Math.max(0, Math.min(30, Math.round(Number(body.discountPct))))
       : 0;
-    const validMoments: RetailMomentKey[] = ["normal", "back_to_campus", "lebaran", "harbolnas"];
-    const moment: RetailMomentKey = validMoments.includes(body.moment) ? body.moment : "normal";
+
+    // Accept both new clean moment keys and legacy aliases cleanly
+    const aliasMap: Record<string, RetailMomentKey> = {
+      normal: "normal",
+      peak_holiday: "peak_holiday",
+      mid_year: "mid_year",
+      transition: "transition",
+      harbolnas: "peak_holiday",
+      lebaran: "peak_holiday",
+      back_to_campus: "mid_year",
+    };
+    const moment: RetailMomentKey = aliasMap[String(body.moment || "normal")] || "normal";
 
     if (!skuIdA) {
       return NextResponse.json(

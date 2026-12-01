@@ -46,3 +46,4 @@ next-env.d.ts
 /data/look_u 300 data.csv
 /data/verified-live-images.json
 /data/sus-responses.json
+/data/raw/amazon_2023/*.csv

@@ -1,2620 +1,1331 @@
 {
-  "generatedAt": "2026-12-01T07:09:36.786826+00:00",
-  "dataSources": [
-    {
-      "id": "ecommerce_fashion_2023_2025",
-      "name": "E-Commerce Fashion Sales Dataset (2023–2025)",
-      "rows": 6254,
-      "role": "Time-Series Forecasting, Revenue Regression, Elastisitas Diskon & Return Rate"
-    },
-    {
-      "id": "fashion_shopping_trends",
-      "name": "Customer Fashion Shopping Trends (25 Jenis Pakaian)",
-      "rows": 3900,
-      "role": "Matriks Rentang Usia x Kategori, K-Means Buyer Persona & Pola Musiman"
-    },
-    {
-      "id": "looku_catalog_913",
-      "name": "Katalog LookU (17 Brand Resmi Indonesia)",
-      "rows": 913,
-      "role": "Peringkat Best-Seller/Slow-Moving & Simulator Prediksi per SKU (Baju A vs Celana B)"
-    }
-  ],
-  "revenueModel": {
-    "datasetName": "E-Commerce Fashion Sales Dataset (2023–2025)",
-    "totalOrders": 6254,
-    "trainSize": 5003,
-    "testSize": 1251,
-    "bestModel": "Random Forest Regressor",
-    "modelComparison": [
+  "generatedAt": "2026-12-01T12:41:10.469938+00:00",
+  "dataSources": {
+    "primaryDataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry)",
+    "citation": "Hou et al. (2024), Bridging Language and Items for Retrieval and Recommendation, arXiv:2403.03952 — UC San Diego",
+    "url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023",
+    "rawProductsCount": 30000,
+    "cleanProductsCount": 8156,
+    "rawReviewsCount": 50000,
+    "cleanReviewsCount": 16326,
+    "uniqueBrands": 4093
+  },
+  "preprocessingFunnel": {
+    "products": [
       {
-        "model": "Random Forest Regressor",
-        "r2": 0.9594,
-        "cvR2Mean": 0.9789,
-        "cvR2Std": 0.0146,
-        "mae": 1.79,
-        "rmse": 15.95,
-        "mapePct": 1.45
+        "stage": "0. Data Mentah (Raw Hugging Face)",
+        "rows": 30000,
+        "removed": 0,
+        "reason": "Sampel awal meta_Clothing_Shoes_and_Jewelry.jsonl"
       },
       {
+        "stage": "1. Hapus Duplikat parent_asin",
+        "rows": 30000,
+        "removed": 0,
+        "reason": "Duplikasi identitas SKU unik"
+      },
+      {
+        "stage": "2. Filter Harga Valid (price > 0)",
+        "rows": 16065,
+        "removed": 13935,
+        "reason": "Harga kosong (None) atau non-numerik"
+      },
+      {
+        "stage": "3. Filter Ruang Lingkup Fashion Dewasa Siap Pakai",
+        "rows": 8352,
+        "removed": 7713,
+        "reason": "Mengeluarkan kategori luar ruang lingkup (Jewelry, Watches, Baby/Kids, Costumes/Novelty, Lingerie/Swimwear)"
+      },
+      {
+        "stage": "4. Filter Kelengkapan Metadata Wajib",
+        "rows": 8215,
+        "removed": 137,
+        "reason": "Brand (store), URL gambar, atau tanggal rilis (Date First Available) kosong/tidak valid"
+      },
+      {
+        "stage": "5. Penanganan Outlier Harga ($5–$250 USD)",
+        "rows": 8156,
+        "removed": 59,
+        "reason": "Menghapus outlier harga ekstrem di bawah $5 atau di atas $250 USD"
+      }
+    ],
+    "reviews": [
+      {
+        "stage": "0. Data Mentah (Raw Hugging Face)",
+        "rows": 50000,
+        "removed": 0,
+        "reason": "Sampel awal review_Clothing_Shoes_and_Jewelry.jsonl"
+      },
+      {
+        "stage": "1. Hapus Duplikat Transaksi (user+asin+timestamp)",
+        "rows": 49985,
+        "removed": 15,
+        "reason": "Duplikasi log ulasan/pembelian"
+      },
+      {
+        "stage": "2. Filter Timestamp & Rating Valid (1–5)",
+        "rows": 49985,
+        "removed": 0,
+        "reason": "Timestamp rusak atau rating di luar skala 1–5"
+      },
+      {
+        "stage": "3. Filter Pembelian Terverifikasi (verified_purchase = True)",
+        "rows": 32425,
+        "removed": 17560,
+        "reason": "Membuang ulasan non-terverifikasi agar hanya mencerminkan transaksi pembelian nyata"
+      },
+      {
+        "stage": "4. Filter Jendela Waktu Terbaru (Jan 2020 – Feb 2023 · 38 Bulan Penuh)",
+        "rows": 16326,
+        "removed": 16099,
+        "reason": "Mengeluarkan data pra-2020 dan bulan parsial Mar 2023 (177 baris) agar deret waktu bulanan konsisten"
+      }
+    ],
+    "rawMissingCounts": {
+      "parent_asin": 0,
+      "title": 0,
+      "store": 73,
+      "price_raw": 13935,
+      "average_rating": 0,
+      "rating_number": 0,
+      "cat_l2": 0,
+      "cat_l3": 823,
+      "cat_l4": 1724,
+      "department_raw": 2092,
+      "date_first_available_raw": 635,
+      "image_large": 6
+    }
+  },
+  "demandRegression": {
+    "datasetName": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry)",
+    "targetVariable": "log1p(rating_number) — Proksi Standar Volume Permintaan SKU",
+    "totalSkus": 8156,
+    "trainSize": 6524,
+    "testSize": 1632,
+    "bestModel": "Gradient Boosting Regressor",
+    "modelComparison": [
+      {
         "model": "Gradient Boosting Regressor",
-        "r2": 0.9593,
-        "cvR2Mean": 0.9913,
-        "cvR2Std": 0.0059,
-        "mae": 1.49,
-        "rmse": 15.96,
-        "mapePct": 1.55
+        "r2": 0.4942,
+        "cvR2Mean": 0.4646,
+        "cvR2Std": 0.0128,
+        "mae": 1.2281,
+        "rmse": 1.5746,
+        "mapePct": 29.22,
+        "medianAbsErrorReviews": 416.1
+      },
+      {
+        "model": "Random Forest Regressor",
+        "r2": 0.4837,
+        "cvR2Mean": 0.4499,
+        "cvR2Std": 0.0102,
+        "mae": 1.2477,
+        "rmse": 1.5909,
+        "mapePct": 29.03,
+        "medianAbsErrorReviews": 432.3
       },
       {
         "model": "Ridge Regression",
-        "r2": 0.7965,
-        "cvR2Mean": 0.7719,
-        "cvR2Std": 0.0155,
-        "mae": 21.69,
-        "rmse": 35.7,
-        "mapePct": 68.21
+        "r2": 0.2694,
+        "cvR2Mean": 0.263,
+        "cvR2Std": 0.0126,
+        "mae": 1.5,
+        "rmse": 1.8925,
+        "mapePct": 41.69,
+        "medianAbsErrorReviews": 425.0
       }
     ],
     "purchaseDrivers": [
       {
-        "variable": "Harga Produk (Price)",
-        "importancePct": 59.4
+        "variable": "Rating Kualitas Produk (1–5)",
+        "importancePct": 35.44
       },
       {
-        "variable": "Kuantitas per Order (Qty)",
-        "importancePct": 40.04
+        "variable": "Usia Tayang Produk (Hari)",
+        "importancePct": 17.65
       },
       {
-        "variable": "Persentase Diskon / Promo",
-        "importancePct": 0.48
+        "variable": "Skala Katalog Brand (Store SKUs)",
+        "importancePct": 9.81
       },
       {
-        "variable": "Wilayah Pembeli",
-        "importancePct": 0.04
+        "variable": "Harga Produk (log USD)",
+        "importancePct": 9.21
       },
       {
-        "variable": "Durasi Pengiriman (Hari)",
-        "importancePct": 0.02
+        "variable": "Panjang Deskripsi Produk",
+        "importancePct": 7.66
       },
       {
-        "variable": "Usia Pembeli (Age)",
-        "importancePct": 0.01
+        "variable": "Jumlah Foto Katalog Produk",
+        "importancePct": 4.96
       },
       {
-        "variable": "Faktor Musiman / Bulan",
-        "importancePct": 0.01
+        "variable": "Jumlah Kata Judul Produk",
+        "importancePct": 4.11
       },
       {
-        "variable": "Metode Pembayaran",
-        "importancePct": 0.01
+        "variable": "Kelengkapan Poin Fitur Produk",
+        "importancePct": 3.88
       },
       {
-        "variable": "Hari Belanja (Akhir Pekan)",
-        "importancePct": 0.0
+        "variable": "Sub-Kategori Jenis Pakaian",
+        "importancePct": 3.4
       },
       {
-        "variable": "Gender Pembeli",
-        "importancePct": 0.0
+        "variable": "Kategori Utama Pakaian",
+        "importancePct": 2.94
+      },
+      {
+        "variable": "Segmen Gender (Pria/Wanita)",
+        "importancePct": 0.9
+      },
+      {
+        "variable": "Ketersediaan Foto High-Res",
+        "importancePct": 0.05
       }
     ],
-    "discountElasticity": [
+    "priceBandAnalysis": [
       {
-        "discountPct": 0,
-        "orders": 3483,
-        "avgQuantity": 1.48,
-        "avgOrderValueUsd": 81.41,
-        "avgMarginUsd": 22.57,
-        "returnRatePct": 8.64
+        "band": "$5–$15",
+        "skuCount": 947,
+        "avgPriceUsd": 11.76,
+        "medianReviews": 271,
+        "meanReviews": 2413.6,
+        "avgRating": 4.16,
+        "highDemandSharePct": 20.2
       },
       {
-        "discountPct": 5,
-        "orders": 1094,
-        "avgQuantity": 1.44,
-        "avgOrderValueUsd": 70.15,
-        "avgMarginUsd": 18.89,
-        "returnRatePct": 7.77
+        "band": "$15–$25",
+        "skuCount": 2192,
+        "avgPriceUsd": 20.72,
+        "medianReviews": 518,
+        "meanReviews": 2443.2,
+        "avgRating": 4.24,
+        "highDemandSharePct": 26.4
       },
       {
-        "discountPct": 10,
-        "orders": 726,
-        "avgQuantity": 1.47,
-        "avgOrderValueUsd": 71.51,
-        "avgMarginUsd": 19.33,
-        "returnRatePct": 6.75
+        "band": "$25–$40",
+        "skuCount": 2544,
+        "avgPriceUsd": 32.66,
+        "medianReviews": 711,
+        "meanReviews": 3080.5,
+        "avgRating": 4.22,
+        "highDemandSharePct": 29.6
       },
       {
-        "discountPct": 15,
-        "orders": 515,
-        "avgQuantity": 1.44,
-        "avgOrderValueUsd": 64.74,
-        "avgMarginUsd": 17.01,
-        "returnRatePct": 8.54
+        "band": "$40–$65",
+        "skuCount": 1329,
+        "avgPriceUsd": 50.6,
+        "medianReviews": 513,
+        "meanReviews": 2817.0,
+        "avgRating": 4.28,
+        "highDemandSharePct": 27.0
       },
       {
-        "discountPct": 20,
-        "orders": 300,
-        "avgQuantity": 1.46,
-        "avgOrderValueUsd": 61.43,
-        "avgMarginUsd": 16.04,
-        "returnRatePct": 9.33
+        "band": "$65–$110",
+        "skuCount": 775,
+        "avgPriceUsd": 83.54,
+        "medianReviews": 258,
+        "meanReviews": 1447.7,
+        "avgRating": 4.28,
+        "highDemandSharePct": 16.8
       },
       {
-        "discountPct": 30,
-        "orders": 136,
-        "avgQuantity": 1.35,
-        "avgOrderValueUsd": 55.72,
-        "avgMarginUsd": 14.19,
-        "returnRatePct": 8.09
+        "band": "$110–$250",
+        "skuCount": 369,
+        "avgPriceUsd": 154.03,
+        "medianReviews": 160,
+        "meanReviews": 812.9,
+        "avgRating": 4.3,
+        "highDemandSharePct": 8.4
       }
     ],
-    "returnRatePct": 8.28,
-    "avgProfitMarginPct": 27.32,
-    "paymentDistribution": [
+    "avgCatalogRating": 4.236,
+    "medianCatalogPriceUsd": 29.99,
+    "medianRatingNumber": 469,
+    "logPriceElasticityBeta": -0.5922
+  },
+  "highDemandClassification": {
+    "targetDefinition": "Top 25% Jumlah Ulasan (rating_number) dalam Kohort Tahun Rilis yang Sama",
+    "positiveClassSharePct": 25.05,
+    "bestModel": "Gradient Boosting Classifier",
+    "modelComparison": [
       {
-        "method": "Credit Card",
-        "orders": 2283,
-        "sharePct": 36.5
+        "model": "Gradient Boosting Classifier",
+        "rocAuc": 0.757,
+        "cvAucMean": 0.7525,
+        "cvAucStd": 0.0145,
+        "accuracyPct": 66.12,
+        "precisionPct": 39.94,
+        "recallPct": 69.93,
+        "f1Score": 0.5084
       },
       {
-        "method": "Debit Card",
-        "orders": 1529,
-        "sharePct": 24.4
+        "model": "Random Forest Classifier",
+        "rocAuc": 0.7503,
+        "cvAucMean": 0.7524,
+        "cvAucStd": 0.0142,
+        "accuracyPct": 67.34,
+        "precisionPct": 40.91,
+        "recallPct": 68.22,
+        "f1Score": 0.5115
       },
       {
-        "method": "UPI",
-        "orders": 735,
-        "sharePct": 11.8
-      },
-      {
-        "method": "COD",
-        "orders": 713,
-        "sharePct": 11.4
-      },
-      {
-        "method": "PayPal",
-        "orders": 614,
-        "sharePct": 9.8
-      },
-      {
-        "method": "Wallet",
-        "orders": 380,
-        "sharePct": 6.1
-      }
-    ],
-    "regionDistribution": [
-      {
-        "region": "South",
-        "orders": 1354,
-        "sharePct": 21.7
-      },
-      {
-        "region": "North",
-        "orders": 1317,
-        "sharePct": 21.1
-      },
-      {
-        "region": "East",
-        "orders": 1306,
-        "sharePct": 20.9
-      },
-      {
-        "region": "West",
-        "orders": 1275,
-        "sharePct": 20.4
-      },
-      {
-        "region": "Central",
-        "orders": 1002,
-        "sharePct": 16.0
+        "model": "Logistic Regression",
+        "rocAuc": 0.7169,
+        "cvAucMean": 0.707,
+        "cvAucStd": 0.0156,
+        "accuracyPct": 64.03,
+        "precisionPct": 38.32,
+        "recallPct": 71.39,
+        "f1Score": 0.4987
       }
     ]
   },
   "timeSeriesForecast": {
-    "trainingMonths": 19,
-    "holdoutMonths": 4,
-    "bestModel": "Seasonal Lag Ridge Forecaster",
+    "fullMonthsCount": 38,
+    "trainMonthsCount": 32,
+    "holdoutMonthsCount": 6,
+    "dateRange": {
+      "start": "2020-01",
+      "end": "2023-02"
+    },
+    "bestMethod": "Holt Damped Exponential Smoothing",
     "modelComparison": [
       {
+        "model": "Holt Damped Exponential Smoothing",
+        "mae": 56.17,
+        "rmse": 63.23,
+        "mapePct": 13.92
+      },
+      {
         "model": "Seasonal Lag Ridge Forecaster",
-        "mae": 22.01,
-        "rmse": 28.72,
-        "mapePct": 5.73
+        "mae": 67.28,
+        "rmse": 85.51,
+        "mapePct": 15.33
       },
       {
         "model": "3-Month Moving Average",
-        "mae": 23.26,
-        "rmse": 27.43,
-        "mapePct": 5.8
-      },
-      {
-        "model": "Holt Damped Exponential Smoothing",
-        "mae": 26.57,
-        "rmse": 30.56,
-        "mapePct": 6.57
+        "mae": 60.3,
+        "rmse": 65.45,
+        "mapePct": 15.51
       }
     ],
-    "monthlySeries": [
+    "historicalMonthly": [
       {
-        "month": "2024-09",
-        "label": "2024-09",
-        "isForecast": false,
-        "totalUnits": 345,
-        "lowerBound": 345,
-        "upperBound": 345,
-        "byCategory": {
-          "atasan": 55,
-          "bawahan": 53,
-          "outer_hijab": 73,
-          "sepatu": 48,
-          "aksesoris": 115
-        }
+        "month": "2020-01",
+        "orders": 602,
+        "uniqueProducts": 592,
+        "avgRating": 4.36
       },
       {
-        "month": "2024-10",
-        "label": "2024-10",
-        "isForecast": false,
-        "totalUnits": 430,
-        "lowerBound": 430,
-        "upperBound": 430,
-        "byCategory": {
-          "atasan": 69,
-          "bawahan": 67,
-          "outer_hijab": 91,
-          "sepatu": 60,
-          "aksesoris": 144
-        }
+        "month": "2020-02",
+        "orders": 434,
+        "uniqueProducts": 431,
+        "avgRating": 4.37
       },
       {
-        "month": "2024-11",
-        "label": "2024-11",
-        "isForecast": false,
-        "totalUnits": 390,
-        "lowerBound": 390,
-        "upperBound": 390,
-        "byCategory": {
-          "atasan": 62,
-          "bawahan": 60,
-          "outer_hijab": 82,
-          "sepatu": 54,
-          "aksesoris": 130
-        }
+        "month": "2020-03",
+        "orders": 325,
+        "uniqueProducts": 321,
+        "avgRating": 4.28
       },
       {
-        "month": "2024-12",
-        "label": "2024-12",
-        "isForecast": false,
-        "totalUnits": 373,
-        "lowerBound": 373,
-        "upperBound": 373,
-        "byCategory": {
-          "atasan": 65,
-          "bawahan": 59,
-          "outer_hijab": 78,
-          "sepatu": 54,
-          "aksesoris": 117
-        }
+        "month": "2020-04",
+        "orders": 228,
+        "uniqueProducts": 226,
+        "avgRating": 4.3
       },
       {
-        "month": "2025-01",
-        "label": "2025-01",
-        "isForecast": false,
-        "totalUnits": 388,
-        "lowerBound": 388,
-        "upperBound": 388,
-        "byCategory": {
-          "atasan": 68,
-          "bawahan": 61,
-          "outer_hijab": 81,
-          "sepatu": 56,
-          "aksesoris": 122
-        }
+        "month": "2020-05",
+        "orders": 348,
+        "uniqueProducts": 343,
+        "avgRating": 4.22
       },
       {
-        "month": "2025-02",
-        "label": "2025-02",
-        "isForecast": false,
-        "totalUnits": 395,
-        "lowerBound": 395,
-        "upperBound": 395,
-        "byCategory": {
-          "atasan": 69,
-          "bawahan": 62,
-          "outer_hijab": 83,
-          "sepatu": 57,
-          "aksesoris": 124
-        }
+        "month": "2020-06",
+        "orders": 411,
+        "uniqueProducts": 403,
+        "avgRating": 4.26
       },
       {
-        "month": "2025-03",
-        "label": "2025-03",
-        "isForecast": false,
-        "totalUnits": 417,
-        "lowerBound": 417,
-        "upperBound": 417,
-        "byCategory": {
-          "atasan": 71,
-          "bawahan": 66,
-          "outer_hijab": 88,
-          "sepatu": 68,
-          "aksesoris": 125
-        }
+        "month": "2020-07",
+        "orders": 467,
+        "uniqueProducts": 449,
+        "avgRating": 4.24
       },
       {
-        "month": "2025-04",
-        "label": "2025-04",
-        "isForecast": false,
-        "totalUnits": 345,
-        "lowerBound": 345,
-        "upperBound": 345,
-        "byCategory": {
-          "atasan": 58,
-          "bawahan": 54,
-          "outer_hijab": 73,
-          "sepatu": 56,
-          "aksesoris": 104
-        }
+        "month": "2020-08",
+        "orders": 415,
+        "uniqueProducts": 405,
+        "avgRating": 4.42
       },
       {
-        "month": "2025-05",
-        "label": "2025-05",
-        "isForecast": false,
-        "totalUnits": 396,
-        "lowerBound": 396,
-        "upperBound": 396,
-        "byCategory": {
-          "atasan": 67,
-          "bawahan": 62,
-          "outer_hijab": 83,
-          "sepatu": 65,
-          "aksesoris": 119
-        }
+        "month": "2020-09",
+        "orders": 389,
+        "uniqueProducts": 383,
+        "avgRating": 4.22
       },
       {
-        "month": "2025-06",
-        "label": "2025-06",
-        "isForecast": false,
-        "totalUnits": 365,
-        "lowerBound": 365,
-        "upperBound": 365,
-        "byCategory": {
-          "atasan": 60,
-          "bawahan": 57,
-          "outer_hijab": 68,
-          "sepatu": 61,
-          "aksesoris": 119
-        }
+        "month": "2020-10",
+        "orders": 405,
+        "uniqueProducts": 401,
+        "avgRating": 4.16
       },
       {
-        "month": "2025-07",
-        "label": "2025-07",
-        "isForecast": false,
-        "totalUnits": 419,
-        "lowerBound": 419,
-        "upperBound": 419,
-        "byCategory": {
-          "atasan": 69,
-          "bawahan": 65,
-          "outer_hijab": 78,
-          "sepatu": 70,
-          "aksesoris": 136
-        }
+        "month": "2020-11",
+        "orders": 402,
+        "uniqueProducts": 394,
+        "avgRating": 4.26
       },
       {
-        "month": "2025-08",
-        "label": "2025-08",
-        "isForecast": false,
-        "totalUnits": 397,
-        "lowerBound": 397,
-        "upperBound": 397,
-        "byCategory": {
-          "atasan": 66,
-          "bawahan": 62,
-          "outer_hijab": 74,
-          "sepatu": 67,
-          "aksesoris": 129
-        }
+        "month": "2020-12",
+        "orders": 530,
+        "uniqueProducts": 522,
+        "avgRating": 4.19
       },
       {
-        "month": "2025-09",
-        "label": "Bulan +1 (30 Hari)",
-        "isForecast": true,
-        "totalUnits": 395,
-        "lowerBound": 360,
-        "upperBound": 430,
-        "byCategory": {
-          "atasan": 63,
-          "bawahan": 61,
-          "outer_hijab": 83,
-          "sepatu": 55,
-          "aksesoris": 132
-        }
+        "month": "2021-01",
+        "orders": 558,
+        "uniqueProducts": 534,
+        "avgRating": 4.4
       },
       {
-        "month": "2025-10",
-        "label": "Bulan +2 (60 Hari)",
-        "isForecast": true,
-        "totalUnits": 396,
-        "lowerBound": 346,
-        "upperBound": 445,
-        "byCategory": {
-          "atasan": 63,
-          "bawahan": 61,
-          "outer_hijab": 84,
-          "sepatu": 55,
-          "aksesoris": 132
-        }
+        "month": "2021-02",
+        "orders": 394,
+        "uniqueProducts": 388,
+        "avgRating": 4.36
       },
       {
-        "month": "2025-11",
-        "label": "Bulan +3 (90 Hari)",
-        "isForecast": true,
-        "totalUnits": 394,
-        "lowerBound": 334,
-        "upperBound": 455,
-        "byCategory": {
-          "atasan": 63,
-          "bawahan": 61,
-          "outer_hijab": 83,
-          "sepatu": 55,
-          "aksesoris": 132
-        }
+        "month": "2021-03",
+        "orders": 548,
+        "uniqueProducts": 540,
+        "avgRating": 4.13
+      },
+      {
+        "month": "2021-04",
+        "orders": 660,
+        "uniqueProducts": 641,
+        "avgRating": 4.3
+      },
+      {
+        "month": "2021-05",
+        "orders": 542,
+        "uniqueProducts": 517,
+        "avgRating": 4.15
+      },
+      {
+        "month": "2021-06",
+        "orders": 502,
+        "uniqueProducts": 497,
+        "avgRating": 4.32
+      },
+      {
+        "month": "2021-07",
+        "orders": 528,
+        "uniqueProducts": 510,
+        "avgRating": 4.28
+      },
+      {
+        "month": "2021-08",
+        "orders": 461,
+        "uniqueProducts": 452,
+        "avgRating": 4.09
+      },
+      {
+        "month": "2021-09",
+        "orders": 333,
+        "uniqueProducts": 330,
+        "avgRating": 4.25
+      },
+      {
+        "month": "2021-10",
+        "orders": 379,
+        "uniqueProducts": 374,
+        "avgRating": 4.13
+      },
+      {
+        "month": "2021-11",
+        "orders": 370,
+        "uniqueProducts": 365,
+        "avgRating": 4.13
+      },
+      {
+        "month": "2021-12",
+        "orders": 499,
+        "uniqueProducts": 490,
+        "avgRating": 4.16
+      },
+      {
+        "month": "2022-01",
+        "orders": 534,
+        "uniqueProducts": 524,
+        "avgRating": 4.26
+      },
+      {
+        "month": "2022-02",
+        "orders": 350,
+        "uniqueProducts": 345,
+        "avgRating": 4.14
+      },
+      {
+        "month": "2022-03",
+        "orders": 355,
+        "uniqueProducts": 349,
+        "avgRating": 4.14
+      },
+      {
+        "month": "2022-04",
+        "orders": 370,
+        "uniqueProducts": 353,
+        "avgRating": 4.27
+      },
+      {
+        "month": "2022-05",
+        "orders": 346,
+        "uniqueProducts": 338,
+        "avgRating": 4.18
+      },
+      {
+        "month": "2022-06",
+        "orders": 413,
+        "uniqueProducts": 403,
+        "avgRating": 4.2
+      },
+      {
+        "month": "2022-07",
+        "orders": 392,
+        "uniqueProducts": 386,
+        "avgRating": 4.04
+      },
+      {
+        "month": "2022-08",
+        "orders": 433,
+        "uniqueProducts": 421,
+        "avgRating": 4.22
+      },
+      {
+        "month": "2022-09",
+        "orders": 342,
+        "uniqueProducts": 331,
+        "avgRating": 4.12
+      },
+      {
+        "month": "2022-10",
+        "orders": 403,
+        "uniqueProducts": 399,
+        "avgRating": 4.25
+      },
+      {
+        "month": "2022-11",
+        "orders": 341,
+        "uniqueProducts": 335,
+        "avgRating": 4.29
+      },
+      {
+        "month": "2022-12",
+        "orders": 502,
+        "uniqueProducts": 493,
+        "avgRating": 4.26
+      },
+      {
+        "month": "2023-01",
+        "orders": 465,
+        "uniqueProducts": 455,
+        "avgRating": 4.22
+      },
+      {
+        "month": "2023-02",
+        "orders": 350,
+        "uniqueProducts": 345,
+        "avgRating": 4.25
       }
     ],
-    "categoryForecasts": [
+    "holdoutComparison": [
       {
-        "category": "aksesoris",
-        "label": "Tas & Aksesoris",
-        "sharePct": 31.8,
-        "prev90dUnits": 384,
-        "forecast90dUnits": 396,
-        "growthPct": 3.1,
-        "trendStatus": "Naik"
+        "month": "2022-09",
+        "actual": 342,
+        "seasonalLagRidge": 390,
+        "holtDamped": 400,
+        "movingAvg3m": 413
       },
       {
-        "category": "outer_hijab",
-        "label": "Outer & Hijab (Jaket, Knit, Scarf)",
-        "sharePct": 20.4,
-        "prev90dUnits": 220,
-        "forecast90dUnits": 250,
-        "growthPct": 13.6,
-        "trendStatus": "Naik"
+        "month": "2022-10",
+        "actual": 403,
+        "seasonalLagRidge": 355,
+        "holtDamped": 400,
+        "movingAvg3m": 413
+      },
+      {
+        "month": "2022-11",
+        "actual": 341,
+        "seasonalLagRidge": 356,
+        "holtDamped": 400,
+        "movingAvg3m": 419
+      },
+      {
+        "month": "2022-12",
+        "actual": 502,
+        "seasonalLagRidge": 348,
+        "holtDamped": 400,
+        "movingAvg3m": 415
+      },
+      {
+        "month": "2023-01",
+        "actual": 465,
+        "seasonalLagRidge": 343,
+        "holtDamped": 400,
+        "movingAvg3m": 416
+      },
+      {
+        "month": "2023-02",
+        "actual": 350,
+        "seasonalLagRidge": 366,
+        "holtDamped": 400,
+        "movingAvg3m": 417
+      }
+    ],
+    "futureForecast6m": [
+      {
+        "month": "2023-03",
+        "predictedOrders": 407,
+        "lowerBound": 350,
+        "upperBound": 464
+      },
+      {
+        "month": "2023-04",
+        "predictedOrders": 407,
+        "lowerBound": 344,
+        "upperBound": 471
+      },
+      {
+        "month": "2023-05",
+        "predictedOrders": 408,
+        "lowerBound": 337,
+        "upperBound": 478
+      },
+      {
+        "month": "2023-06",
+        "predictedOrders": 408,
+        "lowerBound": 331,
+        "upperBound": 485
+      },
+      {
+        "month": "2023-07",
+        "predictedOrders": 408,
+        "lowerBound": 324,
+        "upperBound": 492
+      },
+      {
+        "month": "2023-08",
+        "predictedOrders": 408,
+        "lowerBound": 317,
+        "upperBound": 499
+      }
+    ],
+    "monthlySeasonality": [
+      {
+        "monthNum": 1,
+        "monthLabel": "Januari",
+        "avgOrders": 539.8,
+        "seasonalityIndex": 1.256
+      },
+      {
+        "monthNum": 2,
+        "monthLabel": "Februari",
+        "avgOrders": 382.0,
+        "seasonalityIndex": 0.889
+      },
+      {
+        "monthNum": 3,
+        "monthLabel": "Maret",
+        "avgOrders": 409.3,
+        "seasonalityIndex": 0.953
+      },
+      {
+        "monthNum": 4,
+        "monthLabel": "April",
+        "avgOrders": 419.3,
+        "seasonalityIndex": 0.976
+      },
+      {
+        "monthNum": 5,
+        "monthLabel": "Mei",
+        "avgOrders": 412.0,
+        "seasonalityIndex": 0.959
+      },
+      {
+        "monthNum": 6,
+        "monthLabel": "Juni",
+        "avgOrders": 442.0,
+        "seasonalityIndex": 1.029
+      },
+      {
+        "monthNum": 7,
+        "monthLabel": "Juli",
+        "avgOrders": 462.3,
+        "seasonalityIndex": 1.076
+      },
+      {
+        "monthNum": 8,
+        "monthLabel": "Agustus",
+        "avgOrders": 436.3,
+        "seasonalityIndex": 1.016
+      },
+      {
+        "monthNum": 9,
+        "monthLabel": "September",
+        "avgOrders": 354.7,
+        "seasonalityIndex": 0.826
+      },
+      {
+        "monthNum": 10,
+        "monthLabel": "Oktober",
+        "avgOrders": 395.7,
+        "seasonalityIndex": 0.921
+      },
+      {
+        "monthNum": 11,
+        "monthLabel": "November",
+        "avgOrders": 371.0,
+        "seasonalityIndex": 0.864
+      },
+      {
+        "monthNum": 12,
+        "monthLabel": "Desember",
+        "avgOrders": 510.3,
+        "seasonalityIndex": 1.188
+      }
+    ],
+    "categoryBenchmarks": [
+      {
+        "category": "bawahan",
+        "label": "Bawahan (Jeans, Pants, Shorts, Skirts)",
+        "skuCount": 677,
+        "sharePct": 8.3,
+        "medianPriceUsd": 31.94,
+        "avgPriceUsd": 35.42,
+        "medianReviews": 850,
+        "meanReviews": 4601.3,
+        "medianVelocityPerYear": 220.2,
+        "avgRating": 4.16,
+        "highDemandSharePct": 35.0
       },
       {
         "category": "atasan",
-        "label": "Atasan (Kemeja, T-Shirt, Blouse)",
-        "sharePct": 16.7,
-        "prev90dUnits": 195,
-        "forecast90dUnits": 189,
-        "growthPct": -3.1,
-        "trendStatus": "Turun"
-      },
-      {
-        "category": "bawahan",
-        "label": "Bawahan (Celana, Jeans, Rok)",
-        "sharePct": 15.6,
-        "prev90dUnits": 184,
-        "forecast90dUnits": 183,
-        "growthPct": -0.5,
-        "trendStatus": "Stabil"
+        "label": "Atasan & Dress (Tops, Shirts, Dresses)",
+        "skuCount": 3231,
+        "sharePct": 39.6,
+        "medianPriceUsd": 24.99,
+        "avgPriceUsd": 28.8,
+        "medianReviews": 585,
+        "meanReviews": 2601.2,
+        "medianVelocityPerYear": 178.6,
+        "avgRating": 4.19,
+        "highDemandSharePct": 28.3
       },
       {
         "category": "sepatu",
-        "label": "Sepatu & Footwear",
-        "sharePct": 15.4,
-        "prev90dUnits": 198,
-        "forecast90dUnits": 165,
-        "growthPct": -16.7,
-        "trendStatus": "Turun"
+        "label": "Sepatu & Footwear (Sneakers, Sandals, Boots)",
+        "skuCount": 2284,
+        "sharePct": 28.0,
+        "medianPriceUsd": 48.99,
+        "avgPriceUsd": 60.72,
+        "medianReviews": 466,
+        "meanReviews": 2532.6,
+        "medianVelocityPerYear": 120.8,
+        "avgRating": 4.27,
+        "highDemandSharePct": 23.9
+      },
+      {
+        "category": "outer_hijab",
+        "label": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)",
+        "skuCount": 1070,
+        "sharePct": 13.1,
+        "medianPriceUsd": 33.89,
+        "avgPriceUsd": 43.2,
+        "medianReviews": 355,
+        "meanReviews": 1836.6,
+        "medianVelocityPerYear": 111.1,
+        "avgRating": 4.21,
+        "highDemandSharePct": 19.1
+      },
+      {
+        "category": "aksesoris",
+        "label": "Tas & Aksesoris (Bags, Wallets, Hats, Eyewear)",
+        "skuCount": 894,
+        "sharePct": 11.0,
+        "medianPriceUsd": 19.98,
+        "avgPriceUsd": 29.67,
+        "medianReviews": 199,
+        "meanReviews": 1537.5,
+        "medianVelocityPerYear": 49.7,
+        "avgRating": 4.39,
+        "highDemandSharePct": 15.8
       }
     ],
-    "seasonCategoryLift": {
-      "Normal / Awal Tahun": {
-        "atasan": 1.01,
-        "bawahan": 1.005,
-        "outer_hijab": 1.03,
-        "sepatu": 1.062,
-        "aksesoris": 0.943
+    "subgroupBenchmarks": [
+      {
+        "subgroup": "Jeans & Denim",
+        "category": "bawahan",
+        "skuCount": 216,
+        "medianPriceUsd": 37.2,
+        "avgPriceUsd": 42.69,
+        "medianReviews": 996,
+        "meanReviews": 6549.1,
+        "medianVelocityPerYear": 273.7,
+        "avgRating": 4.24,
+        "wanitaSharePct": 56.0,
+        "priaSharePct": 44.0,
+        "highDemandSharePct": 38.0
       },
-      "Back-to-Campus & Liburan": {
-        "atasan": 0.988,
-        "bawahan": 0.998,
-        "outer_hijab": 0.908,
-        "sepatu": 1.091,
-        "aksesoris": 1.023
+      {
+        "subgroup": "T-Shirt, Tops & Blouses",
+        "category": "atasan",
+        "skuCount": 1054,
+        "medianPriceUsd": 21.99,
+        "avgPriceUsd": 22.13,
+        "medianReviews": 748,
+        "meanReviews": 2599.1,
+        "medianVelocityPerYear": 225.5,
+        "avgRating": 4.16,
+        "wanitaSharePct": 100.0,
+        "priaSharePct": 0.0,
+        "highDemandSharePct": 30.8
       },
-      "Lebaran / Festive Peak": {
-        "atasan": 0.956,
-        "bawahan": 0.99,
-        "outer_hijab": 1.035,
-        "sepatu": 0.908,
-        "aksesoris": 1.05
+      {
+        "subgroup": "Pants & Trousers",
+        "category": "bawahan",
+        "skuCount": 265,
+        "medianPriceUsd": 31.0,
+        "avgPriceUsd": 34.67,
+        "medianReviews": 900,
+        "meanReviews": 3860.4,
+        "medianVelocityPerYear": 224.9,
+        "avgRating": 4.08,
+        "wanitaSharePct": 61.1,
+        "priaSharePct": 38.9,
+        "highDemandSharePct": 36.6
       },
-      "Harbolnas & Akhir Tahun": {
-        "atasan": 1.046,
-        "bawahan": 1.007,
-        "outer_hijab": 1.024,
-        "sepatu": 0.939,
-        "aksesoris": 0.986
+      {
+        "subgroup": "Shorts",
+        "category": "bawahan",
+        "skuCount": 124,
+        "medianPriceUsd": 26.99,
+        "avgPriceUsd": 28.02,
+        "medianReviews": 792,
+        "meanReviews": 3554.6,
+        "medianVelocityPerYear": 207.8,
+        "avgRating": 4.18,
+        "wanitaSharePct": 48.4,
+        "priaSharePct": 51.6,
+        "highDemandSharePct": 32.3
+      },
+      {
+        "subgroup": "Dresses & Jumpsuits",
+        "category": "atasan",
+        "skuCount": 794,
+        "medianPriceUsd": 34.09,
+        "avgPriceUsd": 38.64,
+        "medianReviews": 619,
+        "meanReviews": 2732.2,
+        "medianVelocityPerYear": 206.2,
+        "avgRating": 4.06,
+        "wanitaSharePct": 100.0,
+        "priaSharePct": 0.0,
+        "highDemandSharePct": 31.1
+      },
+      {
+        "subgroup": "Sweaters & Hoodies",
+        "category": "outer_hijab",
+        "skuCount": 523,
+        "medianPriceUsd": 29.99,
+        "avgPriceUsd": 32.35,
+        "medianReviews": 412,
+        "meanReviews": 2118.9,
+        "medianVelocityPerYear": 153.0,
+        "avgRating": 4.22,
+        "wanitaSharePct": 83.4,
+        "priaSharePct": 16.6,
+        "highDemandSharePct": 22.8
+      },
+      {
+        "subgroup": "Sneakers & Athletic Shoes",
+        "category": "sepatu",
+        "skuCount": 941,
+        "medianPriceUsd": 59.99,
+        "avgPriceUsd": 69.73,
+        "medianReviews": 597,
+        "meanReviews": 3128.9,
+        "medianVelocityPerYear": 149.6,
+        "avgRating": 4.34,
+        "wanitaSharePct": 55.6,
+        "priaSharePct": 44.4,
+        "highDemandSharePct": 27.8
+      },
+      {
+        "subgroup": "Activewear & Athleisure",
+        "category": "atasan",
+        "skuCount": 961,
+        "medianPriceUsd": 24.99,
+        "avgPriceUsd": 28.96,
+        "medianReviews": 466,
+        "meanReviews": 2369.8,
+        "medianVelocityPerYear": 149.0,
+        "avgRating": 4.28,
+        "wanitaSharePct": 56.7,
+        "priaSharePct": 43.3,
+        "highDemandSharePct": 23.7
+      },
+      {
+        "subgroup": "Sandals, Flats & Mules",
+        "category": "sepatu",
+        "skuCount": 782,
+        "medianPriceUsd": 36.98,
+        "avgPriceUsd": 44.98,
+        "medianReviews": 440,
+        "meanReviews": 2276.9,
+        "medianVelocityPerYear": 126.5,
+        "avgRating": 4.22,
+        "wanitaSharePct": 86.2,
+        "priaSharePct": 13.8,
+        "highDemandSharePct": 23.8
+      },
+      {
+        "subgroup": "Shirts & Polo",
+        "category": "atasan",
+        "skuCount": 422,
+        "medianPriceUsd": 24.84,
+        "avgPriceUsd": 26.56,
+        "medianReviews": 492,
+        "meanReviews": 2886.6,
+        "medianVelocityPerYear": 115.2,
+        "avgRating": 4.34,
+        "wanitaSharePct": 0.0,
+        "priaSharePct": 100.0,
+        "highDemandSharePct": 27.3
+      },
+      {
+        "subgroup": "Formal Shoes, Loafers & Heels",
+        "category": "sepatu",
+        "skuCount": 362,
+        "medianPriceUsd": 49.99,
+        "avgPriceUsd": 62.44,
+        "medianReviews": 389,
+        "meanReviews": 2359.4,
+        "medianVelocityPerYear": 102.8,
+        "avgRating": 4.23,
+        "wanitaSharePct": 58.0,
+        "priaSharePct": 42.0,
+        "highDemandSharePct": 20.2
+      },
+      {
+        "subgroup": "Jackets, Coats & Blazers",
+        "category": "outer_hijab",
+        "skuCount": 457,
+        "medianPriceUsd": 46.95,
+        "avgPriceUsd": 60.72,
+        "medianReviews": 307,
+        "meanReviews": 1615.4,
+        "medianVelocityPerYear": 88.1,
+        "avgRating": 4.16,
+        "wanitaSharePct": 55.1,
+        "priaSharePct": 44.9,
+        "highDemandSharePct": 16.2
+      },
+      {
+        "subgroup": "Scarves & Wraps",
+        "category": "outer_hijab",
+        "skuCount": 90,
+        "medianPriceUsd": 14.46,
+        "avgPriceUsd": 17.27,
+        "medianReviews": 348,
+        "meanReviews": 1320.1,
+        "medianVelocityPerYear": 87.7,
+        "avgRating": 4.4,
+        "wanitaSharePct": 84.4,
+        "priaSharePct": 15.6,
+        "highDemandSharePct": 12.2
+      },
+      {
+        "subgroup": "Skirts",
+        "category": "bawahan",
+        "skuCount": 72,
+        "medianPriceUsd": 25.92,
+        "avgPriceUsd": 29.12,
+        "medianReviews": 364,
+        "meanReviews": 3287.4,
+        "medianVelocityPerYear": 74.5,
+        "avgRating": 4.19,
+        "wanitaSharePct": 100.0,
+        "priaSharePct": 0.0,
+        "highDemandSharePct": 25.0
+      },
+      {
+        "subgroup": "Bags & Wallets",
+        "category": "aksesoris",
+        "skuCount": 204,
+        "medianPriceUsd": 24.21,
+        "avgPriceUsd": 35.57,
+        "medianReviews": 191,
+        "meanReviews": 1802.2,
+        "medianVelocityPerYear": 56.2,
+        "avgRating": 4.4,
+        "wanitaSharePct": 84.3,
+        "priaSharePct": 15.7,
+        "highDemandSharePct": 17.6
+      },
+      {
+        "subgroup": "Boots",
+        "category": "sepatu",
+        "skuCount": 199,
+        "medianPriceUsd": 55.99,
+        "avgPriceUsd": 76.87,
+        "medianReviews": 157,
+        "meanReviews": 1032.9,
+        "medianVelocityPerYear": 52.6,
+        "avgRating": 4.23,
+        "wanitaSharePct": 79.9,
+        "priaSharePct": 20.1,
+        "highDemandSharePct": 12.6
+      },
+      {
+        "subgroup": "Fashion Accessories",
+        "category": "aksesoris",
+        "skuCount": 690,
+        "medianPriceUsd": 18.99,
+        "avgPriceUsd": 27.92,
+        "medianReviews": 200,
+        "meanReviews": 1459.2,
+        "medianVelocityPerYear": 47.9,
+        "avgRating": 4.38,
+        "wanitaSharePct": 43.5,
+        "priaSharePct": 56.5,
+        "highDemandSharePct": 15.2
       }
-    }
+    ]
   },
-  "demographicsAndSegments": {
-    "totalBuyerRecords": 3900,
-    "kmeansSilhouetteScore": 0.4118,
-    "ageCategoryMatrix": [
-      {
-        "ageGroup": "18-24",
-        "personaLabel": "Gen-Z & Mahasiswa",
-        "totalBuyers": 486,
-        "overallSharePct": 12.5,
-        "avgSpendUsd": 60.2,
-        "avgAnnualOrders": 16.9,
-        "discountAdoptionPct": 42.6,
-        "categories": {
-          "atasan": {
-            "count": 92,
-            "sharePct": 18.9
-          },
-          "bawahan": {
-            "count": 79,
-            "sharePct": 16.3
-          },
-          "outer_hijab": {
-            "count": 109,
-            "sharePct": 22.4
-          },
-          "sepatu": {
-            "count": 61,
-            "sharePct": 12.6
-          },
-          "aksesoris": {
-            "count": 145,
-            "sharePct": 29.8
-          }
-        },
-        "topProducts": [
-          {
-            "name": "Jaket & Outer",
-            "count": 47,
-            "sharePct": 12.6
-          },
-          {
-            "name": "Knitwear & Hoodie",
-            "count": 44,
-            "sharePct": 11.8
-          },
-          {
-            "name": "Celana Panjang & Chino",
-            "count": 44,
-            "sharePct": 11.8
-          }
-        ],
-        "topColors": [
-          "Green",
-          "Yellow",
-          "Peach"
-        ],
-        "topSizes": [
-          "M",
-          "L"
-        ]
-      },
-      {
-        "ageGroup": "25-34",
-        "personaLabel": "Milenial Muda & Early Career",
-        "totalBuyers": 755,
-        "overallSharePct": 19.4,
-        "avgSpendUsd": 60.13,
-        "avgAnnualOrders": 17.5,
-        "discountAdoptionPct": 43.2,
-        "categories": {
-          "atasan": {
-            "count": 128,
-            "sharePct": 17.0
-          },
-          "bawahan": {
-            "count": 123,
-            "sharePct": 16.3
-          },
-          "outer_hijab": {
-            "count": 130,
-            "sharePct": 17.2
-          },
-          "sepatu": {
-            "count": 115,
-            "sharePct": 15.2
-          },
-          "aksesoris": {
-            "count": 259,
-            "sharePct": 34.3
-          }
-        },
-        "topProducts": [
-          {
-            "name": "Tas & Ransel",
-            "count": 64,
-            "sharePct": 11.4
-          },
-          {
-            "name": "Celana Panjang & Chino",
-            "count": 60,
-            "sharePct": 10.7
-          },
-          {
-            "name": "Knitwear & Hoodie",
-            "count": 55,
-            "sharePct": 9.8
-          }
-        ],
-        "topColors": [
-          "Magenta",
-          "Maroon",
-          "Yellow"
-        ],
-        "topSizes": [
-          "M",
-          "L"
-        ]
-      },
-      {
-        "ageGroup": "35-44",
-        "personaLabel": "Profesional & Keluarga Muda",
-        "totalBuyers": 729,
-        "overallSharePct": 18.7,
-        "avgSpendUsd": 59.62,
-        "avgAnnualOrders": 17.8,
-        "discountAdoptionPct": 43.3,
-        "categories": {
-          "atasan": {
-            "count": 124,
-            "sharePct": 17.0
-          },
-          "bawahan": {
-            "count": 104,
-            "sharePct": 14.3
-          },
-          "outer_hijab": {
-            "count": 164,
-            "sharePct": 22.5
-          },
-          "sepatu": {
-            "count": 109,
-            "sharePct": 15.0
-          },
-          "aksesoris": {
-            "count": 228,
-            "sharePct": 31.3
-          }
-        },
-        "topProducts": [
-          {
-            "name": "Knitwear & Hoodie",
-            "count": 64,
-            "sharePct": 11.5
-          },
-          {
-            "name": "Celana Panjang & Chino",
-            "count": 64,
-            "sharePct": 11.5
-          },
-          {
-            "name": "Jaket & Outer",
-            "count": 57,
-            "sharePct": 10.3
-          }
-        ],
-        "topColors": [
-          "Silver",
-          "Red",
-          "Olive"
-        ],
-        "topSizes": [
-          "M",
-          "L"
-        ]
-      },
-      {
-        "ageGroup": "45-54",
-        "personaLabel": "Dewasa Mapan",
-        "totalBuyers": 752,
-        "overallSharePct": 19.3,
-        "avgSpendUsd": 60.33,
-        "avgAnnualOrders": 18.1,
-        "discountAdoptionPct": 41.5,
-        "categories": {
-          "atasan": {
-            "count": 112,
-            "sharePct": 14.9
-          },
-          "bawahan": {
-            "count": 125,
-            "sharePct": 16.6
-          },
-          "outer_hijab": {
-            "count": 152,
-            "sharePct": 20.2
-          },
-          "sepatu": {
-            "count": 139,
-            "sharePct": 18.5
-          },
-          "aksesoris": {
-            "count": 224,
-            "sharePct": 29.8
-          }
-        },
-        "topProducts": [
-          {
-            "name": "Sepatu Formal & Loafers",
-            "count": 70,
-            "sharePct": 12.0
-          },
-          {
-            "name": "Celana Panjang & Chino",
-            "count": 68,
-            "sharePct": 11.7
-          },
-          {
-            "name": "Jaket & Outer",
-            "count": 67,
-            "sharePct": 11.5
-          }
-        ],
-        "topColors": [
-          "Teal",
-          "Green",
-          "Cyan"
-        ],
-        "topSizes": [
-          "M",
-          "L"
-        ]
-      },
-      {
-        "ageGroup": "55+",
-        "personaLabel": "Senior & Classic Shopper",
-        "totalBuyers": 1178,
-        "overallSharePct": 30.2,
-        "avgSpendUsd": 59.07,
-        "avgAnnualOrders": 17.0,
-        "discountAdoptionPct": 43.8,
-        "categories": {
-          "atasan": {
-            "count": 197,
-            "sharePct": 16.7
-          },
-          "bawahan": {
-            "count": 179,
-            "sharePct": 15.2
-          },
-          "outer_hijab": {
-            "count": 241,
-            "sharePct": 20.5
-          },
-          "sepatu": {
-            "count": 175,
-            "sharePct": 14.9
-          },
-          "aksesoris": {
-            "count": 386,
-            "sharePct": 32.8
-          }
-        },
-        "topProducts": [
-          {
-            "name": "Jaket & Outer",
-            "count": 101,
-            "sharePct": 11.4
-          },
-          {
-            "name": "Sepatu Formal & Loafers",
-            "count": 94,
-            "sharePct": 10.6
-          },
-          {
-            "name": "Knitwear & Hoodie",
-            "count": 93,
-            "sharePct": 10.5
-          }
-        ],
-        "topColors": [
-          "Olive",
-          "Black",
-          "Violet"
-        ],
-        "topSizes": [
-          "M",
-          "L"
-        ]
-      }
+  "portfolioSegmentation": {
+    "algorithm": "K-Means Clustering (k = 4)",
+    "featuresUsed": [
+      "log(Harga USD)",
+      "log(Volume Ulasan)",
+      "Rating Produk (1–5)",
+      "log(Usia Produk)"
     ],
-    "subgroupProfiles": {
-      "Aksesoris Pelengkap": {
-        "subgroup": "Aksesoris Pelengkap",
-        "lookuCategory": "aksesoris",
-        "sampleTransactions": 946,
-        "demandSharePct": 24.3,
-        "avgRating": 3.78,
-        "avgOrderValueUsd": 59.62,
-        "discountUsagePct": 42.6,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 11.9,
-          "25-34": 20.6,
-          "35-44": 18.3,
-          "45-54": 18.0,
-          "55+": 31.2
-        },
-        "genderDistributionPct": {
-          "pria": 67.2,
-          "wanita": 32.8
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 0.951,
-          "Back-to-Campus & Liburan": 0.977,
-          "Lebaran / Festive Peak": 1.032,
-          "Harbolnas & Akhir Tahun": 1.04
-        },
-        "peakSeason": "Harbolnas & Akhir Tahun",
-        "topColors": [
-          "Red",
-          "Indigo",
-          "Peach",
-          "Olive"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 44.7
-          },
-          {
-            "size": "L",
-            "sharePct": 24.6
-          },
-          {
-            "size": "S",
-            "sharePct": 19.1
-          },
-          {
-            "size": "XL",
-            "sharePct": 11.5
-          }
-        ]
-      },
-      "Blouse & Tunik": {
-        "subgroup": "Blouse & Tunik",
-        "lookuCategory": "atasan",
-        "sampleTransactions": 171,
-        "demandSharePct": 4.4,
-        "avgRating": 3.68,
-        "avgOrderValueUsd": 60.88,
-        "discountUsagePct": 33.9,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 11.7,
-          "25-34": 19.3,
-          "35-44": 20.5,
-          "45-54": 18.7,
-          "55+": 29.8
-        },
-        "genderDistributionPct": {
-          "pria": 61.4,
-          "wanita": 38.6
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.076,
-          "Back-to-Campus & Liburan": 1.006,
-          "Lebaran / Festive Peak": 0.982,
-          "Harbolnas & Akhir Tahun": 0.936
-        },
-        "peakSeason": "Normal / Awal Tahun",
-        "topColors": [
-          "Violet",
-          "Magenta",
-          "Beige",
-          "Charcoal"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 43.9
-          },
-          {
-            "size": "L",
-            "sharePct": 26.9
-          },
-          {
-            "size": "S",
-            "sharePct": 17.0
-          },
-          {
-            "size": "XL",
-            "sharePct": 12.3
-          }
-        ]
-      },
-      "Celana Jeans & Denim": {
-        "subgroup": "Celana Jeans & Denim",
-        "lookuCategory": "bawahan",
-        "sampleTransactions": 124,
-        "demandSharePct": 3.2,
-        "avgRating": 3.65,
-        "avgOrderValueUsd": 60.87,
-        "discountUsagePct": 46.0,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 12.1,
-          "25-34": 22.6,
-          "35-44": 16.9,
-          "45-54": 19.4,
-          "55+": 29.0
-        },
-        "genderDistributionPct": {
-          "pria": 76.6,
-          "wanita": 23.4
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.032,
-          "Back-to-Campus & Liburan": 1.0,
-          "Lebaran / Festive Peak": 1.032,
-          "Harbolnas & Akhir Tahun": 0.935
-        },
-        "peakSeason": "Normal / Awal Tahun",
-        "topColors": [
-          "Teal",
-          "Silver",
-          "Magenta",
-          "Violet"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 33.1
-          },
-          {
-            "size": "L",
-            "sharePct": 31.5
-          },
-          {
-            "size": "S",
-            "sharePct": 21.0
-          },
-          {
-            "size": "XL",
-            "sharePct": 14.5
-          }
-        ]
-      },
-      "Celana Panjang & Chino": {
-        "subgroup": "Celana Panjang & Chino",
-        "lookuCategory": "bawahan",
-        "sampleTransactions": 328,
-        "demandSharePct": 8.4,
-        "avgRating": 3.72,
-        "avgOrderValueUsd": 59.52,
-        "discountUsagePct": 45.4,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 13.4,
-          "25-34": 18.3,
-          "35-44": 19.5,
-          "45-54": 20.7,
-          "55+": 28.0
-        },
-        "genderDistributionPct": {
-          "pria": 70.7,
-          "wanita": 29.3
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 0.963,
-          "Back-to-Campus & Liburan": 1.098,
-          "Lebaran / Festive Peak": 0.89,
-          "Harbolnas & Akhir Tahun": 1.049
-        },
-        "peakSeason": "Back-to-Campus & Liburan",
-        "topColors": [
-          "Yellow",
-          "Cyan",
-          "Black",
-          "Turquoise"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 44.8
-          },
-          {
-            "size": "L",
-            "sharePct": 28.0
-          },
-          {
-            "size": "S",
-            "sharePct": 15.9
-          },
-          {
-            "size": "XL",
-            "sharePct": 11.3
-          }
-        ]
-      },
-      "Dress & Gamis": {
-        "subgroup": "Dress & Gamis",
-        "lookuCategory": "atasan",
-        "sampleTransactions": 166,
-        "demandSharePct": 4.3,
-        "avgRating": 3.75,
-        "avgOrderValueUsd": 62.17,
-        "discountUsagePct": 45.2,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 15.1,
-          "25-34": 14.5,
-          "35-44": 18.1,
-          "45-54": 19.9,
-          "55+": 32.5
-        },
-        "genderDistributionPct": {
-          "pria": 68.7,
-          "wanita": 31.3
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.036,
-          "Back-to-Campus & Liburan": 1.133,
-          "Lebaran / Festive Peak": 0.867,
-          "Harbolnas & Akhir Tahun": 0.964
-        },
-        "peakSeason": "Back-to-Campus & Liburan",
-        "topColors": [
-          "Charcoal",
-          "Teal",
-          "Cyan",
-          "Gold"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 46.4
-          },
-          {
-            "size": "L",
-            "sharePct": 28.3
-          },
-          {
-            "size": "S",
-            "sharePct": 16.3
-          },
-          {
-            "size": "XL",
-            "sharePct": 9.0
-          }
-        ]
-      },
-      "Hijab & Scarf": {
-        "subgroup": "Hijab & Scarf",
-        "lookuCategory": "outer_hijab",
-        "sampleTransactions": 157,
-        "demandSharePct": 4.0,
-        "avgRating": 3.7,
-        "avgOrderValueUsd": 60.9,
-        "discountUsagePct": 42.7,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 11.5,
-          "25-34": 14.6,
-          "35-44": 27.4,
-          "45-54": 16.6,
-          "55+": 29.9
-        },
-        "genderDistributionPct": {
-          "pria": 71.3,
-          "wanita": 28.7
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.045,
-          "Back-to-Campus & Liburan": 1.096,
-          "Lebaran / Festive Peak": 1.019,
-          "Harbolnas & Akhir Tahun": 0.841
-        },
-        "peakSeason": "Back-to-Campus & Liburan",
-        "topColors": [
-          "Violet",
-          "Olive",
-          "Blue",
-          "Peach"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 41.4
-          },
-          {
-            "size": "L",
-            "sharePct": 28.7
-          },
-          {
-            "size": "S",
-            "sharePct": 17.8
-          },
-          {
-            "size": "XL",
-            "sharePct": 12.1
-          }
-        ]
-      },
-      "Jaket & Outer": {
-        "subgroup": "Jaket & Outer",
-        "lookuCategory": "outer_hijab",
-        "sampleTransactions": 324,
-        "demandSharePct": 8.3,
-        "avgRating": 3.75,
-        "avgOrderValueUsd": 57.17,
-        "discountUsagePct": 44.4,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 14.5,
-          "25-34": 16.0,
-          "35-44": 17.6,
-          "45-54": 20.7,
-          "55+": 31.2
-        },
-        "genderDistributionPct": {
-          "pria": 68.8,
-          "wanita": 31.2
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.0,
-          "Back-to-Campus & Liburan": 0.926,
-          "Lebaran / Festive Peak": 1.086,
-          "Harbolnas & Akhir Tahun": 0.988
-        },
-        "peakSeason": "Lebaran / Festive Peak",
-        "topColors": [
-          "Olive",
-          "Blue",
-          "Lavender",
-          "Violet"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 45.7
-          },
-          {
-            "size": "L",
-            "sharePct": 28.7
-          },
-          {
-            "size": "S",
-            "sharePct": 17.3
-          },
-          {
-            "size": "XL",
-            "sharePct": 8.3
-          }
-        ]
-      },
-      "Kemeja & Polo": {
-        "subgroup": "Kemeja & Polo",
-        "lookuCategory": "atasan",
-        "sampleTransactions": 169,
-        "demandSharePct": 4.3,
-        "avgRating": 3.63,
-        "avgOrderValueUsd": 61.14,
-        "discountUsagePct": 42.0,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 14.2,
-          "25-34": 23.7,
-          "35-44": 19.5,
-          "45-54": 13.0,
-          "55+": 29.6
-        },
-        "genderDistributionPct": {
-          "pria": 65.1,
-          "wanita": 34.9
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 0.994,
-          "Back-to-Campus & Liburan": 0.899,
-          "Lebaran / Festive Peak": 0.923,
-          "Harbolnas & Akhir Tahun": 1.183
-        },
-        "peakSeason": "Harbolnas & Akhir Tahun",
-        "topColors": [
-          "Orange",
-          "Teal",
-          "Maroon",
-          "Silver"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 50.9
-          },
-          {
-            "size": "L",
-            "sharePct": 24.3
-          },
-          {
-            "size": "XL",
-            "sharePct": 13.0
-          },
-          {
-            "size": "S",
-            "sharePct": 11.8
-          }
-        ]
-      },
-      "Knitwear & Hoodie": {
-        "subgroup": "Knitwear & Hoodie",
-        "lookuCategory": "outer_hijab",
-        "sampleTransactions": 315,
-        "demandSharePct": 8.1,
-        "avgRating": 3.74,
-        "avgOrderValueUsd": 57.87,
-        "discountUsagePct": 46.7,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 14.0,
-          "25-34": 17.5,
-          "35-44": 20.3,
-          "45-54": 18.7,
-          "55+": 29.5
-        },
-        "genderDistributionPct": {
-          "pria": 67.9,
-          "wanita": 32.1
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.117,
-          "Back-to-Campus & Liburan": 0.749,
-          "Lebaran / Festive Peak": 0.99,
-          "Harbolnas & Akhir Tahun": 1.143
-        },
-        "peakSeason": "Harbolnas & Akhir Tahun",
-        "topColors": [
-          "Cyan",
-          "Maroon",
-          "Pink",
-          "Orange"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 46.0
-          },
-          {
-            "size": "L",
-            "sharePct": 26.0
-          },
-          {
-            "size": "S",
-            "sharePct": 16.8
-          },
-          {
-            "size": "XL",
-            "sharePct": 11.1
-          }
-        ]
-      },
-      "Rok & Kulot": {
-        "subgroup": "Rok & Kulot",
-        "lookuCategory": "bawahan",
-        "sampleTransactions": 158,
-        "demandSharePct": 4.1,
-        "avgRating": 3.78,
-        "avgOrderValueUsd": 59.51,
-        "discountUsagePct": 38.6,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 12.7,
-          "25-34": 22.2,
-          "35-44": 12.0,
-          "45-54": 20.9,
-          "55+": 32.3
-        },
-        "genderDistributionPct": {
-          "pria": 69.0,
-          "wanita": 31.0
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.165,
-          "Back-to-Campus & Liburan": 0.709,
-          "Lebaran / Festive Peak": 1.165,
-          "Harbolnas & Akhir Tahun": 0.962
-        },
-        "peakSeason": "Normal / Awal Tahun",
-        "topColors": [
-          "Black",
-          "Teal",
-          "Peach",
-          "White"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 42.4
-          },
-          {
-            "size": "L",
-            "sharePct": 33.5
-          },
-          {
-            "size": "S",
-            "sharePct": 17.1
-          },
-          {
-            "size": "XL",
-            "sharePct": 7.0
-          }
-        ]
-      },
-      "Sandal & Flats": {
-        "subgroup": "Sandal & Flats",
-        "lookuCategory": "sepatu",
-        "sampleTransactions": 160,
-        "demandSharePct": 4.1,
-        "avgRating": 3.84,
-        "avgOrderValueUsd": 57.5,
-        "discountUsagePct": 36.9,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 8.1,
-          "25-34": 19.4,
-          "35-44": 21.9,
-          "45-54": 22.5,
-          "55+": 28.1
-        },
-        "genderDistributionPct": {
-          "pria": 63.1,
-          "wanita": 36.9
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.1,
-          "Back-to-Campus & Liburan": 1.0,
-          "Lebaran / Festive Peak": 1.1,
-          "Harbolnas & Akhir Tahun": 0.8
-        },
-        "peakSeason": "Normal / Awal Tahun",
-        "topColors": [
-          "Purple",
-          "Blue",
-          "Beige",
-          "Orange"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 46.9
-          },
-          {
-            "size": "L",
-            "sharePct": 24.4
-          },
-          {
-            "size": "S",
-            "sharePct": 18.1
-          },
-          {
-            "size": "XL",
-            "sharePct": 10.6
-          }
-        ]
-      },
-      "Sepatu Formal & Loafers": {
-        "subgroup": "Sepatu Formal & Loafers",
-        "lookuCategory": "sepatu",
-        "sampleTransactions": 294,
-        "demandSharePct": 7.5,
-        "avgRating": 3.78,
-        "avgOrderValueUsd": 62.1,
-        "discountUsagePct": 43.5,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 8.8,
-          "25-34": 18.7,
-          "35-44": 16.7,
-          "45-54": 23.8,
-          "55+": 32.0
-        },
-        "genderDistributionPct": {
-          "pria": 66.7,
-          "wanita": 33.3
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.088,
-          "Back-to-Campus & Liburan": 1.143,
-          "Lebaran / Festive Peak": 0.83,
-          "Harbolnas & Akhir Tahun": 0.939
-        },
-        "peakSeason": "Back-to-Campus & Liburan",
-        "topColors": [
-          "Maroon",
-          "Violet",
-          "Olive",
-          "Yellow"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 46.3
-          },
-          {
-            "size": "L",
-            "sharePct": 29.6
-          },
-          {
-            "size": "S",
-            "sharePct": 14.6
-          },
-          {
-            "size": "XL",
-            "sharePct": 9.5
-          }
-        ]
-      },
-      "Sneakers & Kasual": {
-        "subgroup": "Sneakers & Kasual",
-        "lookuCategory": "sepatu",
-        "sampleTransactions": 145,
-        "demandSharePct": 3.7,
-        "avgRating": 3.76,
-        "avgOrderValueUsd": 59.55,
-        "discountUsagePct": 49.7,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 15.2,
-          "25-34": 20.0,
-          "35-44": 17.2,
-          "45-54": 22.8,
-          "55+": 24.8
-        },
-        "genderDistributionPct": {
-          "pria": 71.0,
-          "wanita": 29.0
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.076,
-          "Back-to-Campus & Liburan": 0.993,
-          "Lebaran / Festive Peak": 0.855,
-          "Harbolnas & Akhir Tahun": 1.076
-        },
-        "peakSeason": "Normal / Awal Tahun",
-        "topColors": [
-          "Indigo",
-          "Magenta",
-          "Pink",
-          "Cyan"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 38.6
-          },
-          {
-            "size": "L",
-            "sharePct": 31.7
-          },
-          {
-            "size": "XL",
-            "sharePct": 15.2
-          },
-          {
-            "size": "S",
-            "sharePct": 14.5
-          }
-        ]
-      },
-      "T-Shirt / Kaos": {
-        "subgroup": "T-Shirt / Kaos",
-        "lookuCategory": "atasan",
-        "sampleTransactions": 147,
-        "demandSharePct": 3.8,
-        "avgRating": 3.78,
-        "avgOrderValueUsd": 62.91,
-        "discountUsagePct": 41.5,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 15.6,
-          "25-34": 21.1,
-          "35-44": 17.7,
-          "45-54": 17.0,
-          "55+": 28.6
-        },
-        "genderDistributionPct": {
-          "pria": 68.7,
-          "wanita": 31.3
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.034,
-          "Back-to-Campus & Liburan": 0.816,
-          "Lebaran / Festive Peak": 1.061,
-          "Harbolnas & Akhir Tahun": 1.088
-        },
-        "peakSeason": "Harbolnas & Akhir Tahun",
-        "topColors": [
-          "Violet",
-          "Maroon",
-          "Orange",
-          "White"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 44.9
-          },
-          {
-            "size": "L",
-            "sharePct": 27.9
-          },
-          {
-            "size": "S",
-            "sharePct": 16.3
-          },
-          {
-            "size": "XL",
-            "sharePct": 10.9
-          }
-        ]
-      },
-      "Tas & Ransel": {
-        "subgroup": "Tas & Ransel",
-        "lookuCategory": "aksesoris",
-        "sampleTransactions": 296,
-        "demandSharePct": 7.6,
-        "avgRating": 3.76,
-        "avgOrderValueUsd": 59.1,
-        "discountUsagePct": 42.2,
-        "dominantAgeGroup": "55+",
-        "ageDistributionPct": {
-          "18-24": 10.8,
-          "25-34": 21.6,
-          "35-44": 18.6,
-          "45-54": 18.2,
-          "55+": 30.7
-        },
-        "genderDistributionPct": {
-          "pria": 67.9,
-          "wanita": 32.1
-        },
-        "seasonMultipliers": {
-          "Normal / Awal Tahun": 1.014,
-          "Back-to-Campus & Liburan": 1.081,
-          "Lebaran / Festive Peak": 1.108,
-          "Harbolnas & Akhir Tahun": 0.797
-        },
-        "peakSeason": "Lebaran / Festive Peak",
-        "topColors": [
-          "Gray",
-          "Black",
-          "Yellow",
-          "Olive"
-        ],
-        "topSizes": [
-          {
-            "size": "M",
-            "sharePct": 50.0
-          },
-          {
-            "size": "L",
-            "sharePct": 23.3
-          },
-          {
-            "size": "S",
-            "sharePct": 15.9
-          },
-          {
-            "size": "XL",
-            "sharePct": 10.8
-          }
-        ]
-      }
-    },
-    "buyerSegments": [
+    "silhouetteScore": 0.244,
+    "totalSkus": 8156,
+    "segments": [
       {
-        "clusterId": 2,
-        "segmentName": "VIP High-Frequency Repeaters",
-        "buyerCount": 417,
-        "sharePct": 10.7,
-        "avgAge": 44.7,
-        "ageRange": "18-70 thn",
-        "avgAnnualOrders": 52.0,
-        "avgPreviousPurchases": 26.0,
-        "avgOrderValueUsd": 67.9,
-        "discountSensitivityPct": 42.7,
-        "topCategory": "Tas & Aksesoris",
-        "topSubgroup": "Knitwear & Hoodie",
-        "recommendedStrategy": "Prioritaskan produk fast-moving & langganan bundle bulanan; margin tetap tinggi tanpa perlu diskon besar."
+        "clusterId": 0,
+        "segmentName": "Flagship High-Volume Best-Sellers",
+        "skuCount": 3555,
+        "sharePct": 43.6,
+        "medianPriceUsd": 25.98,
+        "avgPriceUsd": 27.17,
+        "medianReviews": 1966,
+        "meanReviews": 4855.1,
+        "avgRating": 4.3,
+        "medianAgeYears": 4.58,
+        "topSubgroups": [
+          "T-Shirt, Tops & Blouses",
+          "Activewear & Athleisure",
+          "Dresses & Jumpsuits"
+        ],
+        "highDemandSharePct": 43.0,
+        "recommendedStrategy": "Pertahankan ketersediaan stok penuh, lindungi margin dari diskon agresif, dan jadikan jangkar bundling katalog."
       },
       {
         "clusterId": 1,
-        "segmentName": "Active Bi-Weekly Trend Buyers",
-        "buyerCount": 1028,
-        "sharePct": 26.4,
-        "avgAge": 43.0,
-        "ageRange": "18-70 thn",
-        "avgAnnualOrders": 29.0,
-        "avgPreviousPurchases": 25.2,
-        "avgOrderValueUsd": 61.4,
-        "discountSensitivityPct": 43.0,
-        "topCategory": "Tas & Aksesoris",
-        "topSubgroup": "Knitwear & Hoodie",
-        "recommendedStrategy": "Dorong koleksi terbaru & cross-sell 2-3 slot (Atasan + Bawahan + Sepatu) untuk memaksimalkan AOV."
+        "segmentName": "Premium Mid-High Ticket Brands",
+        "skuCount": 1656,
+        "sharePct": 20.3,
+        "medianPriceUsd": 74.97,
+        "avgPriceUsd": 85.57,
+        "medianReviews": 216,
+        "meanReviews": 949.0,
+        "avgRating": 4.36,
+        "medianAgeYears": 5.88,
+        "topSubgroups": [
+          "Sneakers & Athletic Shoes",
+          "Sandals, Flats & Mules",
+          "Jackets, Coats & Blazers"
+        ],
+        "highDemandSharePct": 9.5,
+        "recommendedStrategy": "Tonjolkan detail foto high-res dan keunggulan material; tawarkan promo musiman terukur pada puncak Desember–Januari."
+      },
+      {
+        "clusterId": 2,
+        "segmentName": "Value & Emerging Everyday Basics",
+        "skuCount": 2135,
+        "sharePct": 26.2,
+        "medianPriceUsd": 27.99,
+        "avgPriceUsd": 31.05,
+        "medianReviews": 139,
+        "meanReviews": 806.2,
+        "avgRating": 4.32,
+        "medianAgeYears": 1.45,
+        "topSubgroups": [
+          "Activewear & Athleisure",
+          "T-Shirt, Tops & Blouses",
+          "Dresses & Jumpsuits"
+        ],
+        "highDemandSharePct": 16.4,
+        "recommendedStrategy": "Dorong volume melalui paket hemat/bundling lintas kategori (Atasan + Bawahan/Sepatu) serta optimasi kelengkapan deskripsi."
       },
       {
         "clusterId": 3,
-        "segmentName": "Mature Classic & Quality Shoppers",
-        "buyerCount": 1234,
-        "sharePct": 31.6,
-        "avgAge": 58.1,
-        "ageRange": "45-70 thn",
-        "avgAnnualOrders": 6.9,
-        "avgPreviousPurchases": 25.4,
-        "avgOrderValueUsd": 57.33,
-        "discountSensitivityPct": 42.1,
-        "topCategory": "Tas & Aksesoris",
-        "topSubgroup": "Jaket & Outer",
-        "recommendedStrategy": "Tonjolkan kualitas bahan, kenyamanan ukuran, & koleksi klasik (Kemeja, Celana Chino, Outer) dengan layanan retur mudah."
-      },
-      {
-        "clusterId": 0,
-        "segmentName": "Gen-Z & Young Style Explorers",
-        "buyerCount": 1221,
-        "sharePct": 31.3,
-        "avgAge": 30.5,
-        "ageRange": "18-44 thn",
-        "avgAnnualOrders": 6.6,
-        "avgPreviousPurchases": 25.1,
-        "avgOrderValueUsd": 58.07,
-        "discountSensitivityPct": 44.1,
-        "topCategory": "Tas & Aksesoris",
-        "topSubgroup": "Celana Panjang & Chino",
-        "recommendedStrategy": "Fokus kampanye digital pada T-Shirt, Kemeja kasual, Sneakers & promo bundling hemat ramah kantong."
+        "segmentName": "Quality-Risk & Low-Rating Assortment",
+        "skuCount": 810,
+        "sharePct": 9.9,
+        "medianPriceUsd": 22.99,
+        "avgPriceUsd": 29.49,
+        "medianReviews": 31,
+        "meanReviews": 112.3,
+        "avgRating": 3.46,
+        "medianAgeYears": 3.69,
+        "topSubgroups": [
+          "T-Shirt, Tops & Blouses",
+          "Dresses & Jumpsuits",
+          "Sandals, Flats & Mules"
+        ],
+        "highDemandSharePct": 0.5,
+        "recommendedStrategy": "Evaluasi kualitas bahan/sizing dari ulasan negatif sebelum restock; hindari alokasi modal besar sebelum rating >= 4.2."
       }
     ],
-    "ecomAgeCrossCheck": [
-      {
-        "ageGroup": "18-24",
-        "orders": 811,
-        "sharePct": 13.0,
-        "returnRatePct": 7.4
-      },
-      {
-        "ageGroup": "25-34",
-        "orders": 1239,
-        "sharePct": 19.8,
-        "returnRatePct": 9.0
-      },
-      {
-        "ageGroup": "35-44",
-        "orders": 1190,
-        "sharePct": 19.0,
-        "returnRatePct": 9.2
-      },
-      {
-        "ageGroup": "45-54",
-        "orders": 1223,
-        "sharePct": 19.6,
-        "returnRatePct": 7.4
-      },
-      {
-        "ageGroup": "55+",
-        "orders": 1791,
-        "sharePct": 28.6,
-        "returnRatePct": 8.3
-      }
-    ],
-    "overallGenderSplitPct": {
-      "pria": 48.0,
-      "wanita": 47.9,
-      "lainnya": 4.1
-    }
+    "privacyNote": "Sesuai kebijakan privasi data global & UU PDP, dataset McAuley-Lab/Amazon-Reviews-2023 tidak memuat kolom usia pembeli. Segmentasi ML pada dashboard ini berfokus pada portofolio produk B2B nyata, sedangkan data demografi rentang usia konsumen Indonesia dihimpun secara jujur melalui survei primer di halaman /kuesioner."
   },
-  "catalogIntelligence": {
-    "totalSkus": 913,
-    "uniqueBrands": 17,
-    "totalProjected90dUnits": 119343,
-    "totalProjected90dRevenueRp": 73319975811,
-    "velocityTierCounts": {
-      "Slow-Moving": 228,
-      "Steady": 261,
-      "Fast-Moving": 267,
-      "Best-Seller": 157
+  "topBrands": [
+    {
+      "brand": "Skechers",
+      "skuCount": 98,
+      "medianPriceUsd": 54.98,
+      "medianReviews": 2529,
+      "avgRating": 4.49,
+      "highDemandSharePct": 46.9
     },
-    "topBestSellers": [
-      {
-        "id": "sku_id_0597",
-        "name": "Jacket Polyester Earthpeople Black",
-        "brand": "Russ & Co",
-        "category": "outer_hijab",
-        "subCategory": "outer",
-        "subgroup": "Jaket & Outer",
-        "gender": "pria",
-        "hijabFriendly": false,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 129900,
-        "rating": 4.9,
-        "soldCount": 922,
-        "imageUrl": "/catalog-id/pk_0295_russco_6809168281687.webp",
-        "predicted30dUnits": 105,
-        "predicted90dUnits": 315,
-        "projected90dRevenueRp": 40918500,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.5
+    {
+      "brand": "Amazon Essentials",
+      "skuCount": 87,
+      "medianPriceUsd": 23.8,
+      "medianReviews": 6687,
+      "avgRating": 4.34,
+      "highDemandSharePct": 74.7
+    },
+    {
+      "brand": "adidas",
+      "skuCount": 85,
+      "medianPriceUsd": 54.69,
+      "medianReviews": 371,
+      "avgRating": 4.36,
+      "highDemandSharePct": 17.6
+    },
+    {
+      "brand": "ASICS",
+      "skuCount": 67,
+      "medianPriceUsd": 84.95,
+      "medianReviews": 900,
+      "avgRating": 4.45,
+      "highDemandSharePct": 28.4
+    },
+    {
+      "brand": "New Balance",
+      "skuCount": 64,
+      "medianPriceUsd": 79.97,
+      "medianReviews": 1476,
+      "avgRating": 4.42,
+      "highDemandSharePct": 35.9
+    },
+    {
+      "brand": "Clarks",
+      "skuCount": 62,
+      "medianPriceUsd": 67.49,
+      "medianReviews": 404,
+      "avgRating": 4.32,
+      "highDemandSharePct": 22.6
+    },
+    {
+      "brand": "Columbia",
+      "skuCount": 54,
+      "medianPriceUsd": 54.62,
+      "medianReviews": 1257,
+      "avgRating": 4.45,
+      "highDemandSharePct": 38.9
+    },
+    {
+      "brand": "Levi's",
+      "skuCount": 46,
+      "medianPriceUsd": 49.12,
+      "medianReviews": 2454,
+      "avgRating": 4.42,
+      "highDemandSharePct": 56.5
+    },
+    {
+      "brand": "DREAM PAIRS",
+      "skuCount": 40,
+      "medianPriceUsd": 39.49,
+      "medianReviews": 5591,
+      "avgRating": 4.29,
+      "highDemandSharePct": 75.0
+    },
+    {
+      "brand": "Under Armour",
+      "skuCount": 34,
+      "medianPriceUsd": 39.99,
+      "medianReviews": 198,
+      "avgRating": 4.46,
+      "highDemandSharePct": 17.6
+    },
+    {
+      "brand": "Lee",
+      "skuCount": 33,
+      "medianPriceUsd": 34.9,
+      "medianReviews": 3156,
+      "avgRating": 4.33,
+      "highDemandSharePct": 54.5
+    },
+    {
+      "brand": "Nike",
+      "skuCount": 33,
+      "medianPriceUsd": 87.99,
+      "medianReviews": 662,
+      "avgRating": 4.39,
+      "highDemandSharePct": 21.2
+    },
+    {
+      "brand": "Hanes",
+      "skuCount": 29,
+      "medianPriceUsd": 15.0,
+      "medianReviews": 5435,
+      "avgRating": 4.36,
+      "highDemandSharePct": 65.5
+    },
+    {
+      "brand": "Vionic",
+      "skuCount": 28,
+      "medianPriceUsd": 70.67,
+      "medianReviews": 675,
+      "avgRating": 4.18,
+      "highDemandSharePct": 28.6
+    },
+    {
+      "brand": "Allegra K",
+      "skuCount": 26,
+      "medianPriceUsd": 32.99,
+      "medianReviews": 238,
+      "avgRating": 4.16,
+      "highDemandSharePct": 0.0
+    }
+  ],
+  "inferenceModel": {
+    "modelType": "Trained Ridge Elasticity + Best Tree Baseline",
+    "intercept": 5.948516,
+    "logPriceElasticityBeta": -0.59222,
+    "numericFeatureWeights": {
+      "log_price_usd": {
+        "coef": -0.37394,
+        "mean": 3.501126,
+        "scale": 0.63142
       },
-      {
-        "id": "sku_id_0666",
-        "name": "Hoodie NEUE CROWN FOREST GREEN",
-        "brand": "Screamous",
-        "category": "outer_hijab",
-        "subCategory": "knit_outer",
-        "subgroup": "Knitwear & Hoodie",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Olive Sage",
-        "colorHex": "#7A8B6F",
-        "priceRp": 149000,
-        "rating": 4.9,
-        "soldCount": 925,
-        "imageUrl": "/catalog-id/pk_0061_screamous_714522476550.webp",
-        "predicted30dUnits": 105,
-        "predicted90dUnits": 315,
-        "projected90dRevenueRp": 46935000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.0
+      "log_product_age_days": {
+        "coef": 0.619096,
+        "mean": 7.128883,
+        "scale": 0.776839
       },
-      {
-        "id": "sku_id_0667",
-        "name": "Hoodie EXTRUDE MAROON",
-        "brand": "Screamous",
-        "category": "outer_hijab",
-        "subCategory": "knit_outer",
-        "subgroup": "Knitwear & Hoodie",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Burgundy Maroon",
-        "colorHex": "#6E2630",
-        "priceRp": 99000,
-        "rating": 4.7,
-        "soldCount": 962,
-        "imageUrl": "/catalog-id/pk_0014_screamous_714522800953.webp",
-        "predicted30dUnits": 102,
-        "predicted90dUnits": 306,
-        "projected90dRevenueRp": 30294000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.0
+      "average_rating": {
+        "coef": 0.549008,
+        "mean": 4.235961,
+        "scale": 0.391919
       },
-      {
-        "id": "sku_id_0689",
-        "name": "GOOD VIBRATIONS M65 Jacket SYLVESTRE BLACK",
-        "brand": "Screamous",
-        "category": "outer_hijab",
-        "subCategory": "outer",
-        "subgroup": "Jaket & Outer",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 179000,
-        "rating": 4.8,
-        "soldCount": 926,
-        "imageUrl": "/catalog-id/pk_0043_screamous_714981113862.webp",
-        "predicted30dUnits": 102,
-        "predicted90dUnits": 306,
-        "projected90dRevenueRp": 54774000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.5
+      "num_images": {
+        "coef": 0.234731,
+        "mean": 5.545611,
+        "scale": 2.132045
       },
-      {
-        "id": "sku_id_0734",
-        "name": "Coach Jacket DAILY BLACK",
-        "brand": "Screamous",
-        "category": "outer_hijab",
-        "subCategory": "casual_jacket",
-        "subgroup": "Jaket & Outer",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 149000,
-        "rating": 4.8,
-        "soldCount": 891,
-        "imageUrl": "/catalog-id/pk_0015_screamous_761832810092.webp",
-        "predicted30dUnits": 98,
-        "predicted90dUnits": 294,
-        "projected90dRevenueRp": 43806000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.5
+      "num_features": {
+        "coef": 0.287628,
+        "mean": 7.652281,
+        "scale": 1.811896
       },
-      {
-        "id": "sku_id_0665",
-        "name": "Hoodie BRATT FOREST GREEN",
-        "brand": "Screamous",
-        "category": "outer_hijab",
-        "subCategory": "knit_outer",
-        "subgroup": "Knitwear & Hoodie",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Olive Sage",
-        "colorHex": "#7A8B6F",
-        "priceRp": 149000,
-        "rating": 4.8,
-        "soldCount": 888,
-        "imageUrl": "/catalog-id/pk_0081_screamous_714522473273.webp",
-        "predicted30dUnits": 97,
-        "predicted90dUnits": 291,
-        "projected90dRevenueRp": 43359000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.0
+      "title_word_count": {
+        "coef": 0.190512,
+        "mean": 11.943232,
+        "scale": 4.64221
       },
-      {
-        "id": "sku_id_0687",
-        "name": "GOOD VIBRATIONS M65 Jacket SYLVESTRE GREEN SAGA",
-        "brand": "Screamous",
-        "category": "outer_hijab",
-        "subCategory": "outer",
-        "subgroup": "Jaket & Outer",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Olive Sage",
-        "colorHex": "#7A8B6F",
-        "priceRp": 179000,
-        "rating": 4.9,
-        "soldCount": 852,
-        "imageUrl": "/catalog-id/pk_0066_screamous_714981107308.webp",
-        "predicted30dUnits": 97,
-        "predicted90dUnits": 291,
-        "projected90dRevenueRp": 52089000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.5
+      "log_description_len": {
+        "coef": -0.466942,
+        "mean": 2.611837,
+        "scale": 2.986291
       },
-      {
-        "id": "sku_id_0756",
-        "name": "Work Jacket VELOZ BLACK",
-        "brand": "Screamous",
-        "category": "outer_hijab",
-        "subCategory": "outer",
-        "subgroup": "Jaket & Outer",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 205000,
-        "rating": 4.9,
-        "soldCount": 855,
-        "imageUrl": "/catalog-id/pk_0086_screamous_775653064710.webp",
-        "predicted30dUnits": 97,
-        "predicted90dUnits": 291,
-        "projected90dRevenueRp": 59655000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 26.0
+      "log_store_sku_count": {
+        "coef": 0.528167,
+        "mean": 1.643752,
+        "scale": 1.087729
       },
-      {
-        "id": "sku_id_0735",
-        "name": "Backpack VALERY BLACK ARMY",
-        "brand": "Screamous",
-        "category": "aksesoris",
-        "subCategory": "bag",
-        "subgroup": "Tas & Ransel",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 135000,
-        "rating": 4.9,
-        "soldCount": 928,
-        "imageUrl": "/catalog-id/pk_0135_screamous_761983188998.webp",
-        "predicted30dUnits": 96,
-        "predicted90dUnits": 288,
-        "projected90dRevenueRp": 38880000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 27.6
-      },
-      {
-        "id": "sku_id_0759",
-        "name": "Track Pants Parachute GROUND BLACK",
-        "brand": "Screamous",
-        "category": "bawahan",
-        "subCategory": "trousers",
-        "subgroup": "Celana Panjang & Chino",
-        "gender": "pria",
-        "hijabFriendly": false,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 149000,
-        "rating": 4.9,
-        "soldCount": 966,
-        "imageUrl": "/catalog-id/pk_0064_screamous_782896342636.webp",
-        "predicted30dUnits": 96,
-        "predicted90dUnits": 288,
-        "projected90dRevenueRp": 42912000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 25.4
-      },
-      {
-        "id": "sku_id_0688",
-        "name": "GOOD VIBRATIONS M65 Jacket SYLVESTRE AFTER MIDNIGHT",
-        "brand": "Screamous",
-        "category": "outer_hijab",
-        "subCategory": "outer",
-        "subgroup": "Jaket & Outer",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Deep Navy",
-        "colorHex": "#1F2E46",
-        "priceRp": 179000,
-        "rating": 4.7,
-        "soldCount": 889,
-        "imageUrl": "/catalog-id/pk_0055_screamous_714981110585.webp",
-        "predicted30dUnits": 94,
-        "predicted90dUnits": 282,
-        "projected90dRevenueRp": 50478000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.5
-      },
-      {
-        "id": "sku_id_0804",
-        "name": "Corduroy Jungle Jacket Olive",
-        "brand": "Tenue de Attire",
-        "category": "outer_hijab",
-        "subCategory": "outer",
-        "subgroup": "Jaket & Outer",
-        "gender": "pria",
-        "hijabFriendly": false,
-        "colorName": "Olive Sage",
-        "colorHex": "#7A8B6F",
-        "priceRp": 489851,
-        "rating": 4.9,
-        "soldCount": 931,
-        "imageUrl": "/catalog-id/pk_0177_tenuedeattire_15502356.webp",
-        "predicted30dUnits": 94,
-        "predicted90dUnits": 282,
-        "projected90dRevenueRp": 138137982,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 26.0
-      },
-      {
-        "id": "sku_id_0828",
-        "name": "FACTORY SALE - CREMA Short Sleeve - Frosty Green",
-        "brand": "Tenue de Attire",
-        "category": "atasan",
-        "subCategory": "shirt",
-        "subgroup": "Kemeja & Polo",
-        "gender": "pria",
-        "hijabFriendly": false,
-        "colorName": "Olive Sage",
-        "colorHex": "#7A8B6F",
-        "priceRp": 74888,
-        "rating": 4.9,
-        "soldCount": 969,
-        "imageUrl": "/catalog-id/pk_0136_tenuedeattire_98970663.webp",
-        "predicted30dUnits": 94,
-        "predicted90dUnits": 282,
-        "projected90dRevenueRp": 21118416,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 29.7
-      },
-      {
-        "id": "sku_id_0621",
-        "name": "Tshirt Combed 30S Emperor Black",
-        "brand": "Russ & Co",
-        "category": "atasan",
-        "subCategory": "tshirt",
-        "subgroup": "T-Shirt / Kaos",
-        "gender": "pria",
-        "hijabFriendly": false,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 89900,
-        "rating": 4.9,
-        "soldCount": 960,
-        "imageUrl": "/catalog-id/pk_0323_russco_7365195366487.webp",
-        "predicted30dUnits": 93,
-        "predicted90dUnits": 279,
-        "projected90dRevenueRp": 25082100,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 27.6
-      },
-      {
-        "id": "sku_id_0690",
-        "name": "Flannel ANGELOS NAVY RED",
-        "brand": "Screamous",
-        "category": "atasan",
-        "subCategory": "shirt",
-        "subgroup": "Kemeja & Polo",
-        "gender": "pria",
-        "hijabFriendly": false,
-        "colorName": "Deep Navy",
-        "colorHex": "#1F2E46",
-        "priceRp": 145000,
-        "rating": 4.9,
-        "soldCount": 963,
-        "imageUrl": "/catalog-id/pk_0078_screamous_715551172204.webp",
-        "predicted30dUnits": 93,
-        "predicted90dUnits": 279,
-        "projected90dRevenueRp": 40455000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 29.7
-      },
-      {
-        "id": "sku_id_0758",
-        "name": "Tas Mini Sling Bag RUBBE BLACK GREY",
-        "brand": "Screamous",
-        "category": "aksesoris",
-        "subCategory": "bag",
-        "subgroup": "Tas & Ransel",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 105000,
-        "rating": 4.8,
-        "soldCount": 929,
-        "imageUrl": "/catalog-id/pk_0075_screamous_780767641606.webp",
-        "predicted30dUnits": 93,
-        "predicted90dUnits": 279,
-        "projected90dRevenueRp": 29295000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 27.6
-      },
-      {
-        "id": "sku_id_0321",
-        "name": "Jazzy Sport x Hijack Sandals Hoodie",
-        "brand": "Hijack Sandals",
-        "category": "outer_hijab",
-        "subCategory": "casual_jacket",
-        "subgroup": "Jaket & Outer",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Warm Neutral",
-        "colorHex": "#C9BCA9",
-        "priceRp": 599000,
-        "rating": 4.9,
-        "soldCount": 910,
-        "imageUrl": "/catalog-id/pk_1323_hijacksandals_354676.webp",
-        "predicted30dUnits": 92,
-        "predicted90dUnits": 276,
-        "projected90dRevenueRp": 165324000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.5
-      },
-      {
-        "id": "sku_id_0594",
-        "name": "Sweater Crewneck Fleece Crossover Misty",
-        "brand": "Russ & Co",
-        "category": "outer_hijab",
-        "subCategory": "knit_outer",
-        "subgroup": "Knitwear & Hoodie",
-        "gender": "pria",
-        "hijabFriendly": false,
-        "colorName": "Warm Neutral",
-        "colorHex": "#C9BCA9",
-        "priceRp": 169900,
-        "rating": 4.9,
-        "soldCount": 811,
-        "imageUrl": "/catalog-id/pk_0310_russco_6748146630743.webp",
-        "predicted30dUnits": 92,
-        "predicted90dUnits": 276,
-        "projected90dRevenueRp": 46892400,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.0
-      },
-      {
-        "id": "sku_id_0663",
-        "name": "BOXSCR",
-        "brand": "Screamous",
-        "category": "outer_hijab",
-        "subCategory": "knit_outer",
-        "subgroup": "Knitwear & Hoodie",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Warm Neutral",
-        "colorHex": "#C9BCA9",
-        "priceRp": 99000,
-        "rating": 4.9,
-        "soldCount": 814,
-        "imageUrl": "/catalog-id/pk_0001_screamous_685712713324.webp",
-        "predicted30dUnits": 92,
-        "predicted90dUnits": 276,
-        "projected90dRevenueRp": 27324000,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 26.0
-      },
-      {
-        "id": "sku_id_0805",
-        "name": "Corduroy Blazer Jacket Navy",
-        "brand": "Tenue de Attire",
-        "category": "outer_hijab",
-        "subCategory": "blazer",
-        "subgroup": "Jaket & Outer",
-        "gender": "pria",
-        "hijabFriendly": false,
-        "colorName": "Deep Navy",
-        "colorHex": "#1F2E46",
-        "priceRp": 489851,
-        "rating": 4.7,
-        "soldCount": 968,
-        "imageUrl": "/catalog-id/pk_0160_tenuedeattire_15502357.webp",
-        "predicted30dUnits": 92,
-        "predicted90dUnits": 276,
-        "projected90dRevenueRp": 135198876,
-        "velocityTier": "Best-Seller",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 26.0
+      "has_hi_res": {
+        "coef": 0.05733,
+        "mean": 0.989456,
+        "scale": 0.102143
       }
-    ],
-    "slowMovingWatchlist": [
-      {
-        "id": "sku_id_0874",
-        "name": "Kylie Flat Shoes - Denim",
-        "brand": "Zyta Delia",
-        "category": "sepatu",
-        "subCategory": "flats_mules",
-        "subgroup": "Sandal & Flats",
-        "gender": "wanita",
-        "hijabFriendly": true,
-        "colorName": "Broken White",
-        "colorHex": "#F4EFE6",
-        "priceRp": 499000,
-        "rating": 4.7,
-        "soldCount": 121,
-        "imageUrl": "/catalog-id/pk_1059_zytadelia_892622697289.webp",
-        "predicted30dUnits": 8,
-        "predicted90dUnits": 24,
-        "projected90dRevenueRp": 11976000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 25.4
-      },
-      {
-        "id": "sku_id_0346",
-        "name": "Sneakers Seventy8 Lthr Runner",
-        "brand": "Hush Puppies ID",
-        "category": "sepatu",
-        "subCategory": "sneakers",
-        "subgroup": "Sneakers & Kasual",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Warm Neutral",
-        "colorHex": "#C9BCA9",
-        "priceRp": 1599000,
-        "rating": 4.7,
-        "soldCount": 135,
-        "imageUrl": "/catalog-id/pk_1111_hushpuppiesid_10158859.webp",
-        "predicted30dUnits": 8,
-        "predicted90dUnits": 24,
-        "projected90dRevenueRp": 38376000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 30.0
-      },
-      {
-        "id": "sku_id_0208",
-        "name": "Yibi Sandal - Navy",
-        "brand": "Buttonscarves",
-        "category": "sepatu",
-        "subCategory": "sandals",
-        "subgroup": "Sandal & Flats",
-        "gender": "wanita",
-        "hijabFriendly": true,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 1275000,
-        "rating": 4.7,
-        "soldCount": 129,
-        "imageUrl": "/catalog-id/pk_0738_buttonscarves_89488309.webp",
-        "predicted30dUnits": 8,
-        "predicted90dUnits": 24,
-        "projected90dRevenueRp": 30600000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 25.4
-      },
-      {
-        "id": "sku_id_0897",
-        "name": "Zelia Flat Shoes - Black",
-        "brand": "Zyta Delia",
-        "category": "sepatu",
-        "subCategory": "flats_mules",
-        "subgroup": "Sandal & Flats",
-        "gender": "wanita",
-        "hijabFriendly": true,
-        "colorName": "Broken White",
-        "colorHex": "#F4EFE6",
-        "priceRp": 499000,
-        "rating": 4.9,
-        "soldCount": 122,
-        "imageUrl": "/catalog-id/pk_1051_zytadelia_893519239600.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 13473000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 25.4
-      },
-      {
-        "id": "sku_id_0553",
-        "name": "Aksa Black",
-        "brand": "Prabu",
-        "category": "sepatu",
-        "subCategory": "sneakers",
-        "subgroup": "Sneakers & Kasual",
-        "gender": "pria",
-        "hijabFriendly": false,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 849000,
-        "rating": 4.7,
-        "soldCount": 144,
-        "imageUrl": "/catalog-id/pk_0891_prabu_6221262553285.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 22923000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 30.0
-      },
-      {
-        "id": "sku_id_0507",
-        "name": "Harper Elise In Light Brown",
-        "brand": "Obermain ID",
-        "category": "sepatu",
-        "subCategory": "sneakers",
-        "subgroup": "Sneakers & Kasual",
-        "gender": "wanita",
-        "hijabFriendly": true,
-        "colorName": "Caramel Espresso",
-        "colorHex": "#7C563C",
-        "priceRp": 1999000,
-        "rating": 4.9,
-        "soldCount": 142,
-        "imageUrl": "/catalog-id/pk_1200_obermainid_90216716372.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 53973000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 30.0
-      },
-      {
-        "id": "sku_id_0461",
-        "name": "Ferdie Samson Cross in Pull-Up Leather",
-        "brand": "Obermain ID",
-        "category": "sepatu",
-        "subCategory": "sandals",
-        "subgroup": "Sandal & Flats",
-        "gender": "unisex",
-        "hijabFriendly": true,
-        "colorName": "Warm Neutral",
-        "colorHex": "#C9BCA9",
-        "priceRp": 1699000,
-        "rating": 4.8,
-        "soldCount": 140,
-        "imageUrl": "/catalog-id/pk_1190_obermainid_88580293921.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 45873000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "35-44",
-        "dominantAgeSharePct": 28.2
-      },
-      {
-        "id": "sku_id_0369",
-        "name": "Flat Samantha Leo In Black",
-        "brand": "Hush Puppies ID",
-        "category": "sepatu",
-        "subCategory": "flats_mules",
-        "subgroup": "Sandal & Flats",
-        "gender": "wanita",
-        "hijabFriendly": true,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 1999000,
-        "rating": 4.9,
-        "soldCount": 136,
-        "imageUrl": "/catalog-id/pk_1121_hushpuppiesid_15411865.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 53973000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 25.4
-      },
-      {
-        "id": "sku_id_0277",
-        "name": "Iris Heels - White",
-        "brand": "Cloxvox",
-        "category": "sepatu",
-        "subCategory": "heels",
-        "subgroup": "Sepatu Formal & Loafers",
-        "gender": "wanita",
-        "hijabFriendly": true,
-        "colorName": "Broken White",
-        "colorHex": "#F4EFE6",
-        "priceRp": 349000,
-        "rating": 4.7,
-        "soldCount": 132,
-        "imageUrl": "/catalog-id/pk_1007_cloxvox_5775717957787.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 9423000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 27.3
-      },
-      {
-        "id": "sku_id_0254",
-        "name": "Sepatu Heels Wanita Formal Hak 7 Cm Hitam",
-        "brand": "Cardinal",
-        "category": "sepatu",
-        "subCategory": "formal_shoes",
-        "subgroup": "Sepatu Formal & Loafers",
-        "gender": "wanita",
-        "hijabFriendly": true,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 440500,
-        "rating": 4.8,
-        "soldCount": 131,
-        "imageUrl": "/catalog-id/pk_0436_cardinal_1543308286389.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 11893500,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 27.3
-      },
-      {
-        "id": "sku_id_0185",
-        "name": "Bimu Polo Dress - Black",
-        "brand": "Buttonscarves",
-        "category": "atasan",
-        "subCategory": "dress",
-        "subgroup": "Dress & Gamis",
-        "gender": "wanita",
-        "hijabFriendly": false,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 1275000,
-        "rating": 4.8,
-        "soldCount": 128,
-        "imageUrl": "/catalog-id/pk_0728_buttonscarves_88764491.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 34425000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "18-24",
-        "dominantAgeSharePct": 27.1
-      },
-      {
-        "id": "sku_id_0162",
-        "name": "Everyday Men Polo Shirt - White",
-        "brand": "Buttonscarves",
-        "category": "atasan",
-        "subCategory": "polo",
-        "subgroup": "Kemeja & Polo",
-        "gender": "wanita",
-        "hijabFriendly": false,
-        "colorName": "Broken White",
-        "colorHex": "#F4EFE6",
-        "priceRp": 1475000,
-        "rating": 4.9,
-        "soldCount": 127,
-        "imageUrl": "/catalog-id/pk_0743_buttonscarves_86633318.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 39825000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 29.7
-      },
-      {
-        "id": "sku_id_0139",
-        "name": "Windward Tier Skirt - Nightfall",
-        "brand": "Benang Jarum",
-        "category": "bawahan",
-        "subCategory": "skirt",
-        "subgroup": "Rok & Kulot",
-        "gender": "wanita",
-        "hijabFriendly": true,
-        "colorName": "Warm Neutral",
-        "colorHex": "#C9BCA9",
-        "priceRp": 975000,
-        "rating": 4.7,
-        "soldCount": 126,
-        "imageUrl": "/catalog-id/pk_0669_benangjarum_1564662526.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 26325000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 28.2
-      },
-      {
-        "id": "sku_id_0116",
-        "name": "Myra Denim Pants - Blue",
-        "brand": "Benang Jarum",
-        "category": "bawahan",
-        "subCategory": "jeans",
-        "subgroup": "Celana Jeans & Denim",
-        "gender": "wanita",
-        "hijabFriendly": true,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 975000,
-        "rating": 4.8,
-        "soldCount": 125,
-        "imageUrl": "/catalog-id/pk_0626_benangjarum_1534617272.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 26325000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 28.6
-      },
-      {
-        "id": "sku_id_0093",
-        "name": "Blooming Eid Godet Tunic - Daisy",
-        "brand": "Benang Jarum",
-        "category": "atasan",
-        "subCategory": "tunic",
-        "subgroup": "Blouse & Tunik",
-        "gender": "wanita",
-        "hijabFriendly": true,
-        "colorName": "Charcoal Black",
-        "colorHex": "#222423",
-        "priceRp": 1195000,
-        "rating": 4.9,
-        "soldCount": 124,
-        "imageUrl": "/catalog-id/pk_0625_benangjarum_1529076967.webp",
-        "predicted30dUnits": 9,
-        "predicted90dUnits": 27,
-        "projected90dRevenueRp": 32265000,
-        "velocityTier": "Slow-Moving",
-        "dominantAgeGroup": "25-34",
-        "dominantAgeSharePct": 25.3
-      }
-    ],
-    "brandRankings": [
-      {
-        "brand": "Buttonscarves",
-        "skuCount": 86,
-        "avgPriceRp": 1538023,
-        "projected90dUnits": 9681,
-        "projected90dRevenueRp": 14851035000
-      },
-      {
-        "brand": "Hush Puppies ID",
-        "skuCount": 69,
-        "avgPriceRp": 1564217,
-        "projected90dUnits": 7161,
-        "projected90dRevenueRp": 11251839000
-      },
-      {
-        "brand": "Benang Jarum",
-        "skuCount": 102,
-        "avgPriceRp": 787843,
-        "projected90dUnits": 13218,
-        "projected90dRevenueRp": 10397640000
-      },
-      {
-        "brand": "Obermain ID",
-        "skuCount": 60,
-        "avgPriceRp": 1528308,
-        "projected90dUnits": 6237,
-        "projected90dRevenueRp": 9476715000
-      },
-      {
-        "brand": "Zyta Delia",
-        "skuCount": 72,
-        "avgPriceRp": 544417,
-        "projected90dUnits": 8619,
-        "projected90dRevenueRp": 4706751000
-      },
-      {
-        "brand": "Nappa Milano",
-        "skuCount": 41,
-        "avgPriceRp": 684010,
-        "projected90dUnits": 4398,
-        "projected90dRevenueRp": 2864796390
-      },
-      {
-        "brand": "Ageless Galaxy",
-        "skuCount": 38,
-        "avgPriceRp": 618279,
-        "projected90dUnits": 4431,
-        "projected90dRevenueRp": 2762502600
-      },
-      {
-        "brand": "Povilo",
-        "skuCount": 35,
-        "avgPriceRp": 470543,
-        "projected90dUnits": 5661,
-        "projected90dRevenueRp": 2739327000
-      },
-      {
-        "brand": "Prabu",
-        "skuCount": 40,
-        "avgPriceRp": 631750,
-        "projected90dUnits": 4233,
-        "projected90dRevenueRp": 2628477000
-      },
-      {
-        "brand": "Screamous",
-        "skuCount": 105,
-        "avgPriceRp": 134094,
-        "projected90dUnits": 17790,
-        "projected90dRevenueRp": 2412361200
-      },
-      {
-        "brand": "Tenue de Attire",
-        "skuCount": 68,
-        "avgPriceRp": 185671,
-        "projected90dUnits": 11112,
-        "projected90dRevenueRp": 2251619121
-      },
-      {
-        "brand": "Cloxvox",
-        "skuCount": 47,
-        "avgPriceRp": 343217,
-        "projected90dUnits": 5571,
-        "projected90dRevenueRp": 1896548700
-      },
-      {
-        "brand": "Cardinal",
-        "skuCount": 46,
-        "avgPriceRp": 274935,
-        "projected90dUnits": 5958,
-        "projected90dRevenueRp": 1661575500
-      },
-      {
-        "brand": "Russ & Co",
-        "skuCount": 65,
-        "avgPriceRp": 150977,
-        "projected90dUnits": 10356,
-        "projected90dRevenueRp": 1574264400
-      },
-      {
-        "brand": "Hijack Sandals",
-        "skuCount": 18,
-        "avgPriceRp": 687889,
-        "projected90dUnits": 1953,
-        "projected90dRevenueRp": 1251837000
-      },
-      {
-        "brand": "Mills",
-        "skuCount": 9,
-        "avgPriceRp": 284233,
-        "projected90dUnits": 1545,
-        "projected90dRevenueRp": 418392900
-      },
-      {
-        "brand": "Torch",
-        "skuCount": 12,
-        "avgPriceRp": 124043,
-        "projected90dUnits": 1419,
-        "projected90dRevenueRp": 174294000
-      }
-    ]
+    },
+    "oheCategories": {
+      "looku_category": [
+        "aksesoris",
+        "atasan",
+        "bawahan",
+        "outer_hijab",
+        "sepatu"
+      ],
+      "subgroup": [
+        "Activewear & Athleisure",
+        "Bags & Wallets",
+        "Boots",
+        "Dresses & Jumpsuits",
+        "Fashion Accessories",
+        "Formal Shoes, Loafers & Heels",
+        "Jackets, Coats & Blazers",
+        "Jeans & Denim",
+        "Pants & Trousers",
+        "Sandals, Flats & Mules",
+        "Scarves & Wraps",
+        "Shirts & Polo",
+        "Shorts",
+        "Skirts",
+        "Sneakers & Athletic Shoes",
+        "Sweaters & Hoodies",
+        "T-Shirt, Tops & Blouses"
+      ],
+      "gender": [
+        "pria",
+        "wanita"
+      ]
+    },
+    "oheWeights": {
+      "cat__looku_category_aksesoris": -0.474588,
+      "cat__looku_category_atasan": 0.09523,
+      "cat__looku_category_bawahan": 0.425896,
+      "cat__looku_category_outer_hijab": -0.13101,
+      "cat__looku_category_sepatu": 0.084472,
+      "cat__subgroup_Activewear & Athleisure": -0.299827,
+      "cat__subgroup_Bags & Wallets": -0.030614,
+      "cat__subgroup_Boots": -0.348319,
+      "cat__subgroup_Dresses & Jumpsuits": 0.446542,
+      "cat__subgroup_Fashion Accessories": -0.443974,
+      "cat__subgroup_Formal Shoes, Loafers & Heels": 0.010276,
+      "cat__subgroup_Jackets, Coats & Blazers": 0.040296,
+      "cat__subgroup_Jeans & Denim": 0.620054,
+      "cat__subgroup_Pants & Trousers": 0.28423,
+      "cat__subgroup_Sandals, Flats & Mules": 0.149682,
+      "cat__subgroup_Scarves & Wraps": -0.286981,
+      "cat__subgroup_Shirts & Polo": -0.20247,
+      "cat__subgroup_Shorts": -0.182271,
+      "cat__subgroup_Skirts": -0.296117,
+      "cat__subgroup_Sneakers & Athletic Shoes": 0.272833,
+      "cat__subgroup_Sweaters & Hoodies": 0.115675,
+      "cat__subgroup_T-Shirt, Tops & Blouses": 0.150986,
+      "cat__gender_pria": 0.025474,
+      "cat__gender_wanita": -0.025474
+    }
   }
 }

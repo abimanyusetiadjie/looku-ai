@@ -19,6 +19,7 @@ export interface RagCatalogSku {
   colorHex: string;
   colorFamily: RagColorFamily;
   material: string;
+  priceUsd?: number;
   priceRp: number;
   occasions: string[];
   vibes: string[];
@@ -29,7 +30,19 @@ export interface RagCatalogSku {
   shopeeUrl: string;
   rating: number;
   soldCount: number;
+  parentAsin?: string;
+  subgroup?: string;
+  releaseYear?: number;
+  productAgeDays?: number;
+  numImages?: number;
+  numFeatures?: number;
+  descriptionLen?: number;
+  storeSkuCount?: number;
+  mlPredictedReviews?: number;
+  mlHighDemandProb?: number;
+  mlSegmentName?: string;
   source:
+    | "amazon_reviews_2023_ucsd"
     | "official_indonesian_brand"
     | "verified_official_35"
     | "real_shopee_indonesia"

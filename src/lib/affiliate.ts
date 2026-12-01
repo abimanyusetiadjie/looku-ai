@@ -4,7 +4,7 @@
 
 export interface AffiliateClickRecord {
   id: string;
-  platform: "shopee" | "tokopedia";
+  platform: "shopee" | "tokopedia" | "amazon";
   query: string;
   source: "catalog" | "outfit_card" | "chatbot" | "influencer_dupe" | "story" | "couple_card";
   timestamp: string;
@@ -61,7 +61,7 @@ export function getMarketplaceLinks(query: string, budgetTier?: string, customAf
  * Catat setiap klik affiliate belanja ke localStorage untuk analytics dashboard profil
  */
 export function trackAffiliateClick(
-  platform: "shopee" | "tokopedia",
+  platform: "shopee" | "tokopedia" | "amazon",
   query: string,
   source: AffiliateClickRecord["source"]
 ): void {
