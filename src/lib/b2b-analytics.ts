@@ -278,11 +278,11 @@ export function predictSingleSku(params: {
   const baselineAnnualVelocity =
     Math.round((baselinePredictedReviews / Math.max(0.25, productAgeYears)) * 10) / 10;
 
-  // 2. Genuine empirical log-price elasticity beta learned by trained Ridge model (e.g., -0.5922)
+  // 2. Genuine empirical log-price elasticity beta learned by tuned Ridge model (e.g., -0.5784)
   const empiricalPriceBeta = Number(
     report?.inferenceModel?.logPriceElasticityBeta ??
       report?.demandRegression?.logPriceElasticityBeta ??
-      -0.5922
+      -0.5784
   );
   const deltaLogPrice = Math.log1p(effectivePriceUsd) - Math.log1p(priceUsd);
   const priceMult = Math.exp(empiricalPriceBeta * deltaLogPrice);
@@ -341,9 +341,10 @@ export function predictSingleSku(params: {
   const numFeatures = Number(sku.numFeatures ?? 4);
   const storeSkuCount = Number(sku.storeSkuCount ?? 1);
 
+  const topDriverPct = Number(report?.demandRegression?.purchaseDrivers?.[0]?.importancePct ?? 40.4);
   const featureBreakdown: B2BSkuPrediction["featureBreakdown"] = [
     {
-      variable: "Rating Kualitas Produk (Driver #1 · 35.4%)",
+      variable: `Rating Kualitas Produk (Driver #1 · ${topDriverPct.toFixed(1)}%)`,
       observedValue: `${sku.rating} / 5.0 (${sku.soldCount.toLocaleString("id-ID")} ulasan aktual)`,
       modelDirection: sku.rating >= 4.3 ? "positive" : sku.rating <= 3.8 ? "negative" : "neutral",
       detail:

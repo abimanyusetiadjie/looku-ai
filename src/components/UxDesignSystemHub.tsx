@@ -377,7 +377,7 @@ export default function UxDesignSystemHub() {
                 <div className="pt-3 space-y-1">
                   <span className="text-[10px] font-mono text-[#B85D3B]">Tabular Monospace · Metadata &amp; Harga</span>
                   <p className="font-mono text-xs text-[#141414]">
-                    1.000 SKU · $29.99 · R² 0.4942 · AUC 0.7570
+                    1.000 SKU · $29.99 · R² 0.4835 · AUC 0.7605
                   </p>
                 </div>
               </div>

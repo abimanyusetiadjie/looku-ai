@@ -186,7 +186,7 @@ export default function AboutPage() {
                   Dashboard Prediksi Permintaan &amp; Portofolio B2B
                 </h3>
                 <p className="text-xs text-white/75 leading-relaxed">
-                  Simulator Produk A vs B (elastisitas harga Ridge β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5922}), forecasting 38 bulan (MAPE {bestTs?.mapePct ?? 13.92}%), klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.757}), &amp; K-Means 4 klaster portofolio.
+                  Simulator Produk A vs B (elastisitas harga Ridge β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5784}), forecasting 38 bulan (MAPE {bestTs?.mapePct ?? 13.92}%), klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.7605}), &amp; K-Means 4 klaster portofolio.
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium text-white">
@@ -306,7 +306,7 @@ export default function AboutPage() {
                     <p className="text-[#66635E]">{bestReg?.model ?? "Gradient Boosting Regressor"} (80/20 + 5-Fold CV)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
-                    R² {bestReg?.r2 ?? 0.4942}
+                    R² {bestReg?.r2 ?? 0.4835}
                   </span>
                 </div>
 
@@ -316,7 +316,7 @@ export default function AboutPage() {
                     <p className="text-[#66635E]">{bestClf?.model ?? "Gradient Boosting Classifier"} (Kohort Tahun Rilis)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
-                    AUC {bestClf?.rocAuc ?? 0.757}
+                    AUC {bestClf?.rocAuc ?? 0.7605}
                   </span>
                 </div>
 

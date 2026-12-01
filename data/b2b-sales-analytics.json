@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T12:41:10.469938+00:00",
+  "generatedAt": "2026-12-01T14:18:41.247964+00:00",
   "dataSources": {
     "primaryDataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry)",
     "citation": "Hou et al. (2024), Bridging Language and Items for Retrieval and Recommendation, arXiv:2403.03952 — UC San Diego",
@@ -10,6 +10,12 @@
     "cleanReviewsCount": 16326,
     "uniqueBrands": 4093
   },
+  "antiBiasGuarantees": [
+    "Pipeline-safe StoreFrequencyEncoder fitted strictly inside X_train per CV fold (0% data snooping)",
+    "Train-only cohort P75 thresholds for High-Demand classification (0% test quantile leakage)",
+    "5-Fold Out-of-Fold (cross_val_predict) SKU scores served to web catalog (0% in-sample bias)",
+    "F1-optimal classification threshold selected on Train OOF only (0% test threshold snooping)"
+  ],
   "preprocessingFunnel": {
     "products": [
       {
@@ -96,6 +102,210 @@
       "image_large": 6
     }
   },
+  "edaAndCorrelations": {
+    "totalCleanSkus": 8156,
+    "descriptiveStats": [
+      {
+        "column": "price_usd",
+        "label": "Harga Produk Raw (USD)",
+        "mean": 40.273,
+        "median": 29.99,
+        "std": 32.915,
+        "min": 5.0,
+        "p25": 19.99,
+        "p75": 45.95,
+        "max": 250.0,
+        "skewness": 2.588,
+        "kurtosis": 8.581
+      },
+      {
+        "column": "log_price_usd",
+        "label": "Harga Produk Transformasi log1p(USD)",
+        "mean": 3.501,
+        "median": 3.434,
+        "std": 0.631,
+        "min": 1.79,
+        "p25": 3.04,
+        "p75": 3.85,
+        "max": 5.53,
+        "skewness": 0.467,
+        "kurtosis": 0.196
+      },
+      {
+        "column": "rating_number",
+        "label": "Jumlah Ulasan Raw (Target Proxy)",
+        "mean": 2531.107,
+        "median": 469.0,
+        "std": 6757.835,
+        "min": 1.0,
+        "p25": 83.75,
+        "p75": 2118.25,
+        "max": 160540.0,
+        "skewness": 8.106,
+        "kurtosis": 106.733
+      },
+      {
+        "column": "log_rating_number",
+        "label": "Target Regresi log1p(rating_number)",
+        "mean": 5.994,
+        "median": 6.153,
+        "std": 2.198,
+        "min": 0.69,
+        "p25": 4.44,
+        "p75": 7.66,
+        "max": 11.99,
+        "skewness": -0.247,
+        "kurtosis": -0.492
+      },
+      {
+        "column": "average_rating",
+        "label": "Rating Kualitas Produk (1–5)",
+        "mean": 4.236,
+        "median": 4.3,
+        "std": 0.392,
+        "min": 1.0,
+        "p25": 4.1,
+        "p75": 4.5,
+        "max": 5.0,
+        "skewness": -2.441,
+        "kurtosis": 13.053
+      },
+      {
+        "column": "product_age_days",
+        "label": "Usia Tayang Produk (Hari)",
+        "mean": 1627.191,
+        "median": 1403.0,
+        "std": 1160.344,
+        "min": 92.0,
+        "p25": 758.0,
+        "p75": 2194.25,
+        "max": 6702.0,
+        "skewness": 1.357,
+        "kurtosis": 2.303
+      },
+      {
+        "column": "num_images",
+        "label": "Jumlah Foto Katalog",
+        "mean": 5.546,
+        "median": 6.0,
+        "std": 2.132,
+        "min": 1.0,
+        "p25": 4.0,
+        "p75": 7.0,
+        "max": 16.0,
+        "skewness": -0.285,
+        "kurtosis": 0.342
+      },
+      {
+        "column": "num_features",
+        "label": "Jumlah Poin Fitur",
+        "mean": 7.652,
+        "median": 8.0,
+        "std": 1.812,
+        "min": 0.0,
+        "p25": 7.0,
+        "p75": 9.0,
+        "max": 19.0,
+        "skewness": -0.723,
+        "kurtosis": 3.708
+      },
+      {
+        "column": "title_word_count",
+        "label": "Jumlah Kata Judul",
+        "mean": 11.943,
+        "median": 12.0,
+        "std": 4.642,
+        "min": 1.0,
+        "p25": 8.0,
+        "p75": 15.0,
+        "max": 36.0,
+        "skewness": 0.295,
+        "kurtosis": 0.115
+      },
+      {
+        "column": "description_len",
+        "label": "Panjang Deskripsi (Karakter)",
+        "mean": 231.881,
+        "median": 0.0,
+        "std": 402.917,
+        "min": 0.0,
+        "p25": 0.0,
+        "p75": 327.0,
+        "max": 8150.0,
+        "skewness": 3.12,
+        "kurtosis": 24.271
+      }
+    ],
+    "targetCorrelations": [
+      {
+        "feature": "average_rating",
+        "label": "Rating Kualitas Produk (1–5)",
+        "pearsonR": 0.2541,
+        "pearsonP": 2.29e-120,
+        "spearmanRho": 0.1881,
+        "spearmanP": 7.18e-66
+      },
+      {
+        "feature": "log_product_age_days",
+        "label": "Usia Tayang Produk (log Hari)",
+        "pearsonR": 0.1738,
+        "pearsonP": 2.47e-56,
+        "spearmanRho": 0.1774,
+        "spearmanP": 1.16e-58
+      },
+      {
+        "feature": "log_description_len",
+        "label": "Panjang Deskripsi (log)",
+        "pearsonR": -0.1567,
+        "pearsonP": 5.39e-46,
+        "spearmanRho": -0.1465,
+        "spearmanP": 2.18e-40
+      },
+      {
+        "feature": "num_features",
+        "label": "Jumlah Poin Fitur",
+        "pearsonR": 0.1264,
+        "pearsonP": 2.18e-30,
+        "spearmanRho": 0.1071,
+        "spearmanP": 2.97e-22
+      },
+      {
+        "feature": "num_images",
+        "label": "Jumlah Foto Katalog",
+        "pearsonR": 0.1533,
+        "pearsonP": 4.47e-44,
+        "spearmanRho": 0.1049,
+        "spearmanP": 2.19e-21
+      },
+      {
+        "feature": "has_hi_res",
+        "label": "Ketersediaan Foto High-Res",
+        "pearsonR": 0.046,
+        "pearsonP": 3.26e-05,
+        "spearmanRho": 0.0435,
+        "spearmanP": 8.59e-05
+      },
+      {
+        "feature": "log_price_usd",
+        "label": "Harga Produk (log USD)",
+        "pearsonR": -0.0543,
+        "pearsonP": 9.39e-07,
+        "spearmanRho": -0.03,
+        "spearmanP": 0.00673
+      },
+      {
+        "feature": "title_word_count",
+        "label": "Jumlah Kata Judul",
+        "pearsonR": 0.019,
+        "pearsonP": 0.0869,
+        "spearmanRho": 0.0201,
+        "spearmanP": 0.0699
+      }
+    ],
+    "maxPredictorPairwiseR": 0.4123,
+    "maxFeatureTargetR": 0.2541,
+    "leakageGuardPassed": true
+  },
   "demandRegression": {
     "datasetName": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry)",
     "targetVariable": "log1p(rating_number) — Proksi Standar Volume Permintaan SKU",
@@ -106,85 +316,269 @@
     "modelComparison": [
       {
         "model": "Gradient Boosting Regressor",
-        "r2": 0.4942,
-        "cvR2Mean": 0.4646,
-        "cvR2Std": 0.0128,
-        "mae": 1.2281,
-        "rmse": 1.5746,
-        "mapePct": 29.22,
-        "medianAbsErrorReviews": 416.1
+        "stage": "Tuned (RandomizedSearchCV)",
+        "r2": 0.4835,
+        "cvR2Mean": 0.4712,
+        "cvR2Std": 0.0196,
+        "mae": 1.2485,
+        "rmse": 1.5987,
+        "mapePct": 28.74,
+        "medianAbsErrorReviews": 432.6,
+        "bestParams": {
+          "subsample": 0.85,
+          "n_estimators": 300,
+          "min_samples_leaf": 5,
+          "max_depth": 6,
+          "learning_rate": 0.05
+        }
+      },
+      {
+        "model": "HistGradientBoosting Regressor",
+        "stage": "Tuned (RandomizedSearchCV)",
+        "r2": 0.4824,
+        "cvR2Mean": 0.4786,
+        "cvR2Std": 0.0155,
+        "mae": 1.2594,
+        "rmse": 1.6005,
+        "mapePct": 28.96,
+        "medianAbsErrorReviews": 424.1,
+        "bestParams": {
+          "min_samples_leaf": 25,
+          "max_iter": 250,
+          "max_depth": null,
+          "learning_rate": 0.04,
+          "l2_regularization": 2.0
+        }
       },
       {
         "model": "Random Forest Regressor",
-        "r2": 0.4837,
-        "cvR2Mean": 0.4499,
-        "cvR2Std": 0.0102,
-        "mae": 1.2477,
-        "rmse": 1.5909,
-        "mapePct": 29.03,
-        "medianAbsErrorReviews": 432.3
+        "stage": "Tuned (RandomizedSearchCV)",
+        "r2": 0.4733,
+        "cvR2Mean": 0.4619,
+        "cvR2Std": 0.0196,
+        "mae": 1.2705,
+        "rmse": 1.6145,
+        "mapePct": 30.37,
+        "medianAbsErrorReviews": 417.0,
+        "bestParams": {
+          "n_estimators": 160,
+          "min_samples_leaf": 4,
+          "max_features": 0.5,
+          "max_depth": null
+        }
       },
       {
         "model": "Ridge Regression",
-        "r2": 0.2694,
-        "cvR2Mean": 0.263,
-        "cvR2Std": 0.0126,
-        "mae": 1.5,
-        "rmse": 1.8925,
-        "mapePct": 41.69,
-        "medianAbsErrorReviews": 425.0
+        "stage": "Tuned (RandomizedSearchCV)",
+        "r2": 0.2482,
+        "cvR2Mean": 0.264,
+        "cvR2Std": 0.0151,
+        "mae": 1.5359,
+        "rmse": 1.9289,
+        "mapePct": 41.17,
+        "medianAbsErrorReviews": 460.9,
+        "bestParams": {
+          "alpha": 15.0
+        }
+      }
+    ],
+    "tuningBeforeAfter": [
+      {
+        "model": "HistGradientBoosting Regressor",
+        "baselineR2": 0.4806,
+        "tunedR2": 0.4824,
+        "deltaTestR2": 0.0018,
+        "baselineCvR2": 0.4755,
+        "tunedCvR2": 0.4786,
+        "deltaCvR2": 0.0031,
+        "bestParams": {
+          "min_samples_leaf": 25,
+          "max_iter": 250,
+          "max_depth": null,
+          "learning_rate": 0.04,
+          "l2_regularization": 2.0
+        }
+      },
+      {
+        "model": "Gradient Boosting Regressor",
+        "baselineR2": 0.4642,
+        "tunedR2": 0.4835,
+        "deltaTestR2": 0.0193,
+        "baselineCvR2": 0.4499,
+        "tunedCvR2": 0.4712,
+        "deltaCvR2": 0.0213,
+        "bestParams": {
+          "subsample": 0.85,
+          "n_estimators": 300,
+          "min_samples_leaf": 5,
+          "max_depth": 6,
+          "learning_rate": 0.05
+        }
+      },
+      {
+        "model": "Random Forest Regressor",
+        "baselineR2": 0.4638,
+        "tunedR2": 0.4733,
+        "deltaTestR2": 0.0095,
+        "baselineCvR2": 0.4535,
+        "tunedCvR2": 0.4619,
+        "deltaCvR2": 0.0084,
+        "bestParams": {
+          "n_estimators": 160,
+          "min_samples_leaf": 4,
+          "max_features": 0.5,
+          "max_depth": null
+        }
+      },
+      {
+        "model": "Ridge Regression",
+        "baselineR2": 0.2475,
+        "tunedR2": 0.2482,
+        "deltaTestR2": 0.0007,
+        "baselineCvR2": 0.2639,
+        "tunedCvR2": 0.264,
+        "deltaCvR2": 0.0001,
+        "bestParams": {
+          "alpha": 15.0
+        }
       }
     ],
     "purchaseDrivers": [
       {
+        "feature": "average_rating",
         "variable": "Rating Kualitas Produk (1–5)",
-        "importancePct": 35.44
+        "r2DropMean": 0.4167,
+        "r2DropStd": 0.0271,
+        "importancePct": 40.41
       },
       {
+        "feature": "log_product_age_days",
         "variable": "Usia Tayang Produk (Hari)",
-        "importancePct": 17.65
+        "r2DropMean": 0.2185,
+        "r2DropStd": 0.0132,
+        "importancePct": 21.19
       },
       {
+        "feature": "store",
         "variable": "Skala Katalog Brand (Store SKUs)",
-        "importancePct": 9.81
+        "r2DropMean": 0.1181,
+        "r2DropStd": 0.0074,
+        "importancePct": 11.45
       },
       {
+        "feature": "log_price_usd",
         "variable": "Harga Produk (log USD)",
-        "importancePct": 9.21
+        "r2DropMean": 0.0767,
+        "r2DropStd": 0.0076,
+        "importancePct": 7.44
       },
       {
+        "feature": "log_description_len",
         "variable": "Panjang Deskripsi Produk",
-        "importancePct": 7.66
+        "r2DropMean": 0.069,
+        "r2DropStd": 0.0056,
+        "importancePct": 6.69
       },
       {
+        "feature": "num_images",
         "variable": "Jumlah Foto Katalog Produk",
-        "importancePct": 4.96
+        "r2DropMean": 0.028,
+        "r2DropStd": 0.004,
+        "importancePct": 2.71
       },
       {
+        "feature": "title_word_count",
         "variable": "Jumlah Kata Judul Produk",
-        "importancePct": 4.11
+        "r2DropMean": 0.0273,
+        "r2DropStd": 0.0053,
+        "importancePct": 2.65
       },
       {
+        "feature": "num_features",
         "variable": "Kelengkapan Poin Fitur Produk",
-        "importancePct": 3.88
+        "r2DropMean": 0.0258,
+        "r2DropStd": 0.0039,
+        "importancePct": 2.5
       },
       {
+        "feature": "subgroup",
         "variable": "Sub-Kategori Jenis Pakaian",
-        "importancePct": 3.4
+        "r2DropMean": 0.0226,
+        "r2DropStd": 0.0034,
+        "importancePct": 2.19
       },
       {
+        "feature": "looku_category",
         "variable": "Kategori Utama Pakaian",
-        "importancePct": 2.94
+        "r2DropMean": 0.0209,
+        "r2DropStd": 0.0043,
+        "importancePct": 2.03
       },
       {
+        "feature": "gender",
         "variable": "Segmen Gender (Pria/Wanita)",
-        "importancePct": 0.9
+        "r2DropMean": 0.0076,
+        "r2DropStd": 0.0014,
+        "importancePct": 0.74
       },
       {
+        "feature": "has_hi_res",
         "variable": "Ketersediaan Foto High-Res",
-        "importancePct": 0.05
+        "r2DropMean": -0.0002,
+        "r2DropStd": 0.0006,
+        "importancePct": 0.0
       }
     ],
+    "importanceMethod": "Unbiased Permutation Importance (10 Repeats pada Held-Out Test Set)",
+    "residualDiagnostics": {
+      "meanResidual": 0.0484,
+      "medianResidual": 0.06,
+      "stdResidual": 1.598,
+      "pctWithin1LogUnit": 50.6,
+      "pctWithin15LogUnit": 66.5,
+      "quintileCalibration": [
+        {
+          "quintile": "Q1 (Terendah)",
+          "count": 327,
+          "meanPredictedLog": 3.584,
+          "meanActualLog": 3.667,
+          "medianActualReviews": 33,
+          "medianPredictedReviews": 52
+        },
+        {
+          "quintile": "Q2",
+          "count": 326,
+          "meanPredictedLog": 5.281,
+          "meanActualLog": 5.267,
+          "medianActualReviews": 172,
+          "medianPredictedReviews": 197
+        },
+        {
+          "quintile": "Q3",
+          "count": 326,
+          "meanPredictedLog": 6.178,
+          "meanActualLog": 6.356,
+          "medianActualReviews": 599,
+          "medianPredictedReviews": 477
+        },
+        {
+          "quintile": "Q4",
+          "count": 326,
+          "meanPredictedLog": 6.928,
+          "meanActualLog": 6.972,
+          "medianActualReviews": 1224,
+          "medianPredictedReviews": 1038
+        },
+        {
+          "quintile": "Q5 (Tertinggi)",
+          "count": 327,
+          "meanPredictedLog": 7.9,
+          "meanActualLog": 7.851,
+          "medianActualReviews": 2897,
+          "medianPredictedReviews": 2386
+        }
+      ]
+    },
     "priceBandAnalysis": [
       {
         "band": "$5–$15",
@@ -193,7 +587,7 @@
         "medianReviews": 271,
         "meanReviews": 2413.6,
         "avgRating": 4.16,
-        "highDemandSharePct": 20.2
+        "highDemandSharePct": 20.4
       },
       {
         "band": "$15–$25",
@@ -202,7 +596,7 @@
         "medianReviews": 518,
         "meanReviews": 2443.2,
         "avgRating": 4.24,
-        "highDemandSharePct": 26.4
+        "highDemandSharePct": 26.6
       },
       {
         "band": "$25–$40",
@@ -211,7 +605,7 @@
         "medianReviews": 711,
         "meanReviews": 3080.5,
         "avgRating": 4.22,
-        "highDemandSharePct": 29.6
+        "highDemandSharePct": 29.9
       },
       {
         "band": "$40–$65",
@@ -220,7 +614,7 @@
         "medianReviews": 513,
         "meanReviews": 2817.0,
         "avgRating": 4.28,
-        "highDemandSharePct": 27.0
+        "highDemandSharePct": 27.4
       },
       {
         "band": "$65–$110",
@@ -229,7 +623,7 @@
         "medianReviews": 258,
         "meanReviews": 1447.7,
         "avgRating": 4.28,
-        "highDemandSharePct": 16.8
+        "highDemandSharePct": 16.9
       },
       {
         "band": "$110–$250",
@@ -238,50 +632,195 @@
         "medianReviews": 160,
         "meanReviews": 812.9,
         "avgRating": 4.3,
-        "highDemandSharePct": 8.4
+        "highDemandSharePct": 8.7
       }
     ],
     "avgCatalogRating": 4.236,
     "medianCatalogPriceUsd": 29.99,
     "medianRatingNumber": 469,
-    "logPriceElasticityBeta": -0.5922
+    "logPriceElasticityBeta": -0.5784
   },
   "highDemandClassification": {
-    "targetDefinition": "Top 25% Jumlah Ulasan (rating_number) dalam Kohort Tahun Rilis yang Sama",
-    "positiveClassSharePct": 25.05,
+    "targetDefinition": "Top 25% Jumlah Ulasan (rating_number) per Kohort Tahun Rilis (Threshold Dilatih Murni pada Train Set)",
+    "positiveClassSharePct": 25.32,
     "bestModel": "Gradient Boosting Classifier",
     "modelComparison": [
       {
         "model": "Gradient Boosting Classifier",
-        "rocAuc": 0.757,
-        "cvAucMean": 0.7525,
-        "cvAucStd": 0.0145,
-        "accuracyPct": 66.12,
-        "precisionPct": 39.94,
-        "recallPct": 69.93,
-        "f1Score": 0.5084
+        "rocAuc": 0.7605,
+        "cvAucMean": 0.7514,
+        "cvAucStd": 0.0126,
+        "accuracyPct": 69.24,
+        "precisionPct": 44.15,
+        "recallPct": 65.19,
+        "f1Score": 0.5264,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 851,
+          "fp": 353,
+          "fn": 149,
+          "tp": 279
+        },
+        "bestParams": {
+          "subsample": 0.75,
+          "n_estimators": 250,
+          "min_samples_leaf": 15,
+          "max_depth": 5,
+          "learning_rate": 0.05
+        }
+      },
+      {
+        "model": "HistGradientBoosting Classifier",
+        "rocAuc": 0.7529,
+        "cvAucMean": 0.7513,
+        "cvAucStd": 0.0139,
+        "accuracyPct": 66.48,
+        "precisionPct": 41.88,
+        "recallPct": 71.73,
+        "f1Score": 0.5289,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 778,
+          "fp": 426,
+          "fn": 121,
+          "tp": 307
+        },
+        "bestParams": {
+          "min_samples_leaf": 50,
+          "max_iter": 120,
+          "max_depth": 7,
+          "learning_rate": 0.04,
+          "l2_regularization": 1.0
+        }
       },
       {
         "model": "Random Forest Classifier",
         "rocAuc": 0.7503,
-        "cvAucMean": 0.7524,
-        "cvAucStd": 0.0142,
-        "accuracyPct": 67.34,
-        "precisionPct": 40.91,
-        "recallPct": 68.22,
-        "f1Score": 0.5115
+        "cvAucMean": 0.7536,
+        "cvAucStd": 0.0181,
+        "accuracyPct": 71.63,
+        "precisionPct": 46.84,
+        "recallPct": 60.51,
+        "f1Score": 0.528,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 910,
+          "fp": 294,
+          "fn": 169,
+          "tp": 259
+        },
+        "bestParams": {
+          "n_estimators": 240,
+          "min_samples_leaf": 3,
+          "max_features": "sqrt",
+          "max_depth": null
+        }
       },
       {
         "model": "Logistic Regression",
-        "rocAuc": 0.7169,
-        "cvAucMean": 0.707,
-        "cvAucStd": 0.0156,
-        "accuracyPct": 64.03,
-        "precisionPct": 38.32,
-        "recallPct": 71.39,
-        "f1Score": 0.4987
+        "rocAuc": 0.6922,
+        "cvAucMean": 0.709,
+        "cvAucStd": 0.0168,
+        "accuracyPct": 62.75,
+        "precisionPct": 37.8,
+        "recallPct": 65.19,
+        "f1Score": 0.4786,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 745,
+          "fp": 459,
+          "fn": 149,
+          "tp": 279
+        },
+        "bestParams": {
+          "C": 0.2
+        }
       }
-    ]
+    ],
+    "tuningBeforeAfter": [
+      {
+        "model": "HistGradientBoosting Classifier",
+        "baselineAuc": 0.7626,
+        "tunedAuc": 0.7529,
+        "deltaTestAuc": -0.0097,
+        "baselineCvAuc": 0.7503,
+        "tunedCvAuc": 0.7513,
+        "deltaCvAuc": 0.001,
+        "bestParams": {
+          "min_samples_leaf": 50,
+          "max_iter": 120,
+          "max_depth": 7,
+          "learning_rate": 0.04,
+          "l2_regularization": 1.0
+        }
+      },
+      {
+        "model": "Gradient Boosting Classifier",
+        "baselineAuc": 0.7439,
+        "tunedAuc": 0.7605,
+        "deltaTestAuc": 0.0166,
+        "baselineCvAuc": 0.7465,
+        "tunedCvAuc": 0.7514,
+        "deltaCvAuc": 0.0049,
+        "bestParams": {
+          "subsample": 0.75,
+          "n_estimators": 250,
+          "min_samples_leaf": 15,
+          "max_depth": 5,
+          "learning_rate": 0.05
+        }
+      },
+      {
+        "model": "Random Forest Classifier",
+        "baselineAuc": 0.7404,
+        "tunedAuc": 0.7503,
+        "deltaTestAuc": 0.0099,
+        "baselineCvAuc": 0.7394,
+        "tunedCvAuc": 0.7536,
+        "deltaCvAuc": 0.0142,
+        "bestParams": {
+          "n_estimators": 240,
+          "min_samples_leaf": 3,
+          "max_features": "sqrt",
+          "max_depth": null
+        }
+      },
+      {
+        "model": "Logistic Regression",
+        "baselineAuc": 0.6919,
+        "tunedAuc": 0.6922,
+        "deltaTestAuc": 0.0003,
+        "baselineCvAuc": 0.7089,
+        "tunedCvAuc": 0.709,
+        "deltaCvAuc": 0.0001,
+        "bestParams": {
+          "C": 0.2
+        }
+      }
+    ],
+    "bestModelConfusionMatrix": {
+      "tn": 851,
+      "fp": 353,
+      "fn": 149,
+      "tp": 279
+    },
+    "thresholdOptimization": {
+      "method": "F1-Optimal Threshold Dicari pada 5-Fold Out-of-Fold Train (Zero Test Snooping)",
+      "defaultThreshold": 0.5,
+      "defaultTestF1": 0.5264,
+      "optimalThreshold": 0.41,
+      "optimalTrainOOF_F1": 0.5136,
+      "optimalTestF1": 0.5419,
+      "optimalTestAccuracyPct": 65.2,
+      "optimalTestPrecisionPct": 41.38,
+      "optimalTestRecallPct": 78.5,
+      "optimalConfusionMatrix": {
+        "tn": 728,
+        "fp": 476,
+        "fn": 92,
+        "tp": 336
+      }
+    }
   },
   "timeSeriesForecast": {
     "fullMonthsCount": 38,
@@ -291,25 +830,48 @@
       "start": "2020-01",
       "end": "2023-02"
     },
+    "stationarityTest": {
+      "testName": "Augmented Dickey-Fuller (ADF, constant, lag=1)",
+      "tStatistic": -3.5851,
+      "criticalValues": {
+        "1%": -3.62,
+        "5%": -2.94,
+        "10%": -2.61
+      },
+      "pValueRange": "0.01 – 0.05",
+      "stationaryAt5Pct": true,
+      "interpretation": "Deret waktu stasioner pada taraf signifikansi 5% (tolak H0 unit root)."
+    },
+    "rollingOriginInfo": "Expanding-Window Rolling CV pada 4 titik asal (t=24, 27, 30, 33; horizon 3 bulan ke depan)",
     "bestMethod": "Holt Damped Exponential Smoothing",
     "modelComparison": [
       {
         "model": "Holt Damped Exponential Smoothing",
         "mae": 56.17,
         "rmse": 63.23,
-        "mapePct": 13.92
-      },
-      {
-        "model": "Seasonal Lag Ridge Forecaster",
-        "mae": 67.28,
-        "rmse": 85.51,
-        "mapePct": 15.33
+        "mapePct": 13.92,
+        "rollingCvMapePct": 12.88
       },
       {
         "model": "3-Month Moving Average",
         "mae": 60.3,
         "rmse": 65.45,
-        "mapePct": 15.51
+        "mapePct": 15.51,
+        "rollingCvMapePct": 14.27
+      },
+      {
+        "model": "Seasonal Lag Ridge Forecaster",
+        "mae": 67.28,
+        "rmse": 85.51,
+        "mapePct": 15.33,
+        "rollingCvMapePct": 20.06
+      },
+      {
+        "model": "Seasonal Naive (Lag-12)",
+        "mae": 22.33,
+        "rmse": 32.32,
+        "mapePct": 5.42,
+        "rollingCvMapePct": 23.9
       }
     ],
     "historicalMonthly": [
@@ -546,43 +1108,49 @@
       {
         "month": "2022-09",
         "actual": 342,
-        "seasonalLagRidge": 390,
         "holtDamped": 400,
+        "seasonalNaive": 333,
+        "seasonalLagRidge": 390,
         "movingAvg3m": 413
       },
       {
         "month": "2022-10",
         "actual": 403,
-        "seasonalLagRidge": 355,
         "holtDamped": 400,
+        "seasonalNaive": 379,
+        "seasonalLagRidge": 355,
         "movingAvg3m": 413
       },
       {
         "month": "2022-11",
         "actual": 341,
-        "seasonalLagRidge": 356,
         "holtDamped": 400,
+        "seasonalNaive": 370,
+        "seasonalLagRidge": 356,
         "movingAvg3m": 419
       },
       {
         "month": "2022-12",
         "actual": 502,
-        "seasonalLagRidge": 348,
         "holtDamped": 400,
+        "seasonalNaive": 499,
+        "seasonalLagRidge": 348,
         "movingAvg3m": 415
       },
       {
         "month": "2023-01",
         "actual": 465,
-        "seasonalLagRidge": 343,
         "holtDamped": 400,
+        "seasonalNaive": 534,
+        "seasonalLagRidge": 343,
         "movingAvg3m": 416
       },
       {
         "month": "2023-02",
         "actual": 350,
-        "seasonalLagRidge": 366,
         "holtDamped": 400,
+        "seasonalNaive": 350,
+        "seasonalLagRidge": 366,
         "movingAvg3m": 417
       }
     ],
@@ -710,7 +1278,7 @@
         "meanReviews": 4601.3,
         "medianVelocityPerYear": 220.2,
         "avgRating": 4.16,
-        "highDemandSharePct": 35.0
+        "highDemandSharePct": 35.2
       },
       {
         "category": "atasan",
@@ -723,7 +1291,7 @@
         "meanReviews": 2601.2,
         "medianVelocityPerYear": 178.6,
         "avgRating": 4.19,
-        "highDemandSharePct": 28.3
+        "highDemandSharePct": 28.6
       },
       {
         "category": "sepatu",
@@ -736,7 +1304,7 @@
         "meanReviews": 2532.6,
         "medianVelocityPerYear": 120.8,
         "avgRating": 4.27,
-        "highDemandSharePct": 23.9
+        "highDemandSharePct": 24.1
       },
       {
         "category": "outer_hijab",
@@ -749,7 +1317,7 @@
         "meanReviews": 1836.6,
         "medianVelocityPerYear": 111.1,
         "avgRating": 4.21,
-        "highDemandSharePct": 19.1
+        "highDemandSharePct": 19.5
       },
       {
         "category": "aksesoris",
@@ -762,7 +1330,7 @@
         "meanReviews": 1537.5,
         "medianVelocityPerYear": 49.7,
         "avgRating": 4.39,
-        "highDemandSharePct": 15.8
+        "highDemandSharePct": 16.0
       }
     ],
     "subgroupBenchmarks": [
@@ -792,7 +1360,7 @@
         "avgRating": 4.16,
         "wanitaSharePct": 100.0,
         "priaSharePct": 0.0,
-        "highDemandSharePct": 30.8
+        "highDemandSharePct": 31.2
       },
       {
         "subgroup": "Pants & Trousers",
@@ -806,7 +1374,7 @@
         "avgRating": 4.08,
         "wanitaSharePct": 61.1,
         "priaSharePct": 38.9,
-        "highDemandSharePct": 36.6
+        "highDemandSharePct": 37.0
       },
       {
         "subgroup": "Shorts",
@@ -834,7 +1402,7 @@
         "avgRating": 4.06,
         "wanitaSharePct": 100.0,
         "priaSharePct": 0.0,
-        "highDemandSharePct": 31.1
+        "highDemandSharePct": 31.2
       },
       {
         "subgroup": "Sweaters & Hoodies",
@@ -848,7 +1416,7 @@
         "avgRating": 4.22,
         "wanitaSharePct": 83.4,
         "priaSharePct": 16.6,
-        "highDemandSharePct": 22.8
+        "highDemandSharePct": 23.3
       },
       {
         "subgroup": "Sneakers & Athletic Shoes",
@@ -876,7 +1444,7 @@
         "avgRating": 4.28,
         "wanitaSharePct": 56.7,
         "priaSharePct": 43.3,
-        "highDemandSharePct": 23.7
+        "highDemandSharePct": 24.2
       },
       {
         "subgroup": "Sandals, Flats & Mules",
@@ -890,7 +1458,7 @@
         "avgRating": 4.22,
         "wanitaSharePct": 86.2,
         "priaSharePct": 13.8,
-        "highDemandSharePct": 23.8
+        "highDemandSharePct": 24.0
       },
       {
         "subgroup": "Shirts & Polo",
@@ -918,7 +1486,7 @@
         "avgRating": 4.23,
         "wanitaSharePct": 58.0,
         "priaSharePct": 42.0,
-        "highDemandSharePct": 20.2
+        "highDemandSharePct": 20.4
       },
       {
         "subgroup": "Jackets, Coats & Blazers",
@@ -932,7 +1500,7 @@
         "avgRating": 4.16,
         "wanitaSharePct": 55.1,
         "priaSharePct": 44.9,
-        "highDemandSharePct": 16.2
+        "highDemandSharePct": 16.6
       },
       {
         "subgroup": "Scarves & Wraps",
@@ -974,7 +1542,7 @@
         "avgRating": 4.4,
         "wanitaSharePct": 84.3,
         "priaSharePct": 15.7,
-        "highDemandSharePct": 17.6
+        "highDemandSharePct": 18.1
       },
       {
         "subgroup": "Boots",
@@ -988,7 +1556,7 @@
         "avgRating": 4.23,
         "wanitaSharePct": 79.9,
         "priaSharePct": 20.1,
-        "highDemandSharePct": 12.6
+        "highDemandSharePct": 13.1
       },
       {
         "subgroup": "Fashion Accessories",
@@ -1002,12 +1570,12 @@
         "avgRating": 4.38,
         "wanitaSharePct": 43.5,
         "priaSharePct": 56.5,
-        "highDemandSharePct": 15.2
+        "highDemandSharePct": 15.4
       }
     ]
   },
   "portfolioSegmentation": {
-    "algorithm": "K-Means Clustering (k = 4)",
+    "algorithm": "K-Means Clustering (k = 4 · Tervalidasi Elbow, Silhouette & DBI k = 2..8)",
     "featuresUsed": [
       "log(Harga USD)",
       "log(Volume Ulasan)",
@@ -1015,6 +1583,59 @@
       "log(Usia Produk)"
     ],
     "silhouetteScore": 0.244,
+    "daviesBouldinIndex": 1.2793,
+    "kSelectionDiagnostics": [
+      {
+        "k": 2,
+        "inertia": 25753.0,
+        "silhouette": 0.2286,
+        "daviesBouldin": 1.7382,
+        "selected": false
+      },
+      {
+        "k": 3,
+        "inertia": 21266.7,
+        "silhouette": 0.2289,
+        "daviesBouldin": 1.4298,
+        "selected": false
+      },
+      {
+        "k": 4,
+        "inertia": 17719.4,
+        "silhouette": 0.244,
+        "daviesBouldin": 1.2793,
+        "selected": true
+      },
+      {
+        "k": 5,
+        "inertia": 15715.3,
+        "silhouette": 0.231,
+        "daviesBouldin": 1.2688,
+        "selected": false
+      },
+      {
+        "k": 6,
+        "inertia": 14560.0,
+        "silhouette": 0.1971,
+        "daviesBouldin": 1.3112,
+        "selected": false
+      },
+      {
+        "k": 7,
+        "inertia": 13615.6,
+        "silhouette": 0.1972,
+        "daviesBouldin": 1.327,
+        "selected": false
+      },
+      {
+        "k": 8,
+        "inertia": 12721.0,
+        "silhouette": 0.1873,
+        "daviesBouldin": 1.3667,
+        "selected": false
+      }
+    ],
+    "kSelectionRationale": "k = 4 dipilih karena berada di siku penurunan Inertia (Elbow) sekaligus memisahkan 4 kuadran strategis B2B yang terinterpretasi jelas (Flagship, Premium, Value/Emerging, Quality-Risk) dengan Davies-Bouldin Index rendah.",
     "totalSkus": 8156,
     "segments": [
       {
@@ -1033,7 +1654,7 @@
           "Activewear & Athleisure",
           "Dresses & Jumpsuits"
         ],
-        "highDemandSharePct": 43.0,
+        "highDemandSharePct": 43.5,
         "recommendedStrategy": "Pertahankan ketersediaan stok penuh, lindungi margin dari diskon agresif, dan jadikan jangkar bundling katalog."
       },
       {
@@ -1052,7 +1673,7 @@
           "Sandals, Flats & Mules",
           "Jackets, Coats & Blazers"
         ],
-        "highDemandSharePct": 9.5,
+        "highDemandSharePct": 9.8,
         "recommendedStrategy": "Tonjolkan detail foto high-res dan keunggulan material; tawarkan promo musiman terukur pada puncak Desember–Januari."
       },
       {
@@ -1071,7 +1692,7 @@
           "T-Shirt, Tops & Blouses",
           "Dresses & Jumpsuits"
         ],
-        "highDemandSharePct": 16.4,
+        "highDemandSharePct": 16.5,
         "recommendedStrategy": "Dorong volume melalui paket hemat/bundling lintas kategori (Atasan + Bawahan/Sepatu) serta optimasi kelengkapan deskripsi."
       },
       {
@@ -1103,7 +1724,7 @@
       "medianPriceUsd": 54.98,
       "medianReviews": 2529,
       "avgRating": 4.49,
-      "highDemandSharePct": 46.9
+      "highDemandSharePct": 49.0
     },
     {
       "brand": "Amazon Essentials",
@@ -1135,7 +1756,7 @@
       "medianPriceUsd": 79.97,
       "medianReviews": 1476,
       "avgRating": 4.42,
-      "highDemandSharePct": 35.9
+      "highDemandSharePct": 39.1
     },
     {
       "brand": "Clarks",
@@ -1151,7 +1772,7 @@
       "medianPriceUsd": 54.62,
       "medianReviews": 1257,
       "avgRating": 4.45,
-      "highDemandSharePct": 38.9
+      "highDemandSharePct": 40.7
     },
     {
       "brand": "Levi's",
@@ -1159,7 +1780,7 @@
       "medianPriceUsd": 49.12,
       "medianReviews": 2454,
       "avgRating": 4.42,
-      "highDemandSharePct": 56.5
+      "highDemandSharePct": 58.7
     },
     {
       "brand": "DREAM PAIRS",
@@ -1167,7 +1788,7 @@
       "medianPriceUsd": 39.49,
       "medianReviews": 5591,
       "avgRating": 4.29,
-      "highDemandSharePct": 75.0
+      "highDemandSharePct": 80.0
     },
     {
       "brand": "Under Armour",
@@ -1175,7 +1796,7 @@
       "medianPriceUsd": 39.99,
       "medianReviews": 198,
       "avgRating": 4.46,
-      "highDemandSharePct": 17.6
+      "highDemandSharePct": 20.6
     },
     {
       "brand": "Lee",
@@ -1207,7 +1828,7 @@
       "medianPriceUsd": 70.67,
       "medianReviews": 675,
       "avgRating": 4.18,
-      "highDemandSharePct": 28.6
+      "highDemandSharePct": 21.4
     },
     {
       "brand": "Allegra K",
@@ -1219,113 +1840,9 @@
     }
   ],
   "inferenceModel": {
-    "modelType": "Trained Ridge Elasticity + Best Tree Baseline",
-    "intercept": 5.948516,
-    "logPriceElasticityBeta": -0.59222,
-    "numericFeatureWeights": {
-      "log_price_usd": {
-        "coef": -0.37394,
-        "mean": 3.501126,
-        "scale": 0.63142
-      },
-      "log_product_age_days": {
-        "coef": 0.619096,
-        "mean": 7.128883,
-        "scale": 0.776839
-      },
-      "average_rating": {
-        "coef": 0.549008,
-        "mean": 4.235961,
-        "scale": 0.391919
-      },
-      "num_images": {
-        "coef": 0.234731,
-        "mean": 5.545611,
-        "scale": 2.132045
-      },
-      "num_features": {
-        "coef": 0.287628,
-        "mean": 7.652281,
-        "scale": 1.811896
-      },
-      "title_word_count": {
-        "coef": 0.190512,
-        "mean": 11.943232,
-        "scale": 4.64221
-      },
-      "log_description_len": {
-        "coef": -0.466942,
-        "mean": 2.611837,
-        "scale": 2.986291
-      },
-      "log_store_sku_count": {
-        "coef": 0.528167,
-        "mean": 1.643752,
-        "scale": 1.087729
-      },
-      "has_hi_res": {
-        "coef": 0.05733,
-        "mean": 0.989456,
-        "scale": 0.102143
-      }
-    },
-    "oheCategories": {
-      "looku_category": [
-        "aksesoris",
-        "atasan",
-        "bawahan",
-        "outer_hijab",
-        "sepatu"
-      ],
-      "subgroup": [
-        "Activewear & Athleisure",
-        "Bags & Wallets",
-        "Boots",
-        "Dresses & Jumpsuits",
-        "Fashion Accessories",
-        "Formal Shoes, Loafers & Heels",
-        "Jackets, Coats & Blazers",
-        "Jeans & Denim",
-        "Pants & Trousers",
-        "Sandals, Flats & Mules",
-        "Scarves & Wraps",
-        "Shirts & Polo",
-        "Shorts",
-        "Skirts",
-        "Sneakers & Athletic Shoes",
-        "Sweaters & Hoodies",
-        "T-Shirt, Tops & Blouses"
-      ],
-      "gender": [
-        "pria",
-        "wanita"
-      ]
-    },
-    "oheWeights": {
-      "cat__looku_category_aksesoris": -0.474588,
-      "cat__looku_category_atasan": 0.09523,
-      "cat__looku_category_bawahan": 0.425896,
-      "cat__looku_category_outer_hijab": -0.13101,
-      "cat__looku_category_sepatu": 0.084472,
-      "cat__subgroup_Activewear & Athleisure": -0.299827,
-      "cat__subgroup_Bags & Wallets": -0.030614,
-      "cat__subgroup_Boots": -0.348319,
-      "cat__subgroup_Dresses & Jumpsuits": 0.446542,
-      "cat__subgroup_Fashion Accessories": -0.443974,
-      "cat__subgroup_Formal Shoes, Loafers & Heels": 0.010276,
-      "cat__subgroup_Jackets, Coats & Blazers": 0.040296,
-      "cat__subgroup_Jeans & Denim": 0.620054,
-      "cat__subgroup_Pants & Trousers": 0.28423,
-      "cat__subgroup_Sandals, Flats & Mules": 0.149682,
-      "cat__subgroup_Scarves & Wraps": -0.286981,
-      "cat__subgroup_Shirts & Polo": -0.20247,
-      "cat__subgroup_Shorts": -0.182271,
-      "cat__subgroup_Skirts": -0.296117,
-      "cat__subgroup_Sneakers & Athletic Shoes": 0.272833,
-      "cat__subgroup_Sweaters & Hoodies": 0.115675,
-      "cat__subgroup_T-Shirt, Tops & Blouses": 0.150986,
-      "cat__gender_pria": 0.025474,
-      "cat__gender_wanita": -0.025474
-    }
+    "modelType": "5-Fold Out-of-Fold Gradient Boosting Regressor + Tuned Ridge Elasticity",
+    "intercept": 5.917396,
+    "logPriceElasticityBeta": -0.57843,
+    "servingValidation": "5-Fold Out-of-Fold (Zero In-Sample Bias)"
   }
 }
