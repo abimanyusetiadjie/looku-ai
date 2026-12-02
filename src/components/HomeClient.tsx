@@ -48,7 +48,7 @@ export default function HomeClient() {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#FAF8F5] text-[#141414]">
+    <div className="min-h-[100dvh] flex flex-col bg-[#FAF9F7] text-[#141414]">
       <Navbar
         onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
         onOpenQuiz={() => setIsQuizOpen(true)}

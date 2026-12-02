@@ -116,7 +116,7 @@ export default function KuesionerPage() {
         persisted: Boolean(data.persisted),
       });
 
-      // Mirror submitted record locally so Anggota 2 never loses data even offline/serverless
+      // Mirror submitted record locally so Anggota 3 never loses data even offline/serverless
       try {
         const rec: SusResponseRecord | undefined = data.record;
         if (rec) {
@@ -148,7 +148,7 @@ export default function KuesionerPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.08] pb-4">
           <div className="space-y-1">
             <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
-              Evaluasi Usability (Anggota 2) · Langkah {stepIndex} dari 5
+              Evaluasi Usability — Anggota 3 (Fauzan Nur Hidayat) · Langkah {stepIndex} dari 5
             </p>
             <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -184,7 +184,7 @@ export default function KuesionerPage() {
                 Kuesioner Kepuasan &amp; Usability (SUS)
               </h1>
               <p className="text-sm text-[#66635E] leading-relaxed">
-                Kuesioner ini mengukur tingkat kebergunaan (<i>System Usability Scale — Brooke, 1996</i>) serta efektivitas fitur B2B E-Commerce Fashion Look.u (Katalog 913 SKU, Studio Mix &amp; Match, AI Assistant, dan Dashboard Prediksi Penjualan &amp; Segmentasi Usia).
+                Kuesioner ini mengukur tingkat kebergunaan (<i>System Usability Scale — Brooke, 1996</i>) serta efektivitas fitur B2B E-Commerce Fashion Look.u (Katalog 1.000 SKU UCSD Amazon 2023, Studio Flat-Lay Bundling, AI Assistant Hybrid RAG, dan Dashboard Analitik ML &amp; Portofolio K-Means B2B).
               </p>
             </div>
 
@@ -638,8 +638,8 @@ export default function KuesionerPage() {
 
             <p className="text-xs text-[#66635E] max-w-lg mx-auto">
               {resultData.persisted
-                ? "Jawaban tersimpan permanen di sistem riset dan otomatis memperbarui grafik agregat pada Dashboard SUS Anggota 2."
-                : "Jawaban direkam di sesi lokal browser Anda & dapat langsung dilihat/diekspor melalui Dashboard SUS Anggota 2."}
+                ? "Jawaban tersimpan permanen di sistem riset dan otomatis memperbarui grafik agregat pada Dashboard SUS Anggota 3."
+                : "Jawaban direkam di sesi lokal browser Anda & dapat langsung dilihat/diekspor melalui Dashboard SUS Anggota 3."}
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">

@@ -45,31 +45,32 @@ export default function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F4] text-[#1A1714] flex flex-col justify-center items-center p-6 selection:bg-[#C67B5C]/20">
-      <div className="w-full max-w-md bg-white rounded-[28px] border border-[#E8E2D9] p-8 shadow-sm">
+    <div className="min-h-screen bg-[#FAF9F7] text-[#141414] flex flex-col justify-center items-center p-6">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-black/[0.08] p-8 shadow-sm">
         <div className="flex items-center justify-between mb-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#70685F] hover:text-[#1A1714] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#66635E] hover:text-[#141414] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Beranda</span>
           </Link>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FAF8F4] border border-[#E8E2D9] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#70685F]">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-            Protected
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EDF5F0] border border-[#1F5E3B]/20 text-[11px] font-medium text-[#1F5E3B]">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            HMAC-SHA256 Protected
           </span>
         </div>
 
         <div className="text-center mb-8">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#1A1714] text-[#FAF8F4] flex items-center justify-center mb-4">
+          <div className="w-12 h-12 mx-auto rounded-xl bg-[#141414] text-white flex items-center justify-center mb-4">
             <Lock className="w-5 h-5" />
           </div>
-          <h1 className="font-semibold tracking-tight text-3xl text-[#1A1714] mb-2">
-            Atelier Admin Portal
+          <h1 className="font-semibold tracking-[-0.025em] text-2xl text-[#141414] mb-1.5">
+            Portal Admin B2B look<span className="text-[#B85D3B]">.</span>u
           </h1>
-          <p className="text-xs text-[#70685F] leading-relaxed">
-            Akses internal untuk sinkronisasi katalog editorial, audit tautan produk, dan manajemen setelan look.u.
+          <p className="text-xs text-[#66635E] leading-relaxed">
+            Akses terproteksi untuk audit CSV katalog 1.000 SKU UCSD 2023, verifikasi artefak model
+            ML, dan pemantauan status survei SUS.
           </p>
         </div>
 
@@ -77,12 +78,12 @@ export default function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
           <div>
             <label
               htmlFor="admin-pin-input"
-              className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5C5349] mb-2"
+              className="block text-xs font-medium text-[#141414] mb-2"
             >
-              PIN Akses Internal
+              PIN Akses Administrator
             </label>
             <div className="relative">
-              <KeyRound className="w-4 h-4 text-[#8C8276] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <KeyRound className="w-4 h-4 text-[#8E8A84] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 id="admin-pin-input"
                 type="password"
@@ -94,7 +95,7 @@ export default function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
                 }}
                 placeholder="Masukkan PIN administrator..."
                 disabled={submitting}
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#FAF8F4] border border-[#E8E2D9] text-sm text-[#1A1714] focus:outline-none focus:border-[#1A1714] transition-colors disabled:opacity-60"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FAF9F7] border border-black/12 text-sm text-[#141414] focus:outline-none focus:border-[#141414] transition-colors disabled:opacity-60"
                 autoFocus
               />
             </div>
@@ -108,9 +109,9 @@ export default function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3.5 rounded-xl bg-[#1A1714] text-[#FAF8F4] text-sm font-semibold hover:bg-[#2F2A25] transition-colors disabled:opacity-60"
+            className="w-full py-3 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-[#2F2F2F] transition-colors disabled:opacity-60 cursor-pointer"
           >
-            {submitting ? "Memverifikasi..." : "Masuk ke Atelier Portal"}
+            {submitting ? "Memverifikasi..." : "Masuk ke Portal Admin"}
           </button>
         </form>
       </div>

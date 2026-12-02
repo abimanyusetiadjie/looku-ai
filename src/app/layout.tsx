@@ -24,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#FAF8F5",
+  themeColor: "#FAF9F7",
   width: "device-width",
   initialScale: 1,
 };
@@ -152,7 +152,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(rootStructuredData) }}
         />
       </head>
-      <body className="font-sans antialiased bg-[#FAF8F5] text-[#141414]">
+      <body className="font-sans antialiased bg-[#FAF9F7] text-[#141414]">
         <ImageFallbackGuard />
         {children}
         <BottomNav />

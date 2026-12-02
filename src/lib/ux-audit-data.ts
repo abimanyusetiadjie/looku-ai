@@ -1,6 +1,6 @@
 /**
  * LookU UI/UX Design System, User-Centered Design (UCD) & Jakob Nielsen Heuristic Data
- * Shared across /ux (Anggota 1 Hub) and Bab 4 Report Exporter.
+ * Shared across /ux (Anggota 2 Hub) and Bab 4 Report Exporter.
  */
 
 export interface ColorTokenSpec {
@@ -148,7 +148,7 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     beforeProblem:
       "Aplikasi masih berpusat pada gaya hidup B2C dan belum memiliki antarmuka analitik penjualan B2B maupun hub pengukuran kepuasan SUS yang terpadu.",
     afterSolution:
-      "Menyatukan bahasa visual monokrom hangat ke dalam Dashboard Prediksi Penjualan & Segmentasi Usia (/analytics) serta Hub Evaluasi SUS Anggota 2 (/sus).",
+      "Menyatukan bahasa visual monokrom hangat ke dalam Dashboard Analitik Prediktif ML & Portofolio K-Means B2B (/analytics) serta Hub Evaluasi SUS Anggota 3 (/sus).",
     measurableGain: "1 Design System terpadu lintas B2C Showcase & B2B Intelligence",
   },
 ];
@@ -334,13 +334,13 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
 ];
 
 export const SITE_ARCHITECTURE_ROUTES = [
-  { route: "/", title: "Beranda & AI Fashion Assistant", owner: "Core + Anggota 1", b2bRole: "Konsultasi Hybrid RAG 0% Halusinasi & Vision Mix-Match" },
-  { route: "/lookbook", title: "Katalog 1.000 SKU (UCSD 2023)", owner: "Anggota 1", b2bRole: "Galeri 732 brand nyata dari McAuley-Lab/Amazon-Reviews-2023" },
-  { route: "/studio", title: "Studio Flat-Lay 4-Slot", owner: "Anggota 1", b2bRole: "Penyusunan paket bundling 4 slot, Kunci Slot & Personal Color" },
-  { route: "/analytics", title: "Dashboard Prediksi & Segmentasi Usia", owner: "Anggota 3", b2bRole: "Time-Series Forecast, Simulator Produk A vs B, K-Means & Feature Importance" },
-  { route: "/kuesioner", title: "Kuesioner SUS & 5 Tugas Uji", owner: "Anggota 2", b2bRole: "Pengumpulan responden ISO 9241-11 + 10 butir SUS + 4 validasi B2B" },
-  { route: "/sus", title: "Hub Rekap & Analisis SUS", owner: "Anggota 2", b2bRole: "Mean/SD, Grade CGS, Cronbach's Alpha, Before–After t-test, Ekspor Bab 4" },
-  { route: "/ux", title: "Hub UI/UX, Design System & Heuristik", owner: "Anggota 1", b2bRole: "UCD Persona, Studi Kasus Before–After, UI Kit & 10 Heuristik Nielsen" },
+  { route: "/", title: "Beranda & AI Fashion Assistant", owner: "Core + Anggota 2", b2bRole: "Konsultasi Hybrid RAG 0% Halusinasi & Vision Mix-Match" },
+  { route: "/lookbook", title: "Katalog 1.000 SKU (UCSD 2023)", owner: "Anggota 2", b2bRole: "Galeri 732 brand nyata dari McAuley-Lab/Amazon-Reviews-2023" },
+  { route: "/studio", title: "Studio Flat-Lay 4-Slot", owner: "Anggota 2", b2bRole: "Penyusunan paket bundling 4 slot, Kunci Slot & Personal Color" },
+  { route: "/analytics", title: "Dashboard Analitik ML & Portofolio B2B", owner: "Anggota 1", b2bRole: "Time-Series Forecast, Simulator Produk A vs B, K-Means & Feature Importance" },
+  { route: "/kuesioner", title: "Kuesioner SUS & 5 Tugas Uji", owner: "Anggota 3", b2bRole: "Pengumpulan responden ISO 9241-11 + 10 butir SUS + 4 validasi B2B" },
+  { route: "/sus", title: "Hub Rekap & Analisis SUS", owner: "Anggota 3", b2bRole: "Mean/SD, Grade CGS, Cronbach's Alpha, Before–After t-test, Ekspor Bab 4" },
+  { route: "/ux", title: "Hub UI/UX, Design System & Heuristik", owner: "Anggota 2", b2bRole: "UCD Persona, Studi Kasus Before–After, UI Kit & 10 Heuristik Nielsen" },
   { route: "/about", title: "Riset & Benchmark Keseluruhan", owner: "Tim 3 Orang", b2bRole: "Rangkuman empiris 3 Divisi B2B + Benchmark 4 Arsitektur Hybrid RAG" },
 ];
 

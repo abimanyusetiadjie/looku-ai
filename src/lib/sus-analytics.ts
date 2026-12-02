@@ -1,6 +1,6 @@
 /**
  * LookU System Usability Scale (SUS) & ISO 9241-11 Statistical Analytics Engine
- * Shared by /kuesioner, /api/kuesioner, and /sus (Anggota 2 Hub).
+ * Shared by /kuesioner, /api/kuesioner, and /sus (Anggota 3 Hub).
  *
  * References:
  *  - Brooke, J. (1996). SUS: A "Quick and Dirty" Usability Scale.
@@ -171,7 +171,7 @@ export const USABILITY_TASKS: UsabilityTaskDef[] = [
   {
     id: "T4",
     route: "/analytics",
-    title: "Baca Segmentasi Usia Pembeli",
+    title: "Baca Segmentasi Portofolio K-Means & Drivers ML",
     instruction: "Di tab Pembeli, Usia & Variabel (/analytics), identifikasi rentang usia dominan untuk produk pilihan.",
   },
   {
@@ -795,7 +795,7 @@ export function generateSusBab4Markdown(summary: SusAnalyticsSummary): string {
 }
 
 /**
- * Downloadable 5-row blank/example CSV template for Anggota 2 field survey via Google Form / Excel.
+ * Downloadable 5-row blank/example CSV template for Anggota 3 field survey via Google Form / Excel.
  */
 export const SUS_CSV_TEMPLATE = [
   "respondent_name,respondent_role,age_group,evaluation_phase,Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10,V1,V2,V3,V4,task_completion_sec,feedback",

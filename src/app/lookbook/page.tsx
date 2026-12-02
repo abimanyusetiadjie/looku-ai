@@ -63,7 +63,7 @@ function buildCatalogCollectionSchema() {
 
 const catalogBreadcrumbSchema = buildBreadcrumbSchema([
   { name: "Beranda look.u", path: "/" },
-  { name: "Katalog 913 SKU", path: "/lookbook" },
+  { name: "Katalog 1.000 SKU B2B", path: "/lookbook" },
 ]);
 
 export default function LookbookPage() {

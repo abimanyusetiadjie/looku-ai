@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileText, Scale, ShoppingCart, Sparkles, AlertCircle } from "lucide-react";
+import { FileText, Scale, BarChart3, Sparkles, AlertCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
@@ -9,7 +9,7 @@ import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 export const metadata: Metadata = buildPageMetadata({
   title: "Syarat & Ketentuan Layanan",
   description:
-    "Syarat dan ketentuan penggunaan platform Mix & Match Studio, Personal Color Nusantara, dan AI Fashion Stylist look.u (LookU) di looku.site.",
+    "Syarat dan ketentuan penggunaan platform B2B E-Commerce Fashion Intelligence, Dashboard ML, Studio Flat-Lay, dan Hybrid RAG look.u (looku.site).",
   path: "/terms",
 });
 
@@ -20,105 +20,99 @@ const termsBreadcrumb = buildBreadcrumbSchema([
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-charcoal-900">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#141414]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(termsBreadcrumb) }}
       />
       <Navbar />
 
-      {/* Main Content */}
-      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
-        {/* Title Badge */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-terracotta-500" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-terracotta-600">
-              TERMS OF SERVICE & USER AGREEMENT
-            </span>
+      <main className="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+        {/* Header */}
+        <div className="space-y-3 border-b border-black/[0.08] pb-8">
+          <div className="inline-flex items-center gap-2 text-xs font-medium text-[#B85D3B]">
+            <FileText className="w-4 h-4" />
+            <span>Syarat &amp; Ketentuan Penggunaan Platform</span>
           </div>
-          <h1 className="font-semibold tracking-tight text-3xl sm:text-5xl text-[#181A18]">
-            Syarat & Ketentuan Layanan
+          <h1 className="font-semibold tracking-[-0.025em] text-3xl sm:text-4xl text-[#141414]">
+            Syarat &amp; Ketentuan Layanan look.u
           </h1>
-          <p className="text-xs font-mono text-sand-500">
-            Terakhir diperbarui: 2 September 2026 • Berlaku untuk seluruh pengunjung & pengguna layanan look.u AI.
+          <p className="text-sm text-[#66635E] leading-relaxed">
+            Terakhir diperbarui: 2 Desember 2026 · Berlaku untuk seluruh pengguna bisnis, evaluator,
+            dan pengunjung platform <strong className="text-[#141414]">look.u</strong> (
+            <span className="font-mono text-[#141414]">https://looku.site</span>).
           </p>
         </div>
 
-        {/* Detailed Sections */}
-        <div className="space-y-8 text-xs sm:text-sm text-charcoal-900/80 leading-relaxed">
-          {/* Section 1 */}
-          <section className="space-y-3">
-            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-terracotta-500" />
-              <span>1. Deskripsi & Sifat Layanan AI</span>
+        <div className="space-y-6 text-sm text-[#4A4844] leading-relaxed">
+          <section className="bg-white border border-black/[0.08] rounded-2xl p-6 space-y-3">
+            <h2 className="font-semibold text-lg text-[#141414] flex items-center gap-2.5">
+              <Scale className="w-4 h-4 text-[#B85D3B]" />
+              <span>1. Peran Platform sebagai Intelijensi B2B &amp; Safe Harbor Aggregator</span>
             </h2>
             <p>
-              look.u adalah platform kurasi gaya busana (*fashion styling assistant*) berbasis kecerdasan buatan (AI)
-              yang memberikan inspirasi perpaduan pakaian, analisis *personal color*, dan rekomendasi bahan yang
-              dioptimalkan untuk iklim tropis Indonesia.
+              <strong className="text-[#141414]">look.u</strong> adalah platform analitik prediktif
+              B2B fesyen, studio kurasi bundling, dan sistem informasi riset berbasis dataset publik
+              akademik <strong className="text-[#141414]">McAuley-Lab/Amazon-Reviews-2023</strong>{" "}
+              (UC San Diego). Platform ini <strong>tidak menjual barang secara langsung</strong> dan
+              tidak memproses pembayaran transaksi produk.
             </p>
-            <p>
-              Rekomendasi yang dihasilkan merupakan saran estetika gaya busana dan tidak menjamin ketersediaan stok,
-              kesesuaian ukuran mutlak, atau fluktuasi harga pada toko pihak ketiga.
+            <p className="text-xs text-[#66635E]">
+              Seluruh nama merek, foto packshot produk, serta tautan halaman produk Amazon
+              merupakan hak cipta dan merek dagang masing-masing pemilik resmi dan ditampilkan
+              berdasarkan prinsip <em>Safe Harbor Style Aggregator</em> serta penggunaan akademik.
             </p>
           </section>
 
-          {/* Section 2 */}
-          <section className="space-y-3">
-            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
-              <ShoppingCart className="w-4 h-4 text-terracotta-500" />
-              <span>2. Keterbukaan Program Afiliasi (Affiliate Disclosure)</span>
+          <section className="bg-white border border-black/[0.08] rounded-2xl p-6 space-y-3">
+            <h2 className="font-semibold text-lg text-[#141414] flex items-center gap-2.5">
+              <BarChart3 className="w-4 h-4 text-[#B85D3B]" />
+              <span>2. Batasan Interpretasi Prediksi Machine Learning B2B</span>
             </h2>
             <p>
-              look.u berpartisipasi dalam program afiliasi marketplace resmi (termasuk Shopee Affiliate Program dan
-              Tokopedia Affiliate). Tautan belanja yang disediakan dapat memuat tag pelacakan afiliasi
-              (seperti <code>af_id=looku_ootd</code>).
+              Proyeksi permintaan SKU, probabilitas <em>High-Demand</em>, simulasi diskon
+              (elastisitas harga Ridge <code className="font-mono text-xs">β = -0.5874</code>),
+              peramalan deret waktu <em>Holt-Winters Seasonal</em>, serta klaster portofolio{" "}
+              <em>K-Means</em> merupakan alat bantu pengambilan keputusan berbasis data historis
+              2020–2023.
             </p>
-            <p>
-              Saat Anda mengklik tautan tersebut dan melakukan pembelian, look.u dapat menerima komisi rujukan kecil
-              <strong>tanpa membebankan biaya tambahan apa pun kepada Anda</strong>. Hal ini membantu kami menjaga layanan
-              dasar look.u tetap gratis dan bebas biaya bagi komunitas.
+            <p className="text-xs text-[#66635E]">
+              Keputusan pengadaan stok, penetapan harga jual, dan kebijakan promosi akhir tetap
+              menjadi tanggung jawab pemilik merek atau merchandiser dengan mempertimbangkan faktor
+              eksternal seperti biaya iklan, kondisi rantai pasok, dan fluktuasi kurs.
             </p>
           </section>
 
-          {/* Section 3 */}
-          <section className="space-y-3">
-            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
-              <Scale className="w-4 h-4 text-terracotta-500" />
-              <span>3. Hak Kekayaan Intelektual</span>
+          <section className="bg-white border border-black/[0.08] rounded-2xl p-6 space-y-3">
+            <h2 className="font-semibold text-lg text-[#141414] flex items-center gap-2.5">
+              <Sparkles className="w-4 h-4 text-[#B85D3B]" />
+              <span>3. Penggunaan Hybrid RAG, Studio Bundling &amp; Konversi Estimasi Harga</span>
             </h2>
             <p>
-              Seluruh elemen desain antarmuka, logo look.u, tipografi Atelier, skrip kurasi, dan algoritma heuristik OOTD
-              adalah hak milik intelektual look.u AI.
-            </p>
-            <p>
-              Pengguna diberikan hak penuh untuk membagikan (*share*), mengunduh (*export*), dan mempublikasikan kartu
-              Instagram Story 9:16 hasil kurasi personal mereka ke media sosial untuk keperluan non-komersial.
+              Seluruh rekomendasi paket pada Asisten AI (<code>/</code>) dan Studio (
+              <code>/studio</code>) terjangkar pada 1.000 SKU katalog terindeks. Estimasi harga
+              Rupiah dihitung menggunakan kurs acuan benchmark{" "}
+              <span className="font-mono text-xs text-[#141414]">Rp 16.000 / USD</span> dan dapat
+              berbeda dari harga aktual pada platform e-commerce eksternal sewaktu-waktu.
             </p>
           </section>
 
-          {/* Section 4 */}
-          <section className="space-y-3">
-            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-terracotta-500" />
+          <section className="bg-white border border-black/[0.08] rounded-2xl p-6 space-y-3">
+            <h2 className="font-semibold text-lg text-[#141414] flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 text-[#B85D3B]" />
               <span>4. Batasan Tanggung Jawab</span>
             </h2>
-            <p>
-              look.u tidak bertanggung jawab atas:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-sand-600">
-              <li>Keterlambatan pengiriman, kerusakan fisik produk, atau perselisihan transaksi antara pengguna dengan penjual di Shopee/Tokopedia.</li>
-              <li>Perbedaan minor warna fisik kain akibat kalibrasi layar monitor atau pencahayaan foto produk penjual.</li>
-              <li>Kehilangan data riwayat lokal jika pengguna menghapus cache peramban secara manual tanpa mengekspor cadangan JSON.</li>
+            <ul className="list-disc pl-5 space-y-1.5 text-[#66635E]">
+              <li>look.u tidak bertanggung jawab atas ketersediaan stok, perubahan harga, atau transaksi pada situs pihak ketiga yang ditautkan dari katalog.</li>
+              <li>look.u tidak bertanggung jawab atas hilangnya data shortlist lokal apabila pengguna membersihkan cache peramban tanpa melakukan ekspor JSON terlebih dahulu.</li>
             </ul>
           </section>
         </div>
 
         {/* Cross Link */}
-        <div className="pt-8 border-t border-[#E8DFD1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#66635E]">
-          <div>look.u · Syarat &amp; Ketentuan</div>
-          <div className="flex items-center gap-4">
+        <div className="pt-6 border-t border-black/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#66635E]">
+          <div>look.u · Syarat &amp; Ketentuan Layanan</div>
+          <div className="flex items-center gap-5">
             <Link href="/privacy" className="hover:text-[#141414] transition-colors underline underline-offset-4">
               Kebijakan Privasi
             </Link>
@@ -128,6 +122,7 @@ export default function TermsPage() {
           </div>
         </div>
       </main>
+
       <Footer />
     </div>
   );

@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import UxDesignSystemHub from "@/components/UxDesignSystemHub";
 
 export const metadata: Metadata = {
-  title: "Hub UI/UX, Design System & Audit Heuristik (Anggota 1) — LookU",
+  title: "Hub UI/UX, Design System & Audit Heuristik (Anggota 2: Rafly Yogtavia Ramadhan) — look.u",
   description:
     "Dokumentasi Design System WCAG AAA, studi kasus Before–After Redesign Minimalis, persona B2B, peta arsitektur informasi, dan evaluasi 10 Heuristik Jakob Nielsen LookU B2B.",
 };

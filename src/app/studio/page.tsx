@@ -54,8 +54,8 @@ const studioHowToSchema = {
     {
       "@type": "HowToStep",
       position: 4,
-      name: "Export Kartu OOTD PNG atau Simpan ke Lemari",
-      text: "Unduh kartu lookbook OOTD beresolusi tinggi (PNG), simpan ke Lemari Digital, atau buka tautan belanja Toko Resmi & Shopee Indonesia.",
+      name: "Export Kartu Bundling PNG atau Simpan ke Shortlist",
+      text: "Unduh kartu katalog beresolusi tinggi (PNG), simpan ke Shortlist Bundling B2B (/profile), atau bandingkan item langsung di Dashboard Analitik ML (/analytics).",
     },
   ],
 };

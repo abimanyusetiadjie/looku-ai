@@ -1,16 +1,26 @@
-# look.u (LookU) — Flat-Lay Mix & Match Studio, Personal Color Lab & Hybrid RAG 913 SKU Packshot Murni
+# look.u (LookU) — Platform B2B E-Commerce Fashion Intelligence, 15 Model ML Zero-Leakage & Hybrid RAG 1.000 SKU
 
-> **look.u** (juga ditulis **LookU**, **looku**, **look.u AI**, resmi di **https://looku.site**) adalah platform *Flat-Lay Mix & Match Studio 4-Slot*, *Personal Color Fit Check Kulit Nusantara*, dan *AI Fashion Stylist* berbasis **3-Stage Multimodal Hybrid RAG** (**913 SKU packshot murni tanpa model manusia** dari **17 brand resmi Indonesia**, 0% gambar produk generatif AI). Seluruh kepingan atasan, bawahan, hijab/outer, sepatu, dan tas berupa foto produk murni sehingga nyaman dipadupadankan di Kanvas Flat-Lay Studio, dikunci per slot, diacak serasi otomatis oleh AI (<1 ms), diuji kecocokannya terhadap 5 rona kulit Nusantara, dan diekspor menjadi Kartu OOTD (PNG).
+> **look.u** (resmi di **https://looku.site**) adalah platform **B2B E-Commerce Fashion Intelligence** yang mengintegrasikan **Dashboard Analitik Prediktif Machine Learning** (15 model perwakilan lintas keluarga *zero-leakage*), **3-Stage Hybrid RAG** (`0,0%` halusinasi, `0,95 ms` latensi retrieval), **Galeri Katalog 1.000 SKU Packshot Murni**, **Studio Bundling Flat-Lay 4-Slot**, **Hub UI/UX & 10 Heuristik Jakob Nielsen**, serta **Sistem Evaluasi Usability SUS & ISO 9241-11** di atas satu sumber dataset akademik resmi: **`McAuley-Lab/Amazon-Reviews-2023`** kategori `Clothing_Shoes_and_Jewelry` (Hou et al., 2024, UC San Diego).
 
-## Identitas Resmi & Arsitektur
-- **Nama Resmi:** look.u (LookU)
-- **Domain Resmi:** https://looku.site
-- **Arsitektur Inti:** Flat-Lay Mix & Match Studio 4-Slot + Smart Shuffle Hybrid RAG (`POST /api/studio/shuffle`) + 3-Stage Hybrid RAG Chat (Hard Metadata Filter Gender/Hijab + BM25 & Vector Retrieval + Budget-Aware Knapsack & Color Harmony Reranking) + Gemini Vision-to-RAG + Personal Color Fit Check (5 Rona Kulit Nusantara).
-- **Katalog Terindeks:** 913 SKU packshot murni tanpa manusia 2025/2026 dari 17 brand resmi Indonesia (*Benang Jarum, Buttonscarves, Tenue de Attire, Screamous, Cardinal, Prabu, Nappa Milano, Cloxvox, Zyta Delia, Hush Puppies ID, Obermain ID, Povilo, Russ & Co, Ageless Galaxy, Mills, Torch, Hijack Sandals*), rentang harga Rp 59.000 – Rp 2.499.000 (median Rp 499.000).
+## Identitas Resmi, Dataset & Tim Pengembang (Universitas Mercu Buana 2026)
+- **Nama Resmi:** look.u (LookU) — `https://looku.site`
+- **Dataset Sumber Tunggal:** `McAuley-Lab/Amazon-Reviews-2023` (`Clothing_Shoes_and_Jewelry` — Hou et al., 2024, *arXiv:2403.03952*, UC San Diego): `30.000` metadata mentah → **`8.156` SKU bersih (`4.093` merek)** dan `50.000` ulasan mentah → **`16.326` transaksi *verified purchase*** lintas `38` bulan penuh (`2020-01` s.d. `2023-02`), dengan **`1.000` SKU stratifikasi (`732` merek)** diindeks untuk layanan katalog web & Hybrid RAG.
+- **Anggota 1:** Abimanyu Setiadjie (`41823010115`) — Analitik Prediktif ML Zero-Leakage (`/analytics`), 3-Stage Hybrid RAG (`/`), & Arsitektur Backend (`/api/*`).
+- **Anggota 2:** Rafly Yogtavia Ramadhan (`41823010057`) — UI/UX Minimalis (*Indyx × COS × Alta*), Design System WCAG AAA (`Inter` + `JetBrains Mono`), `/lookbook`, `/studio`, & Audit 10 Heuristik Jakob Nielsen (`/ux`).
+- **Anggota 3:** Fauzan Nur Hidayat (`41823010032`) — Instrumen & Dashboard Evaluasi System Usability Scale (SUS), 5 Tugas ISO 9241-11 (`/kuesioner`, `/sus`), & Quality Assurance.
 
-## Halaman Utama
-- [Beranda & AI Stylist](https://looku.site): Editorial Hub + AI Fashion Stylist multi-turn dengan Vision Upload, preview packshot 913 SKU murni, dan tombol cepat menuju Flat-Lay Studio.
-- [Studio Mix & Personal Color Lab](https://looku.site/studio): Kanvas Setelan Flat-Lay 4-slot dari 913 SKU packshot tanpa manusia, Kunci Slot, Acak Serasi AI (Hybrid RAG), Personal Color Fit Check 5 rona kulit Nusantara, dan Export Kartu OOTD (PNG).
-- [Katalog Packshot 913 SKU](https://looku.site/lookbook): Eksplorasi 913 produk murni tanpa model dari 17 brand resmi Indonesia (1 kartu = 1 packshot asli) dengan tombol langsung Pasang di Studio, Toko Resmi, & Shopee ID.
-- [Lemari Digital](https://looku.site/profile): Penyimpanan kombinasi favorit dari Studio & Chat AI serta perencana OOTD 7 hari.
-- [Riset & Benchmark 4 Arsitektur](https://looku.site/about): Metodologi 3-Stage Hybrid RAG dan tabel benchmark kuantitatif (100% Grounded, 100% Gender/Hijab, 96% BudgetFit, 94,4% ColorHarmony, 0% Halusinasi, 0,39 ms).
+## Ringkasan Metrik Terverifikasi (Bab IV Laporan Final)
+- **Regresi Permintaan SKU (5 Model):** `Stacking Ensemble (XGB+LGB+RF → RidgeCV)` — 5-Fold CV `R² = 0,5205 ± 0,0138`, Test `R² = 0,5456`, MAE `1,1766`, Mean Residual `-0,0023`; Elastisitas Harga Ridge `β = -0,5874`; Exact SHAP top drivers: Rating Kualitas (`24,51%`), Sinyal Teks NLP (`21,64%`), Usia Tayang (`17,27%`), Reputasi Brand (`13,93%`).
+- **Klasifikasi High-Demand Top-25% (5 Model):** `Stacking Ensemble (XGB+LGB+RF → LogReg)` — 5-Fold CV `ROC-AUC = 0,7831`, Test `ROC-AUC = 0,7821`, Test `F1 = 0,5493` (`Recall = 69,63%`) pada threshold OOF optimal `0,26`.
+- **Time-Series Forecasting 38 Bulan (4 Model):** `Holt-Winters Damped Seasonal (Add, s=12)` — Rolling-Origin CV `MAPE = 6,93%`, 6-Month Hold-Out `MAPE = 6,76%` (*Highly Accurate* `< 10%`), Exact ADF `t = -3,5851`, `p = 0,0061`.
+- **Segmentasi Portofolio B2B (1 Model):** `K-Means (k = 4)` pada 3 sumbu inti B2B (`log_price`, `log_demand`, `rating`) — `Silhouette = 0,2849`, `DBI = 1,1204` (*Flagship 42,6%*, *Value & Emerging 29,6%*, *Premium 21,0%*, *Quality-Risk 6,7%*).
+- **3-Stage Hybrid RAG (n = 36 Skenario):** `0,0%` halusinasi (vs `100%` Vanilla Gemini), `100%` kepatuhan gender/hijab, `100%` kepatuhan budget, `100%` harmoni warna, `90,3%` relevansi acara, latensi retrieval `0,95 ms`.
+
+## Peta Halaman Utama
+- [Beranda & Hybrid RAG](https://looku.site): Gerbang B2B Fashion Intelligence + Asisten AI 3-Stage Hybrid RAG 0% halusinasi.
+- [Dashboard Analitik ML B2B](https://looku.site/analytics): Simulator Produk A vs B, Forecast 38 bulan, Benchmark 15 model ML, SHAP, & K-Means 4 kuadran.
+- [Katalog B2B 1.000 SKU](https://looku.site/lookbook): Galeri 1.000 SKU packshot murni (732 merek) dengan filter klaster K-Means, skor High-Demand ML, kategori, & harga.
+- [Studio Bundling Flat-Lay 4-Slot](https://looku.site/studio): Komposisi paket bundling 4-slot, intelijensi klaster K-Means, Acak Serasi AI, Personal Color, & ekspor kartu PNG.
+- [Hub UI/UX & 10 Heuristik Nielsen](https://looku.site/ux): Studi kasus Before–After, Design System WCAG AAA, 3 Persona B2B, & Audit Heuristik interaktif.
+- [Dashboard SUS & Kuesioner](https://looku.site/sus): Rekapitulasi SUS, Sauro–Lewis Grade, Cronbach's Alpha, Welch t-test, & survei daring `/kuesioner`.
+- [Pusat Riset 3 Divisi](https://looku.site/about): Ringkasan arsitektur tim 3 anggota dan benchmark kuantitatif lintas divisi.

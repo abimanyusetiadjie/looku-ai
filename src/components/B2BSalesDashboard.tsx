@@ -7,6 +7,7 @@ import {
   BarChart3,
   CheckCircle2,
   Database,
+  Download,
   Filter,
   GitCompare,
   Layers,
@@ -90,11 +91,30 @@ export default function B2BSalesDashboard() {
         const list: B2BSkuSummary[] = data.catalogSummaries || [];
         setCatalog(list);
 
+        // Read deep-link query params (?skuA=..., ?skuB=..., ?sku=..., ?tab=...)
+        let paramA = "";
+        let paramB = "";
+        if (typeof window !== "undefined") {
+          const sp = new URLSearchParams(window.location.search);
+          paramA = (sp.get("skuA") || sp.get("sku") || "").trim();
+          paramB = (sp.get("skuB") || "").trim();
+          const tabParam = sp.get("tab") as TabKey | null;
+          if (tabParam && ["simulator", "timeseries", "models", "catalog"].includes(tabParam)) {
+            setActiveTab(tabParam);
+          }
+        }
+
+        const matchedA = paramA ? list.find((x) => x.id === paramA) : undefined;
+        const matchedB = paramB ? list.find((x) => x.id === paramB && x.id !== matchedA?.id) : undefined;
+
         // Pick default meaningful pair: Top Atasan vs Top Bawahan (real Amazon 2023 SKUs)
         const defA =
-          list.find((x) => x.category === "atasan" && x.rating >= 4.4 && x.reviewCount >= 200) || list[0];
+          matchedA ||
+          list.find((x) => x.category === "atasan" && x.rating >= 4.4 && x.reviewCount >= 200) ||
+          list[0];
         const defB =
-          list.find((x) => x.category === "bawahan" && x.rating >= 4.4 && x.reviewCount >= 200) ||
+          matchedB ||
+          list.find((x) => x.id !== defA?.id && x.category === "bawahan" && x.rating >= 4.4 && x.reviewCount >= 200) ||
           list.find((x) => x.id !== defA?.id) ||
           list[1];
 
@@ -210,6 +230,49 @@ export default function B2BSalesDashboard() {
     setActiveTab("simulator");
   };
 
+  const handleExportDecisionBrief = () => {
+    if (!simResult) return;
+    const a = simResult.primary;
+    const b = simResult.comparison;
+    const lines = [
+      `# Brief Keputusan Pengadaan & Diskon B2B — look.u`,
+      ``,
+      `- **Tanggal Simulasi:** ${new Date().toISOString().slice(0, 10)}`,
+      `- **Horizon Proyeksi:** ${a.scenario.horizonDays} hari`,
+      `- **Skenario Diskon:** ${a.scenario.discountPct}% (Elastisitas Harga Ridge β = ${a.scenario.empiricalPriceBeta})`,
+      `- **Momen Musiman:** ${a.scenario.momentLabel} (Indeks Musiman: ${a.scenario.empiricalSeasonIndex.toFixed(3)}×)`,
+      `- **Model ML Acuan:** Stacking Ensemble (XGB+LGB+RF) · 5-Fold Out-of-Fold Zero-Leakage`,
+      ``,
+      `## Ringkasan Verdict`,
+      `${simResult.verdict?.summary || ""}`,
+      ``,
+      `> **Rekomendasi Alokasi:** ${simResult.verdict?.allocationRecommendation || ""}`,
+      ``,
+      `## Perbandingan SKU`,
+      `| Metrik | Produk A (${a.sku.id}) | ${b ? `Produk B (${b.sku.id})` : "—"} |`,
+      `| :--- | :--- | :--- |`,
+      `| Nama Produk | ${a.sku.brand} — ${a.sku.name} | ${b ? `${b.sku.brand} — ${b.sku.name}` : "—"} |`,
+      `| Harga Efektif | ${fmtUsd(a.mlInference.effectivePriceUsd)} (${fmtRp(a.mlInference.effectivePriceRp)}) | ${b ? `${fmtUsd(b.mlInference.effectivePriceUsd)} (${fmtRp(b.mlInference.effectivePriceRp)})` : "—"} |`,
+      `| Rating / Ulasan | ★ ${a.sku.rating} (${a.sku.reviewCount}) | ${b ? `★ ${b.sku.rating} (${b.sku.reviewCount})` : "—"} |`,
+      `| Klaster K-Means | ${a.mlInference.portfolioSegment} | ${b ? b.mlInference.portfolioSegment : "—"} |`,
+      `| Probabilitas High-Demand ML | ${a.mlInference.highDemandProbPct}% | ${b ? `${b.mlInference.highDemandProbPct}%` : "—"} |`,
+      `| Indeks Permintaan (${a.scenario.horizonDays}h) | ${a.mlInference.projectedHorizonDemandIndex} [${a.mlInference.lowerBoundIndex}–${a.mlInference.upperBoundIndex}] | ${b ? `${b.mlInference.projectedHorizonDemandIndex} [${b.mlInference.lowerBoundIndex}–${b.mlInference.upperBoundIndex}]` : "—"} |`,
+      `| Indeks Nilai Kotor | ${fmtUsd(a.mlInference.projectedGrossIndexUsd)} | ${b ? fmtUsd(b.mlInference.projectedGrossIndexUsd) : "—"} |`,
+      ``,
+      `## Rekomendasi Aksi Produk A`,
+      ...a.b2bRecommendations.map((r) => `- ${r}`),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `LOOKU_B2B_BRIEF_${a.sku.id}${b ? `_vs_${b.sku.id}` : ""}.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   if (loadingInit) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
@@ -283,7 +346,7 @@ export default function B2BSalesDashboard() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-stone-200">
         <div>
           <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
-            Divisi Analitik &amp; Prediksi B2B (Anggota 3) · Zero Target Leakage
+            Divisi Analitik Prediktif ML B2B — Anggota 1 (Abimanyu Setiadjie · 41823010115) · Zero Target Leakage
           </p>
           <h1 className="mt-1.5 font-semibold tracking-tight text-3xl sm:text-4xl text-[#141414]">
             Dashboard Prediksi Permintaan &amp; Portofolio Fashion
@@ -560,11 +623,19 @@ export default function B2BSalesDashboard() {
                 <p className="text-sm font-medium text-[#141414]">{simResult.verdict.summary}</p>
                 <p className="text-xs text-[#66635E]">{simResult.verdict.allocationRecommendation}</p>
               </div>
-              <div className="shrink-0 text-right">
+              <div className="shrink-0 flex flex-wrap items-center gap-2 justify-end">
                 <span className="inline-block px-3 py-1.5 text-xs font-mono rounded-md bg-[#FAF9F7] border border-stone-200 text-[#141414]">
                   Indeks Musiman: {simResult.primary.scenario.empiricalSeasonIndex.toFixed(3)}× · Band ±
                   {simResult.primary.mlInference.holdoutMapePct}%
                 </span>
+                <button
+                  type="button"
+                  onClick={handleExportDecisionBrief}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] hover:bg-stone-800 text-white text-xs font-medium transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Ekspor Brief (.md)</span>
+                </button>
               </div>
             </div>
           )}
@@ -1170,7 +1241,7 @@ export default function B2BSalesDashboard() {
                       Paired t-test &amp; Wilcoxon: {report.demandRegression.statisticalSignificance.referenceModel}
                     </h3>
                     <p className="text-xs text-[#66635E] mt-1">
-                      Pembuktian statistik keunggulan model pemenang dibanding 5 pembanding pada 10 lipatan CV identik
+                      Pembuktian statistik keunggulan model pemenang dibanding 4 model pembanding lintas keluarga pada 10 lipatan CV identik
                     </p>
                   </div>
                   <div className="overflow-x-auto">

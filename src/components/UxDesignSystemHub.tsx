@@ -55,7 +55,7 @@ export default function UxDesignSystemHub() {
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const [demoTab, setDemoTab] = useState<"btn" | "card" | "status">("btn");
 
-  // Interactive Heuristic Evaluation State (persisted locally for Anggota 1 review)
+  // Interactive Heuristic Evaluation State (persisted locally for Anggota 2 review)
   const [severities, setSeverities] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
     NIELSEN_HEURISTICS.forEach((h) => (init[h.id] = h.defaultSeverity));
@@ -121,7 +121,7 @@ export default function UxDesignSystemHub() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
-              Divisi Perancangan UI/UX B2B (Anggota 1) · UCD &amp; 10 Heuristik Jakob Nielsen
+              Divisi Perancangan UI/UX B2B — Anggota 2 (Rafly Yogtavia Ramadhan · 41823010057) · UCD &amp; 10 Heuristik Jakob Nielsen
             </p>
             <h1 className="font-semibold tracking-tight text-3xl sm:text-4xl text-[#141414] leading-tight">
               Hub Design System, Before–After Redesign &amp; Audit Heuristik
@@ -136,7 +136,7 @@ export default function UxDesignSystemHub() {
               href="/sus"
               className="h-9 px-3.5 rounded-lg border border-black/15 bg-white hover:border-black/40 text-xs font-medium text-[#141414] inline-flex items-center gap-1.5 transition-colors"
             >
-              <span>Validasi SUS (Anggota 2)</span>
+              <span>Validasi SUS (Anggota 3)</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
             <button
@@ -254,7 +254,7 @@ export default function UxDesignSystemHub() {
               Perbandingan Kondisi Sebelum vs Sesudah Redesign Minimalis B2B
             </h2>
             <p className="text-xs sm:text-sm text-[#66635E] leading-relaxed max-w-3xl">
-              Perombakan ini berangkat dari keluhan pengguna dan dosen bahwa antarmuka versi awal terlalu penuh teks, membingungkan, dan menduplikasi elemen Studio. Setiap perubahan di bawah langsung terhubung ke evaluasi SUS Anggota 2.
+              Perombakan ini berangkat dari keluhan pengguna dan dosen bahwa antarmuka versi awal terlalu penuh teks, membingungkan, dan menduplikasi elemen Studio. Setiap perubahan di bawah langsung terhubung ke evaluasi SUS Anggota 3.
             </p>
           </div>
 
@@ -377,7 +377,7 @@ export default function UxDesignSystemHub() {
                 <div className="pt-3 space-y-1">
                   <span className="text-[11px] font-medium text-[#B85D3B]">Tabular Monospace · JetBrains Mono (Angka &amp; SKU)</span>
                   <p className="font-mono tabular-nums text-xs text-[#141414]">
-                    1.000 SKU · $29.99 · R² 0.4835 · AUC 0.7605
+                    1.000 SKU · $29.99 · R² 0.5456 · AUC 0.7821 · MAPE 6.76%
                   </p>
                 </div>
               </div>

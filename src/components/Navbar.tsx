@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  ShoppingBag,
+  Bookmark,
   Menu,
   X,
   Palette,
@@ -13,6 +13,7 @@ import {
   Layers,
   ClipboardCheck,
   FileSpreadsheet,
+  TrendingUp,
 } from "lucide-react";
 
 interface NavbarProps {
@@ -20,62 +21,35 @@ interface NavbarProps {
   onOpenQuiz?: () => void;
 }
 
-interface SkinToneInfo {
-  id: string;
-  label: string;
-  undertone: string;
-  hex: string;
-}
-
-const SKIN_TONE_MAP: Record<string, SkinToneInfo> = {
-  fair: { id: "fair", label: "Putih Gading", undertone: "Cool", hex: "#F7E6D8" },
-  fair_porcelain: { id: "fair", label: "Putih Gading", undertone: "Cool", hex: "#F7E6D8" },
-  "putih-gading": { id: "fair", label: "Putih Gading", undertone: "Cool", hex: "#F7E6D8" },
-  putih_gading: { id: "fair", label: "Putih Gading", undertone: "Cool", hex: "#F7E6D8" },
-  light: { id: "light", label: "Kuning Langsat", undertone: "Neutral", hex: "#EAD0B3" },
-  light_medium: { id: "light", label: "Kuning Langsat", undertone: "Neutral", hex: "#EAD0B3" },
-  "kuning-langsat": { id: "light", label: "Kuning Langsat", undertone: "Neutral", hex: "#EAD0B3" },
-  kuning_langsat: { id: "light", label: "Kuning Langsat", undertone: "Neutral", hex: "#EAD0B3" },
-  medium: { id: "medium", label: "Sawo Matang", undertone: "Warm", hex: "#C78E5F" },
-  sawo_matang: { id: "medium", label: "Sawo Matang", undertone: "Warm", hex: "#C78E5F" },
-  "sawo-matang": { id: "medium", label: "Sawo Matang", undertone: "Warm", hex: "#C78E5F" },
-  tan: { id: "tan", label: "Eksotis Tropis", undertone: "Warm", hex: "#9E6738" },
-  tan_exotic: { id: "tan", label: "Eksotis Tropis", undertone: "Warm", hex: "#9E6738" },
-  "tan-eksotis": { id: "tan", label: "Eksotis Tropis", undertone: "Warm", hex: "#9E6738" },
-  tan_eksotis: { id: "tan", label: "Eksotis Tropis", undertone: "Warm", hex: "#9E6738" },
-  deep: { id: "deep", label: "Deep Bronze", undertone: "Deep", hex: "#5D3B22" },
-  dark_ebony: { id: "deep", label: "Deep Bronze", undertone: "Deep", hex: "#5D3B22" },
-};
-
 const PRIMARY_LINKS = [
-  { name: "Asisten AI", href: "/" },
-  { name: "Studio", href: "/studio" },
+  { name: "Beranda", href: "/" },
+  { name: "Analitik ML", href: "/analytics" },
   { name: "Katalog", href: "/lookbook" },
-  { name: "Analitik", href: "/analytics" },
+  { name: "Studio", href: "/studio" },
 ];
 
 const RESEARCH_LINKS = [
   {
-    name: "Ringkasan & Benchmark",
-    desc: "Arsitektur Hybrid RAG & 3 Divisi",
+    name: "Ringkasan & 3 Divisi",
+    desc: "Peta Tim, Dataset UCSD & Benchmark RAG",
     href: "/about",
     icon: BookOpen,
   },
   {
     name: "UI/UX & Heuristik",
-    desc: "Design System & Evaluasi Nielsen",
+    desc: "Anggota 2 · Design System & 10 Heuristik",
     href: "/ux",
     icon: Layers,
   },
   {
     name: "Dashboard SUS",
-    desc: "Analisis Kepuasan Pengguna",
+    desc: "Anggota 3 · Rekap SUS & ISO 9241-11",
     href: "/sus",
     icon: ClipboardCheck,
   },
   {
     name: "Isi Kuesioner SUS",
-    desc: "Formulir Responden Evaluasi",
+    desc: "Formulir Responden Evaluasi Lapangan",
     href: "/kuesioner",
     icon: FileSpreadsheet,
   },
@@ -85,7 +59,6 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [researchOpen, setResearchOpen] = useState(false);
-  const [personalColor, setPersonalColor] = useState<SkinToneInfo | null>(null);
   const [savedCount, setSavedCount] = useState<number>(0);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -103,18 +76,6 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
   }, []);
 
   useEffect(() => {
-    const syncColor = () => {
-      try {
-        const stored = localStorage.getItem("looku_personal_color");
-        if (stored && SKIN_TONE_MAP[stored]) {
-          setPersonalColor(SKIN_TONE_MAP[stored]);
-        } else {
-          setPersonalColor(null);
-        }
-      } catch {
-        setPersonalColor(null);
-      }
-    };
     const syncSaved = () => {
       try {
         const raw = localStorage.getItem("looku_saved_outfits");
@@ -124,29 +85,22 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
       }
     };
 
-    syncColor();
     syncSaved();
-    window.addEventListener("storage", syncColor);
     window.addEventListener("storage", syncSaved);
-    window.addEventListener("looku_personal_color_updated", syncColor);
     window.addEventListener("looku_saved_updated", syncSaved);
     window.addEventListener("looku_saved_outfits_updated", syncSaved);
     return () => {
-      window.removeEventListener("storage", syncColor);
       window.removeEventListener("storage", syncSaved);
-      window.removeEventListener("looku_personal_color_updated", syncColor);
       window.removeEventListener("looku_saved_updated", syncSaved);
       window.removeEventListener("looku_saved_outfits_updated", syncSaved);
     };
   }, []);
 
-  // Close menus on route change
   useEffect(() => {
     setResearchOpen(false);
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  // Close desktop dropdown on outside click or Escape
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -178,12 +132,17 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
     >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-10">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-4">
-          {/* Left: Clean Modern Brand Wordmark */}
+          {/* Left: Clean Modern Brand Wordmark + Subtle B2B Tag */}
           <Link
             href="/"
-            className="font-sans font-semibold text-[22px] sm:text-2xl tracking-[-0.04em] text-[#141414] flex items-baseline select-none shrink-0"
+            className="inline-flex items-center gap-2 select-none shrink-0"
           >
-            look<span className="text-[#B85D3B]">.</span>u
+            <span className="font-sans font-semibold text-[22px] sm:text-2xl tracking-[-0.04em] text-[#141414] flex items-baseline">
+              look<span className="text-[#B85D3B]">.</span>u
+            </span>
+            <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-[#FAF9F7] border border-black/[0.08] text-[10px] font-mono font-semibold text-[#66635E] tracking-tight">
+              B2B
+            </span>
           </Link>
 
           {/* Center: Clean Desktop Navigation + Riset Dropdown */}
@@ -249,8 +208,8 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
                         className={
                           "flex items-start gap-3 px-3 py-2.5 rounded-xl transition-colors " +
                           (active
-                            ? "bg-[#FAF8F5] text-[#141414]"
-                            : "hover:bg-[#FAF8F5] text-[#141414]")
+                            ? "bg-[#FAF9F7] text-[#141414]"
+                            : "hover:bg-[#FAF9F7] text-[#141414]")
                         }
                       >
                         <div
@@ -279,45 +238,28 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
             </div>
           </nav>
 
-          {/* Right: Personal Color + Lemari + Mobile Menu */}
+          {/* Right: B2B Primary CTA (Simulator ML) + Shortlist + Mobile Drawer */}
           <div className="flex items-center gap-2 sm:gap-2.5 text-[#141414]">
-            {personalColor ? (
-              <button
-                type="button"
-                onClick={() => (onOpenQuiz ? onOpenQuiz() : router.push("/?quiz=true"))}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-[#FAF8F5] hover:bg-[#F3ECE0] border border-black/10 transition-colors text-xs font-medium text-[#141414] cursor-pointer"
-                title="Profil warna kulit aktif. Klik untuk ubah."
-              >
-                <span
-                  className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
-                  style={{ backgroundColor: personalColor.hex }}
-                />
-                <span className="hidden sm:inline font-medium">{personalColor.label}</span>
-                <span className="text-[11px] text-[#66635E] hidden md:inline">
-                  · {personalColor.undertone}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => (onOpenQuiz ? onOpenQuiz() : router.push("/?quiz=true"))}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-[#FAF8F5] hover:bg-[#F3ECE0] border border-black/10 text-xs font-medium text-[#141414] transition-colors cursor-pointer"
-                title="Cari tahu palet warna terbaikmu"
-              >
-                <Palette className="w-3.5 h-3.5 text-[#B85D3B]" />
-                <span className="hidden sm:inline">Tes Warna</span>
-              </button>
-            )}
+            <Link
+              href={pathname === "/analytics" ? "/lookbook" : "/analytics"}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium transition-colors whitespace-nowrap"
+            >
+              <TrendingUp className="w-3.5 h-3.5 text-[#E6B39A]" />
+              <span className="hidden sm:inline">
+                {pathname === "/analytics" ? "Katalog 1.000 SKU" : "Simulator ML"}
+              </span>
+              <span className="sm:hidden">ML</span>
+            </Link>
 
             <button
               type="button"
               onClick={() => (onOpenSavedDrawer ? onOpenSavedDrawer() : router.push("/profile"))}
-              className="relative inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full hover:bg-black/[0.04] transition-colors text-xs font-medium text-[#141414] cursor-pointer"
-              aria-label="Buka Lemari Tersimpan"
-              title="Lemari Tersimpan"
+              className="relative inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg hover:bg-black/[0.04] transition-colors text-xs font-medium text-[#141414] cursor-pointer"
+              aria-label="Buka Shortlist Tersimpan"
+              title="Shortlist Bundling Tersimpan"
             >
-              <ShoppingBag className="w-4 h-4 stroke-[1.75]" />
-              <span className="hidden xl:inline">Lemari</span>
+              <Bookmark className="w-4 h-4 stroke-[1.75]" />
+              <span className="hidden xl:inline">Shortlist</span>
               {savedCount > 0 && (
                 <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#B85D3B] text-white text-[10px] font-semibold tabular-nums flex items-center justify-center leading-none">
                   {savedCount}
@@ -325,7 +267,6 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
               )}
             </button>
 
-            {/* Mobile Drawer Trigger (Riset & Navigasi Lengkap) */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
@@ -349,7 +290,7 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
           <div className="px-5 py-4 space-y-5 max-h-[calc(100dvh-64px)] overflow-y-auto">
             <div className="space-y-1">
               <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8E8A84]">
-                Produk
+                Platform B2B
               </div>
               {PRIMARY_LINKS.map((item) => {
                 const isActive = pathname === item.href;
@@ -361,8 +302,8 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
                     className={
                       "flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors " +
                       (isActive
-                        ? "bg-[#FAF8F5] text-[#141414] font-semibold"
-                        : "text-[#4A4844] hover:bg-[#FAF8F5]")
+                        ? "bg-[#FAF9F7] text-[#141414] font-semibold"
+                        : "text-[#4A4844] hover:bg-[#FAF9F7]")
                     }
                   >
                     <span>{item.name}</span>
@@ -376,11 +317,11 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
                 className={
                   "flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors " +
                   (pathname === "/profile"
-                    ? "bg-[#FAF8F5] text-[#141414] font-semibold"
-                    : "text-[#4A4844] hover:bg-[#FAF8F5]")
+                    ? "bg-[#FAF9F7] text-[#141414] font-semibold"
+                    : "text-[#4A4844] hover:bg-[#FAF9F7]")
                 }
               >
-                <span>Lemari Digital</span>
+                <span>Shortlist &amp; Bundling</span>
                 {savedCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-[#B85D3B] text-white text-[11px] font-semibold tabular-nums">
                     {savedCount}
@@ -391,7 +332,7 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
 
             <div className="pt-3 border-t border-black/[0.06] space-y-1">
               <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8E8A84]">
-                Riset &amp; Evaluasi
+                Riset 3 Divisi &amp; Evaluasi
               </div>
               {RESEARCH_LINKS.map((item) => {
                 const Icon = item.icon;
@@ -404,8 +345,8 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
                     className={
                       "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors " +
                       (isActive
-                        ? "bg-[#FAF8F5] text-[#141414] font-semibold"
-                        : "text-[#4A4844] hover:bg-[#FAF8F5]")
+                        ? "bg-[#FAF9F7] text-[#141414] font-semibold"
+                        : "text-[#4A4844] hover:bg-[#FAF9F7]")
                     }
                   >
                     <Icon className="w-4 h-4 text-[#66635E] shrink-0" />
@@ -416,6 +357,22 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
                   </Link>
                 );
               })}
+            </div>
+
+            {/* Secondary Tool: Personal Color */}
+            <div className="pt-3 border-t border-black/[0.06]">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  if (onOpenQuiz) onOpenQuiz();
+                  else router.push("/studio");
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#FAF9F7] text-xs font-medium text-[#4A4844] hover:text-[#141414] cursor-pointer"
+              >
+                <Palette className="w-4 h-4 text-[#B85D3B]" />
+                <span>Personal Color Fit Check (Fitur Tambahan Studio)</span>
+              </button>
             </div>
           </div>
         </div>

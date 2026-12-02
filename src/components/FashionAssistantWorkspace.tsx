@@ -17,6 +17,9 @@ import {
   RotateCcw,
   Shuffle,
   ShieldCheck,
+  TrendingUp,
+  Layers,
+  ClipboardCheck,
 } from "lucide-react";
 import Footer from "@/components/Footer";
 import type { ChatOutfitCard, OutfitItem, OOTDRecommendation } from "@/lib/types";
@@ -59,20 +62,20 @@ interface AssistantMessage {
 
 const PROMPT_STARTERS = [
   {
-    short: "Wawancara pria ≤ 700rb",
-    text: "Aku cowok mau wawancara kerja startup, budget 700rb, sudah punya celana chino hitam — atasannya dan sepatunya apa ya?",
+    short: "Bundling formal pria ≤ 1,2jt",
+    text: "Rancang paket bundling formal pria yang rapi dari katalog nyata, budget total maksimal 1,2 juta",
   },
   {
-    short: "Kuliah hijab warna earth tone",
-    text: "Cari outfit kuliah hijab yang rapi warna warm sand atau beige, budget maksimal 800rb",
+    short: "Kurasi hijab modest ≤ 1jt",
+    text: "Kurasi setelan hijab modest warna earth tone dari katalog produk nyata, budget maksimal 1 juta",
   },
   {
-    short: "Kantor wanita kulit sawo matang",
-    text: "Outfit kantor wanita rapi untuk kulit sawo matang budget maksimal 1,2 juta",
+    short: "Paket kantor wanita ≤ 1,5jt",
+    text: "Susun paket bundling kantor wanita smart casual budget maksimal 1,5 juta",
   },
   {
-    short: "Padukan kemeja putihku",
-    text: "Aku sudah punya kemeja putih polos, carikan pasangan bawahan dan sepatu buat kuliah budget 650rb",
+    short: "Padukan kemeja putih (Owned)",
+    text: "Aku sudah punya kemeja putih polos, carikan pasangan bawahan dan sepatu dari katalog budget 850rb",
   },
 ];
 
@@ -624,36 +627,81 @@ export default function FashionAssistantWorkspace({
       />
 
       {/* ============================================================ */}
-      {/* LANDING: CALM EDITORIAL AI HUB (messages === 0)              */}
+      {/* LANDING: HYBRID B2B-FIRST FASHION INTELLIGENCE HUB           */}
       {/* ============================================================ */}
       {messages.length === 0 ? (
         <div className="flex-1 flex flex-col">
-          {/* 1. CENTERED, BREATHABLE AI HERO (1 CLEAR FOCAL POINT) */}
-          <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-12 sm:pt-20 pb-16 sm:pb-24">
-            <div className="max-w-2xl mx-auto text-center space-y-6">
+          {/* 1. EXECUTIVE B2B HERO + 4 VERIFIED KPI STRIP + HYBRID RAG COMPOSER */}
+          <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-10 sm:pt-16 pb-14 sm:pb-20">
+            <div className="max-w-3xl mx-auto text-center space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-black/[0.08] text-xs font-medium text-[#66635E]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#B85D3B]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1F5E3B]" />
                 <span>
-                  {catalogStats.total.toLocaleString("id-ID")} SKU Terkurasi · McAuley-Lab/Amazon-Reviews-2023
+                  B2B Fashion Intelligence · {catalogStats.total.toLocaleString("id-ID")} SKU Terkurasi (McAuley-Lab/Amazon-Reviews-2023)
                 </span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-semibold text-[#141414] tracking-[-0.035em] leading-[1.08]">
-                Asisten OOTD yang Jujur,{" "}
+              <h1 className="text-3xl sm:text-5xl lg:text-[50px] font-semibold text-[#141414] tracking-[-0.035em] leading-[1.08]">
+                Analitik Prediktif B2B &amp;{" "}
                 <span className="text-[#B85D3B] block sm:inline">
-                  dari Produk Nyata.
+                  Kurasi AI Produk Nyata.
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-[15px] text-[#66635E] leading-relaxed max-w-lg mx-auto">
-                Ceritakan acara, gaya, dan batas budgetmu — atau unggah foto baju yang sudah kamu
-                punya untuk langsung dipadukan.
+              <p className="text-sm sm:text-[15px] text-[#66635E] leading-relaxed max-w-2xl mx-auto">
+                Simulasikan permintaan SKU dengan 15 model Machine Learning <em>zero-leakage</em>,
+                kelola portofolio 4 klaster K-Means, atau racik paket bundling bebas halusinasi
+                langsung melalui asisten 3-Stage Hybrid RAG di bawah ini.
               </p>
 
-              {/* Single Centered Clean Composer */}
+              {/* 4 Verified Executive B2B KPI Strip (Synced with Official Bab IV Report) */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1 text-left">
+                <Link
+                  href="/analytics"
+                  className="p-3.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/30 transition-colors"
+                >
+                  <div className="text-[11px] text-[#66635E]">Pool ML CRISP-DM</div>
+                  <div className="font-mono font-semibold text-lg text-[#141414] tabular-nums mt-0.5">
+                    8.156 SKU
+                  </div>
+                  <div className="text-[11px] text-[#8E8A84]">16.326 transaksi · 38 bln</div>
+                </Link>
+                <Link
+                  href="/analytics"
+                  className="p-3.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/30 transition-colors"
+                >
+                  <div className="text-[11px] text-[#66635E]">Stacking ML Regresi</div>
+                  <div className="font-mono font-semibold text-lg text-[#1F5E3B] tabular-nums mt-0.5">
+                    R² 0,5456
+                  </div>
+                  <div className="text-[11px] text-[#8E8A84]">Klasifikasi AUC 0,7821</div>
+                </Link>
+                <Link
+                  href="/analytics"
+                  className="p-3.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/30 transition-colors"
+                >
+                  <div className="text-[11px] text-[#66635E]">Holt-Winters Forecast</div>
+                  <div className="font-mono font-semibold text-lg text-[#B85D3B] tabular-nums mt-0.5">
+                    MAPE 6,76%
+                  </div>
+                  <div className="text-[11px] text-[#8E8A84]">Rolling CV 6,93% · ADF p=0,006</div>
+                </Link>
+                <Link
+                  href="/about"
+                  className="p-3.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/30 transition-colors"
+                >
+                  <div className="text-[11px] text-[#66635E]">3-Stage Hybrid RAG</div>
+                  <div className="font-mono font-semibold text-lg text-[#1F5E3B] tabular-nums mt-0.5">
+                    0,0% Halusinasi
+                  </div>
+                  <div className="text-[11px] text-[#8E8A84]">0,95 ms · 100% Budget Fit</div>
+                </Link>
+              </div>
+
+              {/* Single Centered Clean Hybrid RAG Composer */}
               <div className="pt-2 text-left">{composerCard}</div>
 
-              {/* Quiet Single-Row Prompt Chips */}
+              {/* Balanced B2B Bundling + Styling Prompt Chips */}
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                 {PROMPT_STARTERS.map((starter, idx) => (
                   <button
@@ -667,63 +715,171 @@ export default function FashionAssistantWorkspace({
                 ))}
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-5 text-xs">
+              {/* Direct B2B Navigation Shortcuts */}
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs">
                 <Link
-                  href="/studio"
-                  className="inline-flex items-center gap-1.5 font-medium text-[#141414] hover:text-[#8C5A3C] transition-colors"
+                  href="/analytics"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#141414] hover:text-[#B85D3B] transition-colors"
                 >
-                  <Shuffle className="w-3.5 h-3.5" />
-                  <span>Buka Studio Flat-Lay</span>
+                  <TrendingUp className="w-3.5 h-3.5 text-[#B85D3B]" />
+                  <span>Buka Simulator ML B2B</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <Link
-                  href="/analytics"
+                  href="/lookbook"
                   className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 transition-colors"
                 >
-                  <span>Analitik Penjualan B2B</span>
+                  <span>Katalog 1.000 SKU &amp; Klaster K-Means</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  href="/studio"
+                  className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 transition-colors"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  <span>Studio Bundling 4-Slot</span>
                 </Link>
                 {onOpenQuiz && (
                   <button
                     type="button"
                     onClick={onOpenQuiz}
-                    className="text-[#66635E] hover:text-[#141414] transition-colors cursor-pointer"
+                    className="text-[#8E8A84] hover:text-[#141414] transition-colors cursor-pointer"
                   >
-                    Personal Color Nusantara
+                    Personal Color (Opsional)
                   </button>
                 )}
               </div>
             </div>
           </section>
 
-          {/* 2. SERENE STUDIO FLAT-LAY PREVIEW (INDYX STYLE) */}
+          {/* 2. THREE OFFICIAL CAPSTONE B2B DIVISION PILLARS */}
           <section className="w-full border-t border-black/[0.06] bg-white">
-            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16 space-y-7">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
+                    Arsitektur Terpadu 3 Divisi Capstone · Universitas Mercu Buana 2026
+                  </div>
+                  <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">
+                    Tiga Pilar Ekosistem B2B look.u
+                  </h2>
+                </div>
+                <Link
+                  href="/about"
+                  className="text-xs font-medium text-[#141414] hover:text-[#B85D3B] inline-flex items-center gap-1"
+                >
+                  <span>Lihat Ringkasan &amp; Benchmark Lengkap</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <Link
+                  href="/analytics"
+                  className="group rounded-2xl bg-[#141414] text-white p-6 flex flex-col justify-between gap-5 hover:bg-[#222222] transition-colors"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-[#E6B39A]">
+                        Anggota 1 · ML &amp; Hybrid RAG
+                      </span>
+                      <TrendingUp className="w-4 h-4 text-[#E6B39A]" />
+                    </div>
+                    <h3 className="font-semibold text-lg text-white">
+                      Dashboard Prediksi Permintaan &amp; Portofolio B2B
+                    </h3>
+                    <p className="text-xs text-white/75 leading-relaxed">
+                      Simulator perbandingan Produk A vs B, 15 model ML zero-leakage (Stacking, SHAP,
+                      Holt-Winters Seasonal, K-Means 4 kuadran), serta mesin Hybrid RAG 0% halusinasi.
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium">
+                    <span>Abimanyu Setiadjie · /analytics</span>
+                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                </Link>
+
+                <Link
+                  href="/ux"
+                  className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/30 p-6 flex flex-col justify-between gap-5 transition-colors"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
+                        Anggota 2 · UI/UX &amp; Katalog
+                      </span>
+                      <Layers className="w-4 h-4 text-[#B85D3B]" />
+                    </div>
+                    <h3 className="font-semibold text-lg text-[#141414]">
+                      Design System WCAG AAA &amp; 10 Heuristik Nielsen
+                    </h3>
+                    <p className="text-xs text-[#66635E] leading-relaxed">
+                      Antarmuka minimalis 0-overlay packshot untuk 1.000 SKU (/lookbook &amp; /studio),
+                      reduksi −758 baris kompleksitas, dan audit heuristik interaktif (severity 0,20/4,00).
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
+                    <span>Rafly Yogtavia Ramadhan · /ux</span>
+                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                </Link>
+
+                <Link
+                  href="/sus"
+                  className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/30 p-6 flex flex-col justify-between gap-5 transition-colors"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
+                        Anggota 3 · Usability SUS &amp; QA
+                      </span>
+                      <ClipboardCheck className="w-4 h-4 text-[#1F5E3B]" />
+                    </div>
+                    <h3 className="font-semibold text-lg text-[#141414]">
+                      Evaluasi System Usability Scale &amp; ISO 9241-11
+                    </h3>
+                    <p className="text-xs text-[#66635E] leading-relaxed">
+                      Kuesioner daring 10 butir SUS Brooke + 5 skenario tugas B2B (/kuesioner),
+                      Sauro–Lewis Grade, Cronbach&apos;s Alpha, Welch t-test, &amp; pengujian Black-Box.
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
+                    <span>Fauzan Nur Hidayat · /sus</span>
+                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. B2B FLAT-LAY BUNDLING STUDIO PREVIEW */}
+          <section className="w-full border-t border-black/[0.06] bg-[#FAF9F7]">
+            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-5 space-y-5">
                 <div className="text-[11px] uppercase tracking-[0.08em] text-[#8E8A84]">
-                  Studio Flat-Lay
+                  Studio Bundling Flat-Lay 4-Slot
                 </div>
-                <h2 className="font-semibold tracking-tight text-3xl sm:text-4xl text-[#141414] leading-[1.15]">
-                  Padu padan bebas tanpa gangguan foto model.
+                <h2 className="font-semibold tracking-tight text-2xl sm:text-4xl text-[#141414] leading-[1.14]">
+                  Susun paket bundling 4-slot dari 1.000 packshot murni.
                 </h2>
                 <p className="text-sm text-[#66635E] leading-relaxed">
-                  Seluruh {catalogStats.total} produk tampil murni tanpa manusia. Kunci kepingan
-                  favoritmu, klik Acak Serasi AI, cek kecocokan 5 rona kulit Nusantara, lalu unduh
-                  kartu OOTD PNG.
+                  Seluruh {catalogStats.total.toLocaleString("id-ID")} SKU tampil bersih tanpa foto
+                  model. Kunci kepingan unggulan, jalankan Acak Serasi AI, pantau komposisi klaster
+                  K-Means &amp; probabilitas High-Demand paket, lalu ekspor kartu katalog PNG.
                 </p>
                 <div className="flex flex-wrap items-center gap-5 pt-1">
                   <Link
                     href="/studio"
                     className="h-10 px-5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-2 transition-colors"
                   >
-                    <span>Buka Studio</span>
+                    <span>Buka Studio Bundling</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                   <Link
-                    href="/about"
+                    href="/analytics"
                     className="text-xs text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 transition-colors"
                   >
-                    <span>Metodologi &amp; Benchmark AI</span>
+                    <span>Simulasikan Permintaan SKU</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -757,16 +913,16 @@ export default function FashionAssistantWorkspace({
             </div>
           </section>
 
-          {/* 3. COS-STYLE CLEAN PACKSHOT GALLERY (4 CARDS ONLY — ZERO NOISE) */}
-          <section className="w-full border-t border-black/[0.06] bg-[#FAF9F7]">
-            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20 space-y-8">
+          {/* 4. CLEAN PACKSHOT GALLERY WITH ML CLUSTER METADATA BELOW PHOTO */}
+          <section className="w-full border-t border-black/[0.06] bg-white">
+            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16 space-y-8">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
                   <div className="text-[11px] uppercase tracking-[0.08em] text-[#8E8A84]">
-                    Katalog Resmi
+                    Katalog B2B · McAuley-Lab/Amazon-Reviews-2023
                   </div>
                   <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">
-                    Pilihan Kepingan
+                    Pratinjau Katalog Terkurasi
                   </h2>
                 </div>
 
@@ -775,7 +931,7 @@ export default function FashionAssistantWorkspace({
                     [
                       { id: "atasan", label: "Atasan" },
                       { id: "bawahan", label: "Bawahan" },
-                      { id: "outer_hijab", label: "Hijab & Outer" },
+                      { id: "outer_hijab", label: "Outer & Hijab" },
                       { id: "sepatu", label: "Sepatu" },
                     ] as const
                   ).map((tab) => (
@@ -794,9 +950,9 @@ export default function FashionAssistantWorkspace({
                   ))}
                   <Link
                     href="/lookbook"
-                    className="text-xs font-medium text-[#141414] hover:text-[#8C5A3C] inline-flex items-center gap-1 ml-1"
+                    className="text-xs font-medium text-[#141414] hover:text-[#B85D3B] inline-flex items-center gap-1 ml-1"
                   >
-                    <span>Semua {catalogStats.total}</span>
+                    <span>Semua {catalogStats.total.toLocaleString("id-ID")} SKU</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -825,37 +981,43 @@ export default function FashionAssistantWorkspace({
                             className="absolute inset-0 w-full h-full object-contain p-4 bg-white group-hover:scale-[1.04] transition-transform duration-500"
                           />
                         </div>
-                        <div className="space-y-0.5 px-0.5">
-                          <div className="text-[10px] uppercase tracking-wider text-[#8E8A84]">
-                            {sku.brand}
+                        <div className="space-y-1 px-0.5">
+                          <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-[#8E8A84]">
+                            <span className="truncate">{sku.brand}</span>
+                            {sku.mlSegmentName && (
+                              <span className="shrink-0 font-medium text-[#66635E]">
+                                {sku.mlSegmentName.split(" ")[0]}
+                              </span>
+                            )}
                           </div>
                           <h3 className="text-xs sm:text-sm text-[#141414] line-clamp-1">
                             {sku.name}
                           </h3>
-                          <div className="text-xs font-mono text-[#66635E]">
-                            {formatRp(sku.priceRp)}
+                          <div className="flex items-center justify-between text-xs font-mono text-[#66635E] tabular-nums">
+                            <span>
+                              {sku.priceUsd ? `$${sku.priceUsd.toFixed(2)}` : formatRp(sku.priceRp)}
+                            </span>
+                            <span className="text-[11px] text-[#8E8A84]">
+                              ★ {sku.rating} · {sku.soldCount.toLocaleString("id-ID")}
+                            </span>
                           </div>
                         </div>
                       </Link>
 
-                      <div className="flex items-center justify-between px-0.5 pt-1.5 border-t border-black/[0.06]">
+                      <div className="flex items-center justify-between px-0.5 pt-1.5 border-t border-black/[0.06] text-[11px]">
                         <Link
                           href={`/studio?sku=${encodeURIComponent(sku.id)}`}
-                          className="text-[11px] font-medium text-[#141414] hover:text-[#8C5A3C] transition-colors"
+                          className="font-medium text-[#141414] hover:text-[#B85D3B] transition-colors"
                         >
-                          Pasang di Studio →
+                          Studio →
                         </Link>
-                        {sku.productUrl && !sku.productUrl.includes("shopee.co.id") && (
-                          <a
-                            href={sku.productUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[11px] text-[#8E8A84] hover:text-[#141414] inline-flex items-center gap-0.5"
-                          >
-                            <span>Toko</span>
-                            <ArrowUpRight className="w-3 h-3" />
-                          </a>
-                        )}
+                        <Link
+                          href={`/analytics?skuA=${encodeURIComponent(sku.id)}`}
+                          className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-0.5 transition-colors"
+                        >
+                          <span>Simulasi ML</span>
+                          <ArrowUpRight className="w-3 h-3" />
+                        </Link>
                       </div>
                     </article>
                   ))}
@@ -1100,33 +1262,30 @@ export default function FashionAssistantWorkspace({
                                       </button>
                                     )}
 
+                                    {!item.isOwnedItem && item.skuId && (
+                                      <Link
+                                        href={`/analytics?skuA=${encodeURIComponent(item.skuId)}`}
+                                        className="px-2 py-1 rounded-lg bg-[#EDF5F0] hover:bg-[#1F5E3B] text-[#1F5E3B] hover:text-white border border-[#1F5E3B]/20 text-[10px] font-medium inline-flex items-center gap-0.5 transition-colors"
+                                      >
+                                        <span>Simulasi ML</span>
+                                      </Link>
+                                    )}
+
                                     {!item.isOwnedItem && item.brandUrl && !item.brandUrl.includes("shopee.co.id") && (
                                       <a
                                         href={item.brandUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="px-2 py-1 rounded-lg bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-[10px] font-mono font-bold inline-flex items-center gap-0.5 transition-colors"
-                                      >
-                                        <span>Toko</span>
-                                        <ArrowUpRight className="w-3 h-3" />
-                                      </a>
-                                    )}
-
-                                    {!item.isOwnedItem && item.shopeeUrl && (
-                                      <a
-                                        href={item.shopeeUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
                                         onClick={() =>
                                           trackAffiliateClick(
-                                            "shopee",
+                                            "amazon",
                                             item.shopeeQuery || item.name,
                                             "outfit_card"
                                           )
                                         }
-                                        className="px-2 py-1 rounded-lg bg-orange-50 hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-orange-200 text-[10px] font-mono font-bold inline-flex items-center gap-0.5 transition-colors"
+                                        className="px-2 py-1 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-[10px] font-medium inline-flex items-center gap-0.5 transition-colors"
                                       >
-                                        <span>Shopee</span>
+                                        <span>Amazon</span>
                                         <ArrowUpRight className="w-3 h-3" />
                                       </a>
                                     )}

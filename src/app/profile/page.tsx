@@ -3,24 +3,23 @@ import ProfilePageClient from "@/components/ProfilePageClient";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Profil & Lemari Digital",
+  title: "Shortlist & Koleksi Bundling B2B",
   description:
-    "Kelola koleksi outfit favorit dari AI Fashion Assistant, kanvas Mix & Match, indeks fleksibilitas lemari, dan perencana kalender OOTD 7-hari di look.u (LookU).",
+    "Kelola shortlist paket bundling 4-slot tersimpan dari Studio dan AI Fashion Assistant, bandingkan kombinasi, edit catatan merchandising, dan ekspor cadangan JSON di look.u.",
   path: "/profile",
-  ogTitle: "Lemari Digital & Kalender OOTD",
-  ogVibe: "Mix & Match Canvas + Lemari Kapsul AI",
-  ogTone: "Profil Gaya Pribadi look.u",
+  ogTitle: "Shortlist & Koleksi Bundling B2B",
+  ogVibe: "Workspace Koleksi Tersimpan · 1.000 SKU UCSD Amazon 2023",
+  ogTone: "B2B Merchandising Shortlist look.u",
   keywords: [
-    "lemari kapsul digital looku",
-    "capsule wardrobe indonesia",
-    "perencana ootd 7 hari",
-    "mix and match lemari baju",
+    "shortlist bundling fashion b2b",
+    "koleksi outfit tersimpan looku",
+    "perbandingan paket bundling studio",
   ],
 });
 
 const profileBreadcrumbSchema = buildBreadcrumbSchema([
   { name: "Beranda look.u", path: "/" },
-  { name: "Profil & Lemari Kapsul", path: "/profile" },
+  { name: "Shortlist & Bundling", path: "/profile" },
 ]);
 
 export default function ProfilePage() {

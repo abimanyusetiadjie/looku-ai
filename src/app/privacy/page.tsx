@@ -7,9 +7,9 @@ import Footer from "@/components/Footer";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Kebijakan Privasi",
+  title: "Kebijakan Privasi & Kepatuhan UU PDP",
   description:
-    "Kebijakan privasi, keamanan foto Vision Mix & Match, dan perlindungan data pengguna platform look.u (LookU) di looku.site.",
+    "Kebijakan privasi, prinsip Privacy-by-Design (UU PDP), sumber dataset publik akademik McAuley-Lab/Amazon-Reviews-2023, dan keamanan foto Vision AI pada platform B2B look.u (looku.site).",
   path: "/privacy",
 });
 
@@ -20,117 +20,124 @@ const privacyBreadcrumb = buildBreadcrumbSchema([
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-charcoal-900">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#141414]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(privacyBreadcrumb) }}
       />
       <Navbar />
 
-      {/* Main Content */}
-      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
-        {/* Title Badge */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-terracotta-500" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-terracotta-600">
-              PRIVACY & DATA PROTECTION POLICY
-            </span>
+      <main className="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+        {/* Header */}
+        <div className="space-y-3 border-b border-black/[0.08] pb-8">
+          <div className="inline-flex items-center gap-2 text-xs font-medium text-[#B85D3B]">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Kebijakan Privasi &amp; Perlindungan Data (UU PDP)</span>
           </div>
-          <h1 className="font-semibold tracking-tight text-3xl sm:text-5xl text-[#181A18]">
-            Kebijakan Privasi look.u
+          <h1 className="font-semibold tracking-[-0.025em] text-3xl sm:text-4xl text-[#141414]">
+            Kebijakan Privasi &amp; Tata Kelola Data B2B
           </h1>
-          <p className="text-xs font-mono text-sand-500">
-            Terakhir diperbarui: 2 September 2026 • Berlaku efektif untuk seluruh pengguna platform look.u AI.
+          <p className="text-sm text-[#66635E] leading-relaxed">
+            Terakhir diperbarui: 2 Desember 2026 · Berlaku untuk seluruh layanan web dan analitik{" "}
+            <strong className="text-[#141414]">look.u</strong> pada domain{" "}
+            <span className="font-mono text-[#141414]">https://looku.site</span>.
           </p>
         </div>
 
-        {/* Highlight Callout */}
-        <div className="p-6 rounded-3xl bg-white border border-[#E8DFD1] shadow-tactile space-y-3">
-          <div className="flex items-center gap-2.5 text-xs font-bold text-charcoal-900">
-            <Lock className="w-4 h-4 text-emerald-600" />
-            <span>Prinsip Dasar Privasi: Zero-Server Facial Storage</span>
+        {/* Highlight Banner */}
+        <div className="bg-white border border-black/[0.08] rounded-2xl p-6 flex flex-col sm:flex-row gap-4 items-start">
+          <div className="w-11 h-11 rounded-xl bg-[#EDF5F0] text-[#1F5E3B] flex items-center justify-center shrink-0">
+            <EyeOff className="w-5 h-5" />
           </div>
-          <p className="text-xs sm:text-sm text-sand-500 leading-relaxed">
-            look.u AI dirancang dengan prinsip <strong>Local-First & Client-Side Privacy</strong>. Kami tidak pernah
-            menyimpan foto selfie, wajah, maupun pakaian Anda ke database publik permanen. Seluruh analisis warna kulit
-            (Personal Color) diproses langsung pada memori peramban (browser RAM) perangkat Anda dan segera dibuang seketika.
-          </p>
+          <div className="space-y-1.5">
+            <h2 className="font-semibold text-base text-[#141414]">
+              Prinsip Privacy-by-Design: Nol Penyimpanan Foto &amp; Nol Fabrikasi Data Pribadi
+            </h2>
+            <p className="text-xs sm:text-sm text-[#66635E] leading-relaxed">
+              Foto pakaian yang diunggah ke fitur Vision Mix &amp; Match hanya diproses sementara di
+              memori inferensi untuk pencocokan katalog dan tidak pernah disimpan permanen di server
+              kami. Seluruh pemodelan Machine Learning B2B mematuhi prinsip integritas data dengan
+              tidak mengarang atribut pribadi (seperti usia individu pembeli) yang tidak terdapat
+              pada dataset publik.
+            </p>
+          </div>
         </div>
 
-        {/* Detailed Sections */}
-        <div className="space-y-8 text-xs sm:text-sm text-charcoal-900/80 leading-relaxed">
-          {/* Section 1 */}
-          <section className="space-y-3">
-            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
-              <Camera className="w-4 h-4 text-terracotta-500" />
-              <span>1. Pemrosesan Data Kamera & Foto AI</span>
+        {/* Sections */}
+        <div className="space-y-6 text-sm text-[#4A4844] leading-relaxed">
+          <section className="bg-white border border-black/[0.08] rounded-2xl p-6 space-y-3">
+            <h2 className="font-semibold text-lg text-[#141414] flex items-center gap-2.5">
+              <Database className="w-4 h-4 text-[#B85D3B]" />
+              <span>1. Sumber Dataset Publik Akademik &amp; Kepatuhan UU PDP</span>
             </h2>
             <p>
-              Saat Anda menggunakan fitur <strong>Kamera & Scan Foto AI</strong> untuk mendeteksi warna kulit (*skin tone*)
-              atau memadukan pakaian yang Anda miliki (*Wardrobe Mixer*):
+              Seluruh katalog aktif 1.000 SKU, pelatihan 15 model Machine Learning (8.156 SKU bersih
+              dan 16.326 transaksi <em>verified purchase</em>), serta evaluasi Hybrid RAG bersumber
+              tunggal dari dataset riset publik resmi{" "}
+              <strong className="text-[#141414]">McAuley-Lab/Amazon-Reviews-2023</strong> kategori{" "}
+              <code className="font-mono text-xs text-[#141414]">Clothing_Shoes_and_Jewelry</code>{" "}
+              (Hou et al., 2024, UC San Diego).
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-sand-600">
-              <li>Akses kamera hanya aktif selama jendela pemindaian dibuka dengan izin eksplisit dari pengguna.</li>
-              <li>Ekstraksi palet warna kulit dijalankan secara instan di peramban menggunakan Canvas API.</li>
-              <li>Foto mentah (*raw image*) tidak diunggah ke server cloud publik dan tidak digunakan untuk melatih model AI publik tanpa persetujuan tertulis.</li>
-            </ul>
-          </section>
-
-          {/* Section 2 */}
-          <section className="space-y-3">
-            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
-              <Database className="w-4 h-4 text-terracotta-500" />
-              <span>2. Penyimpanan Lemari & Riwayat Lokal (LocalStorage)</span>
-            </h2>
-            <p>
-              Untuk memberikan pengalaman personalisasi tanpa mewajibkan pendaftaran akun yang rumit pada tahap awal, kami menyimpan preferensi busana Anda secara lokal di peramban:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-sand-600">
-              <li><strong>Formula OOTD Tersimpan:</strong> Disimpan di kunci <code>looku_saved_outfits</code> perangkat Anda.</li>
-              <li><strong>Riwayat Kurasi AI:</strong> Dibatasi maksimal 30 riwayat pada <code>looku_generation_history</code>.</li>
-              <li><strong>Hasil Kuis Personal Color:</strong> Disimpan di <code>looku_personal_color</code> untuk menyelaraskan feed Lookbook.</li>
-            </ul>
             <p className="text-xs text-[#66635E]">
-              Anda dapat mengunduh salinan cadangan (*Export JSON*) atau menghapus seluruh data lokal kapan saja melalui halaman <strong>Profil → Pengaturan Data</strong>.
+              Sesuai Undang-Undang Pelindungan Data Pribadi (UU PDP) dan kebijakan privasi data
+              global, dataset tersebut tidak memuat kolom usia atau identitas pribadi pembeli.
+              Segmentasi ML pada <code>/analytics</code> murni menganalisis portofolio produk B2B,
+              sedangkan demografi rentang usia responden Indonesia hanya dihimpun secara sukarela
+              dan anonim melalui survei primer <code>/kuesioner</code>.
             </p>
           </section>
 
-          {/* Section 3 */}
-          <section className="space-y-3">
-            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
-              <EyeOff className="w-4 h-4 text-terracotta-500" />
-              <span>3. Tautan Afiliasi & Transaksi Pihak Ketiga</span>
+          <section className="bg-white border border-black/[0.08] rounded-2xl p-6 space-y-3">
+            <h2 className="font-semibold text-lg text-[#141414] flex items-center gap-2.5">
+              <Camera className="w-4 h-4 text-[#B85D3B]" />
+              <span>2. Pemrosesan Sementara Foto Vision AI</span>
             </h2>
             <p>
-              Platform look.u menyertakan tautan rekomendasi belanja ke marketplace pihak ketiga resmi (seperti Shopee dan Tokopedia) dengan parameter pelacakan afiliasi terverifikasi (misal: <code>af_id=looku_ootd</code>).
-            </p>
-            <p>
-              look.u <strong>tidak memproses pembayaran kartu kredit, rekening bank, maupun data transaksi pembelian</strong>. Seluruh proses transaksi, pengiriman produk, dan pengembalian barang tunduk sepenuhnya pada kebijakan privasi dan ketentuan layanan marketplace terkait.
+              Saat pengguna mengunggah foto pakaian pada Asisten AI (<code>/</code>), gambar
+              dikompresi di sisi peramban lalu dikirim terenkripsi (HTTPS) untuk mengekstrak atribut
+              visual (kategori, warna dominan, dan material) guna mencocokkan pasangan dari 1.000 SKU
+              katalog. Berkas gambar langsung dibuang dari memori setelah respons dihasilkan.
             </p>
           </section>
 
-          {/* Section 4 */}
-          <section className="space-y-3">
-            <h2 className="font-semibold tracking-tight text-lg sm:text-xl text-charcoal-900 flex items-center gap-2">
-              <RefreshCw className="w-4 h-4 text-terracotta-500" />
-              <span>4. Hak Pengguna & Penghapusan Data</span>
+          <section className="bg-white border border-black/[0.08] rounded-2xl p-6 space-y-3">
+            <h2 className="font-semibold text-lg text-[#141414] flex items-center gap-2.5">
+              <Lock className="w-4 h-4 text-[#B85D3B]" />
+              <span>3. Penyimpanan Lokal (LocalStorage) &amp; Survei SUS (Supabase)</span>
             </h2>
-            <p>
-              Setiap pengguna berhak untuk:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-sand-600">
-              <li>Menghentikan akses kamera sewaktu-waktu melalui pengaturan peramban.</li>
-              <li>Mengosongkan seluruh data cache dan lemari tersimpan secara mandiri dalam 1-klik.</li>
-              <li>Menghubungi tim editorial kami untuk pertanyaan terkait privasi melalui <code>privacy@looku.site</code>.</li>
+            <ul className="list-disc pl-5 space-y-1.5 text-[#66635E]">
+              <li>
+                <strong className="text-[#141414]">Shortlist &amp; Preferensi (`/profile`, `/studio`):</strong>{" "}
+                Daftar paket bundling tersimpan, preferensi warna, dan skor audit heuristik
+                disimpan secara lokal di peramban (<code>localStorage</code>) agar pengguna memiliki
+                kendali penuh untuk mengekspor atau menghapusnya kapan saja.
+              </li>
+              <li>
+                <strong className="text-[#141414]">Responden Kuesioner SUS (`/kuesioner`):</strong>{" "}
+                Pengisian 10 butir SUS dan 5 tugas ISO 9241-11 bersifat sukarela, boleh menggunakan
+                nama anonim, dan digunakan semata-mata untuk evaluasi akademik Capstone &amp; Tugas
+                Akhir Program Studi Sistem Informasi Universitas Mercu Buana.
+              </li>
+            </ul>
+          </section>
+
+          <section className="bg-white border border-black/[0.08] rounded-2xl p-6 space-y-3">
+            <h2 className="font-semibold text-lg text-[#141414] flex items-center gap-2.5">
+              <RefreshCw className="w-4 h-4 text-[#B85D3B]" />
+              <span>4. Hak Pengguna &amp; Penghapusan Data</span>
+            </h2>
+            <ul className="list-disc pl-5 space-y-1.5 text-[#66635E]">
+              <li>Menghapus seluruh data shortlist lokal dan preferensi peramban kapan saja melalui <code>/profile</code>.</li>
+              <li>Menolak atau membatalkan partisipasi pengisian kuesioner SUS sebelum tombol kirim ditekan.</li>
+              <li>Menghubungi tim pengembang look.u melalui <code className="font-mono text-[#141414]">privacy@looku.site</code> untuk permintaan klarifikasi atau penghapusan data survei.</li>
             </ul>
           </section>
         </div>
 
         {/* Cross Link */}
-        <div className="pt-8 border-t border-[#E8DFD1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#66635E]">
-          <div>look.u · Kebijakan Privasi</div>
-          <div className="flex items-center gap-4">
+        <div className="pt-6 border-t border-black/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#66635E]">
+          <div>look.u · Kebijakan Privasi &amp; Tata Kelola Data</div>
+          <div className="flex items-center gap-5">
             <Link href="/terms" className="hover:text-[#141414] transition-colors underline underline-offset-4">
               Syarat &amp; Ketentuan
             </Link>
@@ -140,6 +147,7 @@ export default function PrivacyPolicyPage() {
           </div>
         </div>
       </main>
+
       <Footer />
     </div>
   );

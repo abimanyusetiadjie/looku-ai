@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { Search, ArrowUpRight, X, RotateCcw } from "lucide-react";
+import { Search, ArrowUpRight, X, RotateCcw, TrendingUp } from "lucide-react";
 import type { RagCatalogSku } from "@/lib/rag-types";
 import { trackAffiliateClick } from "@/lib/affiliate";
 
@@ -10,17 +10,34 @@ const CATEGORIES = [
   { id: "all", label: "Semua" },
   { id: "atasan", label: "Atasan" },
   { id: "bawahan", label: "Bawahan" },
-  { id: "outer_hijab", label: "Hijab & Outer" },
+  { id: "outer_hijab", label: "Outer & Hijab" },
   { id: "sepatu", label: "Sepatu" },
-  { id: "aksesoris", label: "Tas" },
+  { id: "aksesoris", label: "Tas & Aksesoris" },
 ];
 
 const PAGE_LIMIT = 24;
+
+function getSegmentBadgeStyle(seg?: string): { short: string; cls: string } {
+  if (!seg) return { short: "Katalog", cls: "bg-[#FAF9F7] text-[#66635E] border-black/10" };
+  const lower = seg.toLowerCase();
+  if (lower.includes("flagship")) {
+    return { short: "Flagship", cls: "bg-[#EDF5F0] text-[#1F5E3B] border-[#1F5E3B]/20" };
+  }
+  if (lower.includes("premium")) {
+    return { short: "Premium", cls: "bg-[#141414]/5 text-[#141414] border-black/15" };
+  }
+  if (lower.includes("quality-risk") || lower.includes("risk")) {
+    return { short: "Quality-Risk", cls: "bg-[#FDF2EE] text-[#B85D3B] border-[#B85D3B]/25" };
+  }
+  return { short: "Value & Emerging", cls: "bg-[#FAF9F7] text-[#66635E] border-black/10" };
+}
 
 export default function CatalogExplorerPanel() {
   const [items, setItems] = useState<RagCatalogSku[]>([]);
   const [totalCatalog, setTotalCatalog] = useState<number>(1000);
   const [brandsList, setBrandsList] = useState<string[]>([]);
+  const [segmentsList, setSegmentsList] = useState<string[]>([]);
+  const [segmentCounts, setSegmentCounts] = useState<Record<string, number>>({});
   const [matchedCount, setMatchedCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -29,6 +46,8 @@ export default function CatalogExplorerPanel() {
   const [category, setCategory] = useState("all");
   const [genderMode, setGenderMode] = useState<"all" | "hijab" | "wanita" | "pria">("all");
   const [brandFilter, setBrandFilter] = useState("all");
+  const [segmentFilter, setSegmentFilter] = useState("all");
+  const [sortBy, setSortBy] = useState<"high_demand" | "reviews" | "rating" | "price_asc" | "price_desc">("high_demand");
   const [maxPrice, setMaxPrice] = useState<number>(0);
   const [offset, setOffset] = useState<number>(0);
 
@@ -51,6 +70,8 @@ export default function CatalogExplorerPanel() {
           params.set("gender", genderMode);
         }
         if (brandFilter !== "all") params.set("brand", brandFilter);
+        if (segmentFilter !== "all") params.set("segment", segmentFilter);
+        params.set("sort", sortBy);
         if (maxPrice > 0) params.set("maxPrice", String(maxPrice));
         params.set("limit", String(PAGE_LIMIT));
         params.set("offset", String(nextOffset));
@@ -61,12 +82,14 @@ export default function CatalogExplorerPanel() {
         setTotalCatalog(data.totalCatalog ?? 1000);
         setMatchedCount(data.matchedCount ?? 0);
         if (Array.isArray(data.brands) && data.brands.length > 0) setBrandsList(data.brands);
+        if (Array.isArray(data.segments) && data.segments.length > 0) setSegmentsList(data.segments);
+        if (data.segmentCounts) setSegmentCounts(data.segmentCounts);
         setItems((prev) => (append ? [...prev, ...(data.items || [])] : data.items || []));
       } finally {
         setLoading(false);
       }
     },
-    [debouncedQ, category, genderMode, brandFilter, maxPrice]
+    [debouncedQ, category, genderMode, brandFilter, segmentFilter, sortBy, maxPrice]
   );
 
   useEffect(() => {
@@ -75,31 +98,42 @@ export default function CatalogExplorerPanel() {
   }, [fetchCatalog]);
 
   const hasFilter = Boolean(
-    debouncedQ || category !== "all" || genderMode !== "all" || brandFilter !== "all" || maxPrice > 0
+    debouncedQ ||
+      category !== "all" ||
+      genderMode !== "all" ||
+      brandFilter !== "all" ||
+      segmentFilter !== "all" ||
+      maxPrice > 0 ||
+      sortBy !== "high_demand"
   );
 
   return (
-    <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 pb-24 space-y-8">
-      {/* COS-Style Calm Editorial Header */}
+    <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 pb-16 space-y-7">
+      {/* Calm B2B Editorial Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-black/[0.08]">
         <div className="space-y-1.5">
           <div className="text-xs font-medium text-[#66635E]">
-            {brandsList.length > 0 ? `${brandsList.length} Brand Terkurasi` : "Katalog Terkurasi"} · 100% Packshot Murni (Amazon Reviews 2023)
+            {brandsList.length > 0 ? `${brandsList.length} Brand Terkurasi` : "732 Brand Terkurasi"} · 100% Packshot Murni (McAuley-Lab/Amazon-Reviews-2023)
           </div>
           <h1 className="font-semibold tracking-[-0.025em] text-3xl sm:text-4xl text-[#141414]">
-            Katalog Produk ({totalCatalog.toLocaleString("id-ID")} SKU)
+            Katalog B2B ({totalCatalog.toLocaleString("id-ID")} SKU)
           </h1>
+          <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
+            Pisahkan produk <strong>Flagship</strong> vs <strong>Quality-Risk</strong> berdasarkan
+            klaster K-Means &amp; probabilitas High-Demand ML, lalu kirim langsung ke Studio
+            Bundling atau Simulator ML.
+          </p>
         </div>
 
-        {/* Minimal Search + Direct Studio Link */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+        {/* Search + Direct Action Links */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
           <div className="relative w-full sm:w-64">
             <Search className="w-3.5 h-3.5 text-[#8E8A84] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Cari produk, warna, brand..."
+              placeholder="Cari produk, ASIN, brand..."
               className="w-full h-9 pl-9 pr-8 rounded-lg bg-white border border-black/12 focus:border-[#141414] text-xs text-[#141414] outline-none transition-colors"
             />
             {q && (
@@ -118,12 +152,50 @@ export default function CatalogExplorerPanel() {
             href="/studio"
             className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center justify-center transition-colors whitespace-nowrap"
           >
-            Buka Studio Flat-Lay
+            Buka Studio Bundling
           </Link>
         </div>
       </div>
 
-      {/* Single-Row Clean Filter Ribbon */}
+      {/* B2B K-Means Quick Cluster Filter Strip */}
+      {segmentsList.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSegmentFilter("all")}
+            className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+              segmentFilter === "all"
+                ? "bg-[#141414] text-white border-[#141414]"
+                : "bg-white text-[#66635E] border-black/10 hover:border-black/30 hover:text-[#141414]"
+            }`}
+          >
+            Semua Klaster ({totalCatalog.toLocaleString("id-ID")})
+          </button>
+          {segmentsList.map((seg) => {
+            const active = segmentFilter === seg;
+            const badge = getSegmentBadgeStyle(seg);
+            return (
+              <button
+                key={seg}
+                type="button"
+                onClick={() => setSegmentFilter(active ? "all" : seg)}
+                className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  active
+                    ? "bg-[#141414] text-white border-[#141414]"
+                    : "bg-white text-[#66635E] border-black/10 hover:border-black/30 hover:text-[#141414]"
+                }`}
+              >
+                <span>{badge.short}</span>
+                <span className={`font-mono text-[11px] tabular-nums ${active ? "text-white/75" : "text-[#8E8A84]"}`}>
+                  {segmentCounts[seg] ?? 0}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Clean Filter Ribbon */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* Underline Category Tabs */}
         <div className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-black/[0.06] lg:border-b-0">
@@ -134,7 +206,7 @@ export default function CatalogExplorerPanel() {
               onClick={() => setCategory(c.id)}
               className={`shrink-0 pb-1.5 text-xs transition-colors cursor-pointer border-b-[1.5px] ${
                 category === c.id
-                  ? "text-[#141414] font-medium border-[#141414]"
+                  ? "text-[#141414] font-semibold border-[#141414]"
                   : "text-[#8E8A84] border-transparent hover:text-[#141414]"
               }`}
             >
@@ -143,13 +215,13 @@ export default function CatalogExplorerPanel() {
           ))}
         </div>
 
-        {/* Gender + Brand + Price Dropdowns */}
-        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+        {/* Gender + Brand + Price + ML Sort Dropdowns */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="flex items-center gap-3 mr-1">
             {(
               [
                 { id: "all", label: "Semua" },
-                { id: "hijab", label: "Hijab" },
+                { id: "hijab", label: "Modest" },
                 { id: "wanita", label: "Wanita" },
                 { id: "pria", label: "Pria" },
               ] as const
@@ -173,7 +245,7 @@ export default function CatalogExplorerPanel() {
             value={brandFilter}
             onChange={(e) => setBrandFilter(e.target.value)}
             aria-label="Filter brand katalog"
-            className="h-8 px-2.5 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
+            className="h-8 px-2.5 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer max-w-[165px]"
           >
             <option value="all">
               Semua Brand{brandsList.length > 0 ? ` (${brandsList.length})` : ""}
@@ -192,10 +264,23 @@ export default function CatalogExplorerPanel() {
             className="h-8 px-2.5 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
           >
             <option value={0}>Semua Harga</option>
-            <option value={200000}>≤ Rp 200rb</option>
-            <option value={350000}>≤ Rp 350rb</option>
-            <option value={500000}>≤ Rp 500rb</option>
-            <option value={1000000}>≤ Rp 1jt</option>
+            <option value={320000}>≤ $20 (Rp 320rb)</option>
+            <option value={640000}>≤ $40 (Rp 640rb)</option>
+            <option value={1000000}>≤ $62 (Rp 1jt)</option>
+            <option value={1600000}>≤ $100 (Rp 1,6jt)</option>
+          </select>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as any)}
+            aria-label="Urutkan katalog B2B"
+            className="h-8 px-2.5 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
+          >
+            <option value="high_demand">Urut: High-Demand ML</option>
+            <option value="reviews">Urut: Ulasan Terbanyak</option>
+            <option value="rating">Urut: Rating Tertinggi</option>
+            <option value="price_asc">Urut: Harga Termurah</option>
+            <option value="price_desc">Urut: Harga Termahal</option>
           </select>
 
           {hasFilter && (
@@ -206,6 +291,8 @@ export default function CatalogExplorerPanel() {
                 setCategory("all");
                 setGenderMode("all");
                 setBrandFilter("all");
+                setSegmentFilter("all");
+                setSortBy("high_demand");
                 setMaxPrice(0);
               }}
               className="h-8 px-2.5 rounded-lg border border-black/12 text-xs text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 cursor-pointer"
@@ -218,11 +305,20 @@ export default function CatalogExplorerPanel() {
       </div>
 
       {/* Subtle Count Line */}
-      <div className="text-[11px] font-mono text-[#8E8A84]">
-        Menampilkan {items.length} dari {matchedCount} produk
+      <div className="flex items-center justify-between text-xs text-[#66635E]">
+        <span className="font-mono text-[11px] tabular-nums text-[#8E8A84]">
+          Menampilkan {items.length} dari {matchedCount.toLocaleString("id-ID")} SKU
+        </span>
+        <Link
+          href="/analytics"
+          className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#141414] hover:text-[#B85D3B] transition-colors"
+        >
+          <TrendingUp className="w-3.5 h-3.5 text-[#B85D3B]" />
+          <span>Lihat Tabel 1.000 SKU &amp; 4 Kuadran K-Means di /analytics</span>
+        </Link>
       </div>
 
-      {/* COS × SSENSE Airy 4-Column Gallery (ZERO Badges Covering Photos!) */}
+      {/* Zero-Overlay 4-Column Packshot Gallery (All B2B ML Metadata Strictly Below Photo) */}
       {loading && items.length === 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-9">
           {Array.from({ length: 8 }).map((_, i) => (
@@ -236,86 +332,117 @@ export default function CatalogExplorerPanel() {
       ) : items.length === 0 ? (
         <div className="py-20 text-center bg-white border border-black/[0.08] rounded-2xl space-y-1.5">
           <p className="font-semibold tracking-tight text-xl text-[#141414]">Tidak ada produk yang cocok</p>
-          <p className="text-xs text-[#8E8A84]">Coba ubah filter atau kata kunci pencarian.</p>
+          <p className="text-xs text-[#8E8A84]">Coba ubah filter klaster K-Means atau kata kunci pencarian.</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-10">
-          {items.map((sku) => (
-            <article key={sku.id} className="group flex flex-col justify-between space-y-3">
-              {/* Pure Uncluttered Packshot Card */}
-              <Link href={`/studio?sku=${encodeURIComponent(sku.id)}`} className="space-y-3">
-                <div className="relative aspect-[4/5] w-full rounded-xl bg-white border border-black/[0.07] group-hover:border-black/25 overflow-hidden transition-colors">
-                  <img
-                    src={sku.imageUrl || "/fallback-garment.svg"}
-                    alt={sku.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 w-full h-full object-contain p-4 bg-white group-hover:scale-[1.04] transition-transform duration-500"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = "/fallback-garment.svg";
-                    }}
-                  />
-                </div>
+          {items.map((sku) => {
+            const segBadge = getSegmentBadgeStyle(sku.mlSegmentName);
+            const probPct =
+              typeof sku.mlHighDemandProb === "number"
+                ? Math.round(sku.mlHighDemandProb * 100)
+                : null;
 
-                {/* Clean 3-Line COS Typography Hierarchy */}
-                <div className="space-y-1 px-0.5">
-                  <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-[#8E8A84]">
-                    <span className="truncate">{sku.brand}</span>
-                    {sku.hijabFriendly && sku.gender !== "pria" && (
-                      <span className="text-[11px] text-[#66635E] shrink-0">Modest</span>
+            return (
+              <article key={sku.id} className="group flex flex-col justify-between space-y-3">
+                {/* Pure Uncluttered Packshot Card (Zero Overlay) */}
+                <Link href={`/studio?sku=${encodeURIComponent(sku.id)}`} className="space-y-3">
+                  <div className="relative aspect-[4/5] w-full rounded-xl bg-white border border-black/[0.07] group-hover:border-black/25 overflow-hidden transition-colors">
+                    <img
+                      src={sku.imageUrl || "/fallback-garment.svg"}
+                      alt={sku.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 w-full h-full object-contain p-4 bg-white group-hover:scale-[1.04] transition-transform duration-500"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = "/fallback-garment.svg";
+                      }}
+                    />
+                  </div>
+
+                  {/* Clean Metadata Hierarchy Below Photo */}
+                  <div className="space-y-1.5 px-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-medium uppercase tracking-wider text-[#8E8A84] truncate">
+                        {sku.brand}
+                      </span>
+                      <span
+                        className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium border ${segBadge.cls}`}
+                      >
+                        {segBadge.short}
+                      </span>
+                    </div>
+
+                    <h3 className="text-xs sm:text-sm font-medium text-[#141414] line-clamp-1 leading-snug">
+                      {sku.name}
+                    </h3>
+
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <span className="font-mono text-xs font-semibold text-[#141414] tabular-nums">
+                        {sku.priceUsd ? `$${sku.priceUsd.toFixed(2)}` : `Rp ${sku.priceRp.toLocaleString("id-ID")}`}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#66635E] tabular-nums truncate">
+                        <span>★ {sku.rating}</span>
+                        <span>·</span>
+                        <span>{sku.soldCount.toLocaleString("id-ID")}</span>
+                      </span>
+                    </div>
+
+                    {probPct !== null && (
+                      <div className="flex items-center justify-between text-[11px] text-[#66635E]">
+                        <span>Peluang High-Demand ML</span>
+                        <span
+                          className={`font-mono font-semibold tabular-nums ${
+                            probPct >= 50 ? "text-[#1F5E3B]" : probPct >= 26 ? "text-[#B85D3B]" : "text-[#8E8A84]"
+                          }`}
+                        >
+                          {probPct}%
+                        </span>
+                      </div>
                     )}
                   </div>
-
-                  <h3 className="text-xs sm:text-sm text-[#141414] line-clamp-1 leading-snug">
-                    {sku.name}
-                  </h3>
-
-                  <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span className="font-mono text-xs text-[#141414]">
-                      {sku.priceUsd ? `$${sku.priceUsd.toFixed(2)}` : `Rp ${sku.priceRp.toLocaleString("id-ID")}`}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-[#8E8A84] truncate max-w-[110px]">
-                      <span>★ {sku.rating}</span>
-                      <span>·</span>
-                      <span>{sku.soldCount.toLocaleString("id-ID")}</span>
-                    </span>
-                  </div>
-                </div>
-              </Link>
-
-              {/* Quiet Single-Line Footer Actions */}
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/[0.06] px-0.5">
-                <Link
-                  href={`/studio?sku=${encodeURIComponent(sku.id)}`}
-                  className="text-[11px] font-medium text-[#141414] hover:text-[#8C5A3C] transition-colors"
-                >
-                  Pasang di Studio →
                 </Link>
 
-                <div className="flex items-center gap-2.5 text-[10px] text-[#8E8A84]">
-                  {sku.productUrl && (
-                    <a
-                      href={sku.productUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() =>
-                        trackAffiliateClick(
-                          "amazon",
-                          sku.shopeeQuery || `${sku.brand} ${sku.name}`,
-                          "outfit_card"
-                        )
-                      }
-                      className="hover:text-[#141414] inline-flex items-center gap-0.5 transition-colors"
+                {/* Action Footer: Studio + ML Simulator + Amazon Source */}
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/[0.06] px-0.5 text-[11px]">
+                  <Link
+                    href={`/studio?sku=${encodeURIComponent(sku.id)}`}
+                    className="font-medium text-[#141414] hover:text-[#B85D3B] transition-colors"
+                  >
+                    Studio →
+                  </Link>
+
+                  <div className="flex items-center gap-2.5">
+                    <Link
+                      href={`/analytics?skuA=${encodeURIComponent(sku.id)}`}
+                      className="font-medium text-[#1F5E3B] hover:text-[#141414] transition-colors"
                     >
-                      <span>Amazon</span>
-                      <ArrowUpRight className="w-2.5 h-2.5" />
-                    </a>
-                  )}
+                      Simulasi ML
+                    </Link>
+                    {sku.productUrl && (
+                      <a
+                        href={sku.productUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() =>
+                          trackAffiliateClick(
+                            "amazon",
+                            sku.shopeeQuery || `${sku.brand} ${sku.name}`,
+                            "outfit_card"
+                          )
+                        }
+                        className="text-[#8E8A84] hover:text-[#141414] inline-flex items-center gap-0.5 transition-colors"
+                      >
+                        <span>Amazon</span>
+                        <ArrowUpRight className="w-2.5 h-2.5" />
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
 
@@ -334,7 +461,7 @@ export default function CatalogExplorerPanel() {
           >
             {loading
               ? "Memuat..."
-              : `Muat Lebih Banyak (${items.length} / ${matchedCount})`}
+              : `Muat Lebih Banyak (${items.length} / ${matchedCount.toLocaleString("id-ID")})`}
           </button>
         </div>
       )}

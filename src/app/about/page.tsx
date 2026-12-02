@@ -120,23 +120,58 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Anggota 1 */}
+            {/* Anggota 1 — Abimanyu Setiadjie (ML, Hybrid RAG & Backend) */}
+            <Link
+              href="/analytics"
+              className="group rounded-2xl bg-[#141414] text-white border border-[#141414] p-6 flex flex-col justify-between gap-5 transition-colors hover:bg-[#222222]"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-[#E6B39A]">
+                    Anggota 1 · Machine Learning &amp; RAG
+                  </span>
+                  <TrendingUp className="w-4 h-4 text-[#E6B39A] shrink-0" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="font-semibold tracking-tight text-xl text-white">
+                    Analitik Prediktif ML &amp; Portofolio B2B
+                  </h3>
+                  <p className="text-[11px] font-mono text-white/60">
+                    Abimanyu Setiadjie · 41823010115
+                  </p>
+                </div>
+                <p className="text-xs text-white/75 leading-relaxed">
+                  Pipeline CRISP-DM zero-leakage &amp; 15 model lintas keluarga: Simulator Produk A vs B (β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5874}), 5 model regresi ({bestReg?.model ?? "Stacking Ensemble"} Test R² {bestReg?.r2 ?? 0.5456}), 5 klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.7821}), Holt-Winters Seasonal (MAPE {bestTs?.mapePct ?? 6.76}%), K-Means 4 klaster, &amp; 3-Stage Hybrid RAG.
+                </p>
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium text-white">
+                <span>Buka Analitik B2B (/analytics)</span>
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </div>
+            </Link>
+
+            {/* Anggota 2 — Rafly Yogtavia Ramadhan (UI/UX, Design System & 10 Heuristik) */}
             <Link
               href="/ux"
               className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/40 p-6 flex flex-col justify-between gap-5 transition-colors"
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-medium uppercase tracking-[0.06em] px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
-                    Anggota 1 · UI/UX
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
+                    Anggota 2 · UI/UX &amp; Heuristik
                   </span>
-                  <Layers className="w-4 h-4 text-[#B85D3B]" />
+                  <Layers className="w-4 h-4 text-[#B85D3B] shrink-0" />
                 </div>
-                <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
-                  Design System Minimalis &amp; Audit Heuristik
-                </h3>
+                <div className="space-y-1">
+                  <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
+                    Design System Minimalis &amp; Audit Heuristik
+                  </h3>
+                  <p className="text-[11px] font-mono text-[#66635E]">
+                    Rafly Yogtavia Ramadhan · 41823010057
+                  </p>
+                </div>
                 <p className="text-xs text-[#66635E] leading-relaxed">
-                  Redesign UCD bergaya Indyx × COS × Alta (−758 baris kode berlebih), kontras WCAG AAA, peta informasi B2B, serta Evaluasi 10 Heuristik Jakob Nielsen.
+                  Redesign UCD bergaya Indyx × COS × Alta (−758 baris kompleksitas), tipografi Inter + JetBrains Mono, kontras WCAG AAA (18,5:1), galeri /lookbook &amp; /studio, serta Evaluasi 10 Heuristik Jakob Nielsen (mean severity 0,20/4,00).
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
@@ -145,52 +180,32 @@ export default function AboutPage() {
               </div>
             </Link>
 
-            {/* Anggota 2 */}
+            {/* Anggota 3 — Fauzan Nur Hidayat (Usability SUS, ISO 9241-11 & QA) */}
             <Link
               href="/sus"
               className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/40 p-6 flex flex-col justify-between gap-5 transition-colors"
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-medium uppercase tracking-[0.06em] px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
-                    Anggota 2 · Usability
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
+                    Anggota 3 · Usability SUS &amp; QA
                   </span>
-                  <ClipboardCheck className="w-4 h-4 text-[#141414]" />
+                  <ClipboardCheck className="w-4 h-4 text-[#141414] shrink-0" />
                 </div>
-                <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
-                  Evaluasi Kepuasan &amp; System Usability Scale (SUS)
-                </h3>
+                <div className="space-y-1">
+                  <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
+                    Evaluasi Kepuasan &amp; System Usability Scale
+                  </h3>
+                  <p className="text-[11px] font-mono text-[#66635E]">
+                    Fauzan Nur Hidayat · 41823010032
+                  </p>
+                </div>
                 <p className="text-xs text-[#66635E] leading-relaxed">
-                  Instrumen 10 butir SUS Brooke + 5 tugas ISO 9241-11, Sauro–Lewis Grade, Cronbach&apos;s Alpha, Uji Beda Pra vs Pasca Redesign, dan ekspor Bab 4.
+                  Instrumen 10 butir SUS Brooke + 5 skenario tugas ISO 9241-11 (/kuesioner), Sauro–Lewis Grade, Cronbach&apos;s Alpha, Uji Beda Pra vs Pasca Redesign (Welch t-test &amp; Cohen&apos;s d), serta pengujian Black-Box TC-01 s.d. TC-12.
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
                 <span>Buka Hub SUS (/sus)</span>
-                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </div>
-            </Link>
-
-            {/* Anggota 3 */}
-            <Link
-              href="/analytics"
-              className="group rounded-2xl bg-[#141414] text-white border border-[#141414] p-6 flex flex-col justify-between gap-5 transition-colors hover:bg-[#222222]"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-medium uppercase tracking-[0.06em] px-2.5 py-0.5 rounded-full bg-white/10 text-[#E6B39A]">
-                    Anggota 3 · Machine Learning
-                  </span>
-                  <TrendingUp className="w-4 h-4 text-[#E6B39A]" />
-                </div>
-                <h3 className="font-semibold tracking-tight text-xl text-white">
-                  Dashboard Prediksi Permintaan &amp; Portofolio B2B
-                </h3>
-                <p className="text-xs text-white/75 leading-relaxed">
-                  Simulator Produk A vs B (elastisitas harga Ridge β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5874}), 7 model regresi + Stacking &amp; SHAP ({bestReg?.model ?? "Stacking Ensemble"} R² {bestReg?.r2 ?? 0.547}), klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.7833}), Holt-Winters Seasonal (MAPE {bestTs?.mapePct ?? 6.76}%), &amp; K-Means 4 klaster.
-                </p>
-              </div>
-              <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium text-white">
-                <span>Buka Analitik B2B (/analytics)</span>
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>
@@ -312,7 +327,7 @@ export default function AboutPage() {
                     <p className="text-[#66635E]">{bestReg?.model ?? "Stacking Ensemble (XGB+LGB+RF)"} ({b2bReport?.demandRegression?.modelComparison?.length ?? 5} Model · 10-Fold Sig.)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
-                    R² {bestReg?.r2 ?? 0.547}
+                    R² {bestReg?.r2 ?? 0.5456}
                   </span>
                 </div>
 
@@ -322,7 +337,7 @@ export default function AboutPage() {
                     <p className="text-[#66635E]">{bestClf?.model ?? "Stacking Ensemble (XGB+LGB+RF)"} ({b2bReport?.highDemandClassification?.modelComparison?.length ?? 5} Model · Train-OOF Th)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
-                    AUC {bestClf?.rocAuc ?? 0.7833}
+                    AUC {bestClf?.rocAuc ?? 0.7821}
                   </span>
                 </div>
 

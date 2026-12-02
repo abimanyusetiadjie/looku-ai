@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import SusEvaluationDashboard from "@/components/SusEvaluationDashboard";
 
 export const metadata: Metadata = {
-  title: "Dashboard Evaluasi SUS & Kepuasan Pengguna (Anggota 2) — LookU",
+  title: "Dashboard Evaluasi SUS & Kepuasan Pengguna (Anggota 3: Fauzan Nur Hidayat) — look.u",
   description:
     "Rekapitulasi dan analisis statistik System Usability Scale (SUS), Cronbach's Alpha, Sauro–Lewis Grade, ISO 9241-11 Task Completion, dan komparasi pra/pasca redesign UI LookU.",
 };

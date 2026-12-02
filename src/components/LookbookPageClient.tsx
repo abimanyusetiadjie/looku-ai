@@ -17,7 +17,7 @@ export default function LookbookPageClient() {
   const [isQuizOpen, setIsQuizOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#141414]">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#141414]">
       <Navbar
         onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
         onOpenQuiz={() => setIsQuizOpen(true)}

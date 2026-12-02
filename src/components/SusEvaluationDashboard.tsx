@@ -372,7 +372,7 @@ export default function SusEvaluationDashboard() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
-              Divisi Evaluasi Usability (Anggota 2) · System Usability Scale &amp; ISO 9241-11
+              Divisi Evaluasi Usability — Anggota 3 (Fauzan Nur Hidayat · 41823010032) · System Usability Scale &amp; ISO 9241-11
             </p>
             <h1 className="font-semibold tracking-tight text-3xl sm:text-4xl text-[#141414] leading-tight">
               Dashboard Rekap &amp; Analisis Kepuasan Pengguna (SUS)
@@ -563,7 +563,7 @@ export default function SusEvaluationDashboard() {
           { id: "overview" as const, label: "Ringkasan & Skor SUS", icon: BarChart3 },
           { id: "items" as const, label: "Analisis Butir Q1–Q10 & Tugas", icon: ClipboardCheck },
           { id: "responses" as const, label: `Data Responden (${summary.totalResponses})`, icon: Users },
-          { id: "guide" as const, label: "Daftar Tugas & Metodologi Anggota 2", icon: BookOpen },
+          { id: "guide" as const, label: "Daftar Tugas & Metodologi Anggota 3", icon: BookOpen },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -720,7 +720,7 @@ export default function SusEvaluationDashboard() {
             <div className="lg:col-span-7 rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 sm:p-6 space-y-4">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
-                  Kolaborasi Pengujian Anggota 1 × Anggota 2
+                  Kolaborasi Pengujian Anggota 2 (UI/UX) × Anggota 3 (SUS)
                 </p>
                 <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
                   Perbandingan Skor SUS: Pra-Redesign vs Pasca-Redesign UI/UX
@@ -756,9 +756,9 @@ export default function SusEvaluationDashboard() {
               </div>
 
               <p className="text-xs text-[#66635E] leading-relaxed">
-                Untuk uji signifikansi di Bab 4, kumpulkan responden pada kedua versi sistem (`before_redesign` vs `after_redesign`). Nilai <strong>Cohen&apos;s d ≥ 0,80</strong> dan <strong>Welch |t| &gt; 2,0</strong> menunjukkan peningkatan kebergunaan yang besar dan signifikan secara statistik akibat perbaikan desain Anggota 1.{" "}
+                Untuk uji signifikansi di Bab 4, kumpulkan responden pada kedua versi sistem (`before_redesign` vs `after_redesign`). Nilai <strong>Cohen&apos;s d ≥ 0,80</strong> dan <strong>Welch |t| &gt; 2,0</strong> menunjukkan peningkatan kebergunaan yang besar dan signifikan secara statistik akibat perbaikan desain Anggota 2.{" "}
                 <Link href="/ux" className="font-medium text-[#141414] underline underline-offset-4 hover:text-[#B85D3B]">
-                  Lihat Studi Kasus Redesign &amp; Heuristik Anggota 1 →
+                  Lihat Studi Kasus Redesign &amp; Heuristik Anggota 2 →
                 </Link>
               </p>
             </div>
@@ -1128,13 +1128,13 @@ export default function SusEvaluationDashboard() {
         <section className="space-y-6">
           <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-6 space-y-3">
             <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
-              Blueprint Akademik Anggota 2 · Target Nilai A di Sidang
+              Blueprint Akademik Anggota 3 · Target Nilai A di Sidang
             </p>
             <h2 className="font-semibold tracking-tight text-2xl text-[#141414]">
-              Rincian Tugas Lengkap Anggota 2: Penilaian Kepuasan &amp; Usability Pengguna (SUS)
+              Rincian Tugas Lengkap Anggota 3: Penilaian Kepuasan &amp; Usability Pengguna (SUS)
             </h2>
             <p className="text-sm text-[#66635E] leading-relaxed">
-              Agar peran Anggota 2 berbobot setara dengan UI/UX (Anggota 1) dan ML Prediksi Penjualan (Anggota 3), pekerjaan tidak boleh hanya meminta 1 angka skor — melainkan mengikuti standar evaluasi{" "}
+              Agar peran Anggota 3 berbobot setara dengan UI/UX (Anggota 2) dan ML Prediksi Penjualan (Anggota 1), pekerjaan tidak boleh hanya meminta 1 angka skor — melainkan mengikuti standar evaluasi{" "}
               <strong>ISO 9241-11 (Effectiveness, Efficiency, Satisfaction)</strong> dan{" "}
               <strong>System Usability Scale (Brooke, 1996; Bangor et al., 2009; Sauro &amp; Lewis, 2016)</strong>.
             </p>
@@ -1157,7 +1157,7 @@ export default function SusEvaluationDashboard() {
                 bullets: [
                   "Targetkan minimal 30 responden nyata (aturan statistik sampel besar agar distribusi mendekati normal).",
                   "Komposisi ideal: Seller/Pemilik Brand Fashion, Pembeli Online, Mahasiswa/Dosen, & Praktisi UI/UX.",
-                  "Jika memungkinkan, uji 2 fase: versi lama (Before Redesign) vs versi baru (After Redesign) untuk membuktikan dampak kerja Anggota 1.",
+                  "Jika memungkinkan, uji 2 fase: versi lama (Before Redesign) vs versi baru (After Redesign) untuk membuktikan dampak kerja Anggota 2.",
                 ],
               },
               {

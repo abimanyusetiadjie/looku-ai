@@ -34,11 +34,11 @@ export default function BottomNav() {
   }, []);
 
   const navItems = [
-    { id: "home", label: "Asisten", icon: Sparkles, href: "/" },
+    { id: "home", label: "Beranda", icon: Sparkles, href: "/" },
+    { id: "analytics", label: "Analitik", icon: BarChart3, href: "/analytics" },
     { id: "lookbook", label: "Katalog", icon: Search, href: "/lookbook" },
     { id: "studio", label: "Studio", icon: Layers, href: "/studio" },
-    { id: "analytics", label: "Analitik", icon: BarChart3, href: "/analytics" },
-    { id: "profile", label: "Lemari", icon: ShoppingBag, href: "/profile", badge: savedCount },
+    { id: "profile", label: "Shortlist", icon: ShoppingBag, href: "/profile", badge: savedCount },
   ];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
