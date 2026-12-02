@@ -238,16 +238,14 @@ def fig_4_04_regression_benchmark(report: dict) -> None:
     models = reg["modelComparison"]
     tune_map = {t["model"]: t for t in reg["tuningBeforeAfter"]}
 
+    short_m = lambda s: (
+        s.replace("Stacking Ensemble (XGB+LGB+RF)", "Stacking (XGB+LGB+RF)")
+         .replace(" Regressor", "").replace(" Regression", "")
+    )
     fig, axes = plt.subplots(1, 2, figsize=(14.6, 5.8), gridspec_kw={"width_ratios": [1.05, 1.35]})
     fig.suptitle(
-        "Regresi Permintaan SKU: Feature Ablation 3 Tahap & Komparasi 7 Model (Stacking Ensemble Test R² = 0.5470)",
+        f"Regresi Permintaan SKU: Feature Ablation 3 Tahap & Komparasi {len(models)} Model ({short_m(models[0]['model'])} Test R² = {models[0]['r2']:.4f})",
         fontsize=12.0, fontweight="bold", color=C_INK, y=0.985,
-    )
-
-    short_m = lambda s: (
-        s.replace("Stacking Ensemble (XGB+LGB+HGB)", "Stacking (XGB+LGB+HGB)")
-         .replace(" Regressor", "").replace(" Regression", "")
-         .replace("HistGradientBoosting", "HistGB").replace("Gradient Boosting", "GradBoost")
     )
 
     # Panel A: 3-Stage Feature Ablation (Tabular -> +SVD -> +Rich Leak-Free FE)
@@ -268,10 +266,10 @@ def fig_4_04_regression_benchmark(report: dict) -> None:
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.008, f"{a['nlpTestR2']:.4f}\n({a['deltaTestR2']:+.3f})",
                 ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=C_EMERALD)
 
-    # Panel B: 7-Model Tuned + Stacking Comparison
+    # Panel B: 5-Model Tuned + Stacking Comparison
     ax = axes[1]
     y_pos = np.arange(len(models))
-    lbls7 = [short_m(m["model"]) + (" ★" if i == 0 else "") for i, m in enumerate(models)]
+    lbls_m = [short_m(m["model"]) + (" ★" if i == 0 else "") for i, m in enumerate(models)]
     tuned_r2 = [m["r2"] for m in models]
     cv_mean = [m["cvR2Mean"] for m in models]
     cv_std = [m["cvR2Std"] for m in models]
@@ -280,18 +278,18 @@ def fig_4_04_regression_benchmark(report: dict) -> None:
     ax.barh(y_pos - h / 2, tuned_r2, height=h, color=C_EMERALD, label="Held-Out Test R² (n = 1.632)")
     ax.barh(y_pos + h / 2, cv_mean, height=h, xerr=cv_std, color=C_SLATE, alpha=0.88,
             error_kw={"ecolor": C_INK, "elinewidth": 1.0, "capsize": 2.5}, label="Train 5-Fold CV R² (±SD)")
-    ax.set_yticks(y_pos); ax.set_yticklabels(lbls7, fontsize=8.4, fontweight="bold"); ax.invert_yaxis()
+    ax.set_yticks(y_pos); ax.set_yticklabels(lbls_m, fontsize=8.6, fontweight="bold"); ax.invert_yaxis()
     ax.set_xlim(0, 0.78); ax.set_xlabel("Koefisien Determinasi (R² — Lebih Tinggi Lebih Baik)")
-    ax.set_title("B. 7 Model Regresi (Diurutkan berdasar 5-Fold CV R² · ★ Pemenang)", loc="left", pad=10, fontsize=10.2)
+    ax.set_title(f"B. {len(models)} Model Regresi Lintas Keluarga (5-Fold CV R² · ★ Pemenang)", loc="left", pad=10, fontsize=10.2)
     ax.legend(loc="lower right", fontsize=7.6)
     for idx, m in enumerate(models):
         ax.text(m["r2"] + 0.008, idx - h / 2, f"Test {m['r2']:.4f} (MAE {m['mae']:.3f})",
-                va="center", ha="left", fontsize=7.4, fontweight="bold" if idx == 0 else "normal", color=C_INK)
+                va="center", ha="left", fontsize=7.6, fontweight="bold" if idx == 0 else "normal", color=C_INK)
         ax.text(m["cvR2Mean"] + m["cvR2Std"] + 0.008, idx + h / 2, f"CV {m['cvR2Mean']:.4f}",
-                va="center", ha="left", fontsize=7.2, color=C_SLATE)
+                va="center", ha="left", fontsize=7.4, color=C_SLATE)
 
     fig.tight_layout(rect=[0, 0.04, 1, 0.935])
-    save_fig(fig, "Fig_4_04_Regression_Ablation_and_6Models.png")
+    save_fig(fig, "Fig_4_04_Regression_Ablation_and_5Models.png")
 
 
 def fig_4_05_regression_diagnostics(y_test: pd.Series, preds_test: np.ndarray, report: dict) -> None:
@@ -436,19 +434,20 @@ def fig_4_07_error_and_significance(report: dict) -> None:
 
     fig, axes = plt.subplots(1, 2, figsize=(14.6, 5.8), gridspec_kw={"width_ratios": [1.0, 1.25]})
     fig.suptitle(
-        "Error Analysis per Kategori (Test Set) & Uji Signifikansi 10-Fold Paired CV: Stacking Ensemble vs 6 Model Dasar (α = 0.05)",
+        f"Error Analysis per Kategori (Test Set) & Uji Signifikansi 10-Fold Paired CV: Stacking Ensemble vs {len(sig_r)} Model Dasar (α = 0.05)",
         fontsize=11.6, fontweight="bold", color=C_INK, y=0.985,
     )
 
     ax = axes[0]
     cats = err["byCategory"]
+    best_cat = max(cats, key=lambda c: c["r2"])
     c_short = {"outer_hijab": "Outer &\nKnitwear", "aksesoris": "Tas &\nAksesoris", "sepatu": "Sepatu &\nFootwear", "bawahan": "Bawahan", "atasan": "Atasan &\nDress"}
     x = np.arange(len(cats))
     maes = [c["maeLog"] for c in cats]; r2s = [c["r2"] for c in cats]
     bars = ax.bar(x, maes, width=0.52, color=C_SLATE, alpha=0.88, label="MAE (skala log)")
     ax.set_xticks(x); ax.set_xticklabels([f"{c_short.get(c['category'], c['category'])}\n(n={c['testCount']})" for c in cats], fontsize=8.0)
     ax.set_ylim(0, 1.62); ax.set_ylabel("MAE (log1p Ulasan — Lebih Rendah Lebih Baik)", color=C_SLATE)
-    ax.set_title("A. Stabilitas Error & Sub-R² (Bawahan R² = 0.603)", loc="left", pad=10, fontsize=10.1)
+    ax.set_title(f"A. Stabilitas Error & Sub-R² (Tertinggi: {c_short.get(best_cat['category'], best_cat['category']).replace(chr(10), ' ')} R² = {best_cat['r2']:.3f})", loc="left", pad=10, fontsize=10.1)
     for bar, v in zip(bars, maes):
         ax.text(bar.get_x() + bar.get_width() / 2, v + 0.03, f"{v:.3f}", ha="center", va="bottom", fontsize=7.8, color=C_SLATE, fontweight="bold")
 
@@ -463,18 +462,18 @@ def fig_4_07_error_and_significance(report: dict) -> None:
     ax.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=7.8)
 
     ax = axes[1]
-    short_m = lambda s: s.replace(" Regressor", "").replace(" Classifier", "").replace(" Regression", "").replace("HistGradientBoosting", "HistGB").replace("Gradient Boosting", "GradBoost")
+    short_m = lambda s: s.replace(" Regressor", "").replace(" Classifier", "").replace(" Regression", "")
     combined_rows = [(f"[Reg] vs {short_m(c['comparator'])}", c["meanDelta"], c["pairedTPValue"], c["significantEither5Pct"]) for c in sig_r]
     combined_rows += [(f"[Clf] vs {short_m(c['comparator'])}", c["meanDelta"], c["pairedTPValue"], c["significantEither5Pct"]) for c in sig_c]
 
     y_pos = np.arange(len(combined_rows))
     neg_log_p = [-np.log10(max(1e-10, float(r[2]))) for r in combined_rows]
-    bars_s = ax.barh(y_pos, neg_log_p, color=[C_EMERALD if r[3] else "#94A3B8" for r in combined_rows], height=0.62)
+    bars_s = ax.barh(y_pos, neg_log_p, color=[C_EMERALD if r[3] else "#94A3B8" for r in combined_rows], height=0.60)
     ax.axvline(-np.log10(0.05), color=C_TERRACOTTA, linestyle="--", linewidth=1.4, label="Batas Signifikansi α = 0.05 (p < 0.05)")
-    ax.set_yticks(y_pos); ax.set_yticklabels([r[0] for r in combined_rows], fontsize=7.8); ax.invert_yaxis()
+    ax.set_yticks(y_pos); ax.set_yticklabels([r[0] for r in combined_rows], fontsize=8.2); ax.invert_yaxis()
     ax.set_xlim(0, max(neg_log_p) + 4.4)
     ax.set_xlabel("−log₁₀(Paired t-test p-value)  [Kanan Garis Merah = Signifikan p < 0.05]")
-    ax.set_title("B. Uji Signifikansi 10-Fold Paired CV (Stacking vs 6 Base Models)", loc="left", pad=10, fontsize=10.1)
+    ax.set_title(f"B. Uji Signifikansi 10-Fold Paired CV (Stacking vs {len(sig_r)} Base Models)", loc="left", pad=10, fontsize=10.1)
     ax.legend(loc="upper right", fontsize=7.6)
     for idx, (r, nlp) in enumerate(zip(combined_rows, neg_log_p)):
         p_str = f"p={r[2]:.1e}" if float(r[2]) < 0.001 else f"p={r[2]:.4f}"
@@ -508,10 +507,9 @@ def fig_4_08_classification_eval(y_test_clf: pd.Series, probs_test: np.ndarray, 
     ax.set_xlim(0, 1.0); ax.set_ylim(0, 1.02)
     ax.set_xlabel("False Positive Rate (1 − Specificity)"); ax.set_ylabel("True Positive Rate (Recall)")
     ax.set_title("A. Kurva ROC (Held-Out Test n = 1.632)", loc="left", pad=8); ax.legend(loc="upper left", fontsize=8)
-    comp_lines = ["Test ROC-AUC (7 Model):"]
+    comp_lines = [f"Test ROC-AUC ({len(clf['modelComparison'])} Model):"]
     for m in clf["modelComparison"]:
-        nm = (m["model"].replace("Stacking Ensemble (XGB+LGB+HGB)", "Stacking").replace(" Classifier", "")
-              .replace("HistGradientBoosting", "HistGB").replace("Gradient Boosting", "GradBoost")
+        nm = (m["model"].replace("Stacking Ensemble (XGB+LGB+RF)", "Stacking").replace(" Classifier", "")
               .replace("Logistic Regression", "LogReg").replace("Random Forest", "RandForest"))
         comp_lines.append(f"• {nm:<10s}: {m['rocAuc']:.4f}")
     ax.text(0.44, 0.04, "\n".join(comp_lines), transform=ax.transAxes, ha="left", va="bottom",
@@ -589,9 +587,9 @@ def fig_4_09_timeseries_forecast(report: dict) -> None:
     ax.barh(y_m - h_bar / 2, [m["rollingCvMapePct"] for m in models], height=h_bar, color=C_EMERALD, label="Rolling-Origin CV MAPE (%) — Utama")
     ax.barh(y_m + h_bar / 2, [m["mapePct"] for m in models], height=h_bar, color="#94A3B8", label="Hold-Out 6-Bln MAPE (%)")
     ax.axvline(10.0, color=C_TERRACOTTA, linestyle="--", linewidth=1.2, label="Batas Highly Accurate (<10%, Lewis 1982)")
-    ax.set_yticks(y_m); ax.set_yticklabels(lbls_m, fontsize=8.0, fontweight="bold"); ax.invert_yaxis()
+    ax.set_yticks(y_m); ax.set_yticklabels(lbls_m, fontsize=8.4, fontweight="bold"); ax.invert_yaxis()
     ax.set_xlim(0, 36); ax.set_xlabel("MAPE (%) — Lebih Rendah Lebih Baik")
-    ax.set_title("B. Komparasi 7 Model Forecasting (Rolling CV vs Hold-Out)", loc="left", pad=8)
+    ax.set_title(f"B. Komparasi {len(models)} Model Forecasting Lintas Keluarga (Rolling CV vs Hold-Out)", loc="left", pad=8)
     ax.legend(loc="upper right", fontsize=7.2)
     for i, m in enumerate(models):
         ax.text(m["rollingCvMapePct"] + 0.45, i - h_bar / 2, f"{m['rollingCvMapePct']:.2f}%", va="center", fontsize=7.3, fontweight="bold", color=C_EMERALD)

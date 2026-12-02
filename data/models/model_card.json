@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T01:12:10.447132+00:00",
+  "generatedAt": "2026-12-02T02:30:45.184486+00:00",
   "randomSeed": 42,
   "dataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry, n=8,156 clean SKUs, 16,326 verified reviews)",
   "libraries": {
@@ -13,19 +13,19 @@
   },
   "winningModels": {
     "regression": {
-      "model": "Stacking Ensemble (XGB+LGB+HGB)",
+      "model": "Stacking Ensemble (XGB+LGB+RF)",
       "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
-      "cvR2Mean": 0.5217,
-      "testR2": 0.547,
-      "testMae": 1.1726
+      "cvR2Mean": 0.5205,
+      "testR2": 0.5456,
+      "testMae": 1.1766
     },
     "classification": {
-      "model": "Stacking Ensemble (XGB+LGB+HGB)",
+      "model": "Stacking Ensemble (XGB+LGB+RF)",
       "featureSet": "Rich Age-Free Leak-Free FE + OOF Brand & NLP",
-      "cvAucMean": 0.7837,
-      "testRocAuc": 0.7833,
-      "optimalThreshold": 0.3,
-      "optimalTestF1": 0.5438
+      "cvAucMean": 0.7831,
+      "testRocAuc": 0.7821,
+      "optimalThreshold": 0.26,
+      "optimalTestF1": 0.5493
     },
     "timeSeries": {
       "model": "Holt-Winters Damped Seasonal (Add, s=12)",
@@ -41,13 +41,13 @@
   "artifacts": {
     "demandRegressor": {
       "file": "data/models/demand_regressor_best.joblib",
-      "sizeKb": 4018.6,
-      "sha256": "92213d0877b26399"
+      "sizeKb": 21668.5,
+      "sha256": "652d6261c65df396"
     },
     "demandTreeForShap": {
       "file": "data/models/demand_tree_shap.joblib",
       "sizeKb": 2562.9,
-      "sha256": "574c5dc90f1fbc60"
+      "sha256": "5d6bb1f31c20e891"
     },
     "ridgeElasticity": {
       "file": "data/models/ridge_elasticity.joblib",
@@ -56,13 +56,13 @@
     },
     "highDemandClassifier": {
       "file": "data/models/high_demand_classifier_best.joblib",
-      "sizeKb": 2725.3,
-      "sha256": "7e695929090c67d7"
+      "sizeKb": 3976.8,
+      "sha256": "89e82805c7c6d46f"
     },
     "kmeansPortfolio": {
       "file": "data/models/kmeans_portfolio_k4.joblib",
       "sizeKb": 5.0,
-      "sha256": "531fbcf8b4d1c80f"
+      "sha256": "b6c0c45c8b5bcfe7"
     }
   }
 }

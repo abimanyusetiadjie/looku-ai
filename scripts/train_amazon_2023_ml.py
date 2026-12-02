@@ -20,16 +20,15 @@ Strict Anti-Bias & Anti-Leakage Guarantees:
   7. Threshold Tuning on Train OOF Only: Classification probability threshold (F1-optimal)
      is selected strictly on training OOF predictions and evaluated untouched on Test.
 
-Algorithms & Diagnostics Included:
+Algorithms & Diagnostics Included (15 Best-per-Family Representative Models):
   - 3-Stage Regression Feature Ablation: Tabular (12) -> +SVD NLP (32) -> +Rich Leak-Free FE & Brand/Text OOF
-  - 7 Regressors: Stacking Ensemble (XGB+LGB+HGB -> RidgeCV), XGBoost, LightGBM, HistGB, GradBoost, RF, Ridge
-  - 7 Classifiers: Stacking Ensemble (XGB+LGB+HGB -> LogReg), XGBoost, LightGBM, HistGB, GradBoost, RF, LogReg
+  - 5 Regressors (5 Families): Stacking Ensemble (XGB+LGB+RF -> RidgeCV), XGBoost, LightGBM, Random Forest, Ridge
+  - 5 Classifiers (5 Families): Stacking Ensemble (XGB+LGB+RF -> LogReg), XGBoost, LightGBM, Random Forest, LogReg
   - 10-Fold Paired CV Statistical Significance (Paired t-test & Wilcoxon Signed-Rank, α = 0.05)
   - Exact SHAP TreeExplainer + Unbiased Test-Set Permutation Importance (10 repeats) + Error Analysis
-  - 6 Time-Series Models: Holt-Winters Damped Additive Seasonal (s=12), Holt-Winters Multiplicative (s=12),
-    Holt Damped (Non-Seasonal), 3-Month MA, SARIMA, Seasonal Lag Ridge, & Seasonal Naive (Lag-12),
-    with Exact Statsmodels ADF + 4-Origin Rolling-Origin CV
-  - K-Means Optimal-k Sweep (k = 2..8) on 3 Core B2B Portfolio Axes (log Price, log Demand, Rating)
+  - 4 Time-Series Models (4 Families): Holt-Winters Damped Additive Seasonal (s=12), SARIMA, 3-Month MA, &
+    Seasonal Naive (Lag-12), with Exact Statsmodels ADF + 4-Origin Rolling-Origin CV
+  - 1 Unsupervised Model: K-Means Optimal-k Sweep (k = 2..8) on 3 Core B2B Portfolio Axes (log Price, log Demand, Rating)
   - Serialized `.joblib` Pipelines + `data/models/model_card.json`
 """
 
@@ -60,10 +59,6 @@ from sklearn.cluster import KMeans
 from sklearn.compose import ColumnTransformer
 from sklearn.decomposition import TruncatedSVD
 from sklearn.ensemble import (
-    GradientBoostingClassifier,
-    GradientBoostingRegressor,
-    HistGradientBoostingClassifier,
-    HistGradientBoostingRegressor,
     RandomForestClassifier,
     RandomForestRegressor,
     StackingClassifier,
@@ -838,8 +833,8 @@ def train_demand_regression(
             n_estimators=320, learning_rate=0.03, max_depth=5, min_child_weight=8,
             subsample=0.85, colsample_bytree=0.75, reg_lambda=3.0, tree_method="hist", random_state=42, n_jobs=1, verbosity=0
         ),
-        "HistGradientBoosting Regressor": lambda: HistGradientBoostingRegressor(
-            max_iter=300, learning_rate=0.03, max_depth=6, min_samples_leaf=25, l2_regularization=2.0, random_state=42
+        "Random Forest Regressor": lambda: RandomForestRegressor(
+            n_estimators=160, max_depth=16, min_samples_leaf=5, max_features="sqrt", random_state=42, n_jobs=1
         ),
         "Ridge Regression": lambda: Ridge(alpha=15.0),
     }
@@ -888,13 +883,11 @@ def train_demand_regression(
         "comparisons": ablation_rows,
     }
 
-    # STEP 2B: 6 Individual Models (Baseline vs Tuned RandomizedSearchCV) + 7th Model: Stacking Ensemble
-    print("  [2b] Tuning 6 Base Regressors + Stacking Ensemble on Rich Leak-Free FE...", flush=True)
+    # STEP 2B: 4 Distinct Base Family Models (Baseline vs Tuned RandomizedSearchCV) + 5th Model: Stacking Ensemble (XGB+LGB+RF)
+    print("  [2b] Tuning 4 Base Regressors (XGB, LGB, RF, Ridge) + Stacking Ensemble (XGB+LGB+RF)...", flush=True)
     baseline_specs = {
         "XGBoost Regressor": xgb.XGBRegressor(random_state=42, n_jobs=1, verbosity=0, tree_method="hist"),
         "LightGBM Regressor": lgb.LGBMRegressor(random_state=42, n_jobs=1, verbose=-1),
-        "HistGradientBoosting Regressor": HistGradientBoostingRegressor(random_state=42),
-        "Gradient Boosting Regressor": GradientBoostingRegressor(max_features="sqrt", random_state=42),
         "Random Forest Regressor": RandomForestRegressor(n_estimators=100, max_features="sqrt", random_state=42, n_jobs=1),
         "Ridge Regression": Ridge(alpha=1.0),
     }
@@ -932,29 +925,6 @@ def train_demand_regression(
                 "model__reg_lambda": [1.0, 3.0, 8.0],
             },
             12,
-        ),
-        "HistGradientBoosting Regressor": (
-            HistGradientBoostingRegressor(random_state=42),
-            {
-                "model__max_iter": [240, 350, 450],
-                "model__learning_rate": [0.02, 0.03, 0.05],
-                "model__max_depth": [4, 6, 8, None],
-                "model__min_samples_leaf": [20, 30, 50],
-                "model__l2_regularization": [0.5, 2.0, 6.0],
-            },
-            12,
-        ),
-        "Gradient Boosting Regressor": (
-            GradientBoostingRegressor(random_state=42),
-            {
-                "model__n_estimators": [180, 260],
-                "model__learning_rate": [0.03, 0.05],
-                "model__max_depth": [3, 4, 5],
-                "model__min_samples_leaf": [8, 15],
-                "model__subsample": [0.8, 0.9],
-                "model__max_features": ["sqrt", 0.35],
-            },
-            8,
         ),
         "Random Forest Regressor": (
             RandomForestRegressor(random_state=42, n_jobs=1),
@@ -1003,12 +973,12 @@ def train_demand_regression(
             "bestParams": t_rep["bestParams"],
         })
 
-    # Build 7th Model: Stacking Ensemble (Tuned XGBoost + LightGBM + HistGB -> RidgeCV Meta-Learner)
+    # Build 5th Model: Stacking Ensemble (Tuned XGBoost + LightGBM + Random Forest -> RidgeCV Meta-Learner; Boosting + Bagging Diversity)
     stack_est = StackingRegressor(
         estimators=[
             ("xgb", sklearn.base.clone(tuned_pipes["XGBoost Regressor"].named_steps["model"])),
             ("lgb", sklearn.base.clone(tuned_pipes["LightGBM Regressor"].named_steps["model"])),
-            ("hgb", sklearn.base.clone(tuned_pipes["HistGradientBoosting Regressor"].named_steps["model"])),
+            ("rf", sklearn.base.clone(tuned_pipes["Random Forest Regressor"].named_steps["model"])),
         ],
         final_estimator=RidgeCV(alphas=[0.1, 1.0, 5.0, 20.0, 80.0]),
         cv=5,
@@ -1016,7 +986,7 @@ def train_demand_regression(
     )
     stack_pipe = Pipeline([("pre", make_rich_preprocessor(rich_num, grp_cols, cat_ohe, cat_te, is_clf=False)), ("model", stack_est)])
     stack_pipe.fit(X_r_tr, y_train)
-    stack_name = "Stacking Ensemble (XGB+LGB+HGB)"
+    stack_name = "Stacking Ensemble (XGB+LGB+RF)"
     s_rep, s_preds = eval_reg(stack_name, stack_pipe, X_r_tr, X_r_te, "Ensemble Meta-Learner (RidgeCV)", winner_fs_label)
     meta_coefs = stack_pipe.named_steps["model"].final_estimator_.coef_.tolist()
     meta_sum = sum(max(0.0, c) for c in meta_coefs) or 1.0
@@ -1025,7 +995,7 @@ def train_demand_regression(
         "weights": {
             "XGBoost": round(meta_coefs[0] / meta_sum, 3),
             "LightGBM": round(meta_coefs[1] / meta_sum, 3),
-            "HistGB": round(meta_coefs[2] / meta_sum, 3),
+            "RandomForest": round(meta_coefs[2] / meta_sum, 3),
         },
     }
     tuned_results.append(s_rep)
@@ -1040,7 +1010,7 @@ def train_demand_regression(
     best_preds = tuned_test_preds[best_name]
 
     # Pick #1 single tree base learner for exact TreeExplainer SHAP
-    tree_candidates = [m for m in tuned_results if m["model"] in ("XGBoost Regressor", "LightGBM Regressor", "HistGradientBoosting Regressor")]
+    tree_candidates = [m for m in tuned_results if m["model"] in ("XGBoost Regressor", "LightGBM Regressor", "Random Forest Regressor")]
     best_tree_name = tree_candidates[0]["model"]
     best_tree_pipe = tuned_pipes[best_tree_name]
     best_tree_preds = tuned_test_preds[best_tree_name]
@@ -1231,8 +1201,9 @@ def train_high_demand_classifier(
             n_estimators=300, learning_rate=0.03, num_leaves=31, min_child_samples=25,
             subsample=0.85, colsample_bytree=0.75, class_weight="balanced", random_state=42, n_jobs=1, verbose=-1
         ),
-        "HistGradientBoosting Classifier": lambda: HistGradientBoostingClassifier(
-            max_iter=280, learning_rate=0.03, max_depth=5, min_samples_leaf=25, class_weight="balanced", random_state=42
+        "Random Forest Classifier": lambda: RandomForestClassifier(
+            n_estimators=160, max_depth=14, min_samples_leaf=5, max_features="sqrt",
+            class_weight="balanced", random_state=42, n_jobs=1
         ),
         "Logistic Regression": lambda: LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42),
     }
@@ -1269,13 +1240,11 @@ def train_high_demand_classifier(
         "comparisons": clf_ablation_rows,
     }
 
-    # Tune 6 Classifiers + Build 7th Model: Stacking Classifier
-    print("  [3b] Tuning 6 Base Classifiers + Stacking Ensemble...", flush=True)
+    # Tune 4 Distinct Base Family Classifiers + Build 5th Model: Stacking Classifier (XGB+LGB+RF)
+    print("  [3b] Tuning 4 Base Classifiers (XGB, LGB, RF, LogReg) + Stacking Ensemble (XGB+LGB+RF)...", flush=True)
     baseline_specs = {
         "XGBoost Classifier": (xgb.XGBClassifier(scale_pos_weight=pos_weight_train, eval_metric="logloss", tree_method="hist", random_state=42, n_jobs=1, verbosity=0), False),
         "LightGBM Classifier": (lgb.LGBMClassifier(class_weight="balanced", random_state=42, n_jobs=1, verbose=-1), False),
-        "HistGradientBoosting Classifier": (HistGradientBoostingClassifier(class_weight="balanced", random_state=42), False),
-        "Gradient Boosting Classifier": (GradientBoostingClassifier(max_features="sqrt", random_state=42), True),
         "Random Forest Classifier": (RandomForestClassifier(n_estimators=100, max_features="sqrt", class_weight="balanced", random_state=42, n_jobs=1), False),
         "Logistic Regression": (LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42), False),
     }
@@ -1318,31 +1287,6 @@ def train_high_demand_classifier(
             },
             False,
             12,
-        ),
-        "HistGradientBoosting Classifier": (
-            HistGradientBoostingClassifier(class_weight="balanced", random_state=42),
-            {
-                "model__max_iter": [200, 300, 400],
-                "model__learning_rate": [0.02, 0.03, 0.05],
-                "model__max_depth": [3, 5, 7],
-                "model__min_samples_leaf": [20, 35, 50],
-                "model__l2_regularization": [0.5, 2.0, 6.0],
-            },
-            False,
-            12,
-        ),
-        "Gradient Boosting Classifier": (
-            GradientBoostingClassifier(random_state=42),
-            {
-                "model__n_estimators": [160, 220],
-                "model__learning_rate": [0.03, 0.05],
-                "model__max_depth": [3, 4],
-                "model__min_samples_leaf": [10, 20],
-                "model__subsample": [0.8, 0.9],
-                "model__max_features": ["sqrt", 0.35],
-            },
-            True,
-            8,
         ),
         "Random Forest Classifier": (
             RandomForestClassifier(class_weight="balanced", random_state=42, n_jobs=1),
@@ -1395,12 +1339,12 @@ def train_high_demand_classifier(
             "bestParams": t_rep["bestParams"],
         })
 
-    # Build 7th Model: Stacking Classifier (XGB + LGB + HGB -> LogisticRegression)
+    # Build 5th Model: Stacking Classifier (XGB + LGB + RF -> LogisticRegression; Boosting + Bagging Diversity)
     stack_c_est = StackingClassifier(
         estimators=[
             ("xgb", sklearn.base.clone(tuned_pipes["XGBoost Classifier"][0].named_steps["model"])),
             ("lgb", sklearn.base.clone(tuned_pipes["LightGBM Classifier"][0].named_steps["model"])),
-            ("hgb", sklearn.base.clone(tuned_pipes["HistGradientBoosting Classifier"][0].named_steps["model"])),
+            ("rf", sklearn.base.clone(tuned_pipes["Random Forest Classifier"][0].named_steps["model"])),
         ],
         final_estimator=LogisticRegression(C=1.0, max_iter=500, random_state=42),
         cv=5,
@@ -1408,9 +1352,9 @@ def train_high_demand_classifier(
     )
     stack_c_pipe = Pipeline([("pre", make_rich_preprocessor(clf_num, grp_cols, cat_ohe, cat_te, is_clf=True)), ("model", stack_c_est)])
     stack_c_pipe.fit(X_r_tr, y_train)
-    stack_c_name = "Stacking Ensemble (XGB+LGB+HGB)"
+    stack_c_name = "Stacking Ensemble (XGB+LGB+RF)"
     sc_rep, _ = eval_clf(stack_c_name, stack_c_pipe, X_r_tr, X_r_te, False, threshold=0.5)
-    sc_rep["bestParams"] = {"metaLearner": "LogisticRegression(C=1.0)", "baseModels": ["XGBoost", "LightGBM", "HistGB"]}
+    sc_rep["bestParams"] = {"metaLearner": "LogisticRegression(C=1.0)", "baseModels": ["XGBoost", "LightGBM", "RandomForest"]}
     tuned_results.append(sc_rep)
     tuned_pipes[stack_c_name] = (stack_c_pipe, False)
     print(f"       Ensemble {stack_c_name:27s} CV AUC={sc_rep['cvAucMean']:.4f} | Test AUC={sc_rep['rocAuc']:.4f}", flush=True)
@@ -1563,7 +1507,7 @@ def sarima_forecast(train_series: np.ndarray, steps: int, order, sorder) -> np.n
 
 
 def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataFrame) -> dict[str, Any]:
-    """Model 3: 38 Full Months — 6 Models incl. Holt-Winters Damped Seasonal (s=12) & SARIMA."""
+    """Model 3: 38 Full Months — 4 Distinct Model Families (Holt-Winters Seasonal s=12, SARIMA, 3-Month MA, Seasonal Naive)."""
     monthly = (
         reviews_df.groupby("year_month")
         .agg(orders=("parent_asin", "count"), uniqueProducts=("parent_asin", "nunique"), avgRating=("rating", "mean"))
@@ -1580,15 +1524,8 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
 
     adf_res = adf_stationarity_test(y_all, max_lag=1)
 
-    def build_lag_row(hist: list[float], idx: int, m_num: int) -> list[float]:
-        return [hist[idx - 1], hist[idx - 2], hist[idx - 3], hist[idx - 12],
-                math.sin(2 * math.pi * m_num / 12.0), math.cos(2 * math.pi * m_num / 12.0), float(idx) / 38.0]
-
     hw_add_name = "Holt-Winters Damped Seasonal (Add, s=12)"
-    hw_mul_name = "Holt-Winters Damped Seasonal (Mul, s=12)"
     hw_add_preds = holt_winters_seasonal_forecast(train_y, holdout, seasonal="add")
-    hw_mul_preds = holt_winters_seasonal_forecast(train_y, holdout, seasonal="mul")
-    holt_preds = holt_damped_forecast(train_y, holdout)
 
     sarima_order, sarima_sorder, sarima_aic = fit_best_sarima_order(train_y)
     sarima_label = f"SARIMA{sarima_order}x{sarima_sorder}"
@@ -1603,35 +1540,16 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
 
     snaive_preds = np.array([y_all[split_idx + i - 12] for i in range(holdout)], dtype=float)
 
-    X_lag_train, y_lag_train = [], []
-    for i in range(12, split_idx):
-        X_lag_train.append(build_lag_row(list(y_all), i, int(monthly.loc[i, "month_num"])))
-        y_lag_train.append(y_all[i])
-    lag_pipe = Pipeline([("scaler", StandardScaler()), ("ridge", Ridge(alpha=6.0))])
-    lag_pipe.fit(np.array(X_lag_train), np.array(y_lag_train))
-    lag_hist, lag_preds_l = list(train_y), []
-    for step in range(holdout):
-        idx = split_idx + step
-        p = max(10.0, float(lag_pipe.predict(np.array([build_lag_row(lag_hist, idx, int(monthly.loc[idx, "month_num"]))]))[0]))
-        lag_preds_l.append(p)
-        lag_hist.append(p)
-    lag_preds = np.array(lag_preds_l)
-
     origins = [24, 27, 30, 33]
     roll_mapes: dict[str, list[float]] = {
         hw_add_name: [],
-        hw_mul_name: [],
-        "Holt Damped Exponential Smoothing": [],
         "3-Month Moving Average": [],
         sarima_label: [],
-        "Seasonal Lag Ridge Forecaster": [],
         "Seasonal Naive (Lag-12)": [],
     }
     for orig in origins:
         tr, te = y_all[:orig], y_all[orig : orig + 3]
         roll_mapes[hw_add_name].append(float(mean_absolute_percentage_error(te, holt_winters_seasonal_forecast(tr, 3, "add")) * 100.0))
-        roll_mapes[hw_mul_name].append(float(mean_absolute_percentage_error(te, holt_winters_seasonal_forecast(tr, 3, "mul")) * 100.0))
-        roll_mapes["Holt Damped Exponential Smoothing"].append(float(mean_absolute_percentage_error(te, holt_damped_forecast(tr, 3)) * 100.0))
         roll_mapes[sarima_label].append(float(mean_absolute_percentage_error(te, sarima_forecast(tr, 3, sarima_order, sarima_sorder)) * 100.0))
         roll_mapes["Seasonal Naive (Lag-12)"].append(float(mean_absolute_percentage_error(te, y_all[orig - 12 : orig - 9]) * 100.0))
         mh, mp = list(tr), []
@@ -1639,16 +1557,6 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
             v = float(np.mean(mh[-3:]))
             mp.append(v); mh.append(v)
         roll_mapes["3-Month Moving Average"].append(float(mean_absolute_percentage_error(te, np.array(mp)) * 100.0))
-        xl, yl = [], []
-        for i in range(12, orig):
-            xl.append(build_lag_row(list(y_all), i, int(monthly.loc[i, "month_num"])))
-            yl.append(y_all[i])
-        lp = Pipeline([("scaler", StandardScaler()), ("ridge", Ridge(alpha=6.0))]).fit(np.array(xl), np.array(yl))
-        lh, lpr = list(tr), []
-        for s in range(3):
-            v = max(10.0, float(lp.predict(np.array([build_lag_row(lh, orig + s, int(monthly.loc[orig + s, "month_num"]))]))[0]))
-            lpr.append(v); lh.append(v)
-        roll_mapes["Seasonal Lag Ridge Forecaster"].append(float(mean_absolute_percentage_error(te, np.array(lpr)) * 100.0))
 
     def eval_ts(name: str, preds: np.ndarray) -> dict[str, Any]:
         return {
@@ -1662,11 +1570,8 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
     ts_comparison = sorted(
         [
             eval_ts(hw_add_name, hw_add_preds),
-            eval_ts(hw_mul_name, hw_mul_preds),
-            eval_ts("Holt Damped Exponential Smoothing", holt_preds),
             eval_ts("3-Month Moving Average", ma_preds),
             eval_ts(sarima_label, sarima_preds),
-            eval_ts("Seasonal Lag Ridge Forecaster", lag_preds),
             eval_ts("Seasonal Naive (Lag-12)", snaive_preds),
         ],
         key=lambda x: x["rollingCvMapePct"],
@@ -1677,8 +1582,6 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
     future_months = ["2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08"]
     if best_ts == hw_add_name:
         fp = holt_winters_seasonal_forecast(y_all, len(future_months), seasonal="add")
-    elif best_ts == hw_mul_name:
-        fp = holt_winters_seasonal_forecast(y_all, len(future_months), seasonal="mul")
     elif best_ts == sarima_label:
         fp = sarima_forecast(y_all, len(future_months), sarima_order, sarima_sorder)
     else:
@@ -1761,10 +1664,8 @@ def train_timeseries_forecasting(reviews_df: pd.DataFrame, products_df: pd.DataF
                 "month": str(monthly.loc[split_idx + i, "year_month"]),
                 "actual": int(test_y[i]),
                 "holtWintersAdd": int(round(hw_add_preds[i])),
-                "holtDamped": int(round(holt_preds[i])),
                 "sarima": int(round(sarima_preds[i])),
                 "seasonalNaive": int(round(snaive_preds[i])),
-                "seasonalLagRidge": int(round(lag_preds[i])),
                 "movingAvg3m": int(round(ma_preds[i])),
             }
             for i in range(holdout)
@@ -2010,7 +1911,7 @@ def write_bab4_markdown(
         "",
         "---",
         "",
-        "## 2. Regresi Permintaan SKU (`log1p(rating_number)`): 3-Stage Feature Ablation, 7 Model (incl. Stacking Ensemble), Uji Signifikansi & SHAP",
+        "## 2. Regresi Permintaan SKU (`log1p(rating_number)`): 3-Stage Feature Ablation, 5 Model Lintas Keluarga (incl. Stacking XGB+LGB+RF), Uji Signifikansi & SHAP",
         "",
         f"Split: **`{reg_rep['trainSize']:,}` latih (80%) / `{reg_rep['testSize']:,}` uji (20%)** · **Paket Fitur Terpilih:** `{reg_rep['selectedFeatureSet']}`.",
         f"> {fab['selectionRationale']}",
@@ -2026,7 +1927,7 @@ def write_bab4_markdown(
 
     lines += [
         "",
-        "### 2.2 Perbandingan 7 Model Regresi (Diurutkan Objektif berdasar 5-Fold CV `R²`)",
+        "### 2.2 Perbandingan 5 Model Regresi Lintas Keluarga (Diurutkan Objektif berdasar 5-Fold CV `R²`)",
         "| Model Regresi | 5-Fold CV `R²` | Test `R²` | MAE (log) | RMSE (log) | MAPE (log %) | Median Abs Error (Ulasan) |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
@@ -2037,7 +1938,7 @@ def write_bab4_markdown(
 
     lines += [
         "",
-        "### 2.3 Perbandingan *Before vs After* Hyperparameter Tuning (6 Model Dasar)",
+        "### 2.3 Perbandingan *Before vs After* Hyperparameter Tuning (4 Model Dasar)",
         "| Model | Baseline Test `R²` | Tuned Test `R²` | Δ Test `R²` | Baseline CV `R²` | Tuned CV `R²` | Δ CV `R²` |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
@@ -2098,7 +1999,7 @@ def write_bab4_markdown(
         "",
         "---",
         "",
-        f"## 3. Klasifikasi *High-Demand SKU* (Top 25% per Kohort — 7 Model incl. Stacking Ensemble)",
+        f"## 3. Klasifikasi *High-Demand SKU* (Top 25% per Kohort — 5 Model Lintas Keluarga incl. Stacking XGB+LGB+RF)",
         "",
         "### 3.1 Feature Ablation Klasifikasi (Tabular 11 vs Rich Age-Free Leak-Free FE)",
         "| Model | Tabular CV AUC | Tabular Test AUC | Rich FE CV AUC | Rich FE Test AUC | Δ CV AUC |",
@@ -2109,7 +2010,7 @@ def write_bab4_markdown(
 
     lines += [
         "",
-        "### 3.2 Perbandingan 7 Model Klasifikasi (Diurutkan berdasar 5-Fold Stratified CV ROC-AUC)",
+        "### 3.2 Perbandingan 5 Model Klasifikasi Lintas Keluarga (Diurutkan berdasar 5-Fold Stratified CV ROC-AUC)",
         "| Model Klasifikasi | 5-Fold CV AUC | Test ROC-AUC | Accuracy | Precision | Recall | F1-Score |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
@@ -2135,7 +2036,7 @@ def write_bab4_markdown(
         "",
         "---",
         "",
-        "## 4. Time-Series Forecasting (`38` Bulan Penuh `2020-01`–`2023-02`): Exact ADF, 7 Model (incl. Holt-Winters Seasonal & SARIMA) & Rolling-Origin CV",
+        "## 4. Time-Series Forecasting (`38` Bulan Penuh `2020-01`–`2023-02`): Exact ADF, 4 Model Lintas Keluarga (Holt-Winters Seasonal, SARIMA, MA, Seasonal Naive) & Rolling-Origin CV",
         "",
         f"- **Uji Stasioneritas ADF (Statsmodels):** `t-stat = {adf['tStatistic']}`, **`exact p-value = {adf['exactPValue']}`** (nilai kritis 5% = `{adf['criticalValues']['5%']}`) — {adf['interpretation']}",
         "",
@@ -2200,13 +2101,13 @@ if __name__ == "__main__":
     print("[1/5] Running EDA & Anti-Leakage Correlation Guard...", flush=True)
     eda_rep = compute_eda_and_correlations(prod_df)
 
-    print("[2/5] Training 7 Regressors (incl. Stacking Ensemble) + 3-Stage Ablation + 10-Fold Sig + SHAP...", flush=True)
+    print("[2/5] Training 5 Best-per-Family Regressors (XGB, LGB, RF, Ridge + Stacking) + 3-Stage Ablation + 10-Fold Sig + SHAP...", flush=True)
     reg_rep, oof_pred_log, inf_params, best_reg_pipe, best_tree_pipe, ridge_pipe = train_demand_regression(prod_df, train_idx, test_idx)
 
-    print("[3/5] Training 7 Classifiers (incl. Stacking Ensemble) + Ablation + 10-Fold Sig + OOF Threshold...", flush=True)
+    print("[3/5] Training 5 Best-per-Family Classifiers (XGB, LGB, RF, LogReg + Stacking) + Ablation + 10-Fold Sig + OOF Threshold...", flush=True)
     clf_rep, oof_prob_hd, best_clf_pipe = train_high_demand_classifier(prod_df, train_idx, test_idx)
 
-    print("[4/5] Running 7-Model Time-Series Forecasting (incl. Holt-Winters Seasonal s=12 + SARIMA + Exact ADF)...", flush=True)
+    print("[4/5] Running 4-Model Time-Series Forecasting (Holt-Winters Seasonal s=12, SARIMA, 3-Month MA, Seasonal Naive + Exact ADF)...", flush=True)
     ts_rep = train_timeseries_forecasting(rev_df, prod_df)
 
     print("[5/5] Running 3-Axis K-Means Optimal-k Sweep (k=2..8) & Saving Serialized Model Artifacts...", flush=True)
@@ -2244,7 +2145,7 @@ if __name__ == "__main__":
 
     full_report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "pipelineStage": "Optimized Zero-Leakage ML-3 (Rich FE + OOF Brand/NLP + Stacking Ensembles + Holt-Winters Seasonal s=12 + 3-Axis K-Means)",
+        "pipelineStage": "Optimized Zero-Leakage ML-3 (15 Best-per-Family Models: Stacking XGB+LGB+RF, Holt-Winters Seasonal s=12, 3-Axis K-Means)",
         "dataSources": {
             "primaryDataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry)",
             "citation": "Hou et al. (2024), Bridging Language and Items for Retrieval and Recommendation, arXiv:2403.03952 — UC San Diego",

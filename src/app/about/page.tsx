@@ -309,7 +309,7 @@ export default function AboutPage() {
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
                     <p className="font-semibold text-[#141414]">Regresi Permintaan SKU (+Rich FE &amp; SHAP)</p>
-                    <p className="text-[#66635E]">{bestReg?.model ?? "Stacking Ensemble (XGB+LGB+HGB)"} (7 Model · 10-Fold Sig.)</p>
+                    <p className="text-[#66635E]">{bestReg?.model ?? "Stacking Ensemble (XGB+LGB+RF)"} ({b2bReport?.demandRegression?.modelComparison?.length ?? 5} Model · 10-Fold Sig.)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
                     R² {bestReg?.r2 ?? 0.547}
@@ -319,7 +319,7 @@ export default function AboutPage() {
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
                     <p className="font-semibold text-[#141414]">Klasifikasi High-Demand (Top 25%)</p>
-                    <p className="text-[#66635E]">{bestClf?.model ?? "Stacking Ensemble (XGB+LGB+HGB)"} (7 Model · Train-OOF Th)</p>
+                    <p className="text-[#66635E]">{bestClf?.model ?? "Stacking Ensemble (XGB+LGB+RF)"} ({b2bReport?.highDemandClassification?.modelComparison?.length ?? 5} Model · Train-OOF Th)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
                     AUC {bestClf?.rocAuc ?? 0.7833}

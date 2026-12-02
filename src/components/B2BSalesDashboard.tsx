@@ -960,7 +960,7 @@ export default function B2BSalesDashboard() {
                 <p className="text-xs text-[#141414] leading-relaxed">
                   Maks korelasi antar-fitur <strong className="font-mono">|r| = {report.edaAndCorrelations.maxPredictorPairwiseR}</strong> ·
                   Maks korelasi fitur–target <strong className="font-mono">|r| = {report.edaAndCorrelations.maxFeatureTargetR}</strong> ·
-                  <code className="font-mono">StoreFrequencyEncoder</code> &amp; <code className="font-mono">TextTfidfSvdEncoder</code> per-fold CV ·
+                  <code className="font-mono">TrainOnlyGroupStatsEncoder</code>, <code className="font-mono">TargetEncoder(cv=5)</code>, &amp; <code className="font-mono">LeakFreeTextMetaEncoder</code> per-fold CV ·
                   Pemilihan model &amp; fitur murni dari <strong>5-Fold CV</strong> · Skor katalog menggunakan <strong>5-Fold Out-of-Fold</strong> (0% bias).
                 </p>
               </div>
@@ -1124,7 +1124,7 @@ export default function B2BSalesDashboard() {
                       Controlled Feature Ablation (Zero NLP Leakage)
                     </p>
                     <h3 className="font-semibold tracking-tight text-lg text-[#141414]">
-                      Tabular-Only (12) vs Tabular + NLP TF-IDF/SVD (20-d)
+                      Ablation 3 Tahap: Tabular (12) → +NLP SVD → +Rich Leak-Free FE
                     </h3>
                     <p className="text-xs text-[#66635E] mt-1">
                       {report.demandRegression.featureAblation.selectionRationale}
@@ -1136,8 +1136,8 @@ export default function B2BSalesDashboard() {
                         <tr className="border-b border-stone-200 text-left text-[#66635E]">
                           <th className="py-2 pr-2">Model</th>
                           <th className="py-2 px-1.5 text-right">Tab CV R²</th>
-                          <th className="py-2 px-1.5 text-right">+NLP CV R²</th>
-                          <th className="py-2 px-1.5 text-right">+NLP Test R²</th>
+                          <th className="py-2 px-1.5 text-right">+Rich CV R²</th>
+                          <th className="py-2 px-1.5 text-right">+Rich Test R²</th>
                           <th className="py-2 pl-1.5 text-right">Δ Test</th>
                         </tr>
                       </thead>
