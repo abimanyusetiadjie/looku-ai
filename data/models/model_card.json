@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T15:51:25.779060+00:00",
+  "generatedAt": "2026-12-02T01:12:10.447132+00:00",
   "randomSeed": 42,
   "dataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry, n=8,156 clean SKUs, 16,326 verified reviews)",
   "libraries": {
@@ -13,51 +13,56 @@
   },
   "winningModels": {
     "regression": {
-      "model": "XGBoost Regressor",
-      "featureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
-      "cvR2Mean": 0.4856,
-      "testR2": 0.5053,
-      "testMae": 1.2375
+      "model": "Stacking Ensemble (XGB+LGB+HGB)",
+      "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
+      "cvR2Mean": 0.5217,
+      "testR2": 0.547,
+      "testMae": 1.1726
     },
     "classification": {
-      "model": "XGBoost Classifier",
-      "featureSet": "Tabular + NLP TF-IDF/SVD (31 fitur)",
-      "cvAucMean": 0.759,
-      "testRocAuc": 0.7689,
-      "optimalThreshold": 0.37,
-      "optimalTestF1": 0.5395
+      "model": "Stacking Ensemble (XGB+LGB+HGB)",
+      "featureSet": "Rich Age-Free Leak-Free FE + OOF Brand & NLP",
+      "cvAucMean": 0.7837,
+      "testRocAuc": 0.7833,
+      "optimalThreshold": 0.3,
+      "optimalTestF1": 0.5438
     },
     "timeSeries": {
-      "model": "Holt Damped Exponential Smoothing",
-      "rollingCvMapePct": 12.88,
-      "holdoutMapePct": 13.92
+      "model": "Holt-Winters Damped Seasonal (Add, s=12)",
+      "rollingCvMapePct": 6.93,
+      "holdoutMapePct": 6.76
     },
     "clustering": {
-      "model": "K-Means (k=4)",
-      "silhouetteScore": 0.244,
-      "daviesBouldinIndex": 1.2793
+      "model": "K-Means (k=4, 3 Core B2B Axes)",
+      "silhouetteScore": 0.2849,
+      "daviesBouldinIndex": 1.1204
     }
   },
   "artifacts": {
     "demandRegressor": {
       "file": "data/models/demand_regressor_best.joblib",
-      "sizeKb": 1025.0,
-      "sha256": "0350c993ca4fe44b"
+      "sizeKb": 4018.6,
+      "sha256": "92213d0877b26399"
+    },
+    "demandTreeForShap": {
+      "file": "data/models/demand_tree_shap.joblib",
+      "sizeKb": 2562.9,
+      "sha256": "574c5dc90f1fbc60"
     },
     "ridgeElasticity": {
       "file": "data/models/ridge_elasticity.joblib",
       "sizeKb": 29.1,
-      "sha256": "9c8aab9d23d24975"
+      "sha256": "26427be59e567e95"
     },
     "highDemandClassifier": {
       "file": "data/models/high_demand_classifier_best.joblib",
-      "sizeKb": 641.8,
-      "sha256": "7ad1a236b5954243"
+      "sizeKb": 2725.3,
+      "sha256": "7e695929090c67d7"
     },
     "kmeansPortfolio": {
       "file": "data/models/kmeans_portfolio_k4.joblib",
-      "sizeKb": 5.2,
-      "sha256": "bda777b3cdb99ebb"
+      "sizeKb": 5.0,
+      "sha256": "531fbcf8b4d1c80f"
     }
   }
 }

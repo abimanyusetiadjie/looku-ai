@@ -186,7 +186,7 @@ export default function AboutPage() {
                   Dashboard Prediksi Permintaan &amp; Portofolio B2B
                 </h3>
                 <p className="text-xs text-white/75 leading-relaxed">
-                  Simulator Produk A vs B (elastisitas harga Ridge β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5605}), 6 model regresi + NLP &amp; SHAP ({bestReg?.model ?? "XGBoost Regressor"} R² {bestReg?.r2 ?? 0.5053}), klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.7689}), forecasting 38 bln + SARIMA, &amp; K-Means 4 klaster.
+                  Simulator Produk A vs B (elastisitas harga Ridge β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5874}), 7 model regresi + Stacking &amp; SHAP ({bestReg?.model ?? "Stacking Ensemble"} R² {bestReg?.r2 ?? 0.547}), klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.7833}), Holt-Winters Seasonal (MAPE {bestTs?.mapePct ?? 6.76}%), &amp; K-Means 4 klaster.
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium text-white">
@@ -308,41 +308,41 @@ export default function AboutPage() {
               <div className="space-y-2.5 text-xs">
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
-                    <p className="font-semibold text-[#141414]">Regresi Permintaan SKU (+NLP &amp; SHAP)</p>
-                    <p className="text-[#66635E]">{bestReg?.model ?? "XGBoost Regressor"} (6 Model · 10-Fold Sig.)</p>
+                    <p className="font-semibold text-[#141414]">Regresi Permintaan SKU (+Rich FE &amp; SHAP)</p>
+                    <p className="text-[#66635E]">{bestReg?.model ?? "Stacking Ensemble (XGB+LGB+HGB)"} (7 Model · 10-Fold Sig.)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
-                    R² {bestReg?.r2 ?? 0.5053}
+                    R² {bestReg?.r2 ?? 0.547}
                   </span>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
                     <p className="font-semibold text-[#141414]">Klasifikasi High-Demand (Top 25%)</p>
-                    <p className="text-[#66635E]">{bestClf?.model ?? "XGBoost Classifier"} (6 Model · Train-OOF Th)</p>
+                    <p className="text-[#66635E]">{bestClf?.model ?? "Stacking Ensemble (XGB+LGB+HGB)"} (7 Model · Train-OOF Th)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#1F5E3B]">
-                    AUC {bestClf?.rocAuc ?? 0.7689}
+                    AUC {bestClf?.rocAuc ?? 0.7833}
                   </span>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
                     <p className="font-semibold text-[#141414]">Time-Series Forecasting (38 Bln)</p>
-                    <p className="text-[#66635E]">{bestTs?.model ?? "Holt Damped Exponential Smoothing"} (6-Bln Holdout)</p>
+                    <p className="text-[#66635E]">{bestTs?.model ?? "Holt-Winters Damped Seasonal (Add, s=12)"} (6-Bln Holdout)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#141414]">
-                    MAPE {bestTs?.mapePct ?? 13.92}%
+                    MAPE {bestTs?.mapePct ?? 6.76}%
                   </span>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
                   <div>
                     <p className="font-semibold text-[#141414]">Segmentasi Portofolio K-Means</p>
-                    <p className="text-[#66635E]">4 Klaster Strategi B2B (n=8.156 SKU nyata)</p>
+                    <p className="text-[#66635E]">4 Klaster Strategi B2B (3 Sumbu Inti · n=8.156 SKU)</p>
                   </div>
                   <span className="font-mono font-semibold text-[#B85D3B]">
-                    Silhouette {sil ?? 0.244}
+                    Silhouette {sil ?? 0.2849}
                   </span>
                 </div>
               </div>

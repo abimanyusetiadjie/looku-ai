@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-01T15:51:26.500473+00:00",
-  "pipelineStage": "Tahap ML-1 (6 Regressors + 6 Classifiers + NLP Ablation + 10-Fold Significance + SHAP + Error Analysis + SARIMA + Joblib Artifacts)",
+  "generatedAt": "2026-12-02T01:12:11.335708+00:00",
+  "pipelineStage": "Optimized Zero-Leakage ML-3 (Rich FE + OOF Brand/NLP + Stacking Ensembles + Holt-Winters Seasonal s=12 + 3-Axis K-Means)",
   "dataSources": {
     "primaryDataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry)",
     "citation": "Hou et al. (2024), Bridging Language and Items for Retrieval and Recommendation, arXiv:2403.03952 — UC San Diego",
@@ -12,9 +12,9 @@
     "uniqueBrands": 4093
   },
   "antiBiasGuarantees": [
-    "Pipeline-safe StoreFrequencyEncoder & TextTfidfSvdEncoder fitted strictly inside X_train per CV fold (0% data/NLP snooping)",
+    "TrainOnlyGroupStatsEncoder, TargetEncoder(cv=5), & LeakFreeTextMetaEncoder fitted strictly inside X_train per fold (0% data/NLP leakage)",
     "Train-only cohort P75 thresholds for High-Demand classification (0% test quantile leakage)",
-    "Objective model & feature-set selection strictly via Train 5-Fold CV (0% test-set selection bias)",
+    "Objective model & ensemble selection strictly via Train 5-Fold CV (0% test-set selection bias)",
     "5-Fold Out-of-Fold (cross_val_predict) SKU scores served to web catalog (0% in-sample bias)",
     "F1-optimal classification threshold selected on Train OOF only (0% test threshold snooping)"
   ],
@@ -314,315 +314,349 @@
     "totalSkus": 8156,
     "trainSize": 6524,
     "testSize": 1632,
-    "selectedFeatureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
-    "bestModel": "XGBoost Regressor",
+    "selectedFeatureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
+    "bestModel": "Stacking Ensemble (XGB+LGB+HGB)",
+    "bestTreeModelForShap": "XGBoost Regressor",
     "selectionCriterion": "Highest 5-Fold Cross-Validation R² on Train Set (Zero Test-Set Snooping)",
     "featureAblation": {
-      "method": "Perbandingan Terkontrol Tabular-Only (12 fitur) vs Tabular + NLP TF-IDF/SVD 20-d (Pipeline CV Zero-Leakage)",
-      "selectedFeatureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
+      "method": "3-Stage Feature Ablation: Tabular (12) → +NLP SVD → +Rich Leak-Free FE (OOF Brand/Text + Group Ratios + cat_l4)",
+      "selectedFeatureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
       "useNlpSelected": true,
-      "meanDeltaCvR2": 0.0088,
-      "selectionRationale": "Tabular + NLP TF-IDF/SVD terpilih otomatis karena meningkatkan rata-rata 5-Fold CV R² sebesar +0.0088 secara konsisten pada Train CV.",
+      "meanDeltaCvR2": 0.0652,
+      "selectionRationale": "Rich Leak-Free FE (Brand/Subgroup Stats + OOF Target Encoding + Word/Char TF-IDF OOF + cat_l4 + Non-Linear Rating) meningkatkan rata-rata 5-Fold CV R² sebesar +0.0652 dibanding Tabular-Only (0% leakage).",
       "comparisons": [
         {
           "model": "LightGBM Regressor",
-          "tabularCvR2": 0.4767,
-          "tabularTestR2": 0.49,
-          "tabularMae": 1.2472,
-          "nlpCvR2": 0.4845,
-          "nlpTestR2": 0.5099,
-          "nlpMae": 1.2311,
-          "deltaCvR2": 0.0078,
-          "deltaTestR2": 0.0199
+          "tabularCvR2": 0.4798,
+          "tabularTestR2": 0.4902,
+          "svdCvR2": 0.4852,
+          "svdTestR2": 0.5044,
+          "nlpCvR2": 0.5127,
+          "nlpTestR2": 0.5437,
+          "deltaCvR2": 0.0329,
+          "deltaTestR2": 0.0535
         },
         {
           "model": "XGBoost Regressor",
-          "tabularCvR2": 0.4767,
-          "tabularTestR2": 0.4874,
-          "tabularMae": 1.2524,
-          "nlpCvR2": 0.4756,
-          "nlpTestR2": 0.4984,
-          "nlpMae": 1.2488,
-          "deltaCvR2": -0.0011,
-          "deltaTestR2": 0.011
+          "tabularCvR2": 0.4777,
+          "tabularTestR2": 0.4834,
+          "svdCvR2": 0.4802,
+          "svdTestR2": 0.5029,
+          "nlpCvR2": 0.5115,
+          "nlpTestR2": 0.5402,
+          "deltaCvR2": 0.0338,
+          "deltaTestR2": 0.0568
         },
         {
           "model": "HistGradientBoosting Regressor",
-          "tabularCvR2": 0.4746,
-          "tabularTestR2": 0.4856,
-          "tabularMae": 1.2494,
-          "nlpCvR2": 0.4781,
-          "nlpTestR2": 0.5069,
-          "nlpMae": 1.2311,
-          "deltaCvR2": 0.0035,
-          "deltaTestR2": 0.0213
+          "tabularCvR2": 0.4761,
+          "tabularTestR2": 0.4862,
+          "svdCvR2": 0.4818,
+          "svdTestR2": 0.5052,
+          "nlpCvR2": 0.5091,
+          "nlpTestR2": 0.538,
+          "deltaCvR2": 0.033,
+          "deltaTestR2": 0.0518
         },
         {
           "model": "Ridge Regression",
           "tabularCvR2": 0.264,
-          "tabularTestR2": 0.2479,
-          "tabularMae": 1.5361,
-          "nlpCvR2": 0.289,
-          "nlpTestR2": 0.2718,
-          "nlpMae": 1.5104,
-          "deltaCvR2": 0.025,
-          "deltaTestR2": 0.0239
+          "tabularTestR2": 0.2482,
+          "svdCvR2": 0.2891,
+          "svdTestR2": 0.272,
+          "nlpCvR2": 0.4252,
+          "nlpTestR2": 0.4506,
+          "deltaCvR2": 0.1612,
+          "deltaTestR2": 0.2024
         }
       ]
     },
     "modelComparison": [
       {
+        "model": "Stacking Ensemble (XGB+LGB+HGB)",
+        "stage": "Ensemble Meta-Learner (RidgeCV)",
+        "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
+        "r2": 0.547,
+        "cvR2Mean": 0.5217,
+        "cvR2Std": 0.014,
+        "mae": 1.1726,
+        "rmse": 1.4972,
+        "mapePct": 27.68,
+        "medianAbsErrorReviews": 391.2,
+        "bestParams": {
+          "metaLearner": "RidgeCV",
+          "weights": {
+            "XGBoost": 0.447,
+            "LightGBM": 0.428,
+            "HistGB": 0.125
+          }
+        }
+      },
+      {
         "model": "XGBoost Regressor",
         "stage": "Tuned (RandomizedSearchCV)",
-        "featureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
-        "r2": 0.5053,
-        "cvR2Mean": 0.4856,
+        "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
+        "r2": 0.5471,
+        "cvR2Mean": 0.5188,
         "cvR2Std": 0.0141,
-        "mae": 1.2375,
-        "rmse": 1.5646,
-        "mapePct": 28.97,
-        "medianAbsErrorReviews": 404.0,
+        "mae": 1.176,
+        "rmse": 1.4971,
+        "mapePct": 28.23,
+        "medianAbsErrorReviews": 380.7,
         "bestParams": {
-          "subsample": 0.85,
-          "reg_lambda": 8.0,
-          "n_estimators": 450,
-          "min_child_weight": 15,
-          "max_depth": 7,
+          "subsample": 0.75,
+          "reg_lambda": 1.5,
+          "n_estimators": 520,
+          "min_child_weight": 5,
+          "max_depth": 6,
           "learning_rate": 0.02,
-          "colsample_bytree": 0.85
+          "colsample_bytree": 0.9
         }
       },
       {
         "model": "LightGBM Regressor",
         "stage": "Tuned (RandomizedSearchCV)",
-        "featureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
-        "r2": 0.5063,
-        "cvR2Mean": 0.4832,
+        "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
+        "r2": 0.5402,
+        "cvR2Mean": 0.5165,
         "cvR2Std": 0.0135,
-        "mae": 1.2323,
-        "rmse": 1.563,
-        "mapePct": 28.8,
-        "medianAbsErrorReviews": 401.1,
+        "mae": 1.1809,
+        "rmse": 1.5085,
+        "mapePct": 27.93,
+        "medianAbsErrorReviews": 405.6,
         "bestParams": {
           "subsample": 0.85,
-          "reg_lambda": 5.0,
-          "num_leaves": 63,
-          "n_estimators": 450,
-          "min_child_samples": 45,
+          "reg_lambda": 3.0,
+          "num_leaves": 48,
+          "n_estimators": 400,
+          "min_child_samples": 35,
           "learning_rate": 0.02,
-          "colsample_bytree": 0.85
+          "colsample_bytree": 0.65
         }
       },
       {
         "model": "HistGradientBoosting Regressor",
         "stage": "Tuned (RandomizedSearchCV)",
-        "featureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
-        "r2": 0.4994,
-        "cvR2Mean": 0.4815,
-        "cvR2Std": 0.0111,
-        "mae": 1.2454,
-        "rmse": 1.5739,
-        "mapePct": 29.14,
-        "medianAbsErrorReviews": 402.9,
+        "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
+        "r2": 0.5351,
+        "cvR2Mean": 0.5134,
+        "cvR2Std": 0.0144,
+        "mae": 1.1841,
+        "rmse": 1.5168,
+        "mapePct": 27.74,
+        "medianAbsErrorReviews": 409.9,
         "bestParams": {
-          "min_samples_leaf": 45,
-          "max_iter": 180,
-          "max_depth": 8,
-          "learning_rate": 0.04,
-          "l2_regularization": 1.0
+          "min_samples_leaf": 50,
+          "max_iter": 450,
+          "max_depth": null,
+          "learning_rate": 0.03,
+          "l2_regularization": 2.0
         }
       },
       {
         "model": "Gradient Boosting Regressor",
         "stage": "Tuned (RandomizedSearchCV)",
-        "featureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
-        "r2": 0.4843,
-        "cvR2Mean": 0.4683,
-        "cvR2Std": 0.0099,
-        "mae": 1.2674,
-        "rmse": 1.5974,
-        "mapePct": 30.27,
-        "medianAbsErrorReviews": 400.2,
+        "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
+        "r2": 0.5372,
+        "cvR2Mean": 0.5111,
+        "cvR2Std": 0.0143,
+        "mae": 1.2002,
+        "rmse": 1.5133,
+        "mapePct": 28.7,
+        "medianAbsErrorReviews": 398.6,
         "bestParams": {
-          "subsample": 0.75,
-          "n_estimators": 280,
-          "min_samples_leaf": 20,
-          "max_features": "sqrt",
+          "subsample": 0.8,
+          "n_estimators": 260,
+          "min_samples_leaf": 8,
+          "max_features": 0.35,
           "max_depth": 5,
-          "learning_rate": 0.05
+          "learning_rate": 0.03
         }
       },
       {
         "model": "Random Forest Regressor",
         "stage": "Tuned (RandomizedSearchCV)",
-        "featureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
-        "r2": 0.4731,
-        "cvR2Mean": 0.4583,
-        "cvR2Std": 0.0128,
-        "mae": 1.2857,
-        "rmse": 1.6147,
-        "mapePct": 31.39,
-        "medianAbsErrorReviews": 385.0,
+        "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
+        "r2": 0.5144,
+        "cvR2Mean": 0.4913,
+        "cvR2Std": 0.0175,
+        "mae": 1.2322,
+        "rmse": 1.5501,
+        "mapePct": 29.68,
+        "medianAbsErrorReviews": 398.0,
         "bestParams": {
-          "n_estimators": 200,
+          "n_estimators": 220,
           "min_samples_leaf": 2,
-          "max_features": 0.4,
+          "max_features": 0.35,
           "max_depth": null
         }
       },
       {
         "model": "Ridge Regression",
         "stage": "Tuned (RandomizedSearchCV)",
-        "featureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
-        "r2": 0.2728,
-        "cvR2Mean": 0.2893,
-        "cvR2Std": 0.0127,
-        "mae": 1.5097,
-        "rmse": 1.897,
-        "mapePct": 40.36,
-        "medianAbsErrorReviews": 454.9,
+        "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
+        "r2": 0.451,
+        "cvR2Mean": 0.4257,
+        "cvR2Std": 0.0187,
+        "mae": 1.3156,
+        "rmse": 1.6482,
+        "mapePct": 30.73,
+        "medianAbsErrorReviews": 419.3,
         "bestParams": {
-          "alpha": 50.0
+          "alpha": 1.0
         }
       }
     ],
     "tuningBeforeAfter": [
       {
         "model": "XGBoost Regressor",
-        "baselineR2": 0.463,
-        "tunedR2": 0.5053,
-        "deltaTestR2": 0.0423,
-        "baselineCvR2": 0.42,
-        "tunedCvR2": 0.4856,
-        "deltaCvR2": 0.0656,
+        "baselineR2": 0.4755,
+        "tunedR2": 0.5471,
+        "deltaTestR2": 0.0716,
+        "baselineCvR2": 0.4466,
+        "tunedCvR2": 0.5188,
+        "deltaCvR2": 0.0722,
         "bestParams": {
-          "subsample": 0.85,
-          "reg_lambda": 8.0,
-          "n_estimators": 450,
-          "min_child_weight": 15,
-          "max_depth": 7,
+          "subsample": 0.75,
+          "reg_lambda": 1.5,
+          "n_estimators": 520,
+          "min_child_weight": 5,
+          "max_depth": 6,
           "learning_rate": 0.02,
-          "colsample_bytree": 0.85
+          "colsample_bytree": 0.9
         }
       },
       {
         "model": "LightGBM Regressor",
-        "baselineR2": 0.4967,
-        "tunedR2": 0.5063,
-        "deltaTestR2": 0.0096,
-        "baselineCvR2": 0.4761,
-        "tunedCvR2": 0.4832,
-        "deltaCvR2": 0.0071,
+        "baselineR2": 0.5338,
+        "tunedR2": 0.5402,
+        "deltaTestR2": 0.0064,
+        "baselineCvR2": 0.5025,
+        "tunedCvR2": 0.5165,
+        "deltaCvR2": 0.014,
         "bestParams": {
           "subsample": 0.85,
-          "reg_lambda": 5.0,
-          "num_leaves": 63,
-          "n_estimators": 450,
-          "min_child_samples": 45,
+          "reg_lambda": 3.0,
+          "num_leaves": 48,
+          "n_estimators": 400,
+          "min_child_samples": 35,
           "learning_rate": 0.02,
-          "colsample_bytree": 0.85
+          "colsample_bytree": 0.65
         }
       },
       {
         "model": "HistGradientBoosting Regressor",
-        "baselineR2": 0.5029,
-        "tunedR2": 0.4994,
-        "deltaTestR2": -0.0035,
-        "baselineCvR2": 0.4763,
-        "tunedCvR2": 0.4815,
-        "deltaCvR2": 0.0052,
+        "baselineR2": 0.5359,
+        "tunedR2": 0.5351,
+        "deltaTestR2": -0.0008,
+        "baselineCvR2": 0.5055,
+        "tunedCvR2": 0.5134,
+        "deltaCvR2": 0.0079,
         "bestParams": {
-          "min_samples_leaf": 45,
-          "max_iter": 180,
-          "max_depth": 8,
-          "learning_rate": 0.04,
-          "l2_regularization": 1.0
+          "min_samples_leaf": 50,
+          "max_iter": 450,
+          "max_depth": null,
+          "learning_rate": 0.03,
+          "l2_regularization": 2.0
         }
       },
       {
         "model": "Gradient Boosting Regressor",
-        "baselineR2": 0.433,
-        "tunedR2": 0.4843,
-        "deltaTestR2": 0.0513,
-        "baselineCvR2": 0.4247,
-        "tunedCvR2": 0.4683,
-        "deltaCvR2": 0.0436,
+        "baselineR2": 0.4948,
+        "tunedR2": 0.5372,
+        "deltaTestR2": 0.0424,
+        "baselineCvR2": 0.4727,
+        "tunedCvR2": 0.5111,
+        "deltaCvR2": 0.0384,
         "bestParams": {
-          "subsample": 0.75,
-          "n_estimators": 280,
-          "min_samples_leaf": 20,
-          "max_features": "sqrt",
+          "subsample": 0.8,
+          "n_estimators": 260,
+          "min_samples_leaf": 8,
+          "max_features": 0.35,
           "max_depth": 5,
-          "learning_rate": 0.05
+          "learning_rate": 0.03
         }
       },
       {
         "model": "Random Forest Regressor",
-        "baselineR2": 0.4214,
-        "tunedR2": 0.4731,
-        "deltaTestR2": 0.0517,
-        "baselineCvR2": 0.4118,
-        "tunedCvR2": 0.4583,
-        "deltaCvR2": 0.0465,
+        "baselineR2": 0.4991,
+        "tunedR2": 0.5144,
+        "deltaTestR2": 0.0153,
+        "baselineCvR2": 0.4765,
+        "tunedCvR2": 0.4913,
+        "deltaCvR2": 0.0148,
         "bestParams": {
-          "n_estimators": 200,
+          "n_estimators": 220,
           "min_samples_leaf": 2,
-          "max_features": 0.4,
+          "max_features": 0.35,
           "max_depth": null
         }
       },
       {
         "model": "Ridge Regression",
-        "baselineR2": 0.2714,
-        "tunedR2": 0.2728,
-        "deltaTestR2": 0.0014,
-        "baselineCvR2": 0.2888,
-        "tunedCvR2": 0.2893,
-        "deltaCvR2": 0.0005,
+        "baselineR2": 0.451,
+        "tunedR2": 0.451,
+        "deltaTestR2": 0.0,
+        "baselineCvR2": 0.4257,
+        "tunedCvR2": 0.4257,
+        "deltaCvR2": 0.0,
         "bestParams": {
-          "alpha": 50.0
+          "alpha": 1.0
         }
       }
     ],
     "statisticalSignificance": {
-      "referenceModel": "XGBoost Regressor",
+      "referenceModel": "Stacking Ensemble (XGB+LGB+HGB)",
       "metric": "R²",
       "cvFolds": 10,
       "method": "10-Fold Paired CV pada Train Set (Paired t-test & Wilcoxon Signed-Rank, α = 0.05)",
       "comparisons": [
         {
           "comparator": "LightGBM Regressor",
-          "bestMean10Fold": 0.49,
-          "comparatorMean10Fold": 0.4849,
-          "meanDelta": 0.005,
-          "pairedTStat": 2.2854,
-          "pairedTPValue": 0.0481,
-          "wilcoxonStat": 9.0,
-          "wilcoxonPValue": 0.0645,
-          "significantAt5Pct": false,
-          "significantEither5Pct": true,
-          "verdict": "Unggul Signifikan (p < 0.05)"
-        },
-        {
-          "comparator": "HistGradientBoosting Regressor",
-          "bestMean10Fold": 0.49,
-          "comparatorMean10Fold": 0.4847,
-          "meanDelta": 0.0052,
-          "pairedTStat": 1.8529,
-          "pairedTPValue": 0.0969,
-          "wilcoxonStat": 9.0,
-          "wilcoxonPValue": 0.0645,
+          "bestMean10Fold": 0.5264,
+          "comparatorMean10Fold": 0.5236,
+          "meanDelta": 0.0028,
+          "pairedTStat": 1.9605,
+          "pairedTPValue": 0.0816,
+          "wilcoxonStat": 12.0,
+          "wilcoxonPValue": 0.1309,
           "significantAt5Pct": false,
           "significantEither5Pct": false,
           "verdict": "Lebih Tinggi Secara Numerik (Setara Statistik, p >= 0.05)"
         },
         {
+          "comparator": "XGBoost Regressor",
+          "bestMean10Fold": 0.5264,
+          "comparatorMean10Fold": 0.5229,
+          "meanDelta": 0.0035,
+          "pairedTStat": 2.4211,
+          "pairedTPValue": 0.0385,
+          "wilcoxonStat": 7.0,
+          "wilcoxonPValue": 0.0371,
+          "significantAt5Pct": true,
+          "significantEither5Pct": true,
+          "verdict": "Unggul Signifikan (p < 0.05)"
+        },
+        {
+          "comparator": "HistGradientBoosting Regressor",
+          "bestMean10Fold": 0.5264,
+          "comparatorMean10Fold": 0.5144,
+          "meanDelta": 0.012,
+          "pairedTStat": 5.9185,
+          "pairedTPValue": 0.0002239,
+          "wilcoxonStat": 0.0,
+          "wilcoxonPValue": 0.002,
+          "significantAt5Pct": true,
+          "significantEither5Pct": true,
+          "verdict": "Unggul Signifikan (p < 0.05)"
+        },
+        {
           "comparator": "Gradient Boosting Regressor",
-          "bestMean10Fold": 0.49,
-          "comparatorMean10Fold": 0.4697,
-          "meanDelta": 0.0203,
-          "pairedTStat": 5.4177,
-          "pairedTPValue": 0.0004231,
+          "bestMean10Fold": 0.5264,
+          "comparatorMean10Fold": 0.5144,
+          "meanDelta": 0.012,
+          "pairedTStat": 6.9855,
+          "pairedTPValue": 6.427e-05,
           "wilcoxonStat": 0.0,
           "wilcoxonPValue": 0.002,
           "significantAt5Pct": true,
@@ -631,11 +665,11 @@
         },
         {
           "comparator": "Random Forest Regressor",
-          "bestMean10Fold": 0.49,
-          "comparatorMean10Fold": 0.4628,
-          "meanDelta": 0.0272,
-          "pairedTStat": 14.1763,
-          "pairedTPValue": 1.841e-07,
+          "bestMean10Fold": 0.5264,
+          "comparatorMean10Fold": 0.4995,
+          "meanDelta": 0.0269,
+          "pairedTStat": 10.5829,
+          "pairedTPValue": 2.229e-06,
           "wilcoxonStat": 0.0,
           "wilcoxonPValue": 0.002,
           "significantAt5Pct": true,
@@ -644,11 +678,11 @@
         },
         {
           "comparator": "Ridge Regression",
-          "bestMean10Fold": 0.49,
-          "comparatorMean10Fold": 0.2918,
-          "meanDelta": 0.1982,
-          "pairedTStat": 23.4418,
-          "pairedTPValue": 2.229e-09,
+          "bestMean10Fold": 0.5264,
+          "comparatorMean10Fold": 0.4332,
+          "meanDelta": 0.0932,
+          "pairedTStat": 19.0362,
+          "pairedTPValue": 1.403e-08,
           "wilcoxonStat": 0.0,
           "wilcoxonPValue": 0.002,
           "significantAt5Pct": true,
@@ -659,326 +693,286 @@
     },
     "purchaseDrivers": [
       {
-        "feature": "average_rating",
-        "variable": "Rating Kualitas Produk (1–5)",
-        "r2DropMean": 0.369,
-        "r2DropStd": 0.0205,
-        "importancePct": 38.86
+        "feature": "Rating Kualitas & Non-Linearitas (1–5)",
+        "variable": "Rating Kualitas & Non-Linearitas (1–5)",
+        "r2DropMean": 0.2401,
+        "r2DropStd": 0.0129,
+        "importancePct": 37.12
       },
       {
-        "feature": "log_product_age_days",
-        "variable": "Usia Tayang Produk (Hari)",
-        "r2DropMean": 0.2241,
-        "r2DropStd": 0.0125,
-        "importancePct": 23.6
+        "feature": "Sinyal Teks NLP (Word/Char TF-IDF OOF & SVD)",
+        "variable": "Sinyal Teks NLP (Word/Char TF-IDF OOF & SVD)",
+        "r2DropMean": 0.1351,
+        "r2DropStd": 0.0065,
+        "importancePct": 20.88
       },
       {
-        "feature": "product_text",
-        "variable": "Sinyal Teks NLP (Judul & Fitur TF-IDF/SVD)",
-        "r2DropMean": 0.094,
-        "r2DropStd": 0.0057,
-        "importancePct": 9.9
+        "feature": "Usia Tayang & Musiman Rilis Produk",
+        "variable": "Usia Tayang & Musiman Rilis Produk",
+        "r2DropMean": 0.1222,
+        "r2DropStd": 0.0081,
+        "importancePct": 18.89
       },
       {
-        "feature": "store",
-        "variable": "Skala Katalog Brand (Store SKUs)",
-        "r2DropMean": 0.0902,
-        "r2DropStd": 0.0058,
-        "importancePct": 9.5
-      },
-      {
-        "feature": "log_description_len",
-        "variable": "Panjang Deskripsi Produk",
-        "r2DropMean": 0.0534,
-        "r2DropStd": 0.0047,
-        "importancePct": 5.62
-      },
-      {
-        "feature": "log_price_usd",
-        "variable": "Harga Produk (log USD)",
-        "r2DropMean": 0.0527,
+        "feature": "Reputasi & Skala Brand (Store OOF & Stats)",
+        "variable": "Reputasi & Skala Brand (Store OOF & Stats)",
+        "r2DropMean": 0.0754,
         "r2DropStd": 0.0051,
-        "importancePct": 5.55
+        "importancePct": 11.66
       },
       {
-        "feature": "num_features",
-        "variable": "Kelengkapan Poin Fitur Produk",
-        "r2DropMean": 0.0242,
-        "r2DropStd": 0.0023,
-        "importancePct": 2.54
+        "feature": "Kelengkapan Deskripsi Produk",
+        "variable": "Kelengkapan Deskripsi Produk",
+        "r2DropMean": 0.0234,
+        "r2DropStd": 0.0024,
+        "importancePct": 3.62
       },
       {
-        "feature": "num_images",
-        "variable": "Jumlah Foto Katalog Produk",
-        "r2DropMean": 0.0225,
-        "r2DropStd": 0.0022,
-        "importancePct": 2.37
+        "feature": "Harga Produk & Posisi Relatif (USD)",
+        "variable": "Harga Produk & Posisi Relatif (USD)",
+        "r2DropMean": 0.0156,
+        "r2DropStd": 0.0033,
+        "importancePct": 2.41
       },
       {
-        "feature": "title_word_count",
-        "variable": "Jumlah Kata Judul Produk",
-        "r2DropMean": 0.0117,
-        "r2DropStd": 0.0018,
-        "importancePct": 1.23
+        "feature": "Taksonomi & Segmen Kategori (cat_l4 / Subgroup)",
+        "variable": "Taksonomi & Segmen Kategori (cat_l4 / Subgroup)",
+        "r2DropMean": 0.0139,
+        "r2DropStd": 0.0027,
+        "importancePct": 2.15
       },
       {
-        "feature": "subgroup",
-        "variable": "Sub-Kategori Jenis Pakaian",
-        "r2DropMean": 0.0038,
-        "r2DropStd": 0.0008,
-        "importancePct": 0.4
+        "feature": "Kelengkapan Poin Fitur & Manufaktur",
+        "variable": "Kelengkapan Poin Fitur & Manufaktur",
+        "r2DropMean": 0.0136,
+        "r2DropStd": 0.0021,
+        "importancePct": 2.1
       },
       {
-        "feature": "looku_category",
-        "variable": "Kategori Utama Pakaian",
-        "r2DropMean": 0.0022,
-        "r2DropStd": 0.0008,
-        "importancePct": 0.23
+        "feature": "Struktur Judul Produk",
+        "variable": "Struktur Judul Produk",
+        "r2DropMean": 0.0075,
+        "r2DropStd": 0.0013,
+        "importancePct": 1.16
       },
       {
-        "feature": "gender",
-        "variable": "Segmen Gender (Pria/Wanita)",
-        "r2DropMean": 0.002,
-        "r2DropStd": 0.0006,
-        "importancePct": 0.21
-      },
-      {
-        "feature": "has_hi_res",
-        "variable": "Ketersediaan Foto High-Res",
-        "r2DropMean": -0.0001,
+        "feature": "cat_depth",
+        "variable": "cat_depth",
+        "r2DropMean": 0.0001,
         "r2DropStd": 0.0001,
+        "importancePct": 0.02
+      },
+      {
+        "feature": "Kelengkapan Foto Katalog",
+        "variable": "Kelengkapan Foto Katalog",
+        "r2DropMean": 0.0,
+        "r2DropStd": 0.0,
         "importancePct": 0.0
       }
     ],
-    "importanceMethod": "Unbiased Permutation Importance (10 Repeats pada Held-Out Test Set)",
+    "importanceMethod": "Unbiased Permutation Importance (Stacking Ensemble (XGB+LGB+HGB), 10 Repeats pada Test Set)",
     "shapExplainability": {
-      "method": "Exact SHAP TreeExplainer pada Held-Out Test Set (n = 1.632 SKU)",
-      "baseValueLog": 5.9863,
+      "method": "Exact SHAP TreeExplainer (XGBoost Regressor) pada Held-Out Test Set (n = 1.632 SKU)",
+      "treeExplainerModel": "XGBoost Regressor",
+      "baseValueLog": 5.9856,
       "globalImportance": [
         {
-          "variable": "Rating Kualitas Produk (1–5)",
-          "meanAbsShap": 0.5831,
-          "meanSignedShap": 0.0386,
-          "directionSpearman": 0.7837,
+          "variable": "Rating Kualitas & Non-Linearitas (1–5)",
+          "meanAbsShap": 0.5471,
+          "meanSignedShap": 0.0353,
+          "directionSpearman": 0.6307,
           "directionLabel": "Positif (Nilai Lebih Tinggi → Permintaan Naik)",
-          "featureCount": 1,
-          "importancePct": 22.52
+          "featureCount": 7,
+          "importancePct": 24.51
         },
         {
-          "variable": "Usia Tayang Produk (Hari)",
-          "meanAbsShap": 0.4985,
-          "meanSignedShap": -0.022,
-          "directionSpearman": 0.8607,
+          "variable": "Sinyal Teks NLP (Word/Char TF-IDF OOF & SVD)",
+          "meanAbsShap": 0.4831,
+          "meanSignedShap": -0.004,
+          "directionSpearman": 0.9385,
           "directionLabel": "Positif (Nilai Lebih Tinggi → Permintaan Naik)",
-          "featureCount": 1,
-          "importancePct": 19.25
+          "featureCount": 27,
+          "importancePct": 21.64
         },
         {
-          "variable": "Skala Katalog Brand (Store SKUs)",
-          "meanAbsShap": 0.3406,
-          "meanSignedShap": -0.0597,
-          "directionSpearman": 0.8978,
+          "variable": "Usia Tayang & Musiman Rilis Produk",
+          "meanAbsShap": 0.3855,
+          "meanSignedShap": -0.0027,
+          "directionSpearman": 0.773,
           "directionLabel": "Positif (Nilai Lebih Tinggi → Permintaan Naik)",
-          "featureCount": 1,
-          "importancePct": 13.15
-        },
-        {
-          "variable": "Sinyal Teks NLP (Judul & Fitur TF-IDF/SVD)",
-          "meanAbsShap": 0.3065,
-          "meanSignedShap": -0.0218,
-          "directionSpearman": null,
-          "directionLabel": "Multi-Dimensi (Kategorikal / Teks NLP)",
-          "featureCount": 20,
-          "importancePct": 11.84
-        },
-        {
-          "variable": "Panjang Deskripsi Produk",
-          "meanAbsShap": 0.2496,
-          "meanSignedShap": 0.0269,
-          "directionSpearman": -0.8092,
-          "directionLabel": "Negatif (Nilai Lebih Tinggi → Permintaan Turun)",
-          "featureCount": 1,
-          "importancePct": 9.64
-        },
-        {
-          "variable": "Harga Produk (log USD)",
-          "meanAbsShap": 0.2143,
-          "meanSignedShap": 0.012,
-          "directionSpearman": -0.2871,
-          "directionLabel": "Negatif (Nilai Lebih Tinggi → Permintaan Turun)",
-          "featureCount": 1,
-          "importancePct": 8.28
-        },
-        {
-          "variable": "Jumlah Foto Katalog Produk",
-          "meanAbsShap": 0.1287,
-          "meanSignedShap": -0.002,
-          "directionSpearman": 0.6201,
-          "directionLabel": "Positif (Nilai Lebih Tinggi → Permintaan Naik)",
-          "featureCount": 1,
-          "importancePct": 4.97
-        },
-        {
-          "variable": "Kelengkapan Poin Fitur Produk",
-          "meanAbsShap": 0.1253,
-          "meanSignedShap": 0.0036,
-          "directionSpearman": 0.9119,
-          "directionLabel": "Positif (Nilai Lebih Tinggi → Permintaan Naik)",
-          "featureCount": 1,
-          "importancePct": 4.84
-        },
-        {
-          "variable": "Jumlah Kata Judul Produk",
-          "meanAbsShap": 0.0716,
-          "meanSignedShap": 0.0131,
-          "directionSpearman": 0.6403,
-          "directionLabel": "Positif (Nilai Lebih Tinggi → Permintaan Naik)",
-          "featureCount": 1,
-          "importancePct": 2.77
-        },
-        {
-          "variable": "Sub-Kategori Jenis Pakaian",
-          "meanAbsShap": 0.0294,
-          "meanSignedShap": -0.0003,
-          "directionSpearman": null,
-          "directionLabel": "Multi-Dimensi (Kategorikal / Teks NLP)",
-          "featureCount": 17,
-          "importancePct": 1.14
-        },
-        {
-          "variable": "Segmen Gender (Pria/Wanita)",
-          "meanAbsShap": 0.0216,
-          "meanSignedShap": -0.0077,
-          "directionSpearman": null,
-          "directionLabel": "Multi-Dimensi (Kategorikal / Teks NLP)",
-          "featureCount": 2,
-          "importancePct": 0.83
-        },
-        {
-          "variable": "Kategori Utama Pakaian",
-          "meanAbsShap": 0.0197,
-          "meanSignedShap": -0.0005,
-          "directionSpearman": null,
-          "directionLabel": "Multi-Dimensi (Kategorikal / Teks NLP)",
           "featureCount": 5,
-          "importancePct": 0.76
+          "importancePct": 17.27
         },
         {
-          "variable": "Ketersediaan Foto High-Res",
-          "meanAbsShap": 0.0006,
-          "meanSignedShap": 0.0001,
-          "directionSpearman": -0.1952,
+          "variable": "Reputasi & Skala Brand (Store OOF & Stats)",
+          "meanAbsShap": 0.3109,
+          "meanSignedShap": -0.0189,
+          "directionSpearman": 0.6377,
+          "directionLabel": "Positif (Nilai Lebih Tinggi → Permintaan Naik)",
+          "featureCount": 7,
+          "importancePct": 13.93
+        },
+        {
+          "variable": "Kelengkapan Deskripsi Produk",
+          "meanAbsShap": 0.2057,
+          "meanSignedShap": 0.0172,
+          "directionSpearman": -0.8122,
           "directionLabel": "Negatif (Nilai Lebih Tinggi → Permintaan Turun)",
+          "featureCount": 3,
+          "importancePct": 9.21
+        },
+        {
+          "variable": "Harga Produk & Posisi Relatif (USD)",
+          "meanAbsShap": 0.1203,
+          "meanSignedShap": 0.0101,
+          "directionSpearman": -0.127,
+          "directionLabel": "Non-Linear / Kontekstual",
+          "featureCount": 2,
+          "importancePct": 5.39
+        },
+        {
+          "variable": "Kelengkapan Poin Fitur & Manufaktur",
+          "meanAbsShap": 0.0911,
+          "meanSignedShap": -0.0032,
+          "directionSpearman": 0.9167,
+          "directionLabel": "Positif (Nilai Lebih Tinggi → Permintaan Naik)",
+          "featureCount": 2,
+          "importancePct": 4.08
+        },
+        {
+          "variable": "Struktur Judul Produk",
+          "meanAbsShap": 0.0611,
+          "meanSignedShap": 0.0162,
+          "directionSpearman": 0.4936,
+          "directionLabel": "Positif (Nilai Lebih Tinggi → Permintaan Naik)",
+          "featureCount": 4,
+          "importancePct": 2.74
+        },
+        {
+          "variable": "Taksonomi & Segmen Kategori (cat_l4 / Subgroup)",
+          "meanAbsShap": 0.0276,
+          "meanSignedShap": -0.0046,
+          "directionSpearman": null,
+          "directionLabel": "Multi-Dimensi (Kategorikal)",
+          "featureCount": 46,
+          "importancePct": 1.24
+        },
+        {
+          "variable": "Kelengkapan Foto Katalog",
+          "meanAbsShap": 0.0001,
+          "meanSignedShap": 0.0,
+          "directionSpearman": -0.0355,
+          "directionLabel": "Non-Linear / Kontekstual",
           "featureCount": 1,
-          "importancePct": 0.02
+          "importancePct": 0.0
         }
       ],
       "localCases": [
         {
           "caseLabel": "High-Demand Flagship (Persentil 95)",
-          "asin": "B09F3DKLFK",
-          "title": "Sumotia Sneakers for Women Lightweight Fashionable Breathable and Non-Slip Walki",
-          "brand": "Sumotia",
+          "asin": "B07P9ZJLHG",
+          "title": "Trary Chunky Heels for Women, Strappy Sandals for Women High Heel, Open Toe Wome",
+          "brand": "Trary",
           "category": "sepatu",
-          "priceUsd": 25.99,
-          "rating": 4.2,
-          "actualReviews": 2051,
-          "predictedReviews": 3229,
-          "baseValueLog": 5.9863,
-          "predictedLog": 8.0802,
-          "actualLog": 7.6266,
+          "priceUsd": 24.03,
+          "rating": 4.3,
+          "actualReviews": 4081,
+          "predictedReviews": 4375,
+          "baseValueLog": 5.9856,
+          "predictedLog": 8.3839,
+          "actualLog": 8.3143,
           "topDrivers": [
             {
-              "variable": "Sinyal Teks NLP (Judul & Fitur TF-IDF/SVD)",
-              "shapDeltaLog": 0.8312
+              "variable": "Reputasi & Skala Brand (Store OOF & Stats)",
+              "shapDeltaLog": 0.6164
             },
             {
-              "variable": "Usia Tayang Produk (Hari)",
-              "shapDeltaLog": 0.3589
+              "variable": "Usia Tayang & Musiman Rilis Produk",
+              "shapDeltaLog": 0.4973
             },
             {
-              "variable": "Panjang Deskripsi Produk",
-              "shapDeltaLog": 0.3564
+              "variable": "Rating Kualitas & Non-Linearitas (1–5)",
+              "shapDeltaLog": 0.4501
             },
             {
-              "variable": "Rating Kualitas Produk (1–5)",
-              "shapDeltaLog": 0.3132
+              "variable": "Sinyal Teks NLP (Word/Char TF-IDF OOF & SVD)",
+              "shapDeltaLog": 0.4139
             },
             {
-              "variable": "Harga Produk (log USD)",
-              "shapDeltaLog": 0.2509
+              "variable": "Kelengkapan Deskripsi Produk",
+              "shapDeltaLog": 0.16
             }
           ]
         },
         {
           "caseLabel": "Mid-Tier Core SKU (Median)",
-          "asin": "B0776KGL55",
-          "title": "Sexy Basics Women's 2 Pack Ultra Soft French Terry Cotton Drawstring Yoga Lounge",
-          "brand": "Sexy Basics",
-          "category": "atasan",
-          "priceUsd": 24.99,
-          "rating": 3.7,
-          "actualReviews": 3037,
-          "predictedReviews": 476,
-          "baseValueLog": 5.9863,
-          "predictedLog": 6.1665,
-          "actualLog": 8.019,
+          "asin": "B08CVTC5VH",
+          "title": "K-Swiss Women's Court Frasco Ii Sneaker",
+          "brand": "K-Swiss",
+          "category": "sepatu",
+          "priceUsd": 47.9,
+          "rating": 4.6,
+          "actualReviews": 45,
+          "predictedReviews": 489,
+          "baseValueLog": 5.9856,
+          "predictedLog": 6.1934,
+          "actualLog": 3.8286,
           "topDrivers": [
             {
-              "variable": "Rating Kualitas Produk (1–5)",
-              "shapDeltaLog": -0.9116
+              "variable": "Rating Kualitas & Non-Linearitas (1–5)",
+              "shapDeltaLog": 0.5297
             },
             {
-              "variable": "Usia Tayang Produk (Hari)",
-              "shapDeltaLog": 0.4756
+              "variable": "Kelengkapan Deskripsi Produk",
+              "shapDeltaLog": -0.2828
             },
             {
-              "variable": "Panjang Deskripsi Produk",
-              "shapDeltaLog": 0.2865
+              "variable": "Reputasi & Skala Brand (Store OOF & Stats)",
+              "shapDeltaLog": 0.2573
             },
             {
-              "variable": "Harga Produk (log USD)",
-              "shapDeltaLog": 0.2152
+              "variable": "Sinyal Teks NLP (Word/Char TF-IDF OOF & SVD)",
+              "shapDeltaLog": -0.2517
             },
             {
-              "variable": "Jumlah Kata Judul Produk",
-              "shapDeltaLog": 0.0909
+              "variable": "Kelengkapan Poin Fitur & Manufaktur",
+              "shapDeltaLog": -0.2277
             }
           ]
         },
         {
           "caseLabel": "Low-Demand Niche SKU (Persentil 10)",
-          "asin": "B0BLN5H17X",
-          "title": "Men Women Postal Hat United States Service Eagle Adjustable Trucker Baseball Hat",
-          "brand": "Bombline",
-          "category": "aksesoris",
-          "priceUsd": 24.99,
-          "rating": 4.2,
-          "actualReviews": 10,
-          "predictedReviews": 57,
-          "baseValueLog": 5.9863,
-          "predictedLog": 4.0591,
-          "actualLog": 2.3979,
+          "asin": "B08MTSDZ9Y",
+          "title": "Free People Layla Women's Dark Wash High Waist Wide Leg Flare Jeans",
+          "brand": "Free People",
+          "category": "bawahan",
+          "priceUsd": 57.6,
+          "rating": 4.6,
+          "actualReviews": 25,
+          "predictedReviews": 53,
+          "baseValueLog": 5.9856,
+          "predictedLog": 3.9859,
+          "actualLog": 3.2581,
           "topDrivers": [
             {
-              "variable": "Usia Tayang Produk (Hari)",
-              "shapDeltaLog": -1.0376
+              "variable": "Sinyal Teks NLP (Word/Char TF-IDF OOF & SVD)",
+              "shapDeltaLog": -1.0416
             },
             {
-              "variable": "Sinyal Teks NLP (Judul & Fitur TF-IDF/SVD)",
-              "shapDeltaLog": -0.5106
+              "variable": "Kelengkapan Poin Fitur & Manufaktur",
+              "shapDeltaLog": -0.5359
             },
             {
-              "variable": "Skala Katalog Brand (Store SKUs)",
-              "shapDeltaLog": -0.4599
+              "variable": "Usia Tayang & Musiman Rilis Produk",
+              "shapDeltaLog": -0.5258
             },
             {
-              "variable": "Panjang Deskripsi Produk",
-              "shapDeltaLog": -0.2697
+              "variable": "Rating Kualitas & Non-Linearitas (1–5)",
+              "shapDeltaLog": 0.3334
             },
             {
-              "variable": "Rating Kualitas Produk (1–5)",
-              "shapDeltaLog": 0.1941
+              "variable": "Reputasi & Skala Brand (Store OOF & Stats)",
+              "shapDeltaLog": -0.3239
             }
           ]
         }
@@ -988,87 +982,87 @@
       "testCount": 1632,
       "byCategory": [
         {
+          "category": "bawahan",
+          "label": "Bawahan (Jeans, Pants, Shorts, Skirts)",
+          "testCount": 135,
+          "maeLog": 1.1106,
+          "rmseLog": 1.3882,
+          "biasLog": 0.0489,
+          "r2": 0.6028
+        },
+        {
           "category": "outer_hijab",
           "label": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)",
           "testCount": 214,
-          "maeLog": 1.1493,
-          "rmseLog": 1.4917,
-          "biasLog": 0.107,
-          "r2": 0.4551
+          "maeLog": 1.1372,
+          "rmseLog": 1.465,
+          "biasLog": 0.0299,
+          "r2": 0.4744
         },
         {
           "category": "aksesoris",
           "label": "Tas & Aksesoris (Bags, Wallets, Hats, Eyewear)",
           "testCount": 179,
-          "maeLog": 1.2129,
-          "rmseLog": 1.5483,
-          "biasLog": 0.1316,
-          "r2": 0.5097
+          "maeLog": 1.1422,
+          "rmseLog": 1.4738,
+          "biasLog": 0.1193,
+          "r2": 0.5557
         },
         {
           "category": "sepatu",
           "label": "Sepatu & Footwear (Sneakers, Sandals, Boots)",
           "testCount": 457,
-          "maeLog": 1.2255,
-          "rmseLog": 1.5405,
-          "biasLog": 0.0156,
-          "r2": 0.4803
-        },
-        {
-          "category": "bawahan",
-          "label": "Bawahan (Jeans, Pants, Shorts, Skirts)",
-          "testCount": 135,
-          "maeLog": 1.2527,
-          "rmseLog": 1.5237,
-          "biasLog": 0.0884,
-          "r2": 0.5214
+          "maeLog": 1.1919,
+          "rmseLog": 1.5121,
+          "biasLog": 0.0008,
+          "r2": 0.4993
         },
         {
           "category": "atasan",
           "label": "Atasan & Dress (Tops, Shirts, Dresses)",
           "testCount": 647,
-          "maeLog": 1.2788,
-          "rmseLog": 1.6172,
-          "biasLog": 0.0398,
-          "r2": 0.5056
+          "maeLog": 1.1921,
+          "rmseLog": 1.5252,
+          "biasLog": -0.0291,
+          "r2": 0.5602
         }
       ],
       "byPriceBand": [
         {
           "band": "$5–$15",
           "testCount": 178,
-          "maeLog": 1.3264,
-          "biasLog": 0.2358
+          "maeLog": 1.2694,
+          "biasLog": 0.144
         },
         {
           "band": "$15–$25",
           "testCount": 458,
-          "maeLog": 1.2616,
-          "biasLog": -0.0139
+          "maeLog": 1.1815,
+          "biasLog": -0.0493
         },
         {
           "band": "$25–$40",
           "testCount": 510,
-          "maeLog": 1.2206,
-          "biasLog": 0.1108
+          "maeLog": 1.1498,
+          "biasLog": 0.0789
         },
         {
           "band": "$40–$65",
           "testCount": 269,
-          "maeLog": 1.2224,
-          "biasLog": -0.0556
+          "maeLog": 1.1747,
+          "biasLog": -0.0758
         },
         {
           "band": "$65–$110",
           "testCount": 146,
-          "maeLog": 1.2675,
-          "biasLog": 0.1696
+          "maeLog": 1.2167,
+          "biasLog": 0.0157
         },
         {
           "band": "$110–$250",
           "testCount": 71,
-          "maeLog": 0.9761,
-          "biasLog": -0.1509
+          "maeLog": 0.9381,
+          "biasLog": -0.131
         }
       ],
       "worstOverPredicted": [
@@ -1081,10 +1075,10 @@
           "rating": 4.6,
           "ageDays": 1070,
           "actualReviews": 2,
-          "predictedReviews": 1273,
-          "absLogError": 6.051,
-          "residualLog": -6.051,
-          "likelyCause": "Rating tinggi dari sampel ulasan sangat kecil (efek produk baru/niche)"
+          "predictedReviews": 1685,
+          "absLogError": 6.332,
+          "residualLog": -6.332,
+          "likelyCause": "Rating tinggi dari sampel ulasan sangat kecil (produk niche/baru)"
         },
         {
           "asin": "B00IWKMGHU",
@@ -1095,24 +1089,10 @@
           "rating": 4.6,
           "ageDays": 3540,
           "actualReviews": 3,
-          "predictedReviews": 612,
-          "absLogError": 5.032,
-          "residualLog": -5.032,
-          "likelyCause": "Rating tinggi dari sampel ulasan sangat kecil (efek produk baru/niche)"
-        },
-        {
-          "asin": "B0167QFLDQ",
-          "title": "Qupid Women's REBA-17C Sneaker, Black, 6 M US",
-          "brand": "Qupid",
-          "category": "sepatu",
-          "priceUsd": 19.99,
-          "rating": 4.3,
-          "ageDays": 2811,
-          "actualReviews": 6,
-          "predictedReviews": 843,
-          "absLogError": 4.792,
-          "residualLog": -4.792,
-          "likelyCause": "Produk lama dengan volume rendah (kemungkinan stok terbatas/musiman)"
+          "predictedReviews": 1970,
+          "absLogError": 6.2,
+          "residualLog": -6.2,
+          "likelyCause": "Rating tinggi dari sampel ulasan sangat kecil (produk niche/baru)"
         },
         {
           "asin": "B071XSYCHB",
@@ -1123,24 +1103,38 @@
           "rating": 4.3,
           "ageDays": 3090,
           "actualReviews": 4,
-          "predictedReviews": 499,
-          "absLogError": 4.606,
-          "residualLog": -4.606,
-          "likelyCause": "Produk lama dengan volume rendah (kemungkinan stok terbatas/musiman)"
+          "predictedReviews": 762,
+          "absLogError": 5.028,
+          "residualLog": -5.028,
+          "likelyCause": "Produk lama dengan volume rendah (stok terbatas/musiman)"
         },
         {
-          "asin": "B01I0SSTLU",
-          "title": "Work of Art Boho Fashion Dress Iris Vincent Vangogh M",
-          "brand": "RaanPahMuang",
+          "asin": "B07XKDK4Q1",
+          "title": "Havaianas Women's Flip Flop Sandal",
+          "brand": "Havaianas",
+          "category": "sepatu",
+          "priceUsd": 24.24,
+          "rating": 4.4,
+          "ageDays": 1904,
+          "actualReviews": 15,
+          "predictedReviews": 1779,
+          "absLogError": 4.712,
+          "residualLog": -4.712,
+          "likelyCause": "Produk lama dengan volume rendah (stok terbatas/musiman)"
+        },
+        {
+          "asin": "B0964BHBB6",
+          "title": "Vintage Iron Hot Rod Customs Classics 1966 Rat Rod Race Car Adult Unisex Sh",
+          "brand": "Trenz Shirt Company",
           "category": "atasan",
-          "priceUsd": 23.57,
-          "rating": 4.6,
-          "ageDays": 1822,
-          "actualReviews": 2,
-          "predictedReviews": 298,
-          "absLogError": 4.603,
-          "residualLog": -4.603,
-          "likelyCause": "Rating tinggi dari sampel ulasan sangat kecil (efek produk baru/niche)"
+          "priceUsd": 16.99,
+          "rating": 4.5,
+          "ageDays": 855,
+          "actualReviews": 5,
+          "predictedReviews": 563,
+          "absLogError": 4.544,
+          "residualLog": -4.544,
+          "likelyCause": "Rating tinggi dari sampel ulasan sangat kecil (produk niche/baru)"
         }
       ],
       "worstUnderPredicted": [
@@ -1153,24 +1147,24 @@
           "rating": 4.3,
           "ageDays": 471,
           "actualReviews": 40492,
-          "predictedReviews": 67,
-          "absLogError": 6.397,
-          "residualLog": 6.397,
-          "likelyCause": "Produk mega-viral/best-seller dengan lonjakan permintaan di luar fitur metadata statis"
+          "predictedReviews": 230,
+          "absLogError": 5.164,
+          "residualLog": 5.164,
+          "likelyCause": "Produk mega-viral/best-seller dengan lonjakan eksternal (iklan/tren) di luar metadata statis"
         },
         {
-          "asin": "B0BFSR4R18",
-          "title": "Hybrid Women's Casual Work Office Blazer Jacket Open Front Cardigan Shawl L",
-          "brand": "Hybrid & Company",
-          "category": "outer_hijab",
-          "priceUsd": 24.99,
-          "rating": 3.7,
-          "ageDays": 376,
-          "actualReviews": 14469,
-          "predictedReviews": 60,
-          "absLogError": 5.461,
-          "residualLog": 5.461,
-          "likelyCause": "Produk mega-viral/best-seller dengan lonjakan permintaan di luar fitur metadata statis"
+          "asin": "B09DTPL828",
+          "title": "TOP Moda Hannah-1 Fashion Women's Ankle Strap High Heel Sandal Shoes",
+          "brand": "TOP Moda",
+          "category": "sepatu",
+          "priceUsd": 31.88,
+          "rating": 4.3,
+          "ageDays": 2375,
+          "actualReviews": 17934,
+          "predictedReviews": 138,
+          "absLogError": 4.859,
+          "residualLog": 4.859,
+          "likelyCause": "Produk mega-viral/best-seller dengan lonjakan eksternal (iklan/tren) di luar metadata statis"
         },
         {
           "asin": "B0BQYM5X2M",
@@ -1181,88 +1175,88 @@
           "rating": 3.9,
           "ageDays": 281,
           "actualReviews": 13918,
-          "predictedReviews": 74,
-          "absLogError": 5.219,
-          "residualLog": 5.219,
-          "likelyCause": "Produk mega-viral/best-seller dengan lonjakan permintaan di luar fitur metadata statis"
+          "predictedReviews": 129,
+          "absLogError": 4.676,
+          "residualLog": 4.676,
+          "likelyCause": "Produk mega-viral/best-seller dengan lonjakan eksternal (iklan/tren) di luar metadata statis"
         },
         {
-          "asin": "B0BJP65N7J",
-          "title": "BELONGSCI Women's Casual Sweet & Cute Loose Shirt Balloon Sleeve V-Neck Blo",
-          "brand": "BELONGSCI",
-          "category": "atasan",
-          "priceUsd": 23.99,
-          "rating": 3.5,
-          "ageDays": 346,
-          "actualReviews": 3415,
-          "predictedReviews": 30,
-          "absLogError": 4.702,
-          "residualLog": 4.702,
-          "likelyCause": "Permintaan organik/brand awareness sangat kuat meski deskripsi teks kosong"
+          "asin": "B08T7CPNKP",
+          "title": "Andongnywell Women's Double Breasted Pea Coat Winter Mid-Long Trench Coat w",
+          "brand": "Generic",
+          "category": "outer_hijab",
+          "priceUsd": 37.99,
+          "rating": 2.5,
+          "ageDays": 987,
+          "actualReviews": 591,
+          "predictedReviews": 5,
+          "absLogError": 4.543,
+          "residualLog": 4.543,
+          "likelyCause": "Faktor eksternal tak terukur (Amazon Sponsored Ads, Buy-Box, atau promosi kilat)"
         },
         {
-          "asin": "B0BXT8L2G4",
-          "title": "Carhartt Men's Canvas Cap",
-          "brand": "Carhartt",
+          "asin": "B0B6VX8FY1",
+          "title": "YALUXE Women's Genuine Leather Wallet RFID Blocking Multi Card Holder with ",
+          "brand": "YALUXE",
           "category": "aksesoris",
-          "priceUsd": 30.51,
-          "rating": 4.7,
-          "ageDays": 906,
-          "actualReviews": 29818,
-          "predictedReviews": 534,
-          "absLogError": 4.021,
-          "residualLog": 4.021,
-          "likelyCause": "Produk mega-viral/best-seller dengan lonjakan permintaan di luar fitur metadata statis"
+          "priceUsd": 33.99,
+          "rating": 4.6,
+          "ageDays": 472,
+          "actualReviews": 5577,
+          "predictedReviews": 74,
+          "absLogError": 4.307,
+          "residualLog": 4.307,
+          "likelyCause": "Permintaan organik/brand awareness sangat kuat meski deskripsi kosong"
         }
       ],
-      "academicTakeaway": "Error terbesar terjadi pada dua pola ekstrem: (1) produk niche/baru dengan rating 4.8–5.0 namun ulasan masih <20 (over-predicted), dan (2) produk mega-viral >10.000 ulasan yang didorong faktor eksternal di luar metadata katalog seperti kampanye iklan berbayar, stok Prime, dan tren media sosial (under-predicted)."
+      "academicTakeaway": "Batas atas alami R² (~0,55) pada metadata katalog statis disebabkan oleh variabel eksternal yang tidak tersedia di dataset publik — seperti anggaran iklan Amazon Ads, viralitas media sosial, histori stok/Buy-Box, dan potongan harga harian — yang paling terlihat pada produk niche (<20 ulasan) dan produk mega-viral (>10.000 ulasan)."
     },
     "residualDiagnostics": {
-      "meanResidual": 0.0559,
-      "medianResidual": 0.078,
-      "stdResidual": 1.5636,
-      "pctWithin1LogUnit": 49.1,
-      "pctWithin15LogUnit": 67.8,
+      "meanResidual": 0.0097,
+      "medianResidual": 0.0558,
+      "stdResidual": 1.4972,
+      "pctWithin1LogUnit": 52.0,
+      "pctWithin15LogUnit": 69.7,
       "quintileCalibration": [
         {
           "quintile": "Q1 (Terendah)",
           "count": 327,
-          "meanPredictedLog": 3.701,
-          "meanActualLog": 3.691,
-          "medianActualReviews": 35,
-          "medianPredictedReviews": 57
+          "meanPredictedLog": 3.607,
+          "meanActualLog": 3.501,
+          "medianActualReviews": 32,
+          "medianPredictedReviews": 48
         },
         {
           "quintile": "Q2",
           "count": 326,
-          "meanPredictedLog": 5.307,
-          "meanActualLog": 5.228,
-          "medianActualReviews": 171,
-          "medianPredictedReviews": 203
+          "meanPredictedLog": 5.273,
+          "meanActualLog": 5.247,
+          "medianActualReviews": 175,
+          "medianPredictedReviews": 193
         },
         {
           "quintile": "Q3",
           "count": 326,
-          "meanPredictedLog": 6.141,
-          "meanActualLog": 6.209,
-          "medianActualReviews": 538,
-          "medianPredictedReviews": 475
+          "meanPredictedLog": 6.164,
+          "meanActualLog": 6.268,
+          "medianActualReviews": 508,
+          "medianPredictedReviews": 480
         },
         {
           "quintile": "Q4",
           "count": 326,
-          "meanPredictedLog": 6.859,
-          "meanActualLog": 6.931,
-          "medianActualReviews": 1180,
-          "medianPredictedReviews": 957
+          "meanPredictedLog": 6.949,
+          "meanActualLog": 6.993,
+          "medianActualReviews": 1183,
+          "medianPredictedReviews": 1020
         },
         {
           "quintile": "Q5 (Tertinggi)",
           "count": 327,
-          "meanPredictedLog": 7.825,
-          "meanActualLog": 8.054,
-          "medianActualReviews": 3396,
-          "medianPredictedReviews": 2240
+          "meanPredictedLog": 8.071,
+          "meanActualLog": 8.104,
+          "medianActualReviews": 4081,
+          "medianPredictedReviews": 2818
         }
       ]
     },
@@ -1325,197 +1319,222 @@
     "avgCatalogRating": 4.236,
     "medianCatalogPriceUsd": 29.99,
     "medianRatingNumber": 469,
-    "logPriceElasticityBeta": -0.5605
+    "logPriceElasticityBeta": -0.5874
   },
   "highDemandClassification": {
     "targetDefinition": "Top 25% Jumlah Ulasan (rating_number) per Kohort Tahun Rilis (Threshold Dilatih Murni pada Train Set)",
     "positiveClassSharePct": 25.32,
-    "selectedFeatureSet": "Tabular + NLP TF-IDF/SVD (31 fitur)",
-    "bestModel": "XGBoost Classifier",
+    "selectedFeatureSet": "Rich Age-Free Leak-Free FE + OOF Brand & NLP",
+    "bestModel": "Stacking Ensemble (XGB+LGB+HGB)",
     "selectionCriterion": "Highest 5-Fold Stratified CV ROC-AUC on Train Set (Zero Test-Set Snooping)",
     "featureAblation": {
-      "selectedFeatureSet": "Tabular + NLP TF-IDF/SVD (31 fitur)",
+      "selectedFeatureSet": "Rich Age-Free Leak-Free FE + OOF Brand & NLP",
       "useNlpSelected": true,
-      "meanDeltaCvAuc": 0.0026,
+      "meanDeltaCvAuc": 0.0315,
       "comparisons": [
         {
-          "model": "LightGBM Classifier",
-          "tabularCvAuc": 0.751,
-          "tabularTestAuc": 0.7648,
-          "nlpCvAuc": 0.7511,
-          "nlpTestAuc": 0.7687,
-          "deltaCvAuc": 0.0001,
-          "deltaTestAuc": 0.0039
+          "model": "XGBoost Classifier",
+          "tabularCvAuc": 0.7537,
+          "tabularTestAuc": 0.7566,
+          "nlpCvAuc": 0.7802,
+          "nlpTestAuc": 0.7824,
+          "deltaCvAuc": 0.0265,
+          "deltaTestAuc": 0.0258
         },
         {
-          "model": "XGBoost Classifier",
-          "tabularCvAuc": 0.7508,
-          "tabularTestAuc": 0.7606,
-          "nlpCvAuc": 0.7469,
-          "nlpTestAuc": 0.7632,
-          "deltaCvAuc": -0.0039,
-          "deltaTestAuc": 0.0026
+          "model": "LightGBM Classifier",
+          "tabularCvAuc": 0.7557,
+          "tabularTestAuc": 0.7624,
+          "nlpCvAuc": 0.7757,
+          "nlpTestAuc": 0.78,
+          "deltaCvAuc": 0.02,
+          "deltaTestAuc": 0.0176
         },
         {
           "model": "HistGradientBoosting Classifier",
-          "tabularCvAuc": 0.7504,
-          "tabularTestAuc": 0.7572,
-          "nlpCvAuc": 0.7499,
-          "nlpTestAuc": 0.7622,
-          "deltaCvAuc": -0.0005,
-          "deltaTestAuc": 0.005
+          "tabularCvAuc": 0.7498,
+          "tabularTestAuc": 0.7571,
+          "nlpCvAuc": 0.7723,
+          "nlpTestAuc": 0.7795,
+          "deltaCvAuc": 0.0225,
+          "deltaTestAuc": 0.0224
         },
         {
           "model": "Logistic Regression",
           "tabularCvAuc": 0.7089,
           "tabularTestAuc": 0.6919,
-          "nlpCvAuc": 0.7235,
-          "nlpTestAuc": 0.7078,
-          "deltaCvAuc": 0.0146,
-          "deltaTestAuc": 0.0159
+          "nlpCvAuc": 0.7661,
+          "nlpTestAuc": 0.7588,
+          "deltaCvAuc": 0.0572,
+          "deltaTestAuc": 0.0669
         }
       ]
     },
     "modelComparison": [
       {
-        "model": "XGBoost Classifier",
-        "rocAuc": 0.7689,
-        "cvAucMean": 0.759,
-        "cvAucStd": 0.0122,
-        "accuracyPct": 70.59,
-        "precisionPct": 45.64,
-        "recallPct": 63.55,
-        "f1Score": 0.5312,
+        "model": "Stacking Ensemble (XGB+LGB+HGB)",
+        "rocAuc": 0.7833,
+        "cvAucMean": 0.7837,
+        "cvAucStd": 0.0138,
+        "accuracyPct": 77.63,
+        "precisionPct": 63.18,
+        "recallPct": 35.28,
+        "f1Score": 0.4528,
         "threshold": 0.5,
         "confusionMatrix": {
-          "tn": 880,
-          "fp": 324,
-          "fn": 156,
-          "tp": 272
+          "tn": 1116,
+          "fp": 88,
+          "fn": 277,
+          "tp": 151
         },
         "bestParams": {
-          "subsample": 0.85,
-          "reg_lambda": 8.0,
-          "n_estimators": 360,
-          "min_child_weight": 15,
-          "max_depth": 6,
-          "learning_rate": 0.02,
-          "colsample_bytree": 0.85
+          "metaLearner": "LogisticRegression(C=1.0)",
+          "baseModels": [
+            "XGBoost",
+            "LightGBM",
+            "HistGB"
+          ]
         }
       },
       {
         "model": "LightGBM Classifier",
-        "rocAuc": 0.7637,
-        "cvAucMean": 0.7568,
-        "cvAucStd": 0.0095,
-        "accuracyPct": 70.71,
-        "precisionPct": 45.72,
-        "recallPct": 62.38,
-        "f1Score": 0.5277,
+        "rocAuc": 0.781,
+        "cvAucMean": 0.7822,
+        "cvAucStd": 0.0141,
+        "accuracyPct": 70.65,
+        "precisionPct": 45.93,
+        "recallPct": 67.29,
+        "f1Score": 0.546,
         "threshold": 0.5,
         "confusionMatrix": {
-          "tn": 887,
-          "fp": 317,
-          "fn": 161,
-          "tp": 267
+          "tn": 865,
+          "fp": 339,
+          "fn": 140,
+          "tp": 288
         },
         "bestParams": {
-          "subsample": 0.85,
-          "reg_lambda": 5.0,
+          "subsample": 0.75,
+          "reg_lambda": 8.0,
           "num_leaves": 15,
-          "n_estimators": 360,
-          "min_child_samples": 50,
-          "learning_rate": 0.04,
-          "colsample_bytree": 0.7
+          "n_estimators": 220,
+          "min_child_samples": 35,
+          "learning_rate": 0.03,
+          "colsample_bytree": 0.65
+        }
+      },
+      {
+        "model": "XGBoost Classifier",
+        "rocAuc": 0.7822,
+        "cvAucMean": 0.7821,
+        "cvAucStd": 0.0132,
+        "accuracyPct": 70.4,
+        "precisionPct": 45.61,
+        "recallPct": 66.82,
+        "f1Score": 0.5422,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 863,
+          "fp": 341,
+          "fn": 142,
+          "tp": 286
+        },
+        "bestParams": {
+          "subsample": 0.75,
+          "reg_lambda": 10.0,
+          "n_estimators": 320,
+          "min_child_weight": 10,
+          "max_depth": 4,
+          "learning_rate": 0.03,
+          "colsample_bytree": 0.75
         }
       },
       {
         "model": "Gradient Boosting Classifier",
-        "rocAuc": 0.7599,
-        "cvAucMean": 0.755,
-        "cvAucStd": 0.0109,
-        "accuracyPct": 71.2,
-        "precisionPct": 46.24,
-        "recallPct": 60.28,
-        "f1Score": 0.5233,
+        "rocAuc": 0.7797,
+        "cvAucMean": 0.7792,
+        "cvAucStd": 0.0144,
+        "accuracyPct": 69.42,
+        "precisionPct": 44.74,
+        "recallPct": 70.56,
+        "f1Score": 0.5476,
         "threshold": 0.5,
         "confusionMatrix": {
-          "tn": 904,
-          "fp": 300,
-          "fn": 170,
-          "tp": 258
+          "tn": 831,
+          "fp": 373,
+          "fn": 126,
+          "tp": 302
         },
         "bestParams": {
-          "subsample": 0.75,
-          "n_estimators": 260,
-          "min_samples_leaf": 30,
+          "subsample": 0.8,
+          "n_estimators": 160,
+          "min_samples_leaf": 10,
           "max_features": "sqrt",
-          "max_depth": 5,
-          "learning_rate": 0.05
+          "max_depth": 4,
+          "learning_rate": 0.03
         }
       },
       {
         "model": "HistGradientBoosting Classifier",
-        "rocAuc": 0.7675,
-        "cvAucMean": 0.7546,
-        "cvAucStd": 0.0129,
-        "accuracyPct": 70.16,
-        "precisionPct": 45.17,
-        "recallPct": 64.49,
-        "f1Score": 0.5313,
+        "rocAuc": 0.7815,
+        "cvAucMean": 0.7787,
+        "cvAucStd": 0.0135,
+        "accuracyPct": 73.65,
+        "precisionPct": 49.81,
+        "recallPct": 60.98,
+        "f1Score": 0.5483,
         "threshold": 0.5,
         "confusionMatrix": {
-          "tn": 869,
-          "fp": 335,
-          "fn": 152,
-          "tp": 276
+          "tn": 941,
+          "fp": 263,
+          "fn": 167,
+          "tp": 261
         },
         "bestParams": {
           "min_samples_leaf": 50,
-          "max_iter": 150,
+          "max_iter": 400,
           "max_depth": 7,
-          "learning_rate": 0.04,
-          "l2_regularization": 1.0
+          "learning_rate": 0.03,
+          "l2_regularization": 6.0
         }
       },
       {
         "model": "Random Forest Classifier",
-        "rocAuc": 0.7478,
-        "cvAucMean": 0.7537,
-        "cvAucStd": 0.0147,
-        "accuracyPct": 72.18,
-        "precisionPct": 47.47,
-        "recallPct": 57.01,
-        "f1Score": 0.518,
+        "rocAuc": 0.7754,
+        "cvAucMean": 0.778,
+        "cvAucStd": 0.0156,
+        "accuracyPct": 71.45,
+        "precisionPct": 46.86,
+        "recallPct": 66.36,
+        "f1Score": 0.5493,
         "threshold": 0.5,
         "confusionMatrix": {
-          "tn": 934,
-          "fp": 270,
-          "fn": 184,
-          "tp": 244
+          "tn": 882,
+          "fp": 322,
+          "fn": 144,
+          "tp": 284
         },
         "bestParams": {
-          "n_estimators": 200,
-          "min_samples_leaf": 6,
+          "n_estimators": 160,
+          "min_samples_leaf": 12,
           "max_features": "sqrt",
           "max_depth": 16
         }
       },
       {
         "model": "Logistic Regression",
-        "rocAuc": 0.7088,
-        "cvAucMean": 0.7244,
-        "cvAucStd": 0.016,
-        "accuracyPct": 64.58,
-        "precisionPct": 39.35,
-        "recallPct": 64.72,
-        "f1Score": 0.4894,
+        "rocAuc": 0.7597,
+        "cvAucMean": 0.7666,
+        "cvAucStd": 0.0092,
+        "accuracyPct": 68.63,
+        "precisionPct": 43.71,
+        "recallPct": 68.22,
+        "f1Score": 0.5328,
         "threshold": 0.5,
         "confusionMatrix": {
-          "tn": 777,
-          "fp": 427,
-          "fn": 151,
-          "tp": 277
+          "tn": 828,
+          "fp": 376,
+          "fn": 136,
+          "tp": 292
         },
         "bestParams": {
           "C": 0.05
@@ -1525,168 +1544,181 @@
     "tuningBeforeAfter": [
       {
         "model": "XGBoost Classifier",
-        "baselineAuc": 0.7471,
-        "tunedAuc": 0.7689,
-        "deltaTestAuc": 0.0218,
-        "baselineCvAuc": 0.7369,
-        "tunedCvAuc": 0.759,
-        "deltaCvAuc": 0.0221,
+        "baselineAuc": 0.7671,
+        "tunedAuc": 0.7822,
+        "deltaTestAuc": 0.0151,
+        "baselineCvAuc": 0.7442,
+        "tunedCvAuc": 0.7821,
+        "deltaCvAuc": 0.0379,
         "bestParams": {
-          "subsample": 0.85,
-          "reg_lambda": 8.0,
-          "n_estimators": 360,
-          "min_child_weight": 15,
-          "max_depth": 6,
-          "learning_rate": 0.02,
-          "colsample_bytree": 0.85
+          "subsample": 0.75,
+          "reg_lambda": 10.0,
+          "n_estimators": 320,
+          "min_child_weight": 10,
+          "max_depth": 4,
+          "learning_rate": 0.03,
+          "colsample_bytree": 0.75
         }
       },
       {
         "model": "LightGBM Classifier",
-        "baselineAuc": 0.7646,
-        "tunedAuc": 0.7637,
-        "deltaTestAuc": -0.0009,
-        "baselineCvAuc": 0.747,
-        "tunedCvAuc": 0.7568,
-        "deltaCvAuc": 0.0098,
+        "baselineAuc": 0.7817,
+        "tunedAuc": 0.781,
+        "deltaTestAuc": -0.0007,
+        "baselineCvAuc": 0.7677,
+        "tunedCvAuc": 0.7822,
+        "deltaCvAuc": 0.0145,
         "bestParams": {
-          "subsample": 0.85,
-          "reg_lambda": 5.0,
+          "subsample": 0.75,
+          "reg_lambda": 8.0,
           "num_leaves": 15,
-          "n_estimators": 360,
-          "min_child_samples": 50,
-          "learning_rate": 0.04,
-          "colsample_bytree": 0.7
+          "n_estimators": 220,
+          "min_child_samples": 35,
+          "learning_rate": 0.03,
+          "colsample_bytree": 0.65
         }
       },
       {
         "model": "HistGradientBoosting Classifier",
-        "baselineAuc": 0.7578,
-        "tunedAuc": 0.7675,
-        "deltaTestAuc": 0.0097,
-        "baselineCvAuc": 0.7458,
-        "tunedCvAuc": 0.7546,
-        "deltaCvAuc": 0.0088,
+        "baselineAuc": 0.7752,
+        "tunedAuc": 0.7815,
+        "deltaTestAuc": 0.0063,
+        "baselineCvAuc": 0.7678,
+        "tunedCvAuc": 0.7787,
+        "deltaCvAuc": 0.0109,
         "bestParams": {
           "min_samples_leaf": 50,
-          "max_iter": 150,
+          "max_iter": 400,
           "max_depth": 7,
-          "learning_rate": 0.04,
-          "l2_regularization": 1.0
+          "learning_rate": 0.03,
+          "l2_regularization": 6.0
         }
       },
       {
         "model": "Gradient Boosting Classifier",
-        "baselineAuc": 0.7403,
-        "tunedAuc": 0.7599,
-        "deltaTestAuc": 0.0196,
-        "baselineCvAuc": 0.7517,
-        "tunedCvAuc": 0.755,
-        "deltaCvAuc": 0.0033,
+        "baselineAuc": 0.7765,
+        "tunedAuc": 0.7797,
+        "deltaTestAuc": 0.0032,
+        "baselineCvAuc": 0.7777,
+        "tunedCvAuc": 0.7792,
+        "deltaCvAuc": 0.0015,
         "bestParams": {
-          "subsample": 0.75,
-          "n_estimators": 260,
-          "min_samples_leaf": 30,
+          "subsample": 0.8,
+          "n_estimators": 160,
+          "min_samples_leaf": 10,
           "max_features": "sqrt",
-          "max_depth": 5,
-          "learning_rate": 0.05
+          "max_depth": 4,
+          "learning_rate": 0.03
         }
       },
       {
         "model": "Random Forest Classifier",
-        "baselineAuc": 0.7443,
-        "tunedAuc": 0.7478,
-        "deltaTestAuc": 0.0035,
-        "baselineCvAuc": 0.7448,
-        "tunedCvAuc": 0.7537,
-        "deltaCvAuc": 0.0089,
+        "baselineAuc": 0.7759,
+        "tunedAuc": 0.7754,
+        "deltaTestAuc": -0.0005,
+        "baselineCvAuc": 0.7668,
+        "tunedCvAuc": 0.778,
+        "deltaCvAuc": 0.0112,
         "bestParams": {
-          "n_estimators": 200,
-          "min_samples_leaf": 6,
+          "n_estimators": 160,
+          "min_samples_leaf": 12,
           "max_features": "sqrt",
           "max_depth": 16
         }
       },
       {
         "model": "Logistic Regression",
-        "baselineAuc": 0.7078,
-        "tunedAuc": 0.7088,
-        "deltaTestAuc": 0.001,
-        "baselineCvAuc": 0.7235,
-        "tunedCvAuc": 0.7244,
-        "deltaCvAuc": 0.0009,
+        "baselineAuc": 0.7588,
+        "tunedAuc": 0.7597,
+        "deltaTestAuc": 0.0009,
+        "baselineCvAuc": 0.7661,
+        "tunedCvAuc": 0.7666,
+        "deltaCvAuc": 0.0005,
         "bestParams": {
           "C": 0.05
         }
       }
     ],
     "statisticalSignificance": {
-      "referenceModel": "XGBoost Classifier",
+      "referenceModel": "Stacking Ensemble (XGB+LGB+HGB)",
       "metric": "ROC-AUC",
       "cvFolds": 10,
       "method": "10-Fold Paired CV pada Train Set (Paired t-test & Wilcoxon Signed-Rank, α = 0.05)",
       "comparisons": [
         {
           "comparator": "LightGBM Classifier",
-          "bestMean10Fold": 0.7596,
-          "comparatorMean10Fold": 0.7573,
-          "meanDelta": 0.0023,
-          "pairedTStat": 1.0665,
-          "pairedTPValue": 0.314,
-          "wilcoxonStat": 22.0,
-          "wilcoxonPValue": 0.625,
+          "bestMean10Fold": 0.784,
+          "comparatorMean10Fold": 0.7845,
+          "meanDelta": -0.0005,
+          "pairedTStat": -0.6134,
+          "pairedTPValue": 0.5548,
+          "wilcoxonStat": 25.0,
+          "wilcoxonPValue": 0.8457,
           "significantAt5Pct": false,
           "significantEither5Pct": false,
-          "verdict": "Lebih Tinggi Secara Numerik (Setara Statistik, p >= 0.05)"
+          "verdict": "Setara Secara Statistik (p >= 0.05)"
+        },
+        {
+          "comparator": "XGBoost Classifier",
+          "bestMean10Fold": 0.784,
+          "comparatorMean10Fold": 0.7815,
+          "meanDelta": 0.0025,
+          "pairedTStat": 2.6664,
+          "pairedTPValue": 0.0258,
+          "wilcoxonStat": 7.0,
+          "wilcoxonPValue": 0.0371,
+          "significantAt5Pct": true,
+          "significantEither5Pct": true,
+          "verdict": "Unggul Signifikan (p < 0.05)"
         },
         {
           "comparator": "Gradient Boosting Classifier",
-          "bestMean10Fold": 0.7596,
-          "comparatorMean10Fold": 0.7559,
-          "meanDelta": 0.0036,
-          "pairedTStat": 1.4326,
-          "pairedTPValue": 0.1858,
-          "wilcoxonStat": 17.0,
-          "wilcoxonPValue": 0.3223,
+          "bestMean10Fold": 0.784,
+          "comparatorMean10Fold": 0.78,
+          "meanDelta": 0.004,
+          "pairedTStat": 2.2928,
+          "pairedTPValue": 0.0476,
+          "wilcoxonStat": 9.0,
+          "wilcoxonPValue": 0.0645,
           "significantAt5Pct": false,
-          "significantEither5Pct": false,
-          "verdict": "Lebih Tinggi Secara Numerik (Setara Statistik, p >= 0.05)"
+          "significantEither5Pct": true,
+          "verdict": "Unggul Signifikan (p < 0.05)"
         },
         {
           "comparator": "Random Forest Classifier",
-          "bestMean10Fold": 0.7596,
-          "comparatorMean10Fold": 0.753,
-          "meanDelta": 0.0066,
-          "pairedTStat": 3.4046,
-          "pairedTPValue": 0.0078,
-          "wilcoxonStat": 3.0,
-          "wilcoxonPValue": 0.0098,
+          "bestMean10Fold": 0.784,
+          "comparatorMean10Fold": 0.7787,
+          "meanDelta": 0.0053,
+          "pairedTStat": 2.7416,
+          "pairedTPValue": 0.0228,
+          "wilcoxonStat": 7.0,
+          "wilcoxonPValue": 0.0371,
           "significantAt5Pct": true,
           "significantEither5Pct": true,
           "verdict": "Unggul Signifikan (p < 0.05)"
         },
         {
           "comparator": "HistGradientBoosting Classifier",
-          "bestMean10Fold": 0.7596,
-          "comparatorMean10Fold": 0.7529,
-          "meanDelta": 0.0066,
-          "pairedTStat": 3.8693,
-          "pairedTPValue": 0.0038,
-          "wilcoxonStat": 0.0,
-          "wilcoxonPValue": 0.002,
+          "bestMean10Fold": 0.784,
+          "comparatorMean10Fold": 0.7784,
+          "meanDelta": 0.0056,
+          "pairedTStat": 5.3857,
+          "pairedTPValue": 0.0004412,
+          "wilcoxonStat": 2.0,
+          "wilcoxonPValue": 0.0059,
           "significantAt5Pct": true,
           "significantEither5Pct": true,
           "verdict": "Unggul Signifikan (p < 0.05)"
         },
         {
           "comparator": "Logistic Regression",
-          "bestMean10Fold": 0.7596,
-          "comparatorMean10Fold": 0.7284,
-          "meanDelta": 0.0312,
-          "pairedTStat": 7.9468,
-          "pairedTPValue": 2.335e-05,
-          "wilcoxonStat": 0.0,
-          "wilcoxonPValue": 0.002,
+          "bestMean10Fold": 0.784,
+          "comparatorMean10Fold": 0.7695,
+          "meanDelta": 0.0145,
+          "pairedTStat": 4.8729,
+          "pairedTPValue": 0.0008799,
+          "wilcoxonStat": 1.0,
+          "wilcoxonPValue": 0.0039,
           "significantAt5Pct": true,
           "significantEither5Pct": true,
           "verdict": "Unggul Signifikan (p < 0.05)"
@@ -1694,26 +1726,26 @@
       ]
     },
     "bestModelConfusionMatrix": {
-      "tn": 880,
-      "fp": 324,
-      "fn": 156,
-      "tp": 272
+      "tn": 1116,
+      "fp": 88,
+      "fn": 277,
+      "tp": 151
     },
     "thresholdOptimization": {
       "method": "F1-Optimal Threshold Dicari pada 5-Fold Out-of-Fold Train (Zero Test Snooping)",
       "defaultThreshold": 0.5,
-      "defaultTestF1": 0.5312,
-      "optimalThreshold": 0.37,
-      "optimalTrainOOF_F1": 0.5228,
-      "optimalTestF1": 0.5395,
-      "optimalTestAccuracyPct": 62.13,
-      "optimalTestPrecisionPct": 39.61,
-      "optimalTestRecallPct": 84.58,
+      "defaultTestF1": 0.4528,
+      "optimalThreshold": 0.3,
+      "optimalTrainOOF_F1": 0.5462,
+      "optimalTestF1": 0.5438,
+      "optimalTestAccuracyPct": 72.24,
+      "optimalTestPrecisionPct": 47.79,
+      "optimalTestRecallPct": 63.08,
       "optimalConfusionMatrix": {
-        "tn": 652,
-        "fp": 552,
-        "fn": 66,
-        "tp": 362
+        "tn": 909,
+        "fp": 295,
+        "fn": 158,
+        "tp": 270
       }
     }
   },
@@ -1736,7 +1768,7 @@
         "10%": -2.61
       },
       "stationaryAt5Pct": true,
-      "interpretation": "Deret waktu stasioner pada taraf signifikansi 5% (ADF = -3.5851, exact p = 0.0061 < 0.05; tolak H0 unit root)."
+      "interpretation": "Deret waktu stasioner pada taraf signifikansi 1–5% (ADF = -3.5851, exact p = 0.0061 < 0.01; tolak H0 unit root)."
     },
     "sarimaSelectedOrder": {
       "order": [
@@ -1753,8 +1785,22 @@
       "trainAic": 223.3
     },
     "rollingOriginInfo": "Expanding-Window Rolling CV pada 4 titik asal (t=24, 27, 30, 33; horizon 3 bulan ke depan)",
-    "bestMethod": "Holt Damped Exponential Smoothing",
+    "bestMethod": "Holt-Winters Damped Seasonal (Add, s=12)",
     "modelComparison": [
+      {
+        "model": "Holt-Winters Damped Seasonal (Add, s=12)",
+        "mae": 26.79,
+        "rmse": 34.32,
+        "mapePct": 6.76,
+        "rollingCvMapePct": 6.93
+      },
+      {
+        "model": "Holt-Winters Damped Seasonal (Mul, s=12)",
+        "mae": 38.7,
+        "rmse": 47.31,
+        "mapePct": 9.73,
+        "rollingCvMapePct": 8.1
+      },
       {
         "model": "Holt Damped Exponential Smoothing",
         "mae": 56.17,
@@ -2025,8 +2071,9 @@
       {
         "month": "2022-09",
         "actual": 342,
-        "sarima": 508,
+        "holtWintersAdd": 356,
         "holtDamped": 400,
+        "sarima": 508,
         "seasonalNaive": 333,
         "seasonalLagRidge": 390,
         "movingAvg3m": 413
@@ -2034,8 +2081,9 @@
       {
         "month": "2022-10",
         "actual": 403,
-        "sarima": 465,
+        "holtWintersAdd": 386,
         "holtDamped": 400,
+        "sarima": 465,
         "seasonalNaive": 379,
         "seasonalLagRidge": 355,
         "movingAvg3m": 413
@@ -2043,8 +2091,9 @@
       {
         "month": "2022-11",
         "actual": 341,
-        "sarima": 473,
+        "holtWintersAdd": 378,
         "holtDamped": 400,
+        "sarima": 473,
         "seasonalNaive": 370,
         "seasonalLagRidge": 356,
         "movingAvg3m": 419
@@ -2052,8 +2101,9 @@
       {
         "month": "2022-12",
         "actual": 502,
-        "sarima": 428,
+        "holtWintersAdd": 505,
         "holtDamped": 400,
+        "sarima": 428,
         "seasonalNaive": 499,
         "seasonalLagRidge": 348,
         "movingAvg3m": 415
@@ -2061,8 +2111,9 @@
       {
         "month": "2023-01",
         "actual": 465,
-        "sarima": 417,
+        "holtWintersAdd": 534,
         "holtDamped": 400,
+        "sarima": 417,
         "seasonalNaive": 534,
         "seasonalLagRidge": 343,
         "movingAvg3m": 416
@@ -2070,8 +2121,9 @@
       {
         "month": "2023-02",
         "actual": 350,
-        "sarima": 479,
+        "holtWintersAdd": 371,
         "holtDamped": 400,
+        "sarima": 479,
         "seasonalNaive": 350,
         "seasonalLagRidge": 366,
         "movingAvg3m": 417
@@ -2080,39 +2132,39 @@
     "futureForecast6m": [
       {
         "month": "2023-03",
-        "predictedOrders": 407,
-        "lowerBound": 355,
-        "upperBound": 460
+        "predictedOrders": 375,
+        "lowerBound": 349,
+        "upperBound": 401
       },
       {
         "month": "2023-04",
-        "predictedOrders": 407,
-        "lowerBound": 349,
-        "upperBound": 466
+        "predictedOrders": 391,
+        "lowerBound": 361,
+        "upperBound": 422
       },
       {
         "month": "2023-05",
-        "predictedOrders": 408,
-        "lowerBound": 342,
-        "upperBound": 473
+        "predictedOrders": 389,
+        "lowerBound": 355,
+        "upperBound": 422
       },
       {
         "month": "2023-06",
-        "predictedOrders": 408,
-        "lowerBound": 336,
-        "upperBound": 479
+        "predictedOrders": 422,
+        "lowerBound": 382,
+        "upperBound": 461
       },
       {
         "month": "2023-07",
-        "predictedOrders": 408,
-        "lowerBound": 330,
-        "upperBound": 486
+        "predictedOrders": 444,
+        "lowerBound": 399,
+        "upperBound": 490
       },
       {
         "month": "2023-08",
-        "predictedOrders": 408,
-        "lowerBound": 324,
-        "upperBound": 492
+        "predictedOrders": 419,
+        "lowerBound": 373,
+        "upperBound": 466
       }
     ],
     "monthlySeasonality": [
@@ -2498,141 +2550,140 @@
     ]
   },
   "portfolioSegmentation": {
-    "algorithm": "K-Means Clustering (k = 4 · Tervalidasi Elbow, Silhouette & DBI k = 2..8)",
+    "algorithm": "K-Means Clustering (k = 4 · 3 Sumbu Inti B2B · Elbow, Silhouette & DBI k = 2..8)",
     "featuresUsed": [
       "log(Harga USD)",
       "log(Volume Ulasan)",
-      "Rating Produk (1–5)",
-      "log(Usia Produk)"
+      "Rating Produk (1–5)"
     ],
-    "silhouetteScore": 0.244,
-    "daviesBouldinIndex": 1.2793,
+    "silhouetteScore": 0.2849,
+    "daviesBouldinIndex": 1.1204,
     "kSelectionDiagnostics": [
       {
         "k": 2,
-        "inertia": 25753.0,
-        "silhouette": 0.2286,
-        "daviesBouldin": 1.7382,
+        "inertia": 18389.1,
+        "silhouette": 0.2677,
+        "daviesBouldin": 1.5195,
         "selected": false
       },
       {
         "k": 3,
-        "inertia": 21266.7,
-        "silhouette": 0.2289,
-        "daviesBouldin": 1.4298,
+        "inertia": 14221.9,
+        "silhouette": 0.2874,
+        "daviesBouldin": 1.2257,
         "selected": false
       },
       {
         "k": 4,
-        "inertia": 17719.4,
-        "silhouette": 0.244,
-        "daviesBouldin": 1.2793,
+        "inertia": 11356.0,
+        "silhouette": 0.2849,
+        "daviesBouldin": 1.1204,
         "selected": true
       },
       {
         "k": 5,
-        "inertia": 15715.3,
-        "silhouette": 0.231,
-        "daviesBouldin": 1.2688,
+        "inertia": 10057.3,
+        "silhouette": 0.2766,
+        "daviesBouldin": 1.1361,
         "selected": false
       },
       {
         "k": 6,
-        "inertia": 14560.0,
-        "silhouette": 0.1971,
-        "daviesBouldin": 1.3112,
+        "inertia": 8922.1,
+        "silhouette": 0.2381,
+        "daviesBouldin": 1.1854,
         "selected": false
       },
       {
         "k": 7,
-        "inertia": 13615.6,
-        "silhouette": 0.1972,
-        "daviesBouldin": 1.327,
+        "inertia": 8164.1,
+        "silhouette": 0.2289,
+        "daviesBouldin": 1.1394,
         "selected": false
       },
       {
         "k": 8,
-        "inertia": 12721.0,
-        "silhouette": 0.1873,
-        "daviesBouldin": 1.3667,
+        "inertia": 7423.1,
+        "silhouette": 0.2355,
+        "daviesBouldin": 1.0816,
         "selected": false
       }
     ],
-    "kSelectionRationale": "k = 4 terbukti mencapai puncak global Silhouette Score (0.2440) sekaligus berada di siku penurunan Inertia (Elbow) dan memisahkan 4 kuadran strategis B2B (Flagship, Premium, Value/Emerging, Quality-Risk) dengan Davies-Bouldin Index rendah.",
+    "kSelectionRationale": "k = 4 pada 3 sumbu inti B2B (Harga, Volume Permintaan, Rating) mencapai Silhouette tinggi (0.2849, naik dari 0,2440) dan DBI rendah (1.1204, turun dari 1,2793) tepat di siku Elbow sekaligus memisahkan 4 kuadran strategis B2B.",
     "totalSkus": 8156,
     "segments": [
       {
-        "clusterId": 0,
+        "clusterId": 1,
         "segmentName": "Flagship High-Volume Best-Sellers",
-        "skuCount": 3555,
-        "sharePct": 43.6,
-        "medianPriceUsd": 25.98,
-        "avgPriceUsd": 27.17,
-        "medianReviews": 1966,
-        "meanReviews": 4855.1,
+        "skuCount": 3475,
+        "sharePct": 42.6,
+        "medianPriceUsd": 27.99,
+        "avgPriceUsd": 30.12,
+        "medianReviews": 2491,
+        "meanReviews": 5472.6,
         "avgRating": 4.3,
-        "medianAgeYears": 4.58,
+        "medianAgeYears": 4.08,
         "topSubgroups": [
           "T-Shirt, Tops & Blouses",
           "Activewear & Athleisure",
           "Dresses & Jumpsuits"
         ],
-        "highDemandSharePct": 43.5,
+        "highDemandSharePct": 54.7,
         "recommendedStrategy": "Pertahankan ketersediaan stok penuh, lindungi margin dari diskon agresif, dan jadikan jangkar bundling katalog."
       },
       {
-        "clusterId": 1,
+        "clusterId": 0,
         "segmentName": "Premium Mid-High Ticket Brands",
-        "skuCount": 1656,
-        "sharePct": 20.3,
-        "medianPriceUsd": 74.97,
-        "avgPriceUsd": 85.57,
-        "medianReviews": 216,
-        "meanReviews": 949.0,
-        "avgRating": 4.36,
-        "medianAgeYears": 5.88,
+        "skuCount": 1716,
+        "sharePct": 21.0,
+        "medianPriceUsd": 74.99,
+        "avgPriceUsd": 86.82,
+        "medianReviews": 202,
+        "meanReviews": 691.2,
+        "avgRating": 4.34,
+        "medianAgeYears": 4.56,
         "topSubgroups": [
           "Sneakers & Athletic Shoes",
           "Sandals, Flats & Mules",
           "Jackets, Coats & Blazers"
         ],
-        "highDemandSharePct": 9.8,
+        "highDemandSharePct": 8.2,
         "recommendedStrategy": "Tonjolkan detail foto high-res dan keunggulan material; tawarkan promo musiman terukur pada puncak Desember–Januari."
       },
       {
         "clusterId": 2,
         "segmentName": "Value & Emerging Everyday Basics",
-        "skuCount": 2135,
-        "sharePct": 26.2,
-        "medianPriceUsd": 27.99,
-        "avgPriceUsd": 31.05,
-        "medianReviews": 139,
-        "meanReviews": 806.2,
-        "avgRating": 4.32,
-        "medianAgeYears": 1.45,
+        "skuCount": 2415,
+        "sharePct": 29.6,
+        "medianPriceUsd": 21.99,
+        "avgPriceUsd": 23.47,
+        "medianReviews": 103,
+        "meanReviews": 161.6,
+        "avgRating": 4.29,
+        "medianAgeYears": 2.62,
         "topSubgroups": [
-          "Activewear & Athleisure",
           "T-Shirt, Tops & Blouses",
-          "Dresses & Jumpsuits"
+          "Fashion Accessories",
+          "Activewear & Athleisure"
         ],
-        "highDemandSharePct": 16.5,
+        "highDemandSharePct": 0.8,
         "recommendedStrategy": "Dorong volume melalui paket hemat/bundling lintas kategori (Atasan + Bawahan/Sepatu) serta optimasi kelengkapan deskripsi."
       },
       {
         "clusterId": 3,
         "segmentName": "Quality-Risk & Low-Rating Assortment",
-        "skuCount": 810,
-        "sharePct": 9.9,
-        "medianPriceUsd": 22.99,
-        "avgPriceUsd": 29.49,
-        "medianReviews": 31,
-        "meanReviews": 112.3,
-        "avgRating": 3.46,
-        "medianAgeYears": 3.69,
+        "skuCount": 550,
+        "sharePct": 6.7,
+        "medianPriceUsd": 24.99,
+        "avgPriceUsd": 32.93,
+        "medianReviews": 22,
+        "meanReviews": 91.3,
+        "avgRating": 3.25,
+        "medianAgeYears": 2.91,
         "topSubgroups": [
           "T-Shirt, Tops & Blouses",
           "Dresses & Jumpsuits",
-          "Sandals, Flats & Mules"
+          "Activewear & Athleisure"
         ],
         "highDemandSharePct": 0.5,
         "recommendedStrategy": "Evaluasi kualitas bahan/sizing dari ulasan negatif sebelum restock; hindari alokasi modal besar sebelum rating >= 4.2."
@@ -2763,14 +2814,14 @@
     }
   ],
   "inferenceModel": {
-    "modelType": "5-Fold Out-of-Fold XGBoost Regressor (Tabular + NLP TF-IDF/SVD (32 fitur)) + Tuned Ridge Elasticity",
-    "intercept": 5.931287,
-    "logPriceElasticityBeta": -0.56046,
+    "modelType": "5-Fold Out-of-Fold Stacking Ensemble (XGB+LGB+HGB) + Tuned Ridge Elasticity",
+    "intercept": 5.908448,
+    "logPriceElasticityBeta": -0.58743,
     "servingValidation": "5-Fold Out-of-Fold (Zero In-Sample Bias)",
-    "simulatorNote": "Skor dasar tiap SKU berasal dari prediksi 5-Fold Out-of-Fold model pemenang Python, sedangkan sensitivitas slider diskon (0-30%) & momen musiman dihitung memakai elastisitas harga Ridge (β = -0.5605) + indeks musiman 38 bulan."
+    "simulatorNote": "Skor dasar tiap SKU berasal dari prediksi 5-Fold Out-of-Fold Stacking Ensemble (XGB+LGB+HGB) Python, sedangkan sensitivitas slider diskon (0-30%) & momen musiman dihitung memakai elastisitas harga Ridge (β = -0.5874) + indeks musiman 38 bulan."
   },
   "modelCard": {
-    "generatedAt": "2026-12-01T15:51:25.779060+00:00",
+    "generatedAt": "2026-12-02T01:12:10.447132+00:00",
     "randomSeed": 42,
     "dataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry, n=8,156 clean SKUs, 16,326 verified reviews)",
     "libraries": {
@@ -2784,51 +2835,56 @@
     },
     "winningModels": {
       "regression": {
-        "model": "XGBoost Regressor",
-        "featureSet": "Tabular + NLP TF-IDF/SVD (32 fitur)",
-        "cvR2Mean": 0.4856,
-        "testR2": 0.5053,
-        "testMae": 1.2375
+        "model": "Stacking Ensemble (XGB+LGB+HGB)",
+        "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
+        "cvR2Mean": 0.5217,
+        "testR2": 0.547,
+        "testMae": 1.1726
       },
       "classification": {
-        "model": "XGBoost Classifier",
-        "featureSet": "Tabular + NLP TF-IDF/SVD (31 fitur)",
-        "cvAucMean": 0.759,
-        "testRocAuc": 0.7689,
-        "optimalThreshold": 0.37,
-        "optimalTestF1": 0.5395
+        "model": "Stacking Ensemble (XGB+LGB+HGB)",
+        "featureSet": "Rich Age-Free Leak-Free FE + OOF Brand & NLP",
+        "cvAucMean": 0.7837,
+        "testRocAuc": 0.7833,
+        "optimalThreshold": 0.3,
+        "optimalTestF1": 0.5438
       },
       "timeSeries": {
-        "model": "Holt Damped Exponential Smoothing",
-        "rollingCvMapePct": 12.88,
-        "holdoutMapePct": 13.92
+        "model": "Holt-Winters Damped Seasonal (Add, s=12)",
+        "rollingCvMapePct": 6.93,
+        "holdoutMapePct": 6.76
       },
       "clustering": {
-        "model": "K-Means (k=4)",
-        "silhouetteScore": 0.244,
-        "daviesBouldinIndex": 1.2793
+        "model": "K-Means (k=4, 3 Core B2B Axes)",
+        "silhouetteScore": 0.2849,
+        "daviesBouldinIndex": 1.1204
       }
     },
     "artifacts": {
       "demandRegressor": {
         "file": "data/models/demand_regressor_best.joblib",
-        "sizeKb": 1025.0,
-        "sha256": "0350c993ca4fe44b"
+        "sizeKb": 4018.6,
+        "sha256": "92213d0877b26399"
+      },
+      "demandTreeForShap": {
+        "file": "data/models/demand_tree_shap.joblib",
+        "sizeKb": 2562.9,
+        "sha256": "574c5dc90f1fbc60"
       },
       "ridgeElasticity": {
         "file": "data/models/ridge_elasticity.joblib",
         "sizeKb": 29.1,
-        "sha256": "9c8aab9d23d24975"
+        "sha256": "26427be59e567e95"
       },
       "highDemandClassifier": {
         "file": "data/models/high_demand_classifier_best.joblib",
-        "sizeKb": 641.8,
-        "sha256": "7ad1a236b5954243"
+        "sizeKb": 2725.3,
+        "sha256": "7e695929090c67d7"
       },
       "kmeansPortfolio": {
         "file": "data/models/kmeans_portfolio_k4.joblib",
-        "sizeKb": 5.2,
-        "sha256": "bda777b3cdb99ebb"
+        "sizeKb": 5.0,
+        "sha256": "531fbcf8b4d1c80f"
       }
     }
   }

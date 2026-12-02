@@ -1481,7 +1481,7 @@ export default function B2BSalesDashboard() {
                           <td className="py-1.5 px-2 text-right font-mono">{kd.daviesBouldin}</td>
                           <td className="py-1.5 pl-2 text-[11px]">
                             {kd.selected ? (
-                              <span className="text-[#1F5E3B]">Terpilih (Puncak Global Silhouette)</span>
+                              <span className="text-[#1F5E3B]">Terpilih (Elbow &amp; 4 Kuadran B2B)</span>
                             ) : (
                               <span className="text-[#66635E]">Pembanding</span>
                             )}
