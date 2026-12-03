@@ -6,6 +6,7 @@ const nextConfig = {
     outputFileTracingIncludes: {
       "/api/b2b/analytics": ["./data/b2b-sales-analytics.json", "./data/rag-catalog.json"],
       "/api/b2b/predict": ["./data/b2b-sales-analytics.json", "./data/rag-catalog.json"],
+      "/api/b2b/inventory": ["./data/b2b-sales-analytics.json", "./data/rag-catalog.json"],
       "/api/chat": ["./data/rag-catalog.json", "./data/rag-index.json"],
       "/api/catalog": ["./data/rag-catalog.json", "./data/rag-index.json"],
       "/api/studio/shuffle": ["./data/rag-catalog.json", "./data/rag-index.json"],

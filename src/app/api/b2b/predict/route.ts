@@ -32,6 +32,22 @@ export async function POST(req: NextRequest) {
     };
     const moment: RetailMomentKey = aliasMap[String(body.moment || "normal")] || "normal";
 
+    const rawStockA = body.stockA;
+    const rawStockB = body.stockB;
+    const stockA =
+      rawStockA !== undefined && rawStockA !== null && rawStockA !== "" && Number.isFinite(Number(rawStockA))
+        ? Math.max(0, Math.round(Number(rawStockA)))
+        : null;
+    const stockB =
+      rawStockB !== undefined && rawStockB !== null && rawStockB !== "" && Number.isFinite(Number(rawStockB))
+        ? Math.max(0, Math.round(Number(rawStockB)))
+        : null;
+    const leadTimeDays = Number.isFinite(Number(body.leadTimeDays))
+      ? Math.max(1, Math.min(60, Math.round(Number(body.leadTimeDays))))
+      : 14;
+    const rawScale = Number(body.reviewToUnitScale);
+    const reviewToUnitScale = rawScale === 5 || rawScale === 10 ? rawScale : 1;
+
     if (!skuIdA) {
       return NextResponse.json(
         { ok: false, error: "skuIdA wajib diisi untuk menjalankan prediksi." },
@@ -44,6 +60,9 @@ export async function POST(req: NextRequest) {
       horizonDays,
       discountPct,
       moment,
+      currentStockUnits: stockA,
+      leadTimeDays,
+      reviewToUnitScale,
     });
 
     if (!primary) {
@@ -61,6 +80,9 @@ export async function POST(req: NextRequest) {
         horizonDays,
         discountPct,
         moment,
+        currentStockUnits: stockB,
+        leadTimeDays,
+        reviewToUnitScale,
       });
       if (comparison) {
         verdict = buildComparisonVerdict(primary, comparison);

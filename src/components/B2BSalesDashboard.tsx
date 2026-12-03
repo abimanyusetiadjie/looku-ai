@@ -1,32 +1,46 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   BarChart3,
   CheckCircle2,
   ChevronDown,
   Database,
   Download,
+  FileSpreadsheet,
   Filter,
   GitCompare,
   Layers,
   Loader2,
+  Package,
   Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
   TrendingUp,
+  Upload,
 } from "lucide-react";
 import type {
+  B2BBatchInventoryInputRow,
+  B2BBatchInventoryResult,
   B2BComparisonVerdict,
   B2BSkuPrediction,
   B2BSkuSummary,
   ForecastHorizonDays,
+  InventoryStatus,
   RetailMomentKey,
 } from "@/lib/b2b-analytics";
 
-type TabKey = "simulator" | "timeseries" | "models" | "catalog";
+type TabKey = "simulator" | "timeseries" | "models" | "catalog" | "inventory";
+
+const INVENTORY_STATUS_STYLES: Record<InventoryStatus, string> = {
+  UNDERSTOCK: "bg-[#FDF2EE] text-[#B85D3B] border-[#B85D3B]/30",
+  OPTIMAL: "bg-[#EDF5F0] text-[#1F5E3B] border-[#1F5E3B]/25",
+  OVERSTOCK: "bg-amber-50 text-amber-800 border-amber-200",
+};
 
 function fmtUsd(v: number): string {
   return `$${Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -99,6 +113,10 @@ export default function B2BSalesDashboard() {
   const [horizonDays, setHorizonDays] = useState<ForecastHorizonDays>(90);
   const [discountPct, setDiscountPct] = useState<number>(10);
   const [moment, setMoment] = useState<RetailMomentKey>("peak_holiday");
+  const [stockA, setStockA] = useState<number>(35);
+  const [stockB, setStockB] = useState<number>(150);
+  const [leadTimeDays, setLeadTimeDays] = useState<number>(14);
+  const [reviewToUnitScale, setReviewToUnitScale] = useState<1 | 5 | 10>(1);
   const [simLoading, setSimLoading] = useState(false);
   const [simError, setSimError] = useState<string | null>(null);
   const [simRetryNonce, setSimRetryNonce] = useState(0);
@@ -107,6 +125,14 @@ export default function B2BSalesDashboard() {
     comparison: B2BSkuPrediction | null;
     verdict: B2BComparisonVerdict | null;
   } | null>(null);
+
+  // Tab 5: Interactive Inventory Decision Engine (Batch CSV / What-If)
+  const invFileRef = useRef<HTMLInputElement | null>(null);
+  const [invInputRows, setInvInputRows] = useState<B2BBatchInventoryInputRow[]>([]);
+  const [invSourceLabel, setInvSourceLabel] = useState<string>("");
+  const [invLoading, setInvLoading] = useState<boolean>(false);
+  const [invError, setInvError] = useState<string | null>(null);
+  const [invResult, setInvResult] = useState<B2BBatchInventoryResult | null>(null);
 
   // Tab 4 catalog filters
   const [catFilter, setCatFilter] = useState<string>("all");
@@ -168,7 +194,7 @@ export default function B2BSalesDashboard() {
           paramA = (sp.get("skuA") || sp.get("sku") || "").trim();
           paramB = (sp.get("skuB") || "").trim();
           const tabParam = sp.get("tab") as TabKey | null;
-          if (tabParam && ["simulator", "timeseries", "models", "catalog"].includes(tabParam)) {
+          if (tabParam && ["simulator", "timeseries", "models", "catalog", "inventory"].includes(tabParam)) {
             setActiveTab(tabParam);
           }
         }
@@ -220,6 +246,10 @@ export default function B2BSalesDashboard() {
             horizonDays,
             discountPct,
             moment,
+            stockA,
+            stockB,
+            leadTimeDays,
+            reviewToUnitScale,
           }),
         });
         const ct = res.headers.get("content-type") || "";
@@ -251,7 +281,177 @@ export default function B2BSalesDashboard() {
       clearTimeout(debounceTimer);
       controller.abort();
     };
-  }, [skuIdA, skuIdB, horizonDays, discountPct, moment, simRetryNonce]);
+  }, [skuIdA, skuIdB, horizonDays, discountPct, moment, stockA, stockB, leadTimeDays, reviewToUnitScale, simRetryNonce]);
+
+  // Live batch evaluation for Tab 5 (Demand vs Stock Inventory Engine)
+  useEffect(() => {
+    if (invInputRows.length === 0) {
+      setInvResult(null);
+      return;
+    }
+    let cancelled = false;
+    const controller = new AbortController();
+    setInvLoading(true);
+    setInvError(null);
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/b2b/inventory", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            items: invInputRows,
+            horizonDays,
+            discountPct,
+            moment,
+            defaultLeadTimeDays: leadTimeDays,
+            reviewToUnitScale,
+          }),
+        });
+        const ct = res.headers.get("content-type") || "";
+        const data = ct.includes("application/json") ? await res.json() : null;
+        if (!cancelled) {
+          if (res.ok && data?.ok) {
+            setInvResult(data as B2BBatchInventoryResult);
+          } else {
+            setInvError(data?.error || `Gagal mengevaluasi stok (HTTP ${res.status}).`);
+          }
+        }
+      } catch (err: any) {
+        if (!cancelled && err?.name !== "AbortError") {
+          setInvError("Koneksi evaluasi stok terganggu. Coba ulangi.");
+        }
+      } finally {
+        if (!cancelled) setInvLoading(false);
+      }
+    }, 160);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [invInputRows, horizonDays, discountPct, moment, leadTimeDays, reviewToUnitScale]);
+
+  const handleUploadInventoryCsv = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setInvLoading(true);
+    setInvError(null);
+    try {
+      const csvText = await file.text();
+      const res = await fetch("/api/b2b/inventory", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          csvText,
+          horizonDays,
+          discountPct,
+          moment,
+          defaultLeadTimeDays: leadTimeDays,
+          reviewToUnitScale,
+        }),
+      });
+      const ct = res.headers.get("content-type") || "";
+      const data = ct.includes("application/json") ? await res.json() : null;
+      if (!res.ok || !data?.ok) {
+        setInvError(data?.error || "Format CSV tidak valid. Gunakan kolom sku_id,current_stock.");
+        return;
+      }
+      const evaluated = data as B2BBatchInventoryResult;
+      setInvResult(evaluated);
+      setInvSourceLabel(`Unggahan CSV: ${file.name}`);
+      setInvInputRows(
+        evaluated.rows.map((r) => ({
+          skuId: r.skuId,
+          currentStock: r.assessment.currentStockUnits,
+          leadTimeDays: r.assessment.leadTimeDays,
+        }))
+      );
+    } catch {
+      setInvError("Gagal membaca file CSV stok gudang.");
+    } finally {
+      setInvLoading(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleLoadSampleInventory = () => {
+    if (catalog.length === 0) return;
+    const cats = ["atasan", "bawahan", "outer_hijab", "sepatu", "aksesoris"];
+    const picked: B2BSkuSummary[] = [];
+    for (const c of cats) {
+      const top = catalog
+        .filter((x) => x.category === c)
+        .sort((a, b) => b.mlHighDemandProbPct - a.mlHighDemandProbPct)
+        .slice(0, 2);
+      picked.push(...top);
+    }
+    const sampleSkus = picked.slice(0, 8);
+    // Operational test stocks intentionally span Understock, Optimal, and Overstock regimes
+    const operationalStocks = [12, 18, 55, 190, 8, 95, 22, 240];
+    setInvSourceLabel("Skenario Uji Operasional (8 SKU Nyata Katalog · Input Stok Simulasi)");
+    setInvError(null);
+    setInvInputRows(
+      sampleSkus.map((s, idx) => ({
+        skuId: s.id,
+        currentStock: operationalStocks[idx] ?? 50,
+        leadTimeDays,
+      }))
+    );
+  };
+
+  const handleExportInventoryCsv = () => {
+    if (!invResult || invResult.rows.length === 0) return;
+    const header = [
+      "sku_id",
+      "brand",
+      "product_name",
+      "category",
+      "cluster_kmeans",
+      "high_demand_prob_pct",
+      "current_stock",
+      "projected_demand",
+      "safety_stock",
+      "reorder_point",
+      "days_of_inventory",
+      "stock_gap",
+      "recommended_restock",
+      "status",
+      "action_summary",
+    ].join(",");
+    const lines = invResult.rows.map((r) => {
+      const a = r.assessment;
+      const esc = (v: string) => `"${String(v || "").replace(/"/g, '""')}"`;
+      return [
+        r.skuId,
+        esc(r.brand),
+        esc(r.name),
+        r.category,
+        esc(r.portfolioSegment),
+        r.highDemandProbPct,
+        a.currentStockUnits,
+        a.scaledHorizonDemand,
+        a.safetyStock,
+        a.reorderPoint,
+        a.daysOfInventory ?? "",
+        a.stockGapUnits,
+        a.recommendedRestockUnits,
+        a.status,
+        esc(a.actionSummary),
+      ].join(",");
+    });
+    const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `LOOKU_AUDIT_STOK_VS_PERMINTAAN_${invResult.horizonDays}H.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   const optionsA = useMemo(() => {
     const q = searchA.trim().toLowerCase();
@@ -353,8 +553,16 @@ export default function B2BSalesDashboard() {
       `| Peluang High-Demand ML | ${a.mlInference.highDemandProbPct}% | ${b ? `${b.mlInference.highDemandProbPct}%` : "—"} |`,
       `| Indeks Permintaan (${a.scenario.horizonDays}h) | ${a.mlInference.projectedHorizonDemandIndex} [${a.mlInference.lowerBoundIndex}–${a.mlInference.upperBoundIndex}] | ${b ? `${b.mlInference.projectedHorizonDemandIndex} [${b.mlInference.lowerBoundIndex}–${b.mlInference.upperBoundIndex}]` : "—"} |`,
       `| Nilai Kotor Proyeksi | ${fmtUsd(a.mlInference.projectedGrossIndexUsd)} | ${b ? fmtUsd(b.mlInference.projectedGrossIndexUsd) : "—"} |`,
+      ...(a.inventoryAssessment
+        ? [
+            `| Input Stok Gudang (What-If) | ${a.inventoryAssessment.currentStockUnits} (Lead Time ${a.inventoryAssessment.leadTimeDays}h · Skala ${a.inventoryAssessment.reviewToUnitScale}×) | ${b?.inventoryAssessment ? `${b.inventoryAssessment.currentStockUnits} (Lead Time ${b.inventoryAssessment.leadTimeDays}h)` : "—"} |`,
+            `| Status Permintaan vs Stok | **${a.inventoryAssessment.status}** (SS ${a.inventoryAssessment.safetyStock} · ROP ${a.inventoryAssessment.reorderPoint} · DOI ${a.inventoryAssessment.daysOfInventory ?? "-"}h) | ${b?.inventoryAssessment ? `**${b.inventoryAssessment.status}** (SS ${b.inventoryAssessment.safetyStock} · ROP ${b.inventoryAssessment.reorderPoint} · DOI ${b.inventoryAssessment.daysOfInventory ?? "-"}h)` : "—"} |`,
+            `| Rekomendasi Restock / Surplus | ${a.inventoryAssessment.status === "UNDERSTOCK" ? `Restock +${a.inventoryAssessment.recommendedRestockUnits}` : a.inventoryAssessment.status === "OVERSTOCK" ? `Surplus +${a.inventoryAssessment.excessStockUnits}` : "Stok Optimal"} | ${b?.inventoryAssessment ? (b.inventoryAssessment.status === "UNDERSTOCK" ? `Restock +${b.inventoryAssessment.recommendedRestockUnits}` : b.inventoryAssessment.status === "OVERSTOCK" ? `Surplus +${b.inventoryAssessment.excessStockUnits}` : "Stok Optimal") : "—"} |`,
+          ]
+        : []),
       ``,
       `## Rekomendasi Aksi Produk A`,
+      ...(a.inventoryAssessment ? [`- [Inventory Engine] ${a.inventoryAssessment.actionSummary}`] : []),
       ...a.b2bRecommendations.map((r) => `- ${r}`),
     ];
     const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
@@ -499,8 +707,12 @@ export default function B2BSalesDashboard() {
           </div>
         </div>
 
-        {/* 4 Clean Executive KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* 4 Clean Executive KPI Cards (Global Model Benchmarks) */}
+        <div className="space-y-2">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
+            Benchmark Global Model (Evaluasi Hold-Out · {ds?.cleanProductsCount?.toLocaleString("id-ID")} SKU &amp; 38 Bulan)
+          </p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="p-4 rounded-2xl bg-[#FAF9F7] border border-black/[0.08]">
             <p className="text-xs text-[#66635E]">Prediksi Permintaan</p>
             <p className="mt-1 font-mono font-semibold text-2xl sm:text-3xl text-[#141414] tabular-nums">
@@ -541,11 +753,12 @@ export default function B2BSalesDashboard() {
               {ds?.cleanProductsCount?.toLocaleString("id-ID")} SKU · Silhouette {seg?.silhouetteScore}
             </p>
           </div>
+          </div>
         </div>
       </header>
 
       {/* ================================================================= */}
-      {/* 2. CLEAN SEGMENTED PILL TABS (4 SIMPLE SECTIONS)                  */}
+      {/* 2. CLEAN SEGMENTED PILL TABS (5 SIMPLE SECTIONS)                  */}
       {/* ================================================================= */}
       <div className="overflow-x-auto no-scrollbar">
         <div
@@ -558,6 +771,7 @@ export default function B2BSalesDashboard() {
             { key: "timeseries" as const, label: "2. Tren & Musim", icon: TrendingUp },
             { key: "models" as const, label: "3. Portofolio & Model", icon: BarChart3 },
             { key: "catalog" as const, label: "4. Daftar 1.000 SKU", icon: Layers },
+            { key: "inventory" as const, label: "5. Stok vs Permintaan", icon: Package },
           ].map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.key;
@@ -724,6 +938,72 @@ export default function B2BSalesDashboard() {
                 </select>
               </div>
             </div>
+
+            {/* 4. Interactive What-If Inventory Controls (Demand vs Stock) */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-black/[0.06]">
+              <div>
+                <label htmlFor="stock-a-input" className="block text-xs font-medium text-[#B85D3B] mb-1">
+                  Stok Gudang A (What-If)
+                </label>
+                <input
+                  id="stock-a-input"
+                  type="number"
+                  min={0}
+                  max={100000}
+                  value={stockA}
+                  onChange={(e) => setStockA(Math.max(0, Math.round(Number(e.target.value) || 0)))}
+                  className="w-full h-8 px-2.5 text-xs font-mono border border-black/12 rounded-lg bg-white text-[#141414]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="stock-b-input" className="block text-xs font-medium text-[#141414] mb-1">
+                  Stok Gudang B (What-If)
+                </label>
+                <input
+                  id="stock-b-input"
+                  type="number"
+                  min={0}
+                  max={100000}
+                  value={stockB}
+                  onChange={(e) => setStockB(Math.max(0, Math.round(Number(e.target.value) || 0)))}
+                  className="w-full h-8 px-2.5 text-xs font-mono border border-black/12 rounded-lg bg-white text-[#141414]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="lead-time-select" className="block text-xs font-medium text-[#141414] mb-1">
+                  Lead Time Supplier
+                </label>
+                <select
+                  id="lead-time-select"
+                  value={leadTimeDays}
+                  onChange={(e) => setLeadTimeDays(Number(e.target.value))}
+                  className="w-full h-8 px-2.5 text-xs border border-black/12 rounded-lg bg-white text-[#141414]"
+                >
+                  <option value={7}>7 Hari (Cepat)</option>
+                  <option value={14}>14 Hari (Standar)</option>
+                  <option value={21}>21 Hari (Menengah)</option>
+                  <option value={30}>30 Hari (Impor/PO)</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="proxy-scale-select" className="block text-xs font-medium text-[#141414] mb-1">
+                  Skala Proksi Permintaan
+                </label>
+                <select
+                  id="proxy-scale-select"
+                  value={reviewToUnitScale}
+                  onChange={(e) => setReviewToUnitScale(Number(e.target.value) as 1 | 5 | 10)}
+                  className="w-full h-8 px-2.5 text-xs border border-black/12 rounded-lg bg-white text-[#141414]"
+                >
+                  <option value={1}>1× Indeks Murni ML</option>
+                  <option value={5}>5× Est. Unit (20% ulas)</option>
+                  <option value={10}>10× Est. Unit (10% ulas)</option>
+                </select>
+              </div>
+            </div>
           </div>
 
           {/* Simulator Transient Error Banner */}
@@ -836,8 +1116,111 @@ export default function B2BSalesDashboard() {
                     </div>
                   </div>
 
-                  {/* Concise Cluster + Top Recommendations */}
+                  {/* Concise Cluster + Demand vs Stock + Top Recommendations */}
                   <div className="p-5 space-y-4 flex-1">
+                    {data.inventoryAssessment && (() => {
+                      const inv = data.inventoryAssessment;
+                      const maxBar = Math.max(1, inv.scaledHorizonDemand, inv.currentStockUnits, inv.targetCycleStock);
+                      const demPct = Math.min(100, Math.round((inv.scaledHorizonDemand / maxBar) * 100));
+                      const stkPct = Math.min(100, Math.round((inv.currentStockUnits / maxBar) * 100));
+                      return (
+                        <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.07] space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-semibold text-[#141414] inline-flex items-center gap-1.5">
+                              <Package className="w-3.5 h-3.5 text-[#66635E]" />
+                              <span>Permintaan ML vs Stok ({horizonDays}h)</span>
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border ${
+                                INVENTORY_STATUS_STYLES[inv.status]
+                              }`}
+                            >
+                              {inv.statusLabel}
+                            </span>
+                          </div>
+
+                          <div className="space-y-1.5 text-[11px]">
+                            <div className="space-y-0.5">
+                              <div className="flex justify-between text-[#66635E]">
+                                <span>Proyeksi Permintaan ({inv.reviewToUnitScale}×)</span>
+                                <span className="font-mono font-semibold text-[#141414] tabular-nums">
+                                  {inv.scaledHorizonDemand.toLocaleString("id-ID")}
+                                </span>
+                              </div>
+                              <div className="h-2 rounded-full bg-black/[0.06] overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-[#141414]"
+                                  style={{ width: `${demPct}%` }}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-0.5">
+                              <div className="flex justify-between text-[#66635E]">
+                                <span>Stok Gudang Saat Ini</span>
+                                <span className="font-mono font-semibold text-[#141414] tabular-nums">
+                                  {inv.currentStockUnits.toLocaleString("id-ID")} ({inv.stockCoveragePct}%)
+                                </span>
+                              </div>
+                              <div className="h-2 rounded-full bg-black/[0.06] overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    inv.status === "UNDERSTOCK"
+                                      ? "bg-[#B85D3B]"
+                                      : inv.status === "OVERSTOCK"
+                                      ? "bg-amber-500"
+                                      : "bg-[#1F5E3B]"
+                                  }`}
+                                  style={{ width: `${stkPct}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] font-mono tabular-nums">
+                            <div className="p-2 rounded-lg bg-white border border-black/[0.05]">
+                              <p className="text-[10px] font-sans text-[#66635E]">Stok Habis</p>
+                              <p className="font-semibold text-[#141414]">
+                                {inv.daysOfInventory !== null ? `±${inv.daysOfInventory} hr` : "—"}
+                              </p>
+                            </div>
+                            <div className="p-2 rounded-lg bg-white border border-black/[0.05]">
+                              <p className="text-[10px] font-sans text-[#66635E]">SS / ROP</p>
+                              <p className="font-semibold text-[#141414]">
+                                {inv.safetyStock} / {inv.reorderPoint}
+                              </p>
+                            </div>
+                            <div className="p-2 rounded-lg bg-white border border-black/[0.05]">
+                              <p className="text-[10px] font-sans text-[#66635E]">
+                                {inv.status === "UNDERSTOCK"
+                                  ? "Restock"
+                                  : inv.status === "OVERSTOCK"
+                                  ? "Surplus"
+                                  : "Target"}
+                              </p>
+                              <p
+                                className={`font-semibold ${
+                                  inv.status === "UNDERSTOCK"
+                                    ? "text-[#B85D3B]"
+                                    : inv.status === "OVERSTOCK"
+                                    ? "text-amber-700"
+                                    : "text-[#1F5E3B]"
+                                }`}
+                              >
+                                {inv.status === "UNDERSTOCK"
+                                  ? `+${inv.recommendedRestockUnits.toLocaleString("id-ID")}`
+                                  : inv.status === "OVERSTOCK"
+                                  ? `+${inv.excessStockUnits.toLocaleString("id-ID")}`
+                                  : inv.targetCycleStock.toLocaleString("id-ID")}
+                              </p>
+                            </div>
+                          </div>
+
+                          <p className="text-[11px] text-[#4A4844] leading-relaxed">{inv.actionSummary}</p>
+                        </div>
+                      );
+                    })()}
+
                     <div className="flex items-center justify-between text-xs pb-3 border-b border-black/[0.06]">
                       <span className="text-[#66635E]">Klaster Portofolio</span>
                       <span className="font-semibold text-[#141414]">
@@ -1761,6 +2144,427 @@ export default function B2BSalesDashboard() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </AccordionSection>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* TAB 5: INTERACTIVE INVENTORY DECISION ENGINE (DEMAND VS STOCK CSV)*/}
+      {/* ================================================================= */}
+      {activeTab === "inventory" && (
+        <div className="space-y-6">
+          <input
+            ref={invFileRef}
+            type="file"
+            accept=".csv,text/csv"
+            onChange={handleUploadInventoryCsv}
+            className="hidden"
+          />
+
+          {/* Transparency & Action Card */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#FAF9F7] border border-black/[0.08] space-y-5">
+            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+              <div className="space-y-1.5 max-w-2xl">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EDF5F0] border border-[#1F5E3B]/20 text-[11px] font-medium text-[#1F5E3B]">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>0% Data Stok Sintetis di Dataset · Input Operasional Pengguna / Upload CSV</span>
+                </div>
+                <h2 className="font-semibold tracking-tight text-xl text-[#141414]">
+                  Interactive Inventory Decision Engine (Permintaan ML vs Stok Gudang)
+                </h2>
+                <p className="text-xs text-[#66635E] leading-relaxed">
+                  Dataset publik Amazon 2023 menyediakan sisi <strong>Prediksi Permintaan ML</strong> (Stacking
+                  Ensemble + elastisitas diskon + musiman 38 bulan). Masukkan stok gudang aktualmu lewat unggahan CSV
+                  untuk menghitung otomatis <strong>Safety Stock</strong>, <strong>Reorder Point (ROP)</strong>,{" "}
+                  <strong>Days of Inventory (DOI)</strong>, dan rekomendasi <strong>Restock vs Diskon</strong>.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => invFileRef.current?.click()}
+                  className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Unggah CSV Stok Toko</span>
+                </button>
+                <a
+                  href="/api/b2b/inventory"
+                  download="LOOKU_TEMPLATE_STOK_TOKO.csv"
+                  className="h-9 px-3.5 rounded-lg border border-black/15 bg-white hover:border-[#141414] text-xs font-medium text-[#141414] inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#1F5E3B]" />
+                  <span>Unduh Template CSV</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleLoadSampleInventory}
+                  className="h-9 px-3.5 rounded-lg border border-[#B85D3B]/35 bg-[#FDF2EE] hover:bg-[#B85D3B] text-[#B85D3B] hover:text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Muat Skenario Uji (8 SKU)</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Shared Scenario Parameters for Batch Audit */}
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 pt-4 border-t border-black/[0.06]">
+              <div>
+                <p className="text-[11px] font-medium text-[#141414] mb-1">Periode Proyeksi</p>
+                <div className="grid grid-cols-3 gap-1">
+                  {([30, 60, 90] as ForecastHorizonDays[]).map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      onClick={() => setHorizonDays(h)}
+                      className={`h-8 text-xs font-medium rounded-lg border cursor-pointer ${
+                        horizonDays === h
+                          ? "bg-[#141414] text-white border-[#141414]"
+                          : "bg-white text-[#66635E] border-black/10"
+                      }`}
+                    >
+                      {h}h
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-[#141414] mb-1">
+                  Simulasi Diskon ({discountPct}%)
+                </label>
+                <input
+                  type="range"
+                  min={0}
+                  max={30}
+                  step={5}
+                  value={discountPct}
+                  onChange={(e) => setDiscountPct(Number(e.target.value))}
+                  className="w-full accent-[#141414] cursor-pointer mt-1.5"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-[#141414] mb-1">Momen Musiman</label>
+                <select
+                  value={moment}
+                  onChange={(e) => setMoment(e.target.value as RetailMomentKey)}
+                  className="w-full h-8 px-2 text-xs border border-black/12 rounded-lg bg-white"
+                >
+                  <option value="peak_holiday">Puncak (Des–Jan)</option>
+                  <option value="mid_year">Mid-Year (Mar–Jul)</option>
+                  <option value="normal">Rata-Rata Tahunan</option>
+                  <option value="transition">Off-Peak (Sep–Nov)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-[#141414] mb-1">Lead Time Default</label>
+                <select
+                  value={leadTimeDays}
+                  onChange={(e) => setLeadTimeDays(Number(e.target.value))}
+                  className="w-full h-8 px-2 text-xs border border-black/12 rounded-lg bg-white"
+                >
+                  <option value={7}>7 Hari</option>
+                  <option value={14}>14 Hari</option>
+                  <option value={21}>21 Hari</option>
+                  <option value={30}>30 Hari</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-[#141414] mb-1">Skala Proksi</label>
+                <select
+                  value={reviewToUnitScale}
+                  onChange={(e) => setReviewToUnitScale(Number(e.target.value) as 1 | 5 | 10)}
+                  className="w-full h-8 px-2 text-xs border border-black/12 rounded-lg bg-white"
+                >
+                  <option value={1}>1× Indeks Murni</option>
+                  <option value={5}>5× Est. Unit</option>
+                  <option value={10}>10× Est. Unit</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {invError && (
+            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{invError}</span>
+            </div>
+          )}
+
+          {!invResult ? (
+            <div className="p-10 rounded-2xl border border-dashed border-black/15 bg-white text-center space-y-3">
+              <Package className="w-8 h-8 text-[#8E8A84] mx-auto" />
+              <h3 className="text-sm font-semibold text-[#141414]">
+                Belum Ada Data Stok Gudang Dimuat
+              </h3>
+              <p className="text-xs text-[#66635E] max-w-lg mx-auto leading-relaxed">
+                Unduh <strong>Template CSV (10 SKU nyata)</strong> lalu isi stok gudang tokomu dan unggah kembali,
+                atau klik <strong>Muat Skenario Uji (8 SKU)</strong> untuk langsung melihat perbandingan{" "}
+                <em>Understock</em>, <em>Optimal</em>, dan <em>Overstock</em> secara transparan.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {/* Source Ribbon + Clear + Export */}
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white border border-black/[0.08] text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-[#141414]">{invSourceLabel}</span>
+                  <span className="font-mono text-[11px] text-[#66635E]">
+                    · {invResult.summary.totalEvaluated} SKU dievaluasi ({invResult.horizonDays} hari)
+                  </span>
+                  {invLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#141414]" />}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportInventoryCsv}
+                    className="h-8 px-3 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Ekspor Audit (.csv)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInvInputRows([]);
+                      setInvResult(null);
+                      setInvSourceLabel("");
+                    }}
+                    className="h-8 px-3 rounded-lg border border-black/12 bg-white hover:border-red-400 text-xs text-[#66635E] hover:text-red-700 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Bersihkan</span>
+                  </button>
+                </div>
+              </div>
+
+              {invResult.unmatchedSkuIds.length > 0 && (
+                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  <strong>Catatan Audit:</strong> {invResult.unmatchedSkuIds.length} kode SKU tidak ditemukan di
+                  katalog 1.000 SKU ({invResult.unmatchedSkuIds.slice(0, 5).join(", ")}).
+                </div>
+              )}
+
+              {/* 4 Batch Inventory Summary Cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="p-4 rounded-2xl bg-[#FDF2EE] border border-[#B85D3B]/25">
+                  <p className="text-xs text-[#9A4929]">Perlu Restock (Understock)</p>
+                  <p className="mt-1 font-mono font-semibold text-2xl text-[#B85D3B] tabular-nums">
+                    {invResult.summary.understockCount} SKU
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#9A4929]">
+                    Restock +{invResult.summary.totalRecommendedRestock.toLocaleString("id-ID")} · Risiko{" "}
+                    {fmtUsd(invResult.summary.totalRevenueAtRiskUsd)}
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-[#EDF5F0] border border-[#1F5E3B]/20">
+                  <p className="text-xs text-[#1F5E3B]">Stok Optimal (Sehat)</p>
+                  <p className="mt-1 font-mono font-semibold text-2xl text-[#1F5E3B] tabular-nums">
+                    {invResult.summary.optimalCount} SKU
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#1F5E3B]">
+                    Memenuhi proyeksi &amp; Safety Stock 95%
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+                  <p className="text-xs text-amber-900">Kelebihan Stok (Overstock)</p>
+                  <p className="mt-1 font-mono font-semibold text-2xl text-amber-800 tabular-nums">
+                    {invResult.summary.overstockCount} SKU
+                  </p>
+                  <p className="mt-1 text-[11px] text-amber-800">
+                    Surplus +{invResult.summary.totalExcessStock.toLocaleString("id-ID")} · Nilai{" "}
+                    {fmtUsd(invResult.summary.totalOverstockValueUsd)}
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-[#FAF9F7] border border-black/[0.08]">
+                  <p className="text-xs text-[#66635E]">Total Permintaan vs Stok</p>
+                  <p className="mt-1 font-mono font-semibold text-2xl text-[#141414] tabular-nums">
+                    {invResult.summary.totalProjectedDemand.toLocaleString("id-ID")} /{" "}
+                    {invResult.summary.totalCurrentStock.toLocaleString("id-ID")}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#66635E]">
+                    Skala {invResult.reviewToUnitScale}× · Lead Time {invResult.defaultLeadTimeDays}h
+                  </p>
+                </div>
+              </div>
+
+              {/* Clean Batch Demand vs Stock Table */}
+              <div className="rounded-2xl border border-black/[0.08] bg-white overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-black/[0.08] bg-[#FAF9F7] text-left text-[#66635E]">
+                        <th className="py-2.5 pl-4 pr-3 font-medium">Produk &amp; Klaster</th>
+                        <th className="py-2.5 px-2 font-medium">Permintaan vs Stok ({invResult.horizonDays}h)</th>
+                        <th className="py-2.5 px-2 font-medium text-right">SS / ROP</th>
+                        <th className="py-2.5 px-2 font-medium text-right">Habis (DOI)</th>
+                        <th className="py-2.5 px-2 font-medium text-center">Status</th>
+                        <th className="py-2.5 px-2 font-medium">Rekomendasi Aksi</th>
+                        <th className="py-2.5 pl-2 pr-4 font-medium text-right">Uji</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-black/[0.05]">
+                      {invResult.rows.map((r) => {
+                        const a = r.assessment;
+                        const maxV = Math.max(1, a.scaledHorizonDemand, a.currentStockUnits);
+                        return (
+                          <tr key={r.skuId} className="hover:bg-[#FAF9F7]/60 align-middle">
+                            <td className="py-3 pl-4 pr-3">
+                              <div className="flex items-center gap-2.5">
+                                <img
+                                  src={r.imageUrl}
+                                  alt={r.name}
+                                  className="w-8 h-10 rounded object-contain bg-white border border-black/[0.06] p-0.5 shrink-0"
+                                />
+                                <div className="min-w-0 max-w-[210px]">
+                                  <p className="font-medium text-[#141414] truncate">{r.name}</p>
+                                  <p className="text-[11px] text-[#66635E] truncate">
+                                    {r.brand} · <span className="font-mono">{r.skuId}</span>
+                                  </p>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="py-3 px-2 min-w-[170px]">
+                              <div className="space-y-1 text-[10px] font-mono tabular-nums">
+                                <div className="flex items-center gap-2">
+                                  <span className="w-8 text-[#66635E]">Dem</span>
+                                  <div className="flex-1 h-1.5 rounded-full bg-black/[0.06] overflow-hidden">
+                                    <div
+                                      className="h-full bg-[#141414] rounded-full"
+                                      style={{ width: `${Math.round((a.scaledHorizonDemand / maxV) * 100)}%` }}
+                                    />
+                                  </div>
+                                  <span className="w-10 text-right font-semibold text-[#141414]">
+                                    {a.scaledHorizonDemand}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span className="w-8 text-[#66635E]">Stok</span>
+                                  <div className="flex-1 h-1.5 rounded-full bg-black/[0.06] overflow-hidden">
+                                    <div
+                                      className={`h-full rounded-full ${
+                                        a.status === "UNDERSTOCK"
+                                          ? "bg-[#B85D3B]"
+                                          : a.status === "OVERSTOCK"
+                                          ? "bg-amber-500"
+                                          : "bg-[#1F5E3B]"
+                                      }`}
+                                      style={{ width: `${Math.round((a.currentStockUnits / maxV) * 100)}%` }}
+                                    />
+                                  </div>
+                                  <span className="w-10 text-right font-semibold text-[#141414]">
+                                    {a.currentStockUnits}
+                                  </span>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="py-3 px-2 text-right font-mono tabular-nums text-[#141414]">
+                              {a.safetyStock} / {a.reorderPoint}
+                            </td>
+                            <td className="py-3 px-2 text-right font-mono tabular-nums text-[#66635E]">
+                              {a.daysOfInventory !== null ? `${a.daysOfInventory} hr` : "—"}
+                            </td>
+                            <td className="py-3 px-2 text-center whitespace-nowrap">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-semibold ${
+                                  INVENTORY_STATUS_STYLES[a.status]
+                                }`}
+                              >
+                                {a.status}
+                              </span>
+                            </td>
+                            <td className="py-3 px-2 text-[11px] text-[#4A4844] max-w-[260px]">
+                              {a.status === "UNDERSTOCK" ? (
+                                <span>
+                                  <strong className="text-[#B85D3B]">
+                                    Restock +{a.recommendedRestockUnits.toLocaleString("id-ID")}
+                                  </strong>{" "}
+                                  sebelum menyentuh ROP ({a.reorderPoint}).
+                                </span>
+                              ) : a.status === "OVERSTOCK" ? (
+                                <span>
+                                  <strong className="text-amber-800">
+                                    Surplus +{a.excessStockUnits.toLocaleString("id-ID")}
+                                  </strong>{" "}
+                                  — uji diskon/bundling di Studio.
+                                </span>
+                              ) : (
+                                <span className="text-[#1F5E3B]">
+                                  Stok aman ({a.stockCoveragePct}% proyeksi {invResult.horizonDays}h).
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSkuIdA(r.skuId);
+                                  setStockA(a.currentStockUnits);
+                                  setActiveTab("simulator");
+                                }}
+                                className="px-2.5 py-1 text-[11px] font-medium rounded-md border border-[#B85D3B]/40 text-[#B85D3B] hover:bg-[#B85D3B] hover:text-white transition-colors cursor-pointer"
+                              >
+                                Uji di A
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Collapsible Textbook Supply Chain Methodology Accordion */}
+          <AccordionSection
+            title="Metodologi & Rumus Supply Chain Inventory Control (Audit Akademik)"
+            subtitle="Safety Stock (z = 1,65 · Service Level 95%), Reorder Point (ROP), Days of Inventory (DOI), & sifat proksi data"
+            badge="Heizer & Render · Chopra & Meindl"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-[#4A4844] leading-relaxed">
+              <div className="p-4 rounded-xl bg-[#FAF9F7] border border-black/[0.06] space-y-2">
+                <p className="font-semibold text-[#141414]">Formula Deterministik Berbasis MAPE Empiris</p>
+                <ul className="space-y-1.5 list-disc pl-4">
+                  <li>
+                    <strong>Laju Permintaan Harian (d̄):</strong>{" "}
+                    <span className="font-mono">Proyeksi Permintaan ÷ Horizon (hari)</span>
+                  </li>
+                  <li>
+                    <strong>Safety Stock (SS):</strong>{" "}
+                    <span className="font-mono">⌈1,65 × (d̄ × MAPE × 1,25) × √LeadTime⌉</span> — memakai Hold-Out
+                    MAPE aktual model ({bestTs?.mapePct ?? 6.76}%) sebagai parameter ketidakpastian.
+                  </li>
+                  <li>
+                    <strong>Reorder Point (ROP):</strong>{" "}
+                    <span className="font-mono">⌈d̄ × LeadTime + SS⌉</span>
+                  </li>
+                  <li>
+                    <strong>Days of Inventory (DOI):</strong>{" "}
+                    <span className="font-mono">Stok Saat Ini ÷ d̄</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#FAF9F7] border border-black/[0.06] space-y-2">
+                <p className="font-semibold text-[#141414]">Transparansi Dataset &amp; Non-Fabrikasi</p>
+                <p>
+                  Dataset publik <strong>McAuley-Lab/Amazon-Reviews-2023</strong> tidak menyimpan stok gudang privat
+                  penjual. Oleh karena itu, sistem <strong>tidak menyisipkan kolom stok sintetis</strong> ke dalam
+                  dataset pelatihan. Seluruh angka stok pada modul ini murni berasal dari{" "}
+                  <strong>input operasional pengguna</strong> (simulasi What-If atau unggahan CSV toko sendiri) yang
+                  dibandingkan secara transparan terhadap keluaran <em>demand proxy</em> model ML.
+                </p>
+              </div>
             </div>
           </AccordionSection>
         </div>

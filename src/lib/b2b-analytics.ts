@@ -4,8 +4,35 @@ import type { RagCatalogSku } from "@/lib/rag-types";
 
 export type ForecastHorizonDays = 30 | 60 | 90;
 export type RetailMomentKey = "normal" | "peak_holiday" | "mid_year" | "transition";
+export type InventoryStatus = "UNDERSTOCK" | "OPTIMAL" | "OVERSTOCK";
 
 export const USD_TO_IDR_BENCHMARK = 16000;
+export const INVENTORY_SERVICE_LEVEL_Z = 1.65; // 95% Cycle Service Level (Chopra & Meindl; Heizer & Render)
+
+export interface B2BInventoryAssessment {
+  currentStockUnits: number;
+  leadTimeDays: number;
+  reviewToUnitScale: number;
+  serviceLevelZ: number;
+  scaledHorizonDemand: number;
+  scaledLowerBound: number;
+  scaledUpperBound: number;
+  dailyDemandRate: number;
+  leadTimeDemand: number;
+  safetyStock: number;
+  reorderPoint: number;
+  targetCycleStock: number;
+  stockGapUnits: number;
+  recommendedRestockUnits: number;
+  excessStockUnits: number;
+  daysOfInventory: number | null;
+  stockCoveragePct: number;
+  status: InventoryStatus;
+  statusLabel: string;
+  actionSummary: string;
+  revenueAtRiskUsd: number;
+  overstockValueUsd: number;
+}
 
 export interface B2BSkuSummary {
   id: string;
@@ -97,6 +124,7 @@ export interface B2BSkuPrediction {
     detail: string;
   }>;
   b2bRecommendations: string[];
+  inventoryAssessment?: B2BInventoryAssessment;
   crossSellBundles: Array<{
     id: string;
     name: string;
@@ -245,11 +273,112 @@ export function getAllCompactCatalogSummaries(): B2BSkuSummary[] {
   });
 }
 
+export function assessSkuInventory(params: {
+  prediction: B2BSkuPrediction;
+  currentStockUnits: number;
+  leadTimeDays?: number;
+  reviewToUnitScale?: number;
+}): B2BInventoryAssessment {
+  const { prediction } = params;
+  const currentStockUnits = Math.max(0, Math.round(Number(params.currentStockUnits) || 0));
+  const leadTimeDays = Math.max(1, Math.min(60, Math.round(Number(params.leadTimeDays) || 14)));
+  const rawScale = Number(params.reviewToUnitScale);
+  const reviewToUnitScale = rawScale === 5 || rawScale === 10 ? rawScale : 1;
+
+  const horizonDays = prediction.scenario.horizonDays || 90;
+  const effectivePriceUsd = prediction.mlInference.effectivePriceUsd;
+  const holdoutMapePct = Math.max(1, Number(prediction.mlInference.holdoutMapePct || 6.76));
+
+  const scaledHorizonDemand = Math.max(
+    1,
+    Math.round(prediction.mlInference.projectedHorizonDemandIndex * reviewToUnitScale * 10) / 10
+  );
+  const scaledLowerBound = Math.max(
+    0.5,
+    Math.round(prediction.mlInference.lowerBoundIndex * reviewToUnitScale * 10) / 10
+  );
+  const scaledUpperBound = Math.max(
+    scaledHorizonDemand,
+    Math.round(prediction.mlInference.upperBoundIndex * reviewToUnitScale * 10) / 10
+  );
+
+  const dailyDemandRate = Math.max(0.01, Math.round((scaledHorizonDemand / horizonDays) * 100) / 100);
+  const leadTimeDemand = Math.round(dailyDemandRate * leadTimeDays * 10) / 10;
+
+  // Normal approximation sigma from empirical Hold-Out MAPE (~1.25 * MAPE * mean), scaled by sqrt(L)
+  const dailySigma = dailyDemandRate * (holdoutMapePct / 100) * 1.25;
+  const safetyStock = Math.max(
+    1,
+    Math.ceil(INVENTORY_SERVICE_LEVEL_Z * dailySigma * Math.sqrt(leadTimeDays))
+  );
+  const reorderPoint = Math.ceil(leadTimeDemand + safetyStock);
+  const targetCycleStock = Math.ceil(scaledHorizonDemand + safetyStock);
+  const overstockCeiling = Math.ceil(scaledUpperBound * 1.25 + safetyStock);
+
+  const stockGapUnits = currentStockUnits - targetCycleStock;
+  const recommendedRestockUnits = Math.max(0, targetCycleStock - currentStockUnits);
+  const excessStockUnits = Math.max(0, currentStockUnits - overstockCeiling);
+
+  const daysOfInventory =
+    dailyDemandRate > 0 ? Math.min(999, Math.round((currentStockUnits / dailyDemandRate) * 10) / 10) : null;
+  const stockCoveragePct = Math.round((currentStockUnits / Math.max(1, scaledHorizonDemand)) * 100);
+
+  let status: InventoryStatus = "OPTIMAL";
+  let statusLabel = "Stok Optimal";
+  let actionSummary = `Stok saat ini (${currentStockUnits.toLocaleString("id-ID")}) memadai untuk memenuhi proyeksi permintaan ${horizonDays} hari (${scaledHorizonDemand.toLocaleString("id-ID")}) dengan cadangan pengaman (Safety Stock ${safetyStock}).`;
+
+  const understockFloor = Math.ceil(scaledHorizonDemand + safetyStock * 0.5);
+  if (currentStockUnits < understockFloor || currentStockUnits <= reorderPoint) {
+    status = "UNDERSTOCK";
+    statusLabel = "Defisit / Understock";
+    actionSummary = `Risiko kehabisan stok dalam ~${daysOfInventory ?? 0} hari. Segera restock minimal +${recommendedRestockUnits.toLocaleString("id-ID")} unit sebelum stok menyentuh Reorder Point (${reorderPoint.toLocaleString("id-ID")}).`;
+  } else if (currentStockUnits > overstockCeiling) {
+    status = "OVERSTOCK";
+    statusLabel = "Berlebih / Overstock";
+    actionSummary = `Kelebihan +${excessStockUnits.toLocaleString("id-ID")} unit di atas batas atas permintaan (${overstockCeiling.toLocaleString("id-ID")}). Disarankan aktifkan simulasi diskon (elastisitas β = ${prediction.scenario.empiricalPriceBeta}) atau paket bundling di /studio.`;
+  }
+
+  const revenueAtRiskUsd =
+    status === "UNDERSTOCK"
+      ? Math.round(Math.max(0, scaledHorizonDemand - currentStockUnits) * effectivePriceUsd * 100) / 100
+      : 0;
+  const overstockValueUsd =
+    status === "OVERSTOCK" ? Math.round(excessStockUnits * effectivePriceUsd * 100) / 100 : 0;
+
+  return {
+    currentStockUnits,
+    leadTimeDays,
+    reviewToUnitScale,
+    serviceLevelZ: INVENTORY_SERVICE_LEVEL_Z,
+    scaledHorizonDemand,
+    scaledLowerBound,
+    scaledUpperBound,
+    dailyDemandRate,
+    leadTimeDemand,
+    safetyStock,
+    reorderPoint,
+    targetCycleStock,
+    stockGapUnits,
+    recommendedRestockUnits,
+    excessStockUnits,
+    daysOfInventory,
+    stockCoveragePct,
+    status,
+    statusLabel,
+    actionSummary,
+    revenueAtRiskUsd,
+    overstockValueUsd,
+  };
+}
+
 export function predictSingleSku(params: {
   skuId: string;
   horizonDays: ForecastHorizonDays;
   discountPct: number;
   moment: RetailMomentKey;
+  currentStockUnits?: number | null;
+  leadTimeDays?: number;
+  reviewToUnitScale?: number;
 }): B2BSkuPrediction | null {
   const report = loadB2BAnalyticsReport();
   const catalog = loadFullCatalog();
@@ -447,7 +576,7 @@ export function predictSingleSku(params: {
     if (crossSellBundles.length >= 3) break;
   }
 
-  return {
+  const prediction: B2BSkuPrediction = {
     sku: {
       id: sku.id,
       name: sku.name,
@@ -503,6 +632,21 @@ export function predictSingleSku(params: {
     b2bRecommendations,
     crossSellBundles,
   };
+
+  if (
+    params.currentStockUnits !== undefined &&
+    params.currentStockUnits !== null &&
+    Number.isFinite(Number(params.currentStockUnits))
+  ) {
+    prediction.inventoryAssessment = assessSkuInventory({
+      prediction,
+      currentStockUnits: Number(params.currentStockUnits),
+      leadTimeDays: params.leadTimeDays,
+      reviewToUnitScale: params.reviewToUnitScale,
+    });
+  }
+
+  return prediction;
 }
 
 export function buildComparisonVerdict(a: B2BSkuPrediction, b: B2BSkuPrediction): B2BComparisonVerdict {
@@ -542,5 +686,174 @@ export function buildComparisonVerdict(a: B2BSkuPrediction, b: B2BSkuPrediction)
     grossDiffUsd,
     summary,
     allocationRecommendation,
+  };
+}
+
+export interface B2BBatchInventoryInputRow {
+  skuId: string;
+  currentStock: number;
+  leadTimeDays?: number;
+}
+
+export interface B2BBatchInventoryRow {
+  skuId: string;
+  name: string;
+  brand: string;
+  category: string;
+  subgroup: string;
+  imageUrl: string;
+  priceUsd: number;
+  effectivePriceUsd: number;
+  rating: number;
+  highDemandProbPct: number;
+  portfolioSegment: string;
+  assessment: B2BInventoryAssessment;
+}
+
+export interface B2BBatchInventoryResult {
+  horizonDays: ForecastHorizonDays;
+  discountPct: number;
+  moment: RetailMomentKey;
+  reviewToUnitScale: number;
+  defaultLeadTimeDays: number;
+  summary: {
+    totalEvaluated: number;
+    understockCount: number;
+    optimalCount: number;
+    overstockCount: number;
+    totalCurrentStock: number;
+    totalProjectedDemand: number;
+    totalRecommendedRestock: number;
+    totalExcessStock: number;
+    totalRevenueAtRiskUsd: number;
+    totalOverstockValueUsd: number;
+  };
+  rows: B2BBatchInventoryRow[];
+  unmatchedSkuIds: string[];
+}
+
+export function evaluateBatchInventory(params: {
+  items: B2BBatchInventoryInputRow[];
+  horizonDays: ForecastHorizonDays;
+  discountPct: number;
+  moment: RetailMomentKey;
+  defaultLeadTimeDays?: number;
+  reviewToUnitScale?: number;
+}): B2BBatchInventoryResult {
+  const horizonDays: ForecastHorizonDays =
+    params.horizonDays === 30 || params.horizonDays === 60 || params.horizonDays === 90
+      ? params.horizonDays
+      : 90;
+  const discountPct = Math.max(0, Math.min(30, Math.round(Number(params.discountPct) || 0)));
+  const moment: RetailMomentKey = MOMENT_CONFIG[params.moment] ? params.moment : "normal";
+  const defaultLeadTimeDays = Math.max(
+    1,
+    Math.min(60, Math.round(Number(params.defaultLeadTimeDays) || 14))
+  );
+  const rawScale = Number(params.reviewToUnitScale);
+  const reviewToUnitScale = rawScale === 5 || rawScale === 10 ? rawScale : 1;
+
+  const seen = new Set<string>();
+  const rows: B2BBatchInventoryRow[] = [];
+  const unmatchedSkuIds: string[] = [];
+
+  for (const item of params.items.slice(0, 250)) {
+    const skuId = String(item.skuId || "").trim();
+    if (!skuId || seen.has(skuId)) continue;
+    seen.add(skuId);
+
+    const lt =
+      item.leadTimeDays && Number.isFinite(Number(item.leadTimeDays)) && Number(item.leadTimeDays) > 0
+        ? Number(item.leadTimeDays)
+        : defaultLeadTimeDays;
+
+    const pred = predictSingleSku({
+      skuId,
+      horizonDays,
+      discountPct,
+      moment,
+      currentStockUnits: Math.max(0, Math.round(Number(item.currentStock) || 0)),
+      leadTimeDays: lt,
+      reviewToUnitScale,
+    });
+
+    if (!pred || !pred.inventoryAssessment) {
+      unmatchedSkuIds.push(skuId);
+      continue;
+    }
+
+    rows.push({
+      skuId: pred.sku.id,
+      name: pred.sku.name,
+      brand: pred.sku.brand,
+      category: pred.sku.category,
+      subgroup: pred.sku.subgroup,
+      imageUrl: pred.sku.imageUrl,
+      priceUsd: pred.sku.priceUsd,
+      effectivePriceUsd: pred.mlInference.effectivePriceUsd,
+      rating: pred.sku.rating,
+      highDemandProbPct: pred.mlInference.highDemandProbPct,
+      portfolioSegment: pred.mlInference.portfolioSegment,
+      assessment: pred.inventoryAssessment,
+    });
+  }
+
+  const urgencyOrder: Record<InventoryStatus, number> = {
+    UNDERSTOCK: 0,
+    OVERSTOCK: 1,
+    OPTIMAL: 2,
+  };
+  rows.sort((a, b) => {
+    const uDiff = urgencyOrder[a.assessment.status] - urgencyOrder[b.assessment.status];
+    if (uDiff !== 0) return uDiff;
+    if (a.assessment.status === "UNDERSTOCK") {
+      return b.assessment.recommendedRestockUnits - a.assessment.recommendedRestockUnits;
+    }
+    if (a.assessment.status === "OVERSTOCK") {
+      return b.assessment.excessStockUnits - a.assessment.excessStockUnits;
+    }
+    return b.assessment.scaledHorizonDemand - a.assessment.scaledHorizonDemand;
+  });
+
+  const summary = rows.reduce(
+    (acc, r) => {
+      acc.totalEvaluated += 1;
+      if (r.assessment.status === "UNDERSTOCK") acc.understockCount += 1;
+      else if (r.assessment.status === "OVERSTOCK") acc.overstockCount += 1;
+      else acc.optimalCount += 1;
+      acc.totalCurrentStock += r.assessment.currentStockUnits;
+      acc.totalProjectedDemand =
+        Math.round((acc.totalProjectedDemand + r.assessment.scaledHorizonDemand) * 10) / 10;
+      acc.totalRecommendedRestock += r.assessment.recommendedRestockUnits;
+      acc.totalExcessStock += r.assessment.excessStockUnits;
+      acc.totalRevenueAtRiskUsd =
+        Math.round((acc.totalRevenueAtRiskUsd + r.assessment.revenueAtRiskUsd) * 100) / 100;
+      acc.totalOverstockValueUsd =
+        Math.round((acc.totalOverstockValueUsd + r.assessment.overstockValueUsd) * 100) / 100;
+      return acc;
+    },
+    {
+      totalEvaluated: 0,
+      understockCount: 0,
+      optimalCount: 0,
+      overstockCount: 0,
+      totalCurrentStock: 0,
+      totalProjectedDemand: 0,
+      totalRecommendedRestock: 0,
+      totalExcessStock: 0,
+      totalRevenueAtRiskUsd: 0,
+      totalOverstockValueUsd: 0,
+    }
+  );
+
+  return {
+    horizonDays,
+    discountPct,
+    moment,
+    reviewToUnitScale,
+    defaultLeadTimeDays,
+    summary,
+    rows,
+    unmatchedSkuIds,
   };
 }
