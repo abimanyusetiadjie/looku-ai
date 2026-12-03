@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { verifyAdminRequest } from "@/lib/admin-auth";
 import { getClientIp, rateLimitDistributed } from "@/lib/rate-limit";
 import { sanitizePlainText } from "@/lib/security";
 import { fetchKuesionerResponses, saveKuesionerResponse } from "@/lib/supabase";
@@ -92,7 +93,14 @@ function normalizeDbRow(row: any): SusResponseRecord {
   };
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!verifyAdminRequest(req)) {
+    return NextResponse.json(
+      { ok: false, error: "Akses ditolak. Rekap responden SUS khusus Administrator." },
+      { status: 401 }
+    );
+  }
+
   try {
     const dbRes = await fetchKuesionerResponses(500);
     const localRows = readLocalSusFile();

@@ -17,24 +17,19 @@ export default function Footer() {
               look<span className="text-[#B85D3B]">.</span>u
             </Link>
             <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed max-w-sm">
-              Platform B2B Fashion Intelligence &amp; AI Stylist berbasis 1.000 SKU terkurasi dari
-              dataset resmi McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).
+              Platform AI Fashion Assistant, Studio Flat-Lay, &amp; Katalog 1.000 Produk Nyata
+              berbasis dataset resmi McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).
             </p>
           </div>
 
           {/* 3 Structured Navigation Columns */}
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div className="space-y-3">
-              <div className="text-xs font-semibold text-[#141414]">Produk</div>
+              <div className="text-xs font-semibold text-[#141414]">Portal Publik</div>
               <ul className="space-y-2 text-[13px] text-[#66635E]">
                 <li>
                   <Link href="/" className="hover:text-[#141414] transition-colors">
-                    Asisten AI
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/studio" className="hover:text-[#141414] transition-colors">
-                    Studio Flat-Lay
+                    Asisten Gaya AI
                   </Link>
                 </li>
                 <li>
@@ -43,39 +38,34 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/studio" className="hover:text-[#141414] transition-colors">
+                    Studio Flat-Lay
+                  </Link>
+                </li>
+                <li>
                   <Link href="/profile" className="hover:text-[#141414] transition-colors">
-                    Lemari Digital
+                    Shortlist Tersimpan
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div className="space-y-3">
-              <div className="text-xs font-semibold text-[#141414]">Riset &amp; Evaluasi</div>
+              <div className="text-xs font-semibold text-[#141414]">Informasi &amp; Akses</div>
               <ul className="space-y-2 text-[13px] text-[#66635E]">
                 <li>
-                  <Link href="/analytics" className="hover:text-[#141414] transition-colors">
-                    Analitik B2B ML
-                  </Link>
-                </li>
-                <li>
                   <Link href="/about" className="hover:text-[#141414] transition-colors">
-                    Ringkasan &amp; Benchmark
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/ux" className="hover:text-[#141414] transition-colors">
-                    UI/UX &amp; Heuristik
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/sus" className="hover:text-[#141414] transition-colors">
-                    Dashboard SUS
+                    Tentang Platform
                   </Link>
                 </li>
                 <li>
                   <Link href="/kuesioner" className="hover:text-[#141414] transition-colors">
                     Isi Kuesioner SUS
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/admin" className="hover:text-[#141414] transition-colors font-medium text-[#141414]">
+                    Portal Admin (Internal)
                   </Link>
                 </li>
               </ul>

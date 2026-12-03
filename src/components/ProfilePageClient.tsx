@@ -544,20 +544,12 @@ function ProfileContent() {
                         <td className="py-3 px-4 text-right">
                           <div className="inline-flex items-center gap-3">
                             {item.skuId && (
-                              <>
-                                <Link
-                                  href={`/studio?sku=${encodeURIComponent(item.skuId)}`}
-                                  className="font-medium text-[#141414] hover:text-[#B85D3B]"
-                                >
-                                  Studio
-                                </Link>
-                                <Link
-                                  href={`/analytics?skuA=${encodeURIComponent(item.skuId)}`}
-                                  className="font-medium text-[#1F5E3B] hover:text-[#141414]"
-                                >
-                                  Simulasi ML
-                                </Link>
-                              </>
+                              <Link
+                                href={`/studio?sku=${encodeURIComponent(item.skuId)}`}
+                                className="font-medium text-[#141414] hover:text-[#B85D3B]"
+                              >
+                                Studio
+                              </Link>
                             )}
                             {item.brandUrl && !item.brandUrl.includes("shopee.co.id") && (
                               <a

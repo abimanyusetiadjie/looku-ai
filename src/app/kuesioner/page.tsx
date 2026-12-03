@@ -163,11 +163,11 @@ export default function KuesionerPage() {
           </div>
 
           <Link
-            href="/sus"
+            href="/lookbook"
             className="h-9 px-3.5 rounded-lg border border-black/12 bg-[#FAF9F7] hover:border-black/40 text-xs font-medium text-[#141414] inline-flex items-center gap-1.5 transition-colors"
           >
             <BarChart3 className="w-3.5 h-3.5 text-[#B85D3B]" />
-            <span>Dashboard Rekap SUS</span>
+            <span>Kembali ke Katalog</span>
           </Link>
         </div>
 
@@ -644,17 +644,16 @@ export default function KuesionerPage() {
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
-                href="/sus"
+                href="/lookbook"
                 className="h-10 px-6 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-2 transition-colors"
               >
-                <BarChart3 className="w-4 h-4" />
-                <span>Lihat Rekap Dashboard SUS</span>
+                <span>Jelajahi Katalog 1.000 SKU</span>
               </Link>
               <Link
-                href="/analytics"
+                href="/studio"
                 className="h-10 px-5 rounded-lg border border-black/15 bg-white hover:border-black/40 text-xs font-medium text-[#141414] inline-flex items-center transition-colors"
               >
-                Buka Dashboard Analitik B2B
+                Buka Studio Flat-Lay
               </Link>
             </div>
           </section>

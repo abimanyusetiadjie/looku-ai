@@ -151,13 +151,6 @@ function FlatLaySlotTile({
               className="flex items-center gap-2 shrink-0 text-[10px] text-[#66635E]"
               onClick={(e) => e.stopPropagation()}
             >
-              <Link
-                href={`/analytics?skuA=${encodeURIComponent(sku.id)}`}
-                title="Simulasikan permintaan SKU ini di Dashboard ML"
-                className="text-[#1F5E3B] hover:text-[#141414] font-medium underline-offset-2 hover:underline"
-              >
-                Simulasi
-              </Link>
               {sku.productUrl && !sku.productUrl.includes("shopee.co.id") && (
                 <a
                   href={sku.productUrl}
@@ -805,30 +798,30 @@ export default function MixMatchStudio({
             </div>
           </div>
 
-          {/* B2B BUNDLE INTELLIGENCE PANEL (K-MEANS + HIGH-DEMAND ML) */}
+          {/* PUBLIC OUTFIT SET SUMMARY PANEL */}
           {activeOrderedSkus.length > 0 && (
             <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#66635E]">
-                    B2B Bundle Intelligence · K-Means &amp; Stacking ML
+                    Ringkasan Set Outfit · {activeOrderedSkus.length} Produk Terpilih
                   </div>
                   <div className="text-xs text-[#66635E] mt-0.5">
-                    Evaluasi kelayakan paket bundling {activeOrderedSkus.length}-slot sebelum dirilis ke katalog
+                    Estimasi total harga dan kualitas ulasan pembeli untuk padu padan yang sedang diracik
                   </div>
                 </div>
                 <Link
-                  href={b2bBundleMetrics.compareHref}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium transition-colors"
+                  href="/lookbook"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-black/15 bg-white hover:border-[#141414] text-[#141414] text-xs font-medium transition-colors"
                 >
-                  <TrendingUp className="w-3.5 h-3.5 text-[#E6B39A]" />
-                  <span>Simulasikan di /analytics</span>
+                  <span>Jelajahi Katalog</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="rounded-xl bg-white border border-black/[0.06] p-3">
-                  <div className="text-[11px] text-[#66635E]">Nilai Paket (USD)</div>
+                  <div className="text-[11px] text-[#66635E]">Estimasi Harga (USD)</div>
                   <div className="font-mono font-semibold text-base text-[#141414] tabular-nums mt-0.5">
                     ${b2bBundleMetrics.totalUsd.toFixed(2)}
                   </div>
@@ -840,50 +833,12 @@ export default function MixMatchStudio({
                   </div>
                 </div>
                 <div className="rounded-xl bg-white border border-black/[0.06] p-3">
-                  <div className="text-[11px] text-[#66635E]">Peluang High-Demand</div>
-                  <div
-                    className={`font-mono font-semibold text-base tabular-nums mt-0.5 ${
-                      b2bBundleMetrics.avgHighDemandPct >= 40
-                        ? "text-[#1F5E3B]"
-                        : "text-[#B85D3B]"
-                    }`}
-                  >
-                    {b2bBundleMetrics.avgHighDemandPct}%
+                  <div className="text-[11px] text-[#66635E]">Kelengkapan Slot</div>
+                  <div className="font-mono font-semibold text-base text-[#1F5E3B] tabular-nums mt-0.5">
+                    {activeOrderedSkus.length} / 4 Item
                   </div>
                 </div>
               </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] text-[#66635E] mr-1">Komposisi Klaster:</span>
-                  {b2bBundleMetrics.clusterCounts.map((c) => (
-                    <span
-                      key={c.label}
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-                        c.isRisk
-                          ? "bg-[#FDF2EE] text-[#B85D3B] border-[#B85D3B]/30"
-                          : c.label === "Flagship"
-                          ? "bg-[#EDF5F0] text-[#1F5E3B] border-[#1F5E3B]/20"
-                          : "bg-white text-[#141414] border-black/10"
-                      }`}
-                    >
-                      {c.count}× {c.label}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {b2bBundleMetrics.riskItems.length > 0 && (
-                <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FDF2EE] border border-[#B85D3B]/25 text-xs text-[#9A4929]">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div>
-                    <strong>Peringatan Quality-Risk:</strong>{" "}
-                    {b2bBundleMetrics.riskItems.map((i) => `${i.brand} ${i.name}`).join(", ")} berada
-                    di klaster rating rendah. Disarankan mengganti slot tersebut dengan produk
-                    Flagship/Value sebelum merilis bundling.
-                  </div>
-                </div>
-              )}
             </div>
           )}
         </div>

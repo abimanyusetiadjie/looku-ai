@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyAdminRequest } from "@/lib/admin-auth";
 import {
   evaluateBatchInventory,
   getAllCompactCatalogSummaries,
@@ -76,7 +77,14 @@ function parseInventoryCsv(csvText: string): B2BBatchInventoryInputRow[] {
  * Returns a clean 10-SKU CSV template using real ASINs from the 1,000-SKU catalog
  * so merchants can immediately fill in their own warehouse stock levels.
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!verifyAdminRequest(req)) {
+    return NextResponse.json(
+      { ok: false, error: "Akses ditolak. Template inventori khusus Administrator." },
+      { status: 401 }
+    );
+  }
+
   try {
     const catalog = getAllCompactCatalogSummaries();
     const cats = ["atasan", "bawahan", "outer_hijab", "sepatu", "aksesoris"];
@@ -116,6 +124,13 @@ export async function GET() {
  * Evaluates user-provided store stock levels (JSON array or CSV upload) against ML demand predictions.
  */
 export async function POST(req: NextRequest) {
+  if (!verifyAdminRequest(req)) {
+    return NextResponse.json(
+      { ok: false, error: "Akses ditolak. Audit inventori khusus Administrator." },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await req.json();
     const rawHorizon = Number(body.horizonDays);

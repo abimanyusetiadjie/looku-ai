@@ -1,65 +1,27 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import {
-  Bookmark,
-  Menu,
-  X,
-  ChevronDown,
-  BookOpen,
-  Layers,
-  ClipboardCheck,
-  FileSpreadsheet,
-  TrendingUp,
-} from "lucide-react";
+import { Bookmark, Menu, X, Lock } from "lucide-react";
 
 interface NavbarProps {
   onOpenSavedDrawer?: () => void;
 }
 
-const PRIMARY_LINKS = [
+const PUBLIC_LINKS = [
   { name: "Beranda", href: "/" },
-  { name: "Analitik ML", href: "/analytics" },
   { name: "Katalog", href: "/lookbook" },
   { name: "Studio", href: "/studio" },
-];
-
-const RESEARCH_LINKS = [
-  {
-    name: "Ringkasan & 3 Divisi",
-    desc: "Peta Tim, Dataset UCSD & Benchmark RAG",
-    href: "/about",
-    icon: BookOpen,
-  },
-  {
-    name: "UI/UX & Heuristik",
-    desc: "Anggota 2 · Design System & 10 Heuristik",
-    href: "/ux",
-    icon: Layers,
-  },
-  {
-    name: "Dashboard SUS",
-    desc: "Anggota 3 · Rekap SUS & ISO 9241-11",
-    href: "/sus",
-    icon: ClipboardCheck,
-  },
-  {
-    name: "Isi Kuesioner SUS",
-    desc: "Formulir Responden Evaluasi Lapangan",
-    href: "/kuesioner",
-    icon: FileSpreadsheet,
-  },
+  { name: "Kuesioner", href: "/kuesioner" },
+  { name: "Tentang", href: "/about" },
 ];
 
 export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [researchOpen, setResearchOpen] = useState(false);
   const [savedCount, setSavedCount] = useState<number>(0);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -95,31 +57,16 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
   }, []);
 
   useEffect(() => {
-    setResearchOpen(false);
     setMobileMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setResearchOpen(false);
-      }
-    };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setResearchOpen(false);
-        setMobileMenuOpen(false);
-      }
+      if (e.key === "Escape") setMobileMenuOpen(false);
     };
-    document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
-
-  const isResearchActive = RESEARCH_LINKS.some((r) => pathname === r.href);
 
   return (
     <header
@@ -130,25 +77,19 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
     >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-10">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-4">
-          {/* Left: Clean Modern Brand Wordmark + Subtle B2B Tag */}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 select-none shrink-0"
-          >
+          {/* Left: Clean Brand Wordmark */}
+          <Link href="/" className="inline-flex items-center gap-2 select-none shrink-0">
             <span className="font-sans font-semibold text-[22px] sm:text-2xl tracking-[-0.04em] text-[#141414] flex items-baseline">
               look<span className="text-[#B85D3B]">.</span>u
             </span>
-            <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-[#FAF9F7] border border-black/[0.08] text-[10px] font-mono font-semibold text-[#66635E] tracking-tight">
-              B2B
-            </span>
           </Link>
 
-          {/* Center: Clean Desktop Navigation + Riset Dropdown */}
+          {/* Center: Clean Public Navigation ONLY */}
           <nav
-            aria-label="Navigasi Utama"
+            aria-label="Navigasi Publik"
             className="hidden lg:flex items-center justify-center gap-1"
           >
-            {PRIMARY_LINKS.map((item) => {
+            {PUBLIC_LINKS.map((item) => {
               const isActive = pathname === item.href;
               return (
                 <Link
@@ -166,104 +107,35 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                 </Link>
               );
             })}
-
-            {/* Dropdown: Riset & Evaluasi */}
-            <div ref={dropdownRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setResearchOpen((v) => !v)}
-                aria-expanded={researchOpen}
-                aria-haspopup="menu"
-                className={
-                  "inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer " +
-                  (isResearchActive || researchOpen
-                    ? "text-[#141414] bg-black/[0.05] font-semibold"
-                    : "text-[#66635E] hover:text-[#141414] hover:bg-black/[0.03]")
-                }
-              >
-                <span>Riset</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    researchOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {researchOpen && (
-                <div
-                  role="menu"
-                  className="absolute left-1/2 -translate-x-1/2 top-[calc(100%+8px)] w-72 rounded-2xl bg-white border border-black/10 shadow-[0_14px_40px_-8px_rgba(20,20,20,0.14)] p-2 animate-[lookuFadeIn_120ms_ease-out]"
-                >
-                  {RESEARCH_LINKS.map((item) => {
-                    const Icon = item.icon;
-                    const active = pathname === item.href;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        role="menuitem"
-                        onClick={() => setResearchOpen(false)}
-                        className={
-                          "flex items-start gap-3 px-3 py-2.5 rounded-xl transition-colors " +
-                          (active
-                            ? "bg-[#FAF9F7] text-[#141414]"
-                            : "hover:bg-[#FAF9F7] text-[#141414]")
-                        }
-                      >
-                        <div
-                          className={
-                            "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 " +
-                            (active
-                              ? "bg-[#141414] text-white"
-                              : "bg-black/[0.04] text-[#66635E]")
-                          }
-                        >
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-[13px] font-semibold text-[#141414] leading-snug">
-                            {item.name}
-                          </div>
-                          <div className="text-[11px] text-[#66635E] leading-snug mt-0.5">
-                            {item.desc}
-                          </div>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
           </nav>
 
-          {/* Right: B2B Primary CTA (Simulator ML) + Shortlist + Mobile Drawer */}
+          {/* Right: Shortlist + Subtle Admin Portal Gate + Mobile Menu */}
           <div className="flex items-center gap-2 sm:gap-2.5 text-[#141414]">
-            <Link
-              href={pathname === "/analytics" ? "/lookbook" : "/analytics"}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium transition-colors whitespace-nowrap"
-            >
-              <TrendingUp className="w-3.5 h-3.5 text-[#E6B39A]" />
-              <span className="hidden sm:inline">
-                {pathname === "/analytics" ? "Katalog 1.000 SKU" : "Simulator ML"}
-              </span>
-              <span className="sm:hidden">ML</span>
-            </Link>
-
             <button
               type="button"
               onClick={() => (onOpenSavedDrawer ? onOpenSavedDrawer() : router.push("/profile"))}
               className="relative inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg hover:bg-black/[0.04] transition-colors text-xs font-medium text-[#141414] cursor-pointer"
               aria-label="Buka Shortlist Tersimpan"
-              title="Shortlist Bundling Tersimpan"
+              title="Outfit & Shortlist Tersimpan"
             >
               <Bookmark className="w-4 h-4 stroke-[1.75]" />
-              <span className="hidden xl:inline">Shortlist</span>
+              <span className="hidden sm:inline">Shortlist</span>
               {savedCount > 0 && (
                 <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#B85D3B] text-white text-[10px] font-semibold tabular-nums flex items-center justify-center leading-none">
                   {savedCount}
                 </span>
               )}
             </button>
+
+            <Link
+              href="/admin"
+              title="Masuk ke Portal Eksekutif & BI Dashboard (Khusus Manajemen)"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-black/12 bg-[#FAF9F7] hover:bg-[#141414] hover:text-white hover:border-[#141414] text-xs font-medium text-[#141414] transition-colors whitespace-nowrap"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Portal Admin</span>
+              <span className="sm:hidden">Admin</span>
+            </Link>
 
             <button
               type="button"
@@ -282,15 +154,15 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
         </div>
       </div>
 
-      {/* Mobile Clean Grouped Menu Drawer */}
+      {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-white border-t border-black/[0.06] shadow-lg animate-[lookuFadeIn_150ms_ease-out]">
-          <div className="px-5 py-4 space-y-5 max-h-[calc(100dvh-64px)] overflow-y-auto">
+          <div className="px-5 py-4 space-y-4 max-h-[calc(100dvh-64px)] overflow-y-auto">
             <div className="space-y-1">
               <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8E8A84]">
-                Platform B2B
+                Eksplorasi Publik
               </div>
-              {PRIMARY_LINKS.map((item) => {
+              {PUBLIC_LINKS.map((item) => {
                 const isActive = pathname === item.href;
                 return (
                   <Link
@@ -319,7 +191,7 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                     : "text-[#4A4844] hover:bg-[#FAF9F7]")
                 }
               >
-                <span>Shortlist &amp; Bundling</span>
+                <span>Shortlist Tersimpan</span>
                 {savedCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-[#B85D3B] text-white text-[11px] font-semibold tabular-nums">
                     {savedCount}
@@ -328,33 +200,18 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
               </Link>
             </div>
 
-            <div className="pt-3 border-t border-black/[0.06] space-y-1">
-              <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8E8A84]">
-                Riset 3 Divisi &amp; Evaluasi
-              </div>
-              {RESEARCH_LINKS.map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={
-                      "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors " +
-                      (isActive
-                        ? "bg-[#FAF9F7] text-[#141414] font-semibold"
-                        : "text-[#4A4844] hover:bg-[#FAF9F7]")
-                    }
-                  >
-                    <Icon className="w-4 h-4 text-[#66635E] shrink-0" />
-                    <div className="min-w-0">
-                      <div className="leading-snug">{item.name}</div>
-                      <div className="text-[11px] text-[#8E8A84] font-normal">{item.desc}</div>
-                    </div>
-                  </Link>
-                );
-              })}
+            <div className="pt-3 border-t border-black/[0.06]">
+              <Link
+                href="/admin"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#141414] text-white text-sm font-medium"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-[#F0B499]" />
+                  <span>Portal Admin &amp; BI Eksekutif</span>
+                </span>
+                <span className="text-[10px] font-mono uppercase text-white/60">Internal</span>
+              </Link>
             </div>
           </div>
         </div>

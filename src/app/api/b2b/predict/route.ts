@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyAdminRequest } from "@/lib/admin-auth";
 import {
   predictSingleSku,
   buildComparisonVerdict,
@@ -9,6 +10,13 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  if (!verifyAdminRequest(req)) {
+    return NextResponse.json(
+      { ok: false, error: "Akses ditolak. Simulator ML khusus Administrator." },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await req.json();
     const skuIdA = typeof body.skuIdA === "string" ? body.skuIdA.trim() : "";

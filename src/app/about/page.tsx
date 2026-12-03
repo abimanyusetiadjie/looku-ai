@@ -122,7 +122,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Anggota 1 — Abimanyu Setiadjie (ML, Hybrid RAG & Backend) */}
             <Link
-              href="/analytics"
+              href="/admin"
               className="group rounded-2xl bg-[#141414] text-white border border-[#141414] p-6 flex flex-col justify-between gap-5 transition-colors hover:bg-[#222222]"
             >
               <div className="space-y-3">
@@ -145,14 +145,14 @@ export default function AboutPage() {
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium text-white">
-                <span>Buka Analitik B2B (/analytics)</span>
+                <span>Portal Eksekutif BI (Khusus Admin)</span>
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>
 
             {/* Anggota 2 — Rafly Yogtavia Ramadhan (UI/UX, Design System & 10 Heuristik) */}
             <Link
-              href="/ux"
+              href="/lookbook"
               className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/40 p-6 flex flex-col justify-between gap-5 transition-colors"
             >
               <div className="space-y-3">
@@ -175,14 +175,14 @@ export default function AboutPage() {
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
-                <span>Buka Hub UI/UX (/ux)</span>
+                <span>Jelajahi Katalog Publik (/lookbook)</span>
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>
 
             {/* Anggota 3 — Fauzan Nur Hidayat (Usability SUS, ISO 9241-11 & QA) */}
             <Link
-              href="/sus"
+              href="/kuesioner"
               className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/40 p-6 flex flex-col justify-between gap-5 transition-colors"
             >
               <div className="space-y-3">
@@ -205,7 +205,7 @@ export default function AboutPage() {
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
-                <span>Buka Hub SUS (/sus)</span>
+                <span>Isi Kuesioner Evaluasi (/kuesioner)</span>
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>
@@ -377,10 +377,10 @@ export default function AboutPage() {
             </div>
 
             <Link
-              href="/analytics"
+              href="/admin"
               className="h-10 px-5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors"
             >
-              <span>Simulasikan Produk di /analytics</span>
+              <span>Masuk Portal Eksekutif BI (Khusus Admin)</span>
               <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>

@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { verifyAdminRequest } from "@/lib/admin-auth";
 import {
   loadB2BAnalyticsReport,
   getAllCompactCatalogSummaries,
@@ -6,7 +7,14 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!verifyAdminRequest(req)) {
+    return NextResponse.json(
+      { ok: false, error: "Akses ditolak. Endpoint analitik BI khusus Administrator." },
+      { status: 401 }
+    );
+  }
+
   try {
     const report = loadB2BAnalyticsReport();
     const catalogSummaries = getAllCompactCatalogSummaries();
@@ -19,7 +27,7 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+          "Cache-Control": "private, max-age=60",
         },
       }
     );

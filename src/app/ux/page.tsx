@@ -1,23 +1,31 @@
 import React from "react";
 import type { Metadata } from "next";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import AdminAuthGate from "@/components/admin/AdminAuthGate";
 import UxDesignSystemHub from "@/components/UxDesignSystemHub";
 
 export const metadata: Metadata = {
-  title: "Hub UI/UX, Design System & Audit Heuristik (Anggota 2: Rafly Yogtavia Ramadhan) — look.u",
+  title: "Laporan Audit UI/UX & Heuristik (Internal) — look.u",
   description:
-    "Dokumentasi Design System WCAG AAA, studi kasus Before–After Redesign Minimalis, persona B2B, peta arsitektur informasi, dan evaluasi 10 Heuristik Jakob Nielsen LookU B2B.",
+    "Dokumentasi Design System WCAG AAA, Before–After Redesign, persona B2B, dan evaluasi 10 Heuristik Jakob Nielsen khusus Manajemen & Tim Riset.",
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+  },
 };
 
 export default function UxPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#141414]">
-      <Navbar />
-      <main className="flex-1">
-        <UxDesignSystemHub />
-      </main>
-      <Footer />
-    </div>
+    <AdminAuthGate
+      showExecutiveTopBar
+      pageTitle="Laporan Audit UI/UX & 10 Heuristik Nielsen"
+      contextNotice="Hub Audit UI/UX & Evaluasi Heuristik bersifat internal khusus Manajemen / Tim Riset."
+    >
+      <div className="min-h-screen bg-[#FAF9F7] text-[#141414]">
+        <main className="py-4">
+          <UxDesignSystemHub />
+        </main>
+      </div>
+    </AdminAuthGate>
   );
 }

@@ -113,12 +113,11 @@ export default function CatalogExplorerPanel() {
             {brandsList.length > 0 ? `${brandsList.length} Brand Terkurasi` : "732 Brand Terkurasi"} · 100% Packshot Murni (McAuley-Lab/Amazon-Reviews-2023)
           </div>
           <h1 className="font-semibold tracking-[-0.025em] text-3xl sm:text-4xl text-[#141414]">
-            Katalog B2B ({totalCatalog.toLocaleString("id-ID")} SKU)
+            Katalog Fashion ({totalCatalog.toLocaleString("id-ID")} SKU)
           </h1>
           <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
-            Pisahkan produk <strong>Flagship</strong> vs <strong>Quality-Risk</strong> berdasarkan
-            klaster K-Means &amp; probabilitas High-Demand ML, lalu kirim langsung ke Studio
-            Bundling atau Simulator ML.
+            Jelajahi 1.000 produk packshot murni dari ratusan brand resmi, filter berdasarkan kategori,
+            gender, maupun rentang harga, lalu pasang langsung di Studio Flat-Lay.
           </p>
         </div>
 
@@ -303,14 +302,13 @@ export default function CatalogExplorerPanel() {
       {/* Subtle Count Line */}
       <div className="flex items-center justify-between text-xs text-[#66635E]">
         <span className="font-mono text-[11px] tabular-nums text-[#8E8A84]">
-          Menampilkan {items.length} dari {matchedCount.toLocaleString("id-ID")} SKU
+          Menampilkan {items.length} dari {matchedCount.toLocaleString("id-ID")} produk
         </span>
         <Link
-          href="/analytics"
+          href="/studio"
           className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#141414] hover:text-[#B85D3B] transition-colors"
         >
-          <TrendingUp className="w-3.5 h-3.5 text-[#B85D3B]" />
-          <span>Lihat Tabel 1.000 SKU &amp; 4 Kuadran K-Means di /analytics</span>
+          <span>Susun Padu Padan di Studio Flat-Lay →</span>
         </Link>
       </div>
 
@@ -384,38 +382,19 @@ export default function CatalogExplorerPanel() {
                         <span>{sku.soldCount.toLocaleString("id-ID")}</span>
                       </span>
                     </div>
-
-                    {probPct !== null && (
-                      <div className="flex items-center justify-between text-[11px] text-[#66635E]">
-                        <span>Peluang High-Demand ML</span>
-                        <span
-                          className={`font-mono font-semibold tabular-nums ${
-                            probPct >= 50 ? "text-[#1F5E3B]" : probPct >= 26 ? "text-[#B85D3B]" : "text-[#8E8A84]"
-                          }`}
-                        >
-                          {probPct}%
-                        </span>
-                      </div>
-                    )}
                   </div>
                 </Link>
 
-                {/* Action Footer: Studio + ML Simulator + Amazon Source */}
+                {/* Action Footer: Studio + Amazon Source */}
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/[0.06] px-0.5 text-[11px]">
                   <Link
                     href={`/studio?sku=${encodeURIComponent(sku.id)}`}
                     className="font-medium text-[#141414] hover:text-[#B85D3B] transition-colors"
                   >
-                    Studio →
+                    Pasang di Studio →
                   </Link>
 
                   <div className="flex items-center gap-2.5">
-                    <Link
-                      href={`/analytics?skuA=${encodeURIComponent(sku.id)}`}
-                      className="font-medium text-[#1F5E3B] hover:text-[#141414] transition-colors"
-                    >
-                      Simulasi ML
-                    </Link>
                     {sku.productUrl && (
                       <a
                         href={sku.productUrl}

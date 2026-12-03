@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Sparkles, Search, Layers, BarChart3, ShoppingBag } from "lucide-react";
+import { Sparkles, Search, Layers, ClipboardCheck, ShoppingBag } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 export default function BottomNav() {
@@ -33,12 +33,22 @@ export default function BottomNav() {
     };
   }, []);
 
+  // Hide public mobile BottomNav on all internal executive/admin routes
+  if (
+    pathname?.startsWith("/admin") ||
+    pathname?.startsWith("/analytics") ||
+    pathname?.startsWith("/sus") ||
+    pathname?.startsWith("/ux")
+  ) {
+    return null;
+  }
+
   const navItems = [
     { id: "home", label: "Beranda", icon: Sparkles, href: "/" },
-    { id: "analytics", label: "Analitik", icon: BarChart3, href: "/analytics" },
     { id: "lookbook", label: "Katalog", icon: Search, href: "/lookbook" },
     { id: "studio", label: "Studio", icon: Layers, href: "/studio" },
     { id: "profile", label: "Shortlist", icon: ShoppingBag, href: "/profile", badge: savedCount },
+    { id: "kuesioner", label: "Kuesioner", icon: ClipboardCheck, href: "/kuesioner" },
   ];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
