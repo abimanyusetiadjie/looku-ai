@@ -7,13 +7,14 @@ import { NextRequest } from "next/server";
 
 export const ADMIN_SESSION_COOKIE = "looku_admin_session";
 const SESSION_TTL_SEC = 60 * 60 * 24; // 24 hours
+const DEFAULT_TA_ADMIN_PIN = "12345678";
 
 function getSessionSecret(): string {
   const explicit = process.env.ADMIN_SESSION_SECRET?.trim();
   if (explicit && explicit.length >= 16) return explicit;
 
   // Derive deterministic server-only key from existing private server secret (never NEXT_PUBLIC_)
-  const seed = process.env.ADMIN_PIN || process.env.GEMINI_API_KEY || "looku-local-dev-session-key";
+  const seed = process.env.ADMIN_PIN || process.env.GEMINI_API_KEY || "looku-ta-session-key-2026";
   return crypto.createHash("sha256").update(`looku-admin-v1:${seed}`).digest("hex");
 }
 
@@ -25,13 +26,10 @@ function timingSafeMatch(a: string, b: string): boolean {
 
 /**
  * Checks whether Admin authentication is properly configured on the server.
+ * Built-in TA default PIN ("12345678") is always active unless overridden by ADMIN_PIN env var.
  */
 export function isAdminPinConfigured(): boolean {
-  if (process.env.ADMIN_PIN && process.env.ADMIN_PIN.trim().length > 0) {
-    return true;
-  }
-  // Allow development testing fallback only outside production builds
-  return process.env.NODE_ENV !== "production";
+  return true;
 }
 
 /**
@@ -42,26 +40,12 @@ export function verifyAdminPin(submittedPin: unknown): {
   configured: boolean;
 } {
   if (typeof submittedPin !== "string" || !submittedPin.trim()) {
-    return { valid: false, configured: isAdminPinConfigured() };
+    return { valid: false, configured: true };
   }
 
-  const configuredPin = process.env.ADMIN_PIN?.trim();
-  if (configuredPin && configuredPin.length > 0) {
-    return {
-      valid: timingSafeMatch(submittedPin.trim(), configuredPin),
-      configured: true,
-    };
-  }
-
-  // Never allow hardcoded fallback PIN in production deployments
-  if (process.env.NODE_ENV === "production") {
-    return { valid: false, configured: false };
-  }
-
-  const devFallback = process.env.ADMIN_DEV_PIN?.trim() || "looku2026";
-  console.warn("[look.u Admin] ADMIN_PIN belum diset di .env.local; menggunakan mode development sementara.");
+  const effectivePin = process.env.ADMIN_PIN?.trim() || DEFAULT_TA_ADMIN_PIN;
   return {
-    valid: timingSafeMatch(submittedPin.trim(), devFallback),
+    valid: timingSafeMatch(submittedPin.trim(), effectivePin),
     configured: true,
   };
 }

@@ -2,8 +2,10 @@
 const nextConfig = {
   reactStrictMode: true,
   experimental: {
-    optimizePackageImports: ["lucide-react", "framer-motion"],
+    optimizePackageImports: ["lucide-react", "framer-motion", "recharts"],
     outputFileTracingIncludes: {
+      "/admin": ["./data/b2b-sales-analytics.json"],
+      "/analytics": ["./data/b2b-sales-analytics.json"],
       "/api/b2b/analytics": ["./data/b2b-sales-analytics.json", "./data/rag-catalog.json"],
       "/api/b2b/predict": ["./data/b2b-sales-analytics.json", "./data/rag-catalog.json"],
       "/api/b2b/inventory": ["./data/b2b-sales-analytics.json", "./data/rag-catalog.json"],

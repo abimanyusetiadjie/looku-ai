@@ -17,7 +17,22 @@ export async function GET(req: NextRequest) {
 
   try {
     const report = loadB2BAnalyticsReport();
-    const catalogSummaries = getAllCompactCatalogSummaries();
+    const compact = req.nextUrl.searchParams.get("compact") === "1";
+    const fullSummaries = getAllCompactCatalogSummaries();
+    const catalogSummaries = compact
+      ? fullSummaries.map((s) => ({
+          id: s.id,
+          name: s.name.length > 72 ? s.name.slice(0, 71) + "…" : s.name,
+          brand: s.brand,
+          category: s.category,
+          subgroup: s.subgroup,
+          priceUsd: s.priceUsd,
+          rating: s.rating,
+          reviewCount: s.reviewCount,
+          mlHighDemandProbPct: s.mlHighDemandProbPct,
+          mlSegmentName: s.mlSegmentName,
+        }))
+      : fullSummaries;
 
     return NextResponse.json(
       {
@@ -27,7 +42,7 @@ export async function GET(req: NextRequest) {
       },
       {
         headers: {
-          "Cache-Control": "private, max-age=60",
+          "Cache-Control": "private, max-age=300, stale-while-revalidate=600",
         },
       }
     );

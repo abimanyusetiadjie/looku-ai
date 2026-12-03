@@ -24,13 +24,13 @@ export async function POST(req: NextRequest) {
   try {
     const ip = getClientIp(req);
     const limitResult = await rateLimitDistributed(`admin_auth:${ip}`, {
-      limit: 8,
-      windowMs: 15 * 60 * 1000, // 8 attempts per 15 minutes
+      limit: 30,
+      windowMs: 5 * 60 * 1000, // 30 attempts per 5 minutes (demo-friendly)
     });
 
     if (!limitResult.success) {
       return NextResponse.json(
-        { error: "Terlalu banyak percobaan login. Silakan tunggu 15 menit." },
+        { error: "Terlalu banyak percobaan login. Silakan tunggu 5 menit." },
         { status: 429 }
       );
     }

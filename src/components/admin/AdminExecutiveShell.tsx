@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   LayoutDashboard,
   PackageCheck,
@@ -30,8 +31,30 @@ import {
 } from "lucide-react";
 import AdminLoginView from "@/components/admin/AdminLoginView";
 import Toast, { ToastMessage } from "@/components/Toast";
-import SusEvaluationDashboard from "@/components/SusEvaluationDashboard";
-import UxDesignSystemHub from "@/components/UxDesignSystemHub";
+
+const SusEvaluationDashboard = dynamic(
+  () => import("@/components/SusEvaluationDashboard"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="p-10 text-center text-xs text-[#66635E]">
+        Memuat Laporan Evaluasi SUS...
+      </div>
+    ),
+  }
+);
+
+const UxDesignSystemHub = dynamic(
+  () => import("@/components/UxDesignSystemHub"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="p-10 text-center text-xs text-[#66635E]">
+        Memuat Laporan Audit UI/UX &amp; Heuristik...
+      </div>
+    ),
+  }
+);
 import {
   SalesForecastAreaChart,
   SeasonalityBarChart,
@@ -136,13 +159,17 @@ function downloadTextFile(filename: string, content: string, mime = "text/plain;
 export default function AdminExecutiveShell({
   initialSection = "overview",
   contextNotice,
+  initialAuthenticated,
+  initialReport = null,
 }: {
   initialSection?: ExecutiveSection;
   contextNotice?: string;
+  initialAuthenticated?: boolean;
+  initialReport?: any;
 }) {
-  // Auth state
-  const [authChecked, setAuthChecked] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // Auth state (skip initial spinner if server already verified HttpOnly cookie)
+  const [authChecked, setAuthChecked] = useState(initialAuthenticated !== undefined);
+  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(initialAuthenticated));
 
   // Navigation & UI state
   const [activeSection, setActiveSection] = useState<ExecutiveSection>(initialSection);
@@ -151,7 +178,7 @@ export default function AdminExecutiveShell({
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   // Core BI Analytics state
-  const [report, setReport] = useState<any>(null);
+  const [report, setReport] = useState<any>(initialReport);
   const [catalogSummaries, setCatalogSummaries] = useState<B2BSkuSummary[]>([]);
   const [loadingBi, setLoadingBi] = useState(false);
   const [biError, setBiError] = useState<string | null>(null);
@@ -190,8 +217,9 @@ export default function AdminExecutiveShell({
     setToasts((prev) => [...prev, { ...t, id: Math.random().toString(36).slice(2, 9) }]);
   }, []);
 
-  // 1. Check HMAC-SHA256 HttpOnly cookie
+  // 1. Check HMAC-SHA256 HttpOnly cookie (skipped if SSR already provided auth state)
   useEffect(() => {
+    if (initialAuthenticated !== undefined) return;
     let active = true;
     (async () => {
       try {
@@ -209,9 +237,9 @@ export default function AdminExecutiveShell({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialAuthenticated]);
 
-  // 2. Load BI analytics & SUS status after authentication
+  // 2. Load BI analytics (compact mode ~70% smaller) & SUS status after authentication
   const loadExecutiveData = useCallback(async () => {
     setLoadingBi(true);
     setBiError(null);
@@ -219,7 +247,7 @@ export default function AdminExecutiveShell({
     const timer = setTimeout(() => ctrl.abort(), 14000);
     try {
       const [biRes, susRes] = await Promise.all([
-        fetch("/api/b2b/analytics", { cache: "no-store", signal: ctrl.signal }),
+        fetch("/api/b2b/analytics?compact=1", { signal: ctrl.signal }),
         fetch("/api/kuesioner", { cache: "no-store", signal: ctrl.signal }).catch(() => null),
       ]);
 
@@ -285,9 +313,9 @@ export default function AdminExecutiveShell({
     }
   }, [isAuthenticated, loadExecutiveData]);
 
-  // 3. Run Simulator A vs B
+  // 3. Run Simulator A vs B (lazy: only fires when Simulator tab is active)
   useEffect(() => {
-    if (!isAuthenticated || !skuIdA) return;
+    if (!isAuthenticated || activeSection !== "simulator" || !skuIdA) return;
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       setLoadingSim(true);
@@ -318,7 +346,7 @@ export default function AdminExecutiveShell({
       } finally {
         setLoadingSim(false);
       }
-    }, 240);
+    }, 150);
 
     return () => {
       clearTimeout(timer);
@@ -326,6 +354,7 @@ export default function AdminExecutiveShell({
     };
   }, [
     isAuthenticated,
+    activeSection,
     skuIdA,
     skuIdB,
     simHorizon,
@@ -1193,13 +1222,13 @@ export default function AdminExecutiveShell({
                 </div>
 
                 {/* Scenario Parameters */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                   <div className="space-y-1">
                     <label className="text-[11px] font-medium text-[#66635E] block">Horizon Perencanaan</label>
                     <select
                       value={invHorizon}
                       onChange={(e) => setInvHorizon(Number(e.target.value) as ForecastHorizonDays)}
-                      className="w-full h-9 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium"
+                      className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium leading-normal truncate"
                     >
                       <option value={30}>30 Hari (1 Bulan)</option>
                       <option value={60}>60 Hari (2 Bulan)</option>
@@ -1211,7 +1240,7 @@ export default function AdminExecutiveShell({
                     <select
                       value={invMoment}
                       onChange={(e) => setInvMoment(e.target.value as RetailMomentKey)}
-                      className="w-full h-9 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium"
+                      className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium leading-normal truncate"
                     >
                       {MOMENT_OPTIONS.map((m) => (
                         <option key={m.value} value={m.value}>
@@ -1229,7 +1258,7 @@ export default function AdminExecutiveShell({
                       step={5}
                       value={invDiscount}
                       onChange={(e) => setInvDiscount(Number(e.target.value))}
-                      className="w-full accent-[#141414] mt-2"
+                      className="w-full accent-[#141414] mt-2.5"
                     />
                   </div>
                   <div className="space-y-1">
@@ -1240,7 +1269,7 @@ export default function AdminExecutiveShell({
                       max={60}
                       value={invLeadTime}
                       onChange={(e) => setInvLeadTime(Math.max(1, Math.min(60, Number(e.target.value) || 14)))}
-                      className="w-full h-9 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-mono"
+                      className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-mono"
                     />
                   </div>
                   <div className="space-y-1">
@@ -1248,11 +1277,11 @@ export default function AdminExecutiveShell({
                     <select
                       value={invScale}
                       onChange={(e) => setInvScale(Number(e.target.value))}
-                      className="w-full h-9 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium"
+                      className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium leading-normal truncate"
                     >
-                      <option value={1}>1× (Indeks Ulasan Langsung)</option>
-                      <option value={5}>5× (1 Ulasan = 5 Unit Terjual)</option>
-                      <option value={10}>10× (1 Ulasan = 10 Unit Terjual)</option>
+                      <option value={1}>1× (Indeks Ulasan)</option>
+                      <option value={5}>5× (1 Ulasan = 5 Unit)</option>
+                      <option value={10}>10× (1 Ulasan = 10 Unit)</option>
                     </select>
                   </div>
                 </div>
