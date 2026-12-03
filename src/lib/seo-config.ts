@@ -23,7 +23,7 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
   {
     question: "Apa itu look.u (LookU)?",
     answer:
-      "look.u (LookU di looku.site) adalah platform B2B E-Commerce Fashion Intelligence yang mengintegrasikan Dashboard Prediksi Permintaan ML (/analytics), Evaluasi Usability SUS (/sus), Design System & Audit Heuristik (/ux), Flat-Lay Studio 4-Slot, dan Hybrid RAG di atas 1.000 SKU terkurasi dari dataset akademik resmi McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).",
+      "look.u (LookU di looku.site) adalah platform B2B E-Commerce Fashion Intelligence dengan pemisahan Portal Publik (Asisten Hybrid RAG, Katalog 1.000 SKU, Studio Flat-Lay 4-Slot) dan Portal Eksekutif BI Admin (Prediksi Permintaan & Stok ML, Evaluasi Hybrid RAG, serta Audit UI/UX Terapan) berbasis dataset resmi McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).",
   },
   {
     question: "Bagaimana look.u memastikan rekomendasi bebas halusinasi & analitik bebas data leakage?",
@@ -43,7 +43,7 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
   {
     question: "Apakah layanan look.u (LookU) gratis digunakan?",
     answer:
-      "Ya, seluruh fitur tersedia terbuka untuk publik & evaluasi akademik: Dashboard Prediksi ML B2B (/analytics), Studio Flat-Lay 4-Slot (/studio), Katalog 1.000 SKU (/lookbook), AI Fashion Assistant (/), Hub UI/UX (/ux), dan Kuesioner SUS (/kuesioner & /sus).",
+      "Ya, fitur publik dapat digunakan langsung secara gratis: AI Fashion Assistant Hybrid RAG (/), Katalog 1.000 SKU (/lookbook), Studio Flat-Lay 4-Slot (/studio), dan Shortlist (/profile), sedangkan Portal Eksekutif BI (/admin) tersedia terproteksi khusus untuk manajemen.",
   },
 ];
 
@@ -58,7 +58,7 @@ export function buildRootStructuredData() {
         name: BRAND_NAME,
         alternateName: BRAND_ALIASES,
         description:
-          "look.u (LookU) — Platform B2B E-Commerce Fashion Intelligence, Dashboard Prediksi Permintaan ML tanpa target leakage, Evaluasi SUS, Flat-Lay Studio 4-Slot, dan Hybrid RAG 1.000 SKU dari McAuley-Lab/Amazon-Reviews-2023 (UCSD).",
+          "look.u (LookU) — Platform B2B E-Commerce Fashion Intelligence: Prediksi Permintaan & Stok ML, 3-Stage Hybrid RAG 0% Halusinasi, dan UI/UX Terapan pada 1.000 SKU dari McAuley-Lab/Amazon-Reviews-2023 (UCSD).",
         inLanguage: "id-ID",
         publisher: {
           "@id": `${SITE_URL}/#organization`,
@@ -90,7 +90,7 @@ export function buildRootStructuredData() {
         },
         image: `${SITE_URL}/api/og`,
         description:
-          "look.u (LookU) adalah platform B2B E-Commerce Fashion dengan Flat-Lay Mix & Match Studio 4-Slot, Dashboard Prediksi Permintaan ML Zero-Leakage (8.156 SKU & 16.326 transaksi McAuley-Lab/Amazon-Reviews-2023 UC San Diego), Evaluasi SUS, dan 3-Stage Hybrid RAG pada 1.000 SKU terkurasi dari 732 brand nyata.",
+          "look.u (LookU) adalah platform B2B E-Commerce Fashion dengan Flat-Lay Mix & Match Studio 4-Slot, Prediksi ML & Analisis Stok Zero-Leakage (8.156 SKU & 16.326 transaksi McAuley-Lab/Amazon-Reviews-2023 UC San Diego), UI/UX Terapan Dua Portal, dan 3-Stage Hybrid RAG pada 1.000 SKU terkurasi dari 732 brand nyata.",
         areaServed: {
           "@type": "Country",
           name: "Indonesia",
@@ -142,7 +142,7 @@ export function buildRootStructuredData() {
           "Dashboard B2B Prediksi Permintaan ML & Time-Series 38 Bulan (McAuley-Lab/Amazon-Reviews-2023 UCSD)",
           "Flat-Lay Mix & Match Studio 4-Slot dengan Kunci Slot & Acak Serasi AI (3-Stage Hybrid RAG)",
           "AI Fashion Assistant Multi-Turn berbasis Hybrid RAG (1.000 SKU Terkurasi, 0% Halusinasi)",
-          "Hub Evaluasi Usability SUS (/sus & /kuesioner) & Design System / Heuristik Nielsen (/ux)",
+          "Portal Eksekutif BI Terproteksi: Analisis Pembelian & Permintaan vs Stok, Pendalaman Hybrid RAG, dan Audit UI/UX Terapan",
           "Katalog Explorer 732 Brand Nyata (1.000 SKU dari 8.156 SKU Bersih UCSD 2023)",
         ],
       },

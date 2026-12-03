@@ -1948,10 +1948,10 @@ export default function B2BSalesDashboard() {
                   {seg?.privacyNote}
                 </p>
                 <Link
-                  href="/kuesioner"
+                  href="/admin"
                   className="shrink-0 h-8 px-3 rounded-lg bg-[#141414] text-white text-xs font-medium inline-flex items-center gap-1"
                 >
-                  <span>Survei Primer</span>
+                  <span>Portal Eksekutif BI</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

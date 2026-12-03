@@ -84,11 +84,11 @@ export default function NotFound() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Link
-              href="/kuesioner"
+              href="/about"
               className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-medium transition-colors flex items-center gap-1.5 shadow-2xs"
             >
               <TrendingUp className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Isi Kuesioner SUS</span>
+              <span>Tentang &amp; Arsitektur AI</span>
             </Link>
             <Link
               href="/studio"

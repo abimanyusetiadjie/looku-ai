@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo-config";
 
-const DISALLOWED_PATHS = ["/api/", "/admin/", "/analytics", "/sus", "/ux"];
+const DISALLOWED_PATHS = ["/api/", "/admin/", "/analytics", "/ux"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

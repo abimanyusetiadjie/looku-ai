@@ -13,7 +13,6 @@ const PUBLIC_LINKS = [
   { name: "Beranda", href: "/" },
   { name: "Katalog", href: "/lookbook" },
   { name: "Studio", href: "/studio" },
-  { name: "Kuesioner", href: "/kuesioner" },
   { name: "Tentang", href: "/about" },
 ];
 

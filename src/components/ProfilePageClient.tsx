@@ -604,7 +604,7 @@ function ProfileContent() {
               <h2 className="font-semibold text-base text-[#141414]">Bersihkan Data Lokal</h2>
               <p className="text-xs text-[#66635E] leading-relaxed">
                 Hapus seluruh shortlist tersimpan di peramban ini. Tindakan ini tidak mempengaruhi
-                katalog 1.000 SKU, model ML, maupun data survei SUS.
+                katalog 1.000 SKU, model ML, maupun indeks Hybrid RAG.
               </p>
               <button
                 type="button"

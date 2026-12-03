@@ -1,27 +1,25 @@
 # look.u (LookU) — Dokumentasi Lengkap Platform B2B E-Commerce Fashion Intelligence
 
-## 1. Ringkasan Eksekutif & Identitas Tim (Universitas Mercu Buana 2026)
-**look.u (LookU)** di **https://looku.site** adalah platform **B2B E-Commerce Fashion Intelligence** berbasis **Next.js 14 App Router**, **TypeScript**, **Tailwind CSS**, **Supabase PostgreSQL**, dan *pipeline* **Python Machine Learning** di atas satu sumber dataset publik akademik terverifikasi: **`McAuley-Lab/Amazon-Reviews-2023`** kategori `Clothing_Shoes_and_Jewelry` (Hou et al., 2024, *arXiv:2403.03952*, UC San Diego).
+## 1. Ringkasan Eksekutif & 3 Fokus Tim (Universitas Mercu Buana 2026)
+**look.u (LookU)** di **https://looku.site** adalah platform **B2B E-Commerce Fashion Intelligence** berbasis **Next.js 14 App Router**, **TypeScript**, **Tailwind CSS**, **Recharts**, dan *pipeline* **Python Machine Learning** di atas satu sumber dataset publik akademik terverifikasi: **`McAuley-Lab/Amazon-Reviews-2023`** kategori `Clothing_Shoes_and_Jewelry` (Hou et al., 2024, *arXiv:2403.03952*, UC San Diego).
 
-- **Anggota 1 — Abimanyu Setiadjie (`41823010115`):** Analitik Prediktif ML Zero-Leakage (`15` model lintas keluarga, SHAP, `.joblib`), *3-Stage Hybrid RAG* (`0,0%` halusinasi), & Arsitektur Backend (`/analytics`, `/`, `/api/*`).
-- **Anggota 2 — Rafly Yogtavia Ramadhan (`41823010057`):** Perancangan UI/UX Minimalis (*Indyx × COS × Alta*), *Design System* WCAG AAA (`Inter` + `JetBrains Mono`), `/lookbook`, `/studio`, & Audit Interaktif 10 Heuristik Jakob Nielsen (`/ux`).
-- **Anggota 3 — Fauzan Nur Hidayat (`41823010032`):** Instrumen & Dashboard Evaluasi **System Usability Scale (SUS)**, 5 Skenario Tugas **ISO 9241-11** (`/kuesioner`, `/sus`), & *Black-Box Quality Assurance*.
+- **Anggota 1 — Abimanyu Setiadjie (`41823010115`):** **Prediksi Machine Learning & Analisis Pembelian/Permintaan vs Stok Barang** (CRISP-DM, 15 model ML zero-leakage, SHAP, `.joblib`, serta *Interactive Inventory Decision Engine* berbasis Safety Stock, ROP, DOI & CSV stok gudang).
+- **Anggota 2 — Rafly Yogtavia Ramadhan (`41823010057`):** **UI/UX Terapan & Arsitektur Dua Portal** (*Design System* WCAG AAA, Portal Publik `/`, `/lookbook`, `/studio`, Portal Eksekutif BI `/admin` dengan 12 visualisasi multi-chart Recharts tanpa grid katalog mentah, serta Audit 10 Heuristik Jakob Nielsen).
+- **Anggota 3 — Fauzan Nur Hidayat (`41823010032`):** **Pendalaman 3-Stage Hybrid RAG & Pengujian Black-Box** (indeks vektor 256-d + BM25 + optimasi Knapsack budget + grounding sync, benchmark 4 arsitektur `n = 36`, serta verifikasi Black-Box fungsional & keamanan 2 portal).
 
-## 2. Pipeline CRISP-DM & 15 Model Machine Learning Zero-Leakage (`/analytics`)
+## 2. Pipeline CRISP-DM, 15 Model ML & Analisis Pembelian/Permintaan vs Stok (`/admin`)
 - **Dataset Cleaning Funnel:** `30.000` metadata mentah → **`8.156` SKU bersih (`4.093` merek)** (`27,19%` retensi) & `50.000` ulasan mentah → **`16.326` transaksi *verified purchase*** lintas `38` bulan penuh (`2020-01` s.d. `2023-02`); *Anti-Leakage Guard* `LOLOS` (`|r| ≤ 0,4123`).
 - **Regresi Permintaan SKU (5 Model):** Pemenang **`Stacking Ensemble (XGB+LGB+RF → RidgeCV)`** — `5-Fold CV R² = 0,5205 ± 0,0138`, `Test R² = 0,5456`, `MAE = 1,1766`, `Mean Residual = -0,0023`; elastisitas harga Ridge `β = -0,5874`; Exact SHAP top drivers: Rating Kualitas (`24,51%`), Sinyal Teks NLP (`21,64%`), Usia Tayang (`17,27%`), Reputasi Brand (`13,93%`).
 - **Klasifikasi High-Demand Top-25% (5 Model):** Pemenang **`Stacking Ensemble (XGB+LGB+RF → LogReg)`** — `5-Fold CV ROC-AUC = 0,7831`, `Test ROC-AUC = 0,7821`, `Test F1 = 0,5493` (`Recall = 69,63%`) pada *threshold* OOF optimal `0,26`.
 - **Time-Series Forecasting 38 Bulan (4 Model):** Pemenang **`Holt-Winters Damped Seasonal (Add, s=12)`** — `Rolling-Origin CV MAPE = 6,93%`, `Hold-Out MAPE = 6,76%` (*Highly Accurate* `< 10%`), Exact ADF `t = -3,5851`, `p = 0,0061`.
 - **Segmentasi Portofolio B2B (1 Model):** **`K-Means (k = 4)`** pada 3 sumbu inti (`log_price`, `log_demand`, `rating`) — `Silhouette = 0,2849`, `DBI = 1,1204` (*Flagship 42,6%*, *Value & Emerging 29,6%*, *Premium 21,0%*, *Quality-Risk 6,7%*).
+- **Analisis Pembelian & Permintaan vs Stok Barang:** Menggabungkan kecepatan pembelian historis (`16.326` transaksi terverifikasi & `rating_number`) + proyeksi permintaan ML (`Holt-Winters` & `Stacking`) + input/CSV stok gudang mitra untuk menghitung **Safety Stock** ($z = 1{,}65$, error empiris $\text{MAPE} = 6{,}76\%$), **Reorder Point (ROP)**, **Days of Inventory (DOI)**, **Rasio Cakupan Stok (%)**, serta status **UNDERSTOCK / OPTIMAL / OVERSTOCK**.
 
-## 3. Arsitektur 3-Stage Hybrid RAG (`/` & `1.000` SKU Stratifikasi)
-- **Indeks Serving:** `1.000` SKU terkurasi stratifikasi (`732` merek nyata, 100% packshot asli CDN Amazon, `1.000/1.000` vektor 256-d `gemini-embedding-001` pada `data/rag-index.json` dengan *graceful fallback* BM25 + Stage-3 Knapsack).
+## 3. Pendalaman 3-Stage Hybrid RAG (`/` & `1.000` SKU Stratifikasi)
+- **Indeks Serving:** `1.000` SKU terkurasi stratifikasi (`732` merek nyata, 100% packshot asli CDN Amazon, `1.000/1.000` vektor 256-d `gemini-embedding-001` pada `data/rag-index.json` dengan *graceful fallback* BM25 + Stage-3 Knapsack + Grounding Sync).
 - **Hasil Evaluasi (`n = 36` Skenario):** **`0,0%` halusinasi** (vs `100%` Vanilla `gemini-2.5-flash`), **`100%` gender filter compliance**, **`100%` budget fit**, **`100%` color harmony**, **`90,3%` occasion precision**, latensi retrieval **`0,95 ms`** (P95 `1,66 ms`).
 
-## 4. Peta Modul Produksi & Tata Kelola Privasi (UU PDP)
-- **Beranda Hybrid B2B-First (`/`):** Executive KPI Strip, 3 Pilar Divisi, & Hybrid RAG Composer.
-- **Dashboard Analitik ML (`/analytics`):** Simulator Produk A vs B (`?skuA=&skuB=`), Ekspor Brief `.md`, Forecast 38 bulan, Benchmark 15 Model, SHAP, & Tabel 1.000 SKU.
-- **Katalog B2B (`/lookbook`):** Galeri 1.000 SKU *zero-overlay* dengan filter 4 Klaster K-Means & sortir High-Demand ML.
-- **Studio Bundling 4-Slot (`/studio`):** Kanvas Flat-Lay, *B2B Bundle Intelligence* (peringatan *Quality-Risk*), Acak Serasi AI, & Export PNG.
-- **Hub UI/UX (`/ux`), Evaluasi SUS (`/sus`, `/kuesioner`), Shortlist (`/profile`), Portal Admin (`/admin`), & Pusat Riset (`/about`).**
-- **Privasi Data (UU PDP):** Dataset Amazon 2023 tidak memuat usia individu pembeli; segmentasi ML berfokus pada portofolio produk B2B, sedangkan demografi usia responden dihimpun sukarela melalui `/kuesioner`.
+## 4. Arsitektur Pemisahan Dua Portal & Privasi Data (UU PDP)
+- **Portal Publik (`Umum`):** Beranda AI Hybrid RAG (`/`), Katalog 1.000 SKU (`/lookbook`), Studio Flat-Lay 4-Slot (`/studio`), Shortlist (`/profile`), dan Tentang (`/about`) — bersih dari dashboard internal.
+- **Portal Eksekutif BI (`Admin`):** `/admin` terproteksi cookie `HttpOnly` HMAC-SHA256 & proteksi API `401 Unauthorized` — menampilkan 6 modul eksekutif & 12 visualisasi multi-chart Recharts tanpa grid katalog produk mentah.
+- **Privasi Data (UU PDP):** Dataset Amazon 2023 murni berfokus pada atribut produk & transaksi terverifikasi tanpa memuat PII (umur, nomor rekening, atau nomor telepon pelanggan).

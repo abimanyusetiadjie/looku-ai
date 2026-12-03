@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Sparkles, Search, Layers, ClipboardCheck, ShoppingBag } from "lucide-react";
+import { Sparkles, Search, Layers, ShoppingBag } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 export default function BottomNav() {
@@ -37,7 +37,6 @@ export default function BottomNav() {
   if (
     pathname?.startsWith("/admin") ||
     pathname?.startsWith("/analytics") ||
-    pathname?.startsWith("/sus") ||
     pathname?.startsWith("/ux")
   ) {
     return null;
@@ -48,7 +47,6 @@ export default function BottomNav() {
     { id: "lookbook", label: "Katalog", icon: Search, href: "/lookbook" },
     { id: "studio", label: "Studio", icon: Layers, href: "/studio" },
     { id: "profile", label: "Shortlist", icon: ShoppingBag, href: "/profile", badge: savedCount },
-    { id: "kuesioner", label: "Kuesioner", icon: ClipboardCheck, href: "/kuesioner" },
   ];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -63,7 +61,7 @@ export default function BottomNav() {
       aria-label="Navigasi Mobile"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 w-full select-none bg-white/95 backdrop-blur-md border-t border-black/[0.08] shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
     >
-      <div className="grid grid-cols-5 h-[60px] w-full max-w-md mx-auto px-1">
+      <div className="grid grid-cols-4 h-[60px] w-full max-w-md mx-auto px-1">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;

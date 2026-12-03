@@ -55,12 +55,7 @@ export default function Footer() {
               <ul className="space-y-2 text-[13px] text-[#66635E]">
                 <li>
                   <Link href="/about" className="hover:text-[#141414] transition-colors">
-                    Tentang Platform
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/kuesioner" className="hover:text-[#141414] transition-colors">
-                    Isi Kuesioner SUS
+                    Tentang &amp; 3 Pilar Sistem
                   </Link>
                 </li>
                 <li>

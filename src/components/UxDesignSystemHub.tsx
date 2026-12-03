@@ -133,10 +133,10 @@ export default function UxDesignSystemHub() {
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/sus"
+              href="/admin"
               className="h-9 px-3.5 rounded-lg border border-black/15 bg-white hover:border-black/40 text-xs font-medium text-[#141414] inline-flex items-center gap-1.5 transition-colors"
             >
-              <span>Validasi SUS (Anggota 3)</span>
+              <span>Portal Eksekutif BI</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
             <button
@@ -254,7 +254,7 @@ export default function UxDesignSystemHub() {
               Perbandingan Kondisi Sebelum vs Sesudah Redesign Minimalis B2B
             </h2>
             <p className="text-xs sm:text-sm text-[#66635E] leading-relaxed max-w-3xl">
-              Perombakan ini berangkat dari keluhan pengguna dan dosen bahwa antarmuka versi awal terlalu penuh teks, membingungkan, dan menduplikasi elemen Studio. Setiap perubahan di bawah langsung terhubung ke evaluasi SUS Anggota 3.
+              Perombakan ini berangkat dari masukan pembimbing agar antarmuka publik tampil ringkas bebas duplikasi dan terpisah tegas dari Portal Eksekutif BI Admin yang menampilkan multi-chart analitik menyeluruh tanpa grid katalog mentah.
             </p>
           </div>
 
@@ -458,7 +458,7 @@ export default function UxDesignSystemHub() {
                 <div className="p-4 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex flex-wrap gap-2 text-xs">
                   <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-white">Best-Seller</span>
                   <span className="px-2.5 py-0.5 rounded-full bg-[#FAF4EE] text-[#9A4929] border border-[#E7CFC0]">Fast-Moving</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#EDF5F0] text-[#1F5E3B] border border-[#BFE0CB]">Acceptable SUS (≥ 71)</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EDF5F0] text-[#1F5E3B] border border-[#BFE0CB]">0% Halusinasi RAG</span>
                   <span className="px-2.5 py-0.5 rounded-full bg-white text-[#66635E] border border-black/15">Slow-Moving Watchlist</span>
                 </div>
               )}

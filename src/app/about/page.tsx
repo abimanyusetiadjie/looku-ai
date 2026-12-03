@@ -33,17 +33,17 @@ function loadTelemetryReports() {
 }
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Riset & Arsitektur Platform B2B E-Commerce Fashion LookU",
+  title: "Riset & Arsitektur 3 Pilar Platform B2B Fashion LookU",
   description:
-    "Pusat riset 3 divisi Capstone LookU B2B E-Commerce Fashion berbasis dataset tunggal resmi McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry — UC San Diego): UI/UX & Heuristik (/ux), Evaluasi SUS (/sus), Prediksi Permintaan ML (/analytics), & Hybrid RAG.",
+    "Pusat riset 3 divisi Capstone LookU B2B E-Commerce Fashion berbasis dataset resmi McAuley-Lab/Amazon-Reviews-2023 (UC San Diego): Prediksi ML & Stok Barang, Pendalaman 3-Stage Hybrid RAG, serta UI/UX Terapan Dua Portal.",
   path: "/about",
-  ogTitle: "Riset 3 Divisi & Benchmark LookU B2B",
-  ogVibe: "1.000 SKU UCSD Amazon 2023 · Zero-Leakage ML · SUS · Hybrid RAG",
+  ogTitle: "Riset 3 Pilar & Benchmark LookU B2B",
+  ogVibe: "1.000 SKU UCSD Amazon 2023 · Prediksi ML · Hybrid RAG · UI/UX Terapan",
   ogTone: "Editorial Research Hub",
   keywords: [
     "looku b2b research",
-    "system usability scale looku",
     "prediksi permintaan fashion ml",
+    "hybrid rag fashion ecommerce",
     "amazon reviews 2023 fashion",
     "heuristik nielsen ecommerce",
   ],
@@ -56,7 +56,7 @@ const aboutSchema = {
   url: `${SITE_URL}/about`,
   name: "Riset & Arsitektur 3 Divisi LookU B2B E-Commerce Fashion",
   description:
-    "Integrasi Perancangan UI/UX (/ux), Evaluasi SUS (/sus), Prediksi Permintaan & Portofolio B2B ML (/analytics), dan Hybrid RAG pada 1.000 SKU terkurasi dari McAuley-Lab/Amazon-Reviews-2023 (UCSD).",
+    "Integrasi Prediksi Permintaan & Stok ML, Pendalaman 3-Stage Hybrid RAG 0% Halusinasi, dan UI/UX Terapan Dua Portal pada 1.000 SKU terkurasi dari McAuley-Lab/Amazon-Reviews-2023 (UCSD).",
   inLanguage: "id-ID",
   mainEntity: { "@id": `${SITE_URL}/#organization` },
 };
@@ -100,7 +100,7 @@ export default function AboutPage() {
             Peta Riset Capstone &amp; Tugas Akhir · Tim 3 Divisi
           </p>
           <h1 className="font-semibold tracking-tight text-3xl sm:text-5xl text-[#141414] leading-[1.12]">
-            Platform B2B E-Commerce Fashion Berbasis Analitik Prediktif, Evaluasi SUS, &amp; Hybrid RAG.
+            Platform B2B E-Commerce Fashion Berbasis Prediksi ML, Hybrid RAG, &amp; UI/UX Terapan.
           </h1>
           <p className="text-sm sm:text-base text-[#66635E] leading-relaxed">
             <strong>Look.u</strong> di <span className="font-mono text-[#141414]">looku.site</span> menggunakan satu sumber dataset riset publik resmi{" "}
@@ -180,32 +180,32 @@ export default function AboutPage() {
               </div>
             </Link>
 
-            {/* Anggota 3 — Fauzan Nur Hidayat (Usability SUS, ISO 9241-11 & QA) */}
+            {/* Anggota 3 — Fauzan Nur Hidayat (Pendalaman 3-Stage Hybrid RAG & QA) */}
             <Link
-              href="/kuesioner"
+              href="/"
               className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/40 p-6 flex flex-col justify-between gap-5 transition-colors"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
-                    Anggota 3 · Usability SUS &amp; QA
+                    Anggota 3 · Pendalaman Hybrid RAG &amp; QA
                   </span>
                   <ClipboardCheck className="w-4 h-4 text-[#141414] shrink-0" />
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
-                    Evaluasi Kepuasan &amp; System Usability Scale
+                    3-Stage Hybrid RAG (256-d) &amp; Pengujian Black-Box
                   </h3>
                   <p className="text-[11px] font-mono text-[#66635E]">
                     Fauzan Nur Hidayat · 41823010032
                   </p>
                 </div>
                 <p className="text-xs text-[#66635E] leading-relaxed">
-                  Instrumen 10 butir SUS Brooke + 5 skenario tugas ISO 9241-11 (/kuesioner), Sauro–Lewis Grade, Cronbach&apos;s Alpha, Uji Beda Pra vs Pasca Redesign (Welch t-test &amp; Cohen&apos;s d), serta pengujian Black-Box TC-01 s.d. TC-12.
+                  Pendalaman arsitektur 3-Stage Hybrid RAG (Dense 256-d + BM25 + Knapsack Budget + Grounding Sync) teruji pada 36 skenario (0,0% halusinasi, 100% kepatuhan budget, latensi 0,95 ms) serta pengujian Black-Box keamanan 2 portal (TC-01 s.d. TC-10).
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
-                <span>Isi Kuesioner Evaluasi (/kuesioner)</span>
+                <span>Coba Asisten Hybrid RAG (/)</span>
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>

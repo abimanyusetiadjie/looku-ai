@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "look.u (LookU) — B2B Fashion Intelligence, Mix & Match Studio & Hybrid RAG 1.000 SKU",
     short_name: "look.u",
     description:
-      "Platform B2B E-Commerce Fashion Intelligence, Mix & Match Studio 4-Slot, Dashboard Prediksi Permintaan ML tanpa target leakage, Evaluasi SUS, dan 3-Stage Hybrid RAG di atas 1.000 SKU terkurasi (McAuley-Lab/Amazon-Reviews-2023 UCSD).",
+      "Platform B2B E-Commerce Fashion Intelligence, Mix & Match Studio 4-Slot, Prediksi ML & Analisis Stok Barang, UI/UX Terapan, dan 3-Stage Hybrid RAG di atas 1.000 SKU terkurasi (McAuley-Lab/Amazon-Reviews-2023 UCSD).",
     start_url: "/",
     display: "standalone",
     background_color: "#FAF9F7",

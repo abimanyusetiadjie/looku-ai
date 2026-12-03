@@ -76,11 +76,11 @@ export default function AdminLoginView({ onSuccess, contextNotice }: AdminLoginV
               </div>
               <div className="flex items-start gap-2.5 text-xs text-white/80">
                 <FileSpreadsheet className="w-4 h-4 text-[#F0B499] shrink-0 mt-0.5" />
-                <span>Inventory Decision Engine (Stok Gudang vs Permintaan CSV)</span>
+                <span>Analisis Pembelian &amp; Permintaan vs Stok Barang (CSV Gudang)</span>
               </div>
               <div className="flex items-start gap-2.5 text-xs text-white/80">
                 <Layers className="w-4 h-4 text-white/70 shrink-0 mt-0.5" />
-                <span>Pusat Laporan Lengkap (15 Model ML, SUS, Heuristik UX &amp; Model Card)</span>
+                <span>Pusat Laporan Lengkap (15 Model ML, Hybrid RAG, UI/UX &amp; Model Card)</span>
               </div>
             </div>
           </div>

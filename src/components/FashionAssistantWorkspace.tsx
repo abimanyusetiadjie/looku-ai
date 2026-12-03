@@ -780,10 +780,10 @@ export default function FashionAssistantWorkspace({
                   <span>Studio Flat-Lay 4-Slot</span>
                 </Link>
                 <Link
-                  href="/kuesioner"
+                  href="/about"
                   className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 transition-colors"
                 >
-                  <span>Isi Kuesioner Evaluasi SUS</span>
+                  <span>Tentang Arsitektur ML, RAG &amp; UI/UX</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -878,8 +878,8 @@ export default function FashionAssistantWorkspace({
                       Portal Eksekutif BI &amp; Analitik Internal
                     </h3>
                     <p className="text-xs text-white/75 leading-relaxed">
-                      Dashboard manajemen tertutup berisi multi-chart 15 model ML, Inventory Decision
-                      Engine (Stok vs Permintaan CSV), segmentasi K-Means, serta laporan SUS &amp; UX.
+                      Dashboard manajemen tertutup berisi multi-chart 15 model ML, analisis Pembelian &amp;
+                      Permintaan vs Stok Barang (CSV), segmentasi K-Means, serta laporan Hybrid RAG &amp; UI/UX.
                     </p>
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium">

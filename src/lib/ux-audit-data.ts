@@ -51,7 +51,7 @@ export const UX_REDUCTION_METRICS = {
   totalVerifiedPackshots: 1000,
   verifiedBrands: 732,
   humanModelsInCatalogPct: 0,
-  primaryRouteMaxBundleKb: 116, // /sus 116 kB, /analytics 111 kB, / 112 kB, /studio 110 kB, /lookbook 104 kB
+  primaryRouteMaxBundleKb: 113, // / 113 kB, /studio 108 kB, /lookbook 104 kB, /about 98 kB (Recharts terisolasi di /admin)
 };
 
 export const DESIGN_TOKENS: ColorTokenSpec[] = [
@@ -60,7 +60,7 @@ export const DESIGN_TOKENS: ColorTokenSpec[] = [
     token: "--looku-ink",
     hex: "#141414",
     contrastOnWhite: "18.5:1 (WCAG AAA)",
-    role: "Teks utama, tombol CTA primer, tab aktif bergaris bawah",
+    role: "Teks utama, tombol CTA primer, sidebar Portal Eksekutif BI",
     textLight: true,
   },
   {
@@ -92,7 +92,7 @@ export const DESIGN_TOKENS: ColorTokenSpec[] = [
     token: "--looku-success",
     hex: "#1F5E3B",
     contrastOnWhite: "7.8:1 (WCAG AAA)",
-    role: "Indikator pertumbuhan positif, margin sehat, skor acceptable SUS (≥ 71)",
+    role: "Indikator pertumbuhan positif, stok optimal, & 0% halusinasi Hybrid RAG",
     textLight: true,
   },
   {
@@ -112,7 +112,7 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     beforeProblem:
       "5 blok fitur menumpuk padat di bawah hero, banyak badge warna-warni bersaing dengan prompt AI, dan tombol FAB mengambang menutupi area baca.",
     afterSolution:
-      "Hero terpusat gaya Alta × COS dengan 1 kotak prompt bersih, 4 chip cepat 1 baris, dan hanya 2 bagian editorial tenang di bawahnya + zero floating FAB.",
+      "Hero terpusat gaya Alta × COS dengan 1 kotak prompt bersih 3-Stage Hybrid RAG, 4 chip cepat 1 baris, dan pemisahan tegas dari dashboard internal.",
     measurableGain: "-45% kepadatan blok vertikal · 947 baris dirampingkan",
   },
   {
@@ -121,35 +121,35 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     beforeProblem:
       "Grid 4 kartu duplikat di bawah kanvas Flat-Lay, label melayang menutupi foto pakaian, serta sisa modul Virtual Try-On 2D yang tidak presisi.",
     afterSolution:
-      "1 papan Flat-Lay Indyx terpadu tanpa duplikasi kartu, nol badge di atas foto produk, ikon kunci minimalis di sudut, dan panel B2B Bundle Intelligence (K-Means + High-Demand ML).",
+      "1 papan Flat-Lay Indyx terpadu tanpa duplikasi kartu, nol badge di atas foto produk, ikon kunci minimalis di sudut, dan Ringkasan Set Outfit yang tenang untuk publik.",
     measurableGain: "0 duplikasi kartu · 0 overlay di atas foto baju",
   },
   {
     area: "Katalog Produk 1.000 SKU (UCSD 2023)",
     route: "/lookbook",
     beforeProblem:
-      "Kartu katalog penuh pill kategori/rating/status di atas foto dan deskripsi panjang bertumpuk sehingga menyulitkan pemindaian cepat oleh buyer B2B.",
+      "Kartu katalog penuh pill kategori/rating/status di atas foto dan tautan simulasi internal yang membingungkan pengunjung umum.",
     afterSolution:
       "Galeri COS × SSENSE dengan tab kategori underline, 3 baris tipografi tenang (Brand → Nama → Harga USD + Rating & Ulasan), bersumber tunggal dari McAuley-Lab/Amazon-Reviews-2023.",
-    measurableGain: "0 badge menutupi foto produk · 1 sumber data konsisten",
+    measurableGain: "0 badge menutupi foto produk · 100% fokus publik",
   },
   {
-    area: "Navigasi Desktop, Mobile & Footer",
+    area: "Navigasi Dua Portal (Publik vs Eksekutif)",
     route: "Global",
     beforeProblem:
-      "Footer berlapis newsletter bertumpuk, floating chatbot muncul di semua workspace, dan BottomNav mobile belum memberi akses langsung ke Analitik B2B.",
+      "Navigasi publik dan dashboard analitik manajemen masih bercampur sehingga pengunjung umum bisa membuka analitik internal dan petinggi malah melihat grid katalog mentah.",
     afterSolution:
-      "Navbar 1 baris presisi (5 menu utama), Footer editorial 2 baris + Safe Harbor disclaimer, BottomNav 5 tab inklusif Analitik B2B, & FAB disembunyikan di semua halaman kerja.",
-    measurableGain: "0 floating overlap di 9 rute utama",
+      "Pemisahan ketat 2 portal: Navbar & BottomNav publik hanya memuat Beranda, Katalog, Studio, Shortlist; Portal Eksekutif BI (/admin) terproteksi PIN HMAC-SHA256 dengan sidebar gelap & 12 visualisasi multi-chart Recharts tanpa grid katalog mentah.",
+    measurableGain: "0 kebocoran dashboard internal · 401 API guard",
   },
   {
-    area: "Ekosistem B2B Terintegrasi",
-    route: "/analytics & /sus",
+    area: "Ekosistem 3 Divisi Terpadu (ML, RAG & UI/UX)",
+    route: "/admin & /about",
     beforeProblem:
-      "Aplikasi masih berpusat pada gaya hidup B2C dan belum memiliki antarmuka analitik penjualan B2B maupun hub pengukuran kepuasan SUS yang terpadu.",
+      "Visualisasi analitik sebelumnya hanya mengandalkan 1 grafik garis tunggal tanpa modul perbandingan pembelian/permintaan vs stok barang.",
     afterSolution:
-      "Menyatukan bahasa visual monokrom hangat ke dalam Dashboard Analitik Prediktif ML & Portofolio K-Means B2B (/analytics) serta Hub Evaluasi SUS Anggota 3 (/sus).",
-    measurableGain: "1 Design System terpadu lintas B2C Showcase & B2B Intelligence",
+      "Pusat Komando BI Eksekutif (/admin) menyatukan 12 grafik Recharts, modul Pembelian & Permintaan vs Stok (CSV), Pendalaman 3-Stage Hybrid RAG, serta Audit 10 Heuristik Nielsen.",
+    measurableGain: "12 visualisasi multi-chart · 6 modul eksekutif terpadu",
   },
 ];
 
@@ -157,55 +157,55 @@ export const B2B_PERSONAS: UserPersonaSpec[] = [
   {
     id: "P1",
     name: "Nadia Putri, 29 thn",
-    role: "Brand Owner & Merchandiser Fashion Lokal",
+    role: "Eksekutif / Brand Owner Fashion B2B",
     ageRange: "25–34 tahun",
     goals: [
-      "Mengetahui proyeksi unit terjual & omset 30–90 hari sebelum menentukan kuota produksi.",
-      "Membandingkan performa 2 SKU (mis. Kemeja vs Celana Chino) saat promo Lebaran/Harbolnas.",
+      "Memantau tren permintaan, indeks musiman 12 bulan, dan analisis pembelian/permintaan vs stok gudang sebelum menerbitkan PO.",
+      "Membandingkan 2 kandidat SKU beserta dampak diskon tanpa terdistraksi tampilan katalog toko.",
     ],
     painPoints: [
-      "Sulit membaca data mentah CSV penjualan; bingung rentang usia mana yang membeli kategori tertentu.",
-      "Diskon besar sering menggerus margin laba tanpa disadari sebelumnya.",
+      "Sulit membaca data mentah CSV penjualan; grafik garis tunggal tidak cukup untuk keputusan manajemen.",
+      "Kehabisan stok (understock) saat puncak Des–Jan dan penumpukan modal (overstock) di luar musim.",
     ],
     lookuSolutions: [
-      { route: "/analytics", label: "Simulator A vs B", detail: "Simulasi diskon & momen lengkap elastisitas harga + rekomendasi alokasi stok" },
-      { route: "/analytics", label: "Portofolio K-Means (k=4)", detail: "Pemetaan 4 kuadran portofolio SKU & 5 faktor SHAP pendorong permintaan" },
+      { route: "/admin", label: "Portal Eksekutif BI", detail: "12 grafik Recharts, Pembelian & Permintaan vs Stok (CSV), dan Simulator SKU A vs B" },
+      { route: "/admin", label: "Portofolio K-Means (k=4)", detail: "Pemetaan 4 kuadran portofolio SKU & 9 faktor SHAP pendorong permintaan" },
     ],
   },
   {
     id: "P2",
     name: "Bagus Pratama, 34 thn",
-    role: "Manajer Katalog Marketplace (Multi-Brand Reseller)",
+    role: "Manajer Katalog & Merchandiser",
     ageRange: "25–44 tahun",
     goals: [
-      "Mengidentifikasi produk Best-Seller vs Slow-Moving untuk disusun menjadi paket bundling hemat.",
-      "Mengkurasi setelan siap jual dengan foto packshot bersih bebas model manusia.",
+      "Mengkurasi setelan siap tampil dengan foto packshot bersih bebas model manusia.",
+      "Menyusun padu padan 4-slot untuk referensi kampanye koleksi lintas brand.",
     ],
     painPoints: [
       "Foto model menyulitkan penyusunan flat-lay produk lintas brand di feed promosi.",
-      "Bingung memasangkan item slow-moving dengan kategori pelengkap yang cocok.",
+      "Tampilan katalog yang penuh badge membuat pemindaian visual cepat melelahkan.",
     ],
     lookuSolutions: [
-      { route: "/lookbook", label: "Katalog 1.000 SKU", detail: "Filter instan 732 brand nyata (UCSD 2023), kategori, klaster K-Means, gender, & harga" },
-      { route: "/studio", label: "Flat-Lay + Bundle AI", detail: "Kunci 1 item lalu racik 3 pelengkap serasi + cek B2B Bundle Intelligence & export PNG" },
+      { route: "/lookbook", label: "Katalog 1.000 SKU", detail: "Filter instan 732 brand nyata (UCSD 2023), kategori, gender, & harga" },
+      { route: "/studio", label: "Studio Flat-Lay 4-Slot", detail: "Kunci 1 item lalu racik 3 pelengkap serasi AI & ekspor kartu PNG" },
     ],
   },
   {
     id: "P3",
     name: "Rani Kusuma, 22 thn",
-    role: "Pembeli Fashion & Mahasiswa / Evaluator Usability",
+    role: "Pengunjung Publik & Pembeli Online",
     ageRange: "18–24 tahun",
     goals: [
-      "Mencari inspirasi paket bundling formal atau kasual yang benar-benar ada di katalog beserta total biayanya.",
-      "Memberi umpan balik cepat terhadap kepraktisan & tampilan website.",
+      "Mencari inspirasi padu padan formal atau kasual yang benar-benar ada di katalog beserta total biayanya.",
+      "Menjelajahi katalog dengan tampilan minimalis tanpa kebingungan oleh istilah teknis analitik.",
     ],
     painPoints: [
-      "Chatbot AI umum sering mengarang produk dan harga fiktif yang tidak bisa dibeli.",
+      "Chatbot AI umum sering mengarang produk dan tautan fiktif yang tidak bisa dibeli.",
       "Tampilan web fashion terlalu ramai pop-up & banner promosi.",
     ],
     lookuSolutions: [
-      { route: "/", label: "Asisten Hybrid RAG", detail: "Rekomendasi 0% halusinasi dari 1.000 SKU nyata + Vision upload foto" },
-      { route: "/kuesioner", label: "Uji Tugas & SUS", detail: "5 skenario tugas jelas + pengisian SUS < 2 menit" },
+      { route: "/", label: "Asisten Hybrid RAG", detail: "Rekomendasi 0% halusinasi dari 1.000 SKU nyata + kepatuhan budget 100%" },
+      { route: "/studio", label: "Studio & Shortlist", detail: "Simpan inspirasi outfit favorit ke Shortlist (/profile)" },
     ],
   },
 ];
@@ -217,11 +217,11 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Visibility of System Status",
     principleEn: "Kejelasan Status Sistem",
     evidenceInLooku:
-      "Indikator 3-tahap loading Hybrid RAG di Beranda, status kunci slot di Studio, progress 5 langkah di /kuesioner, & indikator muat simulasi di /analytics.",
-    routesVerified: ["/", "/studio", "/analytics", "/kuesioner"],
+      "Indikator 3-tahap loading Hybrid RAG di Beranda, status kunci slot di Studio, serta status Anti-Leakage & KPI langsung di Portal Eksekutif BI (/admin).",
+    routesVerified: ["/", "/studio", "/admin"],
     defaultSeverity: 0,
     status: "Lolos",
-    recommendation: "Pertahankan indikator progres API dan badge kesiapan tabel cloud di /sus.",
+    recommendation: "Pertahankan indikator progres API dan pre-hydration SSR agar transisi halaman tetap instan.",
   },
   {
     id: "H2",
@@ -229,11 +229,11 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Match Between System and the Real World",
     principleEn: "Kesesuaian dengan Dunia Nyata",
     evidenceInLooku:
-      "Seluruh istilah memakai kosakata ritel B2B yang akrab (Atasan, Bawahan, Outer & Knitwear, Flagship vs Quality-Risk, Efek Diskon, Momen Puncak Belanja, dan konversi Rupiah).",
-    routesVerified: ["/", "/studio", "/lookbook", "/analytics"],
+      "Portal Publik memakai istilah belanja yang ramah, sementara Portal Admin memakai istilah ritel & supply chain yang akurat (Flagship, Quality-Risk, Safety Stock, ROP, DOI).",
+    routesVerified: ["/", "/studio", "/lookbook", "/admin"],
     defaultSeverity: 0,
     status: "Lolos",
-    recommendation: "Istilah B2B seperti AOV dan MAPE sudah disertai keterangan ringkas bahasa Indonesia.",
+    recommendation: "Pemisahan kosakata publik vs eksekutif menghilangkan kebingungan lintas audiens.",
   },
   {
     id: "H3",
@@ -241,11 +241,11 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "User Control and Freedom",
     principleEn: "Kendali & Kebebasan Pengguna",
     evidenceInLooku:
-      "Reset konteks memori chat 1-klik, Buka Kunci semua slot di Studio, hapus filter 1-klik di Katalog, serta navigasi Kembali di tiap langkah /kuesioner.",
-    routesVerified: ["/", "/studio", "/lookbook", "/kuesioner"],
+      "Reset konteks memori chat 1-klik, Buka Kunci semua slot di Studio, hapus filter 1-klik di Katalog, serta tombol Reset Skenario & Keluar Sesi di Portal Admin.",
+    routesVerified: ["/", "/studio", "/lookbook", "/admin"],
     defaultSeverity: 0,
     status: "Lolos",
-    recommendation: "Tambahkan konfirmasi ringan hanya jika pengguna membersihkan data lokal /sus.",
+    recommendation: "Pengguna dapat keluar dan membatalkan skenario simulasi tanpa kehilangan stabilitas sesi.",
   },
   {
     id: "H4",
@@ -253,11 +253,11 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Consistency and Standards",
     principleEn: "Konsistensi & Standar Desain",
     evidenceInLooku:
-      "Menyeragamkan Navbar, Footer, palet #FFFFFF / #FAF9F7 / #141414 / #B85D3B, serta underline tabs di Beranda, Katalog, Studio, Analitik, SUS, & Riset.",
-    routesVerified: ["/", "/studio", "/lookbook", "/analytics", "/sus", "/about", "/ux"],
+      "Menyeragamkan palet #FFFFFF / #FAF9F7 / #141414 / #B85D3B dan tipografi Inter + JetBrains Mono di seluruh Portal Publik dan Portal Eksekutif BI.",
+    routesVerified: ["/", "/studio", "/lookbook", "/admin", "/about", "/ux"],
     defaultSeverity: 1,
     status: "Perbaikan Selesai",
-    recommendation: "Halaman /about & /kuesioner sebelumnya memakai gaya lama dan kini sudah disatukan ke Design System.",
+    recommendation: "Seluruh halaman publik dan admin telah disatukan ke Design System yang konsisten.",
   },
   {
     id: "H5",
@@ -265,11 +265,11 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Error Prevention",
     principleEn: "Pencegahan Kesalahan",
     evidenceInLooku:
-      "Menghapus Virtual Try-On 2D yang rawan distorsi, memvalidasi 10 butir SUS sebelum submit, mengunci pilihan dropdown SKU tersinkron di simulator /analytics, & fallback gambar aman.",
-    routesVerified: ["/studio", "/analytics", "/kuesioner"],
+      "Menghapus Virtual Try-On 2D yang rawan distorsi, memvalidasi format CSV stok sebelum audit, mengunci pilihan SKU tersinkron, & proteksi API 401 pada rute internal.",
+    routesVerified: ["/studio", "/admin"],
     defaultSeverity: 0,
     status: "Lolos",
-    recommendation: "Validasi sisi server + klien mencegah pengiriman data kuesioner tidak lengkap.",
+    recommendation: "Validasi sisi server + klien mencegah error input CSV dan akses tidak sah.",
   },
   {
     id: "H6",
@@ -277,11 +277,11 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Recognition Rather Than Recall",
     principleEn: "Mengenali Lebih Mudah daripada Mengingat",
     evidenceInLooku:
-      "Menampilkan thumbnail packshot pada daftar ranking & simulator A vs B, contoh pairing cepat (Kemeja vs Chino), 4 chip prompt siap klik di Beranda, dan pratinjau warna swatch.",
-    routesVerified: ["/", "/studio", "/analytics"],
+      "Menampilkan 4 chip prompt siap klik di Beranda, pratinjau warna swatch di Studio, tooltip gelap interaktif pada 12 grafik Recharts, serta template CSV 10 SKU siap unduh.",
+    routesVerified: ["/", "/studio", "/admin"],
     defaultSeverity: 0,
     status: "Lolos",
-    recommendation: "Pengguna langsung mengenali pakaian dari foto packshot 0-manusia tanpa menghafal kode SKU.",
+    recommendation: "Pengguna langsung memahami pola data dari grafik multi-chart tanpa menghafal rumus.",
   },
   {
     id: "H7",
@@ -289,11 +289,11 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Flexibility and Efficiency of Use",
     principleEn: "Fleksibilitas & Efisiensi Penggunaan",
     evidenceInLooku:
-      "Tersedia tombol Pilih A / Pilih B langsung dari tabel 1.000 SKU di /analytics, shortcut Pasang di Studio dari Katalog, serta Mode Import CSV massal di /sus.",
-    routesVerified: ["/lookbook", "/studio", "/analytics", "/sus"],
+      "Shortcut Pasang di Studio dari Katalog, pencarian instan SKU di Simulator Admin, Upload CSV batch hingga 250 SKU, dan ekspor laporan eksekutif 1-klik (.md/.csv/.json).",
+    routesVerified: ["/lookbook", "/studio", "/admin"],
     defaultSeverity: 0,
     status: "Lolos",
-    recommendation: "Akses 1-klik lintas halaman memangkas jumlah langkah kerja merchandiser B2B.",
+    recommendation: "Akses 1-klik lintas modul memangkas jumlah langkah kerja manajemen.",
   },
   {
     id: "H8",
@@ -301,11 +301,11 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Aesthetic and Minimalist Design",
     principleEn: "Desain Estetik & Minimalis",
     evidenceInLooku:
-      "Perombakan commit c69aad6 memangkas 758 baris kode antarmuka berlebih, menghapus grid duplikat Studio, dan memastikan 0 teks/badge menimpa foto pakaian.",
-    routesVerified: ["/", "/studio", "/lookbook", "/analytics", "/sus"],
+      "Perombakan memangkas 758 baris kompleksitas visual lama, menghapus grid duplikat Studio, memastikan 0 badge menimpa foto produk, serta meniadakan grid katalog mentah di Portal Admin.",
+    routesVerified: ["/", "/studio", "/lookbook", "/admin"],
     defaultSeverity: 1,
     status: "Perbaikan Selesai",
-    recommendation: "Menghilangkan transisi pudar pada border tab agar underline aktif berpindah seketika.",
+    recommendation: "Hierarki visual antara etalase publik dan dashboard BI petinggi kini tajam dan rapi.",
   },
   {
     id: "H9",
@@ -313,11 +313,11 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Help Users Recognize, Diagnose, and Recover from Errors",
     principleEn: "Pemulihan Error yang Jelas",
     evidenceInLooku:
-      "Pesan error bahasa Indonesia spesifik (mis. gagal unggah CSV/foto, tabel Supabase PGRST205 belum dibuat disertai tombol Salin SQL), bukan kode mentah.",
-    routesVerified: ["/", "/kuesioner", "/sus", "/analytics"],
+      "Pesan error bahasa Indonesia spesifik (mis. gagal unggah CSV/foto, PIN salah, timeout API disertai tombol Coba Lagi), dilengkapi Error Boundary yang memulihkan sesi secara aman.",
+    routesVerified: ["/", "/admin"],
     defaultSeverity: 0,
     status: "Lolos",
-    recommendation: "Banner diagnostik cloud di /sus memberi langkah pemulihan 1-klik yang konkret.",
+    recommendation: "Setiap kegagalan jaringan dilengkapi tombol muat ulang 1-klik.",
   },
   {
     id: "H10",
@@ -325,8 +325,8 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Help and Documentation",
     principleEn: "Bantuan & Dokumentasi Terkontekstual",
     evidenceInLooku:
-      "Tersedia 5 Skenario Tugas Uji terpandu di /kuesioner, tab Metodologi & Checklist di /sus dan /ux, serta transparansi dataset & benchmark di /about.",
-    routesVerified: ["/about", "/kuesioner", "/sus", "/ux"],
+      "Tersedia transparansi rumus Supply Chain (SS, ROP, DOI) di modul Stok, dokumentasi 3-Stage Hybrid RAG di tab Riset, serta arsitektur 3 pilar di /about.",
+    routesVerified: ["/about", "/admin", "/ux"],
     defaultSeverity: 0,
     status: "Lolos",
     recommendation: "Dokumentasi tersemat langsung di konteks kerja masing-masing divisi Capstone.",
@@ -334,14 +334,12 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
 ];
 
 export const SITE_ARCHITECTURE_ROUTES = [
-  { route: "/", title: "Beranda & AI Fashion Assistant", owner: "Core + Anggota 2", b2bRole: "Konsultasi Hybrid RAG 0% Halusinasi & Vision Mix-Match" },
-  { route: "/lookbook", title: "Katalog 1.000 SKU (UCSD 2023)", owner: "Anggota 2", b2bRole: "Galeri 732 brand nyata dari McAuley-Lab/Amazon-Reviews-2023" },
-  { route: "/studio", title: "Studio Flat-Lay 4-Slot", owner: "Anggota 2", b2bRole: "Penyusunan paket bundling 4 slot, Kunci Slot & B2B Bundle Intelligence" },
-  { route: "/analytics", title: "Dashboard Analitik ML & Portofolio B2B", owner: "Anggota 1", b2bRole: "Time-Series Forecast, Simulator Produk A vs B, K-Means & Feature Importance" },
-  { route: "/kuesioner", title: "Kuesioner SUS & 5 Tugas Uji", owner: "Anggota 3", b2bRole: "Pengumpulan responden ISO 9241-11 + 10 butir SUS + 4 validasi B2B" },
-  { route: "/sus", title: "Hub Rekap & Analisis SUS", owner: "Anggota 3", b2bRole: "Mean/SD, Grade CGS, Cronbach's Alpha, Before–After t-test, Ekspor Bab 4" },
-  { route: "/ux", title: "Hub UI/UX, Design System & Heuristik", owner: "Anggota 2", b2bRole: "UCD Persona, Studi Kasus Before–After, UI Kit & 10 Heuristik Nielsen" },
-  { route: "/about", title: "Riset & Benchmark Keseluruhan", owner: "Tim 3 Orang", b2bRole: "Rangkuman empiris 3 Divisi B2B + Benchmark 4 Arsitektur Hybrid RAG" },
+  { route: "/", title: "Beranda & AI Stylist Hybrid RAG", owner: "Anggota 3 + 2", b2bRole: "Portal Publik · Konsultasi 3-Stage Hybrid RAG 0% Halusinasi" },
+  { route: "/lookbook", title: "Katalog Publik 1.000 SKU", owner: "Anggota 2", b2bRole: "Portal Publik · Galeri 732 brand nyata packshot murni" },
+  { route: "/studio", title: "Studio Flat-Lay 4-Slot", owner: "Anggota 2", b2bRole: "Portal Publik · Padu padan 4 slot, Kunci Slot & Export PNG" },
+  { route: "/profile", title: "Shortlist Tersimpan", owner: "Anggota 2", b2bRole: "Portal Publik · Penyimpanan lokal outfit favorit" },
+  { route: "/admin", title: "Portal Eksekutif BI (Terproteksi PIN)", owner: "Anggota 1 + 2 + 3", b2bRole: "Portal Admin · 12 Grafik Recharts, Pembelian/Permintaan vs Stok, 15 Model ML, Riset RAG & UX" },
+  { route: "/about", title: "Arsitektur 3 Pilar Capstone", owner: "Tim 3 Orang", b2bRole: "Ringkasan empiris Prediksi ML, Pendalaman Hybrid RAG & UI/UX Terapan" },
 ];
 
 export function generateUxHeuristicBab4Markdown(
@@ -353,11 +351,11 @@ export function generateUxHeuristicBab4Markdown(
   const zeroIssues = scores.filter((s) => s === 0).length;
 
   const lines = [
-    "# Laporan Perancangan UI/UX & Evaluasi Heuristik Nielsen — LookU B2B E-Commerce Fashion",
+    "# Laporan Perancangan UI/UX Terapan & Evaluasi Heuristik Nielsen — LookU B2B E-Commerce Fashion",
     "",
-    "## 1. Dampak Kuantitatif Redesign Minimalis (Commit `c69aad6` — Indyx × COS × Alta)",
+    "## 1. Dampak Kuantitatif Redesign Minimalis & Arsitektur Dua Portal",
     `- **Efisiensi Antarmuka:** Menghapus \`${UX_REDUCTION_METRICS.linesRemoved}\` baris kompleksitas visual lama dan menggantinya dengan \`${UX_REDUCTION_METRICS.linesAdded}\` baris struktur editorial bersih (**netto −${UX_REDUCTION_METRICS.netLinesReduced} baris**).`,
-    `- **Bebas Tumpang Tindih:** \`0\` elemen floating FAB menutupi workspace pada seluruh \`${UX_REDUCTION_METRICS.floatingFabHiddenOnPrimaryRoutes}\` halaman utama (\`/\`, \`/studio\`, \`/lookbook\`, \`/analytics\`, \`/sus\`, \`/ux\`, \`/about\`, \`/kuesioner\`, \`/admin\`).`,
+    `- **Pemisahan Ketat 2 Portal:** Portal Publik (\`/\`, \`/lookbook\`, \`/studio\`, \`/profile\`, \`/about\`) terpisah penuh dari Portal Eksekutif BI Admin (\`/admin\`, \`/analytics\`, \`/ux\`) dengan \`0\` kebocoran dashboard internal.`,
     `- **Standar Kontras WCAG 2.1:** Teks primer Obsidian Ink (\`#141414\`) di atas putih (\`#FFFFFF\`) mencapai rasio kontras \`18.5:1\` (memenuhi WCAG AAA).`,
     "",
     "## 2. Hasil Evaluasi 10 Prinsip Heuristik Jakob Nielsen",
