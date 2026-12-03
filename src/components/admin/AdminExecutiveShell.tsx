@@ -631,37 +631,6 @@ export default function AdminExecutiveShell({
     return sliced;
   }, [catalogSummaries, skuSearch, skuIdA, skuIdB]);
 
-  if (!authChecked) {
-    return (
-      <div className="min-h-screen bg-[#141414] flex flex-col items-center justify-center gap-3 text-white">
-        <div className="w-7 h-7 border-2 border-white border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs text-white/60">Memverifikasi sesi portal eksekutif...</p>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <AdminLoginView
-        onSuccess={() => setIsAuthenticated(true)}
-        contextNotice={contextNotice}
-      />
-    );
-  }
-
-  const bestReg = report?.demandRegression?.modelComparison?.[0];
-  const bestClf = report?.highDemandClassification?.modelComparison?.[0];
-  const bestTs = report?.timeSeriesForecast?.modelComparison?.[0];
-  const thresholdOpt = report?.highDemandClassification?.thresholdOptimization;
-  const segments = report?.portfolioSegmentation?.segments || [];
-  const artifacts = report?.modelCard?.artifacts || {};
-  const libraries = report?.modelCard?.libraries || {};
-
-  const navItems = (Object.keys(SECTION_META) as ExecutiveSection[]).map((id) => ({
-    id,
-    ...SECTION_META[id],
-  }));
-
   const simChartRows = useMemo(() => {
     const rows: Array<{
       skuId: string;
@@ -697,6 +666,37 @@ export default function AdminExecutiveShell({
     }
     return rows;
   }, [simPrimary, simComparison, simScale]);
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen bg-[#141414] flex flex-col items-center justify-center gap-3 text-white">
+        <div className="w-7 h-7 border-2 border-white border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs text-white/60">Memverifikasi sesi portal eksekutif...</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <AdminLoginView
+        onSuccess={() => setIsAuthenticated(true)}
+        contextNotice={contextNotice}
+      />
+    );
+  }
+
+  const bestReg = report?.demandRegression?.modelComparison?.[0];
+  const bestClf = report?.highDemandClassification?.modelComparison?.[0];
+  const bestTs = report?.timeSeriesForecast?.modelComparison?.[0];
+  const thresholdOpt = report?.highDemandClassification?.thresholdOptimization;
+  const segments = report?.portfolioSegmentation?.segments || [];
+  const artifacts = report?.modelCard?.artifacts || {};
+  const libraries = report?.modelCard?.libraries || {};
+
+  const navItems = (Object.keys(SECTION_META) as ExecutiveSection[]).map((id) => ({
+    id,
+    ...SECTION_META[id],
+  }));
 
   const SidebarContent = (
     <div className="flex flex-col h-full bg-[#141414] text-white select-none">
