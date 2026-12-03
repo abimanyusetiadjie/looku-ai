@@ -11,11 +11,18 @@ export async function GET() {
     const report = loadB2BAnalyticsReport();
     const catalogSummaries = getAllCompactCatalogSummaries();
 
-    return NextResponse.json({
-      ok: true,
-      report,
-      catalogSummaries,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        report,
+        catalogSummaries,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        },
+      }
+    );
   } catch (err: any) {
     console.error("[/api/b2b/analytics] error:", err);
     return NextResponse.json(

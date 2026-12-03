@@ -13,16 +13,27 @@ export const maxDuration = 30;
 
 const GEMINI_CHAT_MODELS = [
   "gemini-2.5-flash",
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
+  "gemini-2.5-flash-lite",
+  "gemini-2.0-flash",
 ] as const;
 
 async function callGeminiJsonWithFallback(
   apiKey: string,
   parts: any[],
-  opts: { temperature: number; maxOutputTokens: number }
+  opts: { temperature: number; maxOutputTokens: number; timeoutMs?: number }
 ): Promise<string | null> {
+  const perAttemptTimeoutMs = opts.timeoutMs ?? 5500;
+  const overallDeadline = Date.now() + 8500;
+
   for (const modelName of GEMINI_CHAT_MODELS) {
+    const remainingMs = overallDeadline - Date.now();
+    if (remainingMs < 1200) break;
+
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(),
+      Math.min(perAttemptTimeoutMs, remainingMs)
+    );
     try {
       const generationConfig: Record<string, any> = {
         temperature: opts.temperature,
@@ -37,6 +48,7 @@ async function callGeminiJsonWithFallback(
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             contents: [{ role: "user", parts }],
             generationConfig,
@@ -54,6 +66,8 @@ async function callGeminiJsonWithFallback(
       }
     } catch {
       continue;
+    } finally {
+      clearTimeout(timer);
     }
   }
   return null;
@@ -166,9 +180,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const message: string = (body.message || "").trim();
-    const imageBase64: string | undefined = body.imageBase64;
+    let body: any = null;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Format payload JSON tidak valid." }, { status: 400 });
+    }
+    const message: string = (typeof body?.message === "string" ? body.message : "").trim();
+    const imageBase64: string | undefined =
+      typeof body?.imageBase64 === "string" ? body.imageBase64 : undefined;
     const isPhoto = Boolean(imageBase64);
 
     // Multi-turn conversation history (sanitized, last 6 turns) & persisted session context
@@ -259,6 +279,15 @@ export async function POST(req: NextRequest) {
                 .join("\n")}\n`
             : "";
 
+        const assembledBrief = rag.assembledOutfit.map((s) => ({
+          id: s.id,
+          slot: s.category,
+          name: s.name,
+          brand: s.brand,
+          color: s.colorName,
+          priceRp: s.priceRp,
+        }));
+
         const groundedPrompt = `Kamu adalah "LookU AI Fashion Assistant", asisten styling fashion pribadi yang modern, lugas, dan jujur di Indonesia.
 Tugasmu merakit rekomendasi setelan yang harmonis, pas dengan acara, warna kulit, gaya, dan budget pengguna — TANPA memaksakan jargon berlebihan.
 ${historyBlock}
@@ -272,13 +301,16 @@ ${rag.intent.preferredColors.length > 0 ? `- Preferensi warna: ${rag.intent.pref
 ${rag.intent.ownedItem ? `- Item milik pengguna (Rp 0, jadikan jangkar mix & match): ${rag.intent.ownedItem.name} (${rag.intent.ownedItem.slot}${rag.intent.ownedItem.color ? ", warna " + rag.intent.ownedItem.color : ""})` : ""}
 ${visionSignal?.mode === "undertone" ? `- Hasil Vision Skin Tone: ${visionSignal.skinTone || "medium"} (warna cocok: ${(visionSignal.recommendedColors || []).join(", ")})` : ""}
 
+KOMBINASI UTAMA TEROPTIMASI BUDGET (TOTAL ${formatRp(rag.totalPriceRp)}):
+${JSON.stringify(assembledBrief, null, 2)}
+
 KANDIDAT SKU NYATA DARI DATABASE KATALOG (HASIL HYBRID RAG):
 ${JSON.stringify(candidateBrief, null, 2)}
 
 ATURAN KETAT (ZERO HALLUCINATION):
 1. Kamu HANYA BOLEH memilih ID produk yang ada di daftar KANDIDAT SKU NYATA di atas untuk "selectedSkuIds" (1 ID per slot yang tersedia). DILARANG mengarang produk atau harga di luar daftar!
-2. Jika ada Batas Budget Total, pastikan jumlah priceRp dari selectedSkuIds sebisa mungkin <= Batas Budget Total.
-3. Tulis "reply" dalam bahasa Indonesia yang natural, hangat, dan informatif (2-3 kalimat): jelaskan kenapa kombinasi warna/siluet dari brand yang kamu pilih cocok untuk acara & kebutuhan user (sebut nama brand/item asli yang terpilih).
+2. Jika ada Batas Budget Total, WAJIB pastikan jumlah priceRp dari "selectedSkuIds" <= Batas Budget Total (gunakan KOMBINASI UTAMA TEROPTIMASI BUDGET di atas bila ragu).
+3. Tulis "reply" dalam bahasa Indonesia yang natural, hangat, dan informatif (2-3 kalimat): jelaskan kenapa kombinasi warna/siluet dari brand yang kamu pilih cocok untuk acara & kebutuhan user (HANYA sebut nama brand/item/total harga yang benar-benar ada di "selectedSkuIds").
 4. Buat "outfitTitle" yang rapi (maks 6 kata) dan "tagline" singkat (1 kalimat).
 5. Berikan 3 "followUps" aksi lanjutan yang relevan.
 
@@ -294,46 +326,49 @@ Kembalikan HANYA JSON murni:
         const rawText = await callGeminiJsonWithFallback(
           apiKey,
           [{ text: groundedPrompt }],
-          { temperature: 0.3, maxOutputTokens: 1000 }
+          { temperature: 0.25, maxOutputTokens: 900, timeoutMs: 5500 }
         );
 
         if (rawText) {
-          {
-            const parsed = JSON.parse(rawText);
-            if (typeof parsed.reply === "string" && parsed.reply.trim()) {
-              stylistReply = parsed.reply.trim();
-            }
-            if (typeof parsed.outfitTitle === "string" && parsed.outfitTitle.trim()) {
-              outfitTitle = parsed.outfitTitle.trim();
-            }
-            if (typeof parsed.tagline === "string" && parsed.tagline.trim()) {
-              outfitTagline = parsed.tagline.trim();
-            }
-            if (Array.isArray(parsed.followUps) && parsed.followUps.length > 0) {
-              followUps = parsed.followUps.slice(0, 4).map(String);
-            }
+          const parsed = JSON.parse(rawText);
+          if (typeof parsed.outfitTitle === "string" && parsed.outfitTitle.trim()) {
+            outfitTitle = parsed.outfitTitle.trim();
+          }
+          if (typeof parsed.tagline === "string" && parsed.tagline.trim()) {
+            outfitTagline = parsed.tagline.trim();
+          }
+          if (Array.isArray(parsed.followUps) && parsed.followUps.length > 0) {
+            followUps = parsed.followUps.slice(0, 4).map(String);
+          }
 
-            // Strictly validate every LLM-selected SKU ID against allowed retrieved pool
-            if (Array.isArray(parsed.selectedSkuIds) && parsed.selectedSkuIds.length > 0) {
-              const verifiedPicks: RagScoredSku[] = [];
-              const seenSlots = new Set<string>();
-              for (const rawId of parsed.selectedSkuIds) {
-                const found = allowedSkuMap.get(String(rawId));
-                if (found && !seenSlots.has(found.category)) {
-                  verifiedPicks.push(found);
-                  seenSlots.add(found.category);
-                }
-              }
-              const picksSum = verifiedPicks.reduce((a, b) => a + b.priceRp, 0);
-              const respectsBudget =
-                !rag.intent.maxTotalBudgetRp ||
-                picksSum <= rag.intent.maxTotalBudgetRp ||
-                picksSum <= rag.totalPriceRp;
-
-              if (verifiedPicks.length >= 2 && respectsBudget) {
-                finalSkus = verifiedPicks;
+          // Strictly validate every LLM-selected SKU ID against allowed retrieved pool
+          let llmPicksAccepted = false;
+          if (Array.isArray(parsed.selectedSkuIds) && parsed.selectedSkuIds.length > 0) {
+            const verifiedPicks: RagScoredSku[] = [];
+            const seenSlots = new Set<string>();
+            for (const rawId of parsed.selectedSkuIds) {
+              const found = allowedSkuMap.get(String(rawId));
+              if (found && !seenSlots.has(found.category)) {
+                verifiedPicks.push(found);
+                seenSlots.add(found.category);
               }
             }
+            const picksSum = verifiedPicks.reduce((a, b) => a + b.priceRp, 0);
+            const respectsBudget =
+              !rag.intent.maxTotalBudgetRp ||
+              picksSum <= rag.intent.maxTotalBudgetRp ||
+              picksSum <= rag.totalPriceRp;
+
+            const minRequired = Math.min(2, rag.assembledOutfit.length);
+            if (verifiedPicks.length >= minRequired && respectsBudget) {
+              finalSkus = verifiedPicks;
+              llmPicksAccepted = true;
+            }
+          }
+
+          // Keep LLM prose ONLY when its selected SKUs match the displayed card (prevents prose-vs-card mismatch!)
+          if (llmPicksAccepted && typeof parsed.reply === "string" && parsed.reply.trim()) {
+            stylistReply = parsed.reply.trim();
           }
         }
       } catch (err) {

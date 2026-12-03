@@ -87,6 +87,7 @@ export default function B2BSalesDashboard() {
   const [activeTab, setActiveTab] = useState<TabKey>("simulator");
   const [loadingInit, setLoadingInit] = useState(true);
   const [initError, setInitError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [report, setReport] = useState<any>(null);
   const [catalog, setCatalog] = useState<B2BSkuSummary[]>([]);
 
@@ -99,6 +100,8 @@ export default function B2BSalesDashboard() {
   const [discountPct, setDiscountPct] = useState<number>(10);
   const [moment, setMoment] = useState<RetailMomentKey>("peak_holiday");
   const [simLoading, setSimLoading] = useState(false);
+  const [simError, setSimError] = useState<string | null>(null);
+  const [simRetryNonce, setSimRetryNonce] = useState(0);
   const [simResult, setSimResult] = useState<{
     primary: B2BSkuPrediction;
     comparison: B2BSkuPrediction | null;
@@ -113,15 +116,49 @@ export default function B2BSalesDashboard() {
 
   useEffect(() => {
     let active = true;
+    let activeController: AbortController | null = null;
+    setLoadingInit(true);
+    setInitError(null);
+
+    const fetchWithRetry = async () => {
+      let lastErr: Error | null = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (!active) break;
+        const attemptController = new AbortController();
+        activeController = attemptController;
+        const timer = setTimeout(() => attemptController.abort(), 18000);
+        try {
+          const res = await fetch("/api/b2b/analytics", { signal: attemptController.signal });
+          const ct = res.headers.get("content-type") || "";
+          const data = ct.includes("application/json") ? await res.json() : null;
+          if (!res.ok || !data?.ok) {
+            throw new Error(data?.error || `Server analitik merespons status ${res.status}.`);
+          }
+          return data;
+        } catch (err: any) {
+          lastErr =
+            err?.name === "AbortError"
+              ? new Error("Koneksi ke server analitik melebihi batas waktu. Coba muat ulang.")
+              : err instanceof Error
+              ? err
+              : new Error("Gagal memuat data analitik B2B.");
+          if (attempt === 0 && active) {
+            await new Promise((r) => setTimeout(r, 600));
+          }
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      throw lastErr || new Error("Gagal memuat dashboard analitik.");
+    };
+
     (async () => {
       try {
-        const res = await fetch("/api/b2b/analytics", { cache: "no-store" });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || "Gagal memuat data analitik B2B.");
+        const data = await fetchWithRetry();
         if (!active) return;
 
         setReport(data.report);
-        const list: B2BSkuSummary[] = data.catalogSummaries || [];
+        const list: B2BSkuSummary[] = Array.isArray(data.catalogSummaries) ? data.catalogSummaries : [];
         setCatalog(list);
 
         let paramA = "";
@@ -159,18 +196,24 @@ export default function B2BSalesDashboard() {
     })();
     return () => {
       active = false;
+      activeController?.abort();
     };
-  }, []);
+  }, [reloadNonce]);
 
   useEffect(() => {
     if (!skuIdA) return;
     let cancelled = false;
+    const controller = new AbortController();
     setSimLoading(true);
-    (async () => {
+    setSimError(null);
+
+    const debounceTimer = setTimeout(async () => {
+      const timeoutTimer = setTimeout(() => controller.abort(), 15000);
       try {
         const res = await fetch("/api/b2b/predict", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             skuIdA,
             skuIdB: skuIdB && skuIdB !== skuIdA ? skuIdB : "",
@@ -179,24 +222,36 @@ export default function B2BSalesDashboard() {
             moment,
           }),
         });
-        const data = await res.json();
-        if (!cancelled && res.ok && data.ok) {
-          setSimResult({
-            primary: data.primary,
-            comparison: data.comparison,
-            verdict: data.verdict,
-          });
+        const ct = res.headers.get("content-type") || "";
+        const data = ct.includes("application/json") ? await res.json() : null;
+        if (!cancelled) {
+          if (res.ok && data?.ok) {
+            setSimResult({
+              primary: data.primary,
+              comparison: data.comparison,
+              verdict: data.verdict,
+            });
+            setSimError(null);
+          } else {
+            setSimError(data?.error || `Simulasi prediksi gagal (HTTP ${res.status}).`);
+          }
         }
-      } catch {
-        // keep last valid prediction
+      } catch (err: any) {
+        if (!cancelled && err?.name !== "AbortError") {
+          setSimError("Koneksi simulasi prediksi terganggu. Klik Ulangi Simulasi.");
+        }
       } finally {
+        clearTimeout(timeoutTimer);
         if (!cancelled) setSimLoading(false);
       }
-    })();
+    }, 180);
+
     return () => {
       cancelled = true;
+      clearTimeout(debounceTimer);
+      controller.abort();
     };
-  }, [skuIdA, skuIdB, horizonDays, discountPct, moment]);
+  }, [skuIdA, skuIdB, horizonDays, discountPct, moment, simRetryNonce]);
 
   const optionsA = useMemo(() => {
     const q = searchA.trim().toLowerCase();
@@ -324,10 +379,18 @@ export default function B2BSalesDashboard() {
 
   if (initError || !report) {
     return (
-      <div className="max-w-3xl mx-auto px-5 py-16 text-center">
-        <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-4">
-          {initError || "Data analitik belum tersedia."}
-        </p>
+      <div className="max-w-xl mx-auto px-5 py-16 text-center space-y-4">
+        <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-2xl p-5 space-y-3">
+          <p className="font-semibold">Analitik ML belum berhasil dimuat</p>
+          <p className="text-xs text-red-600/90">{initError || "Data analitik belum tersedia."}</p>
+          <button
+            type="button"
+            onClick={() => setReloadNonce((n) => n + 1)}
+            className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <span>Coba Muat Ulang</span>
+          </button>
+        </div>
       </div>
     );
   }
@@ -338,6 +401,7 @@ export default function B2BSalesDashboard() {
   const thOpt = report.highDemandClassification?.thresholdOptimization;
   const bestTs = report.timeSeriesForecast?.modelComparison?.[0];
   const seg = report.portfolioSegmentation;
+  const subgroupBenchmarks: any[] = report.timeSeriesForecast?.subgroupBenchmarks || [];
 
   // Build SVG line chart for Tab 2
   const histSeries: Array<{ month: string; orders: number }> = report.timeSeriesForecast?.historicalMonthly || [];
@@ -359,8 +423,14 @@ export default function B2BSalesDashboard() {
     })),
   ];
 
-  const maxY = Math.max(100, ...allPoints.map((p: any) => p.upper ?? p.value)) * 1.08;
-  const minY = Math.max(0, Math.min(...allPoints.map((p: any) => p.lower ?? p.value)) * 0.85);
+  const maxY =
+    allPoints.length > 0
+      ? Math.max(100, ...allPoints.map((p: any) => Number(p.upper ?? p.value ?? 0))) * 1.08
+      : 100;
+  const minY =
+    allPoints.length > 0
+      ? Math.max(0, Math.min(...allPoints.map((p: any) => Number(p.lower ?? p.value ?? 0))) * 0.85)
+      : 0;
   const svgW = 860;
   const svgH = 240;
   const padL = 44;
@@ -655,6 +725,20 @@ export default function B2BSalesDashboard() {
               </div>
             </div>
           </div>
+
+          {/* Simulator Transient Error Banner */}
+          {simError && (
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
+              <span>{simError}</span>
+              <button
+                type="button"
+                onClick={() => setSimRetryNonce((n) => n + 1)}
+                className="px-3 py-1.5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white font-medium cursor-pointer"
+              >
+                Ulangi Simulasi
+              </button>
+            </div>
+          )}
 
           {/* Verdict Decision Box */}
           {simResult?.verdict && (
@@ -1640,11 +1724,11 @@ export default function B2BSalesDashboard() {
             </div>
           </div>
 
-          {/* Collapsible 14 Subgroup Benchmarks */}
+          {/* Collapsible Subgroup Benchmarks */}
           <AccordionSection
-            title="Lihat Ringkasan 14 Sub-Kategori Pakaian"
+            title={`Lihat Ringkasan ${subgroupBenchmarks.length} Sub-Kategori Pakaian`}
             subtitle="Median harga, ulasan, kecepatan per tahun, dan sebaran gender pada 8.156 SKU bersih"
-            badge="14 Sub-Kategori"
+            badge={`${subgroupBenchmarks.length} Sub-Kategori`}
           >
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
@@ -1659,12 +1743,16 @@ export default function B2BSalesDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/[0.05]">
-                  {(report.timeSeriesForecast?.subgroupBenchmarks || []).map((sg: any) => (
+                  {subgroupBenchmarks.map((sg: any) => (
                     <tr key={sg.subgroup}>
                       <td className="py-2 pr-3 font-medium text-[#141414]">{sg.subgroup}</td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">{sg.skuCount.toLocaleString("id-ID")}</td>
+                      <td className="py-2 px-2 text-right font-mono tabular-nums">
+                        {Number(sg.skuCount || 0).toLocaleString("id-ID")}
+                      </td>
                       <td className="py-2 px-2 text-right font-mono tabular-nums">{fmtUsd(sg.medianPriceUsd)}</td>
-                      <td className="py-2 px-2 text-right font-mono tabular-nums">{sg.medianReviews.toLocaleString("id-ID")}</td>
+                      <td className="py-2 px-2 text-right font-mono tabular-nums">
+                        {Number(sg.medianReviews || 0).toLocaleString("id-ID")}
+                      </td>
                       <td className="py-2 px-2 text-right font-mono tabular-nums">★ {sg.avgRating}</td>
                       <td className="py-2 pl-2 text-right font-mono tabular-nums text-[#66635E]">
                         {sg.wanitaSharePct}% / {sg.priaSharePct}%

@@ -3,6 +3,14 @@ const nextConfig = {
   reactStrictMode: true,
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
+    outputFileTracingIncludes: {
+      "/api/b2b/analytics": ["./data/b2b-sales-analytics.json", "./data/rag-catalog.json"],
+      "/api/b2b/predict": ["./data/b2b-sales-analytics.json", "./data/rag-catalog.json"],
+      "/api/chat": ["./data/rag-catalog.json", "./data/rag-index.json"],
+      "/api/catalog": ["./data/rag-catalog.json", "./data/rag-index.json"],
+      "/api/studio/shuffle": ["./data/rag-catalog.json", "./data/rag-index.json"],
+      "/api/admin/audit-csv": ["./data/rag-catalog.json", "./data/b2b-sales-analytics.json"],
+    },
   },
   images: {
     formats: ["image/webp"],

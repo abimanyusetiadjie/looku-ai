@@ -57,6 +57,8 @@ interface AssistantMessage {
   intentGender?: "pria" | "wanita" | "hijab" | "any";
   inheritedFromMemory?: boolean;
   saved?: boolean;
+  isError?: boolean;
+  retryPrompt?: string;
   timestamp: string;
 }
 
@@ -177,20 +179,35 @@ export default function FashionAssistantWorkspace({
   const [isSending, setIsSending] = useState(false);
   const [sendingStage, setSendingStage] = useState(0);
 
-  // Hydrate persisted multi-turn chat & session memory from localStorage on mount
+  // Hydrate persisted multi-turn chat & session memory from localStorage on mount (with strict schema guard)
   useEffect(() => {
     try {
       const raw = localStorage.getItem(CHAT_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed?.messages) && parsed.messages.length > 0) {
-          setMessages(parsed.messages.slice(-24));
+          const validMsgs = parsed.messages
+            .filter(
+              (m: any) =>
+                m &&
+                typeof m === "object" &&
+                (m.sender === "user" || m.sender === "assistant") &&
+                typeof m.text === "string"
+            )
+            .slice(-24);
+          if (validMsgs.length > 0) {
+            setMessages(validMsgs);
+          }
         }
         if (parsed?.sessionContext && typeof parsed.sessionContext === "object") {
           setSessionContext(parsed.sessionContext);
         }
       }
-    } catch {}
+    } catch {
+      try {
+        localStorage.removeItem(CHAT_STORAGE_KEY);
+      } catch {}
+    }
     setHydratedStorage(true);
   }, []);
 
@@ -301,10 +318,14 @@ export default function FashionAssistantWorkspace({
       setAttachedName("");
       setIsSending(true);
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 22000);
+
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             message: enrichedQuery,
             imageBase64: imageToSend || undefined,
@@ -312,11 +333,36 @@ export default function FashionAssistantWorkspace({
             sessionContext,
           }),
         });
-        const data = await res.json();
+        const contentType = res.headers.get("content-type") || "";
+        const data = contentType.includes("application/json") ? await res.json() : null;
+
+        if (!res.ok || !data) {
+          const errText =
+            data?.reply ||
+            data?.error ||
+            (res.status === 429
+              ? "Permintaan terlalu cepat. Tunggu sebentar lalu coba kirim ulang."
+              : "Server RAG sedang sibuk atau baru selesai deploy. Silakan klik Coba Ulang.");
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `err_${Date.now()}`,
+              sender: "assistant",
+              text: errText,
+              isError: true,
+              retryPrompt: textToSend,
+              timestamp: new Date().toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+            },
+          ]);
+          return;
+        }
 
         const card: ChatOutfitCard | undefined = data.outfitMatch;
         const initialCursor: Record<string, number> = {};
-        if (card?.items) {
+        if (Array.isArray(card?.items)) {
           card.items.forEach((it) => {
             initialCursor[it.category] = 0;
           });
@@ -331,7 +377,7 @@ export default function FashionAssistantWorkspace({
           sender: "assistant",
           text: data.reply || "Berikut rekomendasi setelan yang paling sesuai dari katalog LookU.",
           outfitCard: card,
-          activeItems: card?.items ? [...card.items] : undefined,
+          activeItems: Array.isArray(card?.items) ? [...card.items] : undefined,
           slotCursor: initialCursor,
           followUps: Array.isArray(data.followUps) ? data.followUps : [],
           ragTelemetry: data.ragTelemetry,
@@ -345,17 +391,23 @@ export default function FashionAssistantWorkspace({
         };
 
         setMessages((prev) => [...prev, assistantMsg]);
-      } catch {
+      } catch (err: any) {
+        const isTimeout = err?.name === "AbortError";
         setMessages((prev) => [
           ...prev,
           {
             id: `err_${Date.now()}`,
             sender: "assistant",
-            text: "Maaf, koneksi ke server RAG sedang terganggu. Silakan coba kirim ulang pesanmu.",
+            text: isTimeout
+              ? "Respon AI melebihi batas waktu koneksi. Klik Coba Ulang di bawah agar server RAG langsung merakit rekomendasi."
+              : "Maaf, koneksi ke server RAG sedang terganggu. Klik Coba Ulang untuk mengirim ulang pesanmu.",
+            isError: true,
+            retryPrompt: textToSend,
             timestamp: nowStr,
           },
         ]);
       } finally {
+        clearTimeout(timeoutId);
         setIsSending(false);
       }
     },
@@ -1040,7 +1092,7 @@ export default function FashionAssistantWorkspace({
               <Sparkles className="w-3.5 h-3.5 text-[#8C5A3C]" />
               <span className="font-semibold text-[#181A18]">Sesi Konsultasi AI Fashion</span>
               <span className="hidden sm:inline text-[#181A18]/40">
-                · {catalogStats.total} SKU Brand Resmi ID
+                · {catalogStats.total.toLocaleString("id-ID")} SKU Terkurasi Amazon 2023
               </span>
             </div>
             <button
@@ -1118,21 +1170,34 @@ export default function FashionAssistantWorkspace({
 
                       <p className="text-xs sm:text-sm text-[#181A18] leading-relaxed">{msg.text}</p>
 
+                      {msg.isError && msg.retryPrompt && (
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            onClick={() => void sendMessage(msg.retryPrompt, null)}
+                            className="px-3 py-1.5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Coba Kirim Ulang</span>
+                          </button>
+                        </div>
+                      )}
+
                       {/* Transparent Hybrid RAG Telemetry Strip */}
                       {tel && (
                         <div className="pt-2 border-t border-[#181A18]/8 flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-[#181A18]/65">
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
                             <ShieldCheck className="w-3 h-3" />
-                            <span>0% Halusinasi · {tel.groundedSkuIds.length} SKU Nyata</span>
+                            <span>0% Halusinasi · {(tel.groundedSkuIds || []).length} SKU Nyata</span>
                           </span>
                           <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80">
-                            {tel.embeddingUsed ? `Vector ${tel.embeddingDims}d + BM25` : "BM25 Hybrid"}
+                            {tel.embeddingUsed ? `Vector ${tel.embeddingDims || 256}d + BM25` : "BM25 Hybrid"}
                           </span>
                           <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80">
-                            Pool {tel.filteredPoolSize}/{tel.catalogSize} SKU
+                            Pool {tel.filteredPoolSize ?? 0}/{tel.catalogSize ?? 1000} SKU
                           </span>
                           <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80">
-                            {tel.retrievalLatencyMs} ms
+                            {tel.retrievalLatencyMs ?? 0} ms
                           </span>
                           {tel.budgetConstraintSatisfied && (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">

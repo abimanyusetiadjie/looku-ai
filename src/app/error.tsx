@@ -21,6 +21,7 @@ export default function Error({
     setClearing(true);
     try {
       if (typeof window !== "undefined") {
+        localStorage.removeItem("looku_rag_chat_session_v1");
         localStorage.removeItem("looku_chat_messages_v2");
         localStorage.removeItem("looku_chat_messages");
         localStorage.removeItem("looku_selected_studio_look");
@@ -34,7 +35,12 @@ export default function Error({
     window.location.href = "/";
   };
 
-  const errorMessage = error?.message || (error as any)?.digest || (error ? String(error) : "") || "Kendala sinkronisasi render";
+  const isChunkError =
+    error?.name === "ChunkLoadError" ||
+    /Loading chunk|ChunkLoadError|Failed to fetch dynamically imported module/i.test(error?.message || "");
+  const errorMessage = isChunkError
+    ? "Versi aplikasi baru saja diperbarui di server. Klik 'Coba Ulangi Sesi' atau muat ulang halaman (Ctrl+F5) untuk menyinkronkan aset terbaru."
+    : error?.message || (error as any)?.digest || (error ? String(error) : "") || "Kendala sinkronisasi render";
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-charcoal-900 flex flex-col justify-between p-6 sm:p-10">
