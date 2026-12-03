@@ -120,7 +120,7 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Anggota 1 — Abimanyu Setiadjie (ML, Hybrid RAG & Backend) */}
+            {/* Anggota 1 — Abimanyu Setiadjie (Prediksi ML & Analisis Pembelian/Permintaan vs Stok) */}
             <Link
               href="/admin"
               className="group rounded-2xl bg-[#141414] text-white border border-[#141414] p-6 flex flex-col justify-between gap-5 transition-colors hover:bg-[#222222]"
@@ -128,20 +128,20 @@ export default function AboutPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-[#E6B39A]">
-                    Anggota 1 · Machine Learning &amp; RAG
+                    Anggota 1 · Prediksi ML &amp; Stok B2B
                   </span>
                   <TrendingUp className="w-4 h-4 text-[#E6B39A] shrink-0" />
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-semibold tracking-tight text-xl text-white">
-                    Analitik Prediktif ML &amp; Portofolio B2B
+                    Prediksi ML &amp; Pembelian/Permintaan vs Stok
                   </h3>
                   <p className="text-[11px] font-mono text-white/60">
                     Abimanyu Setiadjie · 41823010115
                   </p>
                 </div>
                 <p className="text-xs text-white/75 leading-relaxed">
-                  Pipeline CRISP-DM zero-leakage &amp; 15 model lintas keluarga: Simulator Produk A vs B (β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5874}), 5 model regresi ({bestReg?.model ?? "Stacking Ensemble"} Test R² {bestReg?.r2 ?? 0.5456}), 5 klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.7821}), Holt-Winters Seasonal (MAPE {bestTs?.mapePct ?? 6.76}%), K-Means 4 klaster, &amp; 3-Stage Hybrid RAG.
+                  Pipeline CRISP-DM zero-leakage &amp; 15 model lintas keluarga: Simulator Produk A vs B (β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5874}), 5 model regresi ({bestReg?.model ?? "Stacking Ensemble"} Test R² {bestReg?.r2 ?? 0.5456}), 5 klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.7821}), Holt-Winters Seasonal (MAPE {bestTs?.mapePct ?? 6.76}%), K-Means 4 klaster, &amp; Interactive Inventory Decision Engine (Safety Stock, ROP, DOI, &amp; Upload CSV).
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium text-white">

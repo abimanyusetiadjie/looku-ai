@@ -235,7 +235,7 @@ export default function RagEvaluationHub() {
             <span>Stage 1 · Intent Parser &amp; Hard Filter</span>
           </div>
           <p className="text-xs text-[#66635E] leading-relaxed">
-            Mengekstrak batas budget (Rp/USD), gender (`Pria`/`Wanita`), acara, dan preferensi warna dari prompt bebas bahasa Indonesia/Inggris untuk menyaring kandidat katalog sebelum pencarian vektor.
+            Mengekstrak batas budget (Rp/USD), gender (<b>Pria</b>/<b>Wanita</b>), acara, dan preferensi warna dari prompt bebas bahasa Indonesia/Inggris untuk menyaring kandidat katalog sebelum pencarian vektor.
           </p>
         </div>
         <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-4 space-y-2">
@@ -244,7 +244,7 @@ export default function RagEvaluationHub() {
             <span>Stage 2 · 256-d Dense + BM25 Hybrid</span>
           </div>
           <p className="text-xs text-[#66635E] leading-relaxed">
-            Menggabungkan kemiripan semantik vektor <b>256-dimensi</b> (`gemini-embedding-001`) dengan skor leksikal BM25 dan <i>color harmony scoring</i> dengan latensi rata-rata <b>0,95 ms</b>.
+            Menggabungkan kemiripan semantik vektor <b>256-dimensi</b> (<code className="font-mono text-[11px]">gemini-embedding-001</code>) dengan skor leksikal BM25 dan <i>color harmony scoring</i> dengan latensi rata-rata <b>0,95 ms</b>.
           </p>
         </div>
         <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-4 space-y-2">
@@ -321,7 +321,7 @@ export default function RagEvaluationHub() {
               <span>Bukti Halusinasi Vanilla Gemini (Tanpa RAG)</span>
             </div>
             <p className="text-[11px] text-[#7F1D1D] leading-relaxed">
-              Pada pengujian kontrol (`n=12` kueri, `36` item), Vanilla Gemini 2.5 Flash mengarang <b>100% URL Amazon fiktif</b> (36/36 ASIN tidak ada di katalog) dan melampaui budget pada skenario P02 &amp; P03 (Rp 2,32 jt vs batas Rp 1,40 jt). <b>Hybrid RAG look.u menghilangkan 100% kesalahan tersebut.</b>
+              Pada pengujian kontrol (<b>n = 12</b> kueri, <b>36</b> item), Vanilla Gemini 2.5 Flash mengarang <b>100% URL Amazon fiktif</b> (36/36 ASIN tidak ada di katalog) dan melampaui budget pada skenario P02 &amp; P03 (Rp 2,32 jt vs batas Rp 1,40 jt). <b>Hybrid RAG look.u menghilangkan 100% kesalahan tersebut.</b>
             </p>
           </div>
         </div>
