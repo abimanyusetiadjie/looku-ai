@@ -7,55 +7,55 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Flat-Lay Mix & Match Studio 4-Slot, Personal Color Lab & Export OOTD",
+  title: "Studio Bundling Flat-Lay 4-Slot & B2B Bundle Intelligence",
   description:
-    "Racik padu padan 1.000 SKU produk fashion terkurasi (atasan, bawahan, outer, sepatu & tas) dari McAuley-Lab/Amazon-Reviews-2023 (UCSD) di Studio look.u (LookU). Kunci slot favorit, klik Acak Serasi AI (Hybrid RAG), uji Personal Color, lalu export Kartu OOTD PNG.",
+    "Racik paket bundling 4-slot dari 1.000 SKU produk fashion terkurasi (atasan, bawahan, outer & knitwear, sepatu, tas) bersumber McAuley-Lab/Amazon-Reviews-2023 (UCSD) di Studio look.u. Kunci slot favorit, klik Acak Serasi AI, cek B2B Bundle Intelligence (K-Means & High-Demand ML), lalu export kartu PNG.",
   path: "/studio",
-  ogTitle: "Flat-Lay Mix & Match Studio & Personal Color Lab",
+  ogTitle: "Studio Bundling Flat-Lay 4-Slot & B2B Bundle Intelligence",
   ogVibe: "1.000 SKU UCSD Amazon 2023 · Kunci Slot · Acak Serasi AI",
-  ogTone: "Personal Color Fit Check Kulit Nusantara",
+  ogTone: "B2B Bundle Intelligence · K-Means & High-Demand ML",
   keywords: [
-    "studio ootd ai looku",
+    "studio bundling fashion b2b",
     "look.u studio",
-    "personal color draping lab indonesia",
+    "flat-lay bundling 4 slot",
     "mix and match outfit ai",
     "acak serasi ai hybrid rag",
-    "paduan warna kulit sawo matang",
+    "b2b bundle intelligence k-means",
   ],
 });
 
 const studioHowToSchema = {
   "@context": "https://schema.org",
   "@type": "HowTo",
-  name: "Cara Mix & Match Outfit dan Cek Personal Color di look.u (LookU) Studio",
+  name: "Cara Merakit Paket Bundling 4-Slot di look.u (LookU) Studio",
   description:
-    "Panduan langkah demi langkah meracik padu padan Flat-Lay 4 slot dari 1.000 SKU terkurasi McAuley-Lab/Amazon-Reviews-2023 (UCSD), mengunci item favorit, klik Acak Serasi AI, mencocokkan Personal Color, dan mengekspor Kartu OOTD PNG di looku.site.",
+    "Panduan langkah demi langkah meracik paket bundling Flat-Lay 4 slot dari 1.000 SKU terkurasi McAuley-Lab/Amazon-Reviews-2023 (UCSD), mengunci item favorit, klik Acak Serasi AI, memeriksa B2B Bundle Intelligence, dan mengekspor kartu katalog PNG di looku.site.",
   inLanguage: "id-ID",
   totalTime: "PT2M",
   step: [
     {
       "@type": "HowToStep",
       position: 1,
-      name: "Pilih Mode Gaya & Acara",
-      text: "Buka Studio Mix di looku.site/studio dan pilih mode busana (Hijab Modest, Wanita, atau Pria) serta acara dan batas budget Rupiah.",
+      name: "Pilih Mode Kategori & Acara",
+      text: "Buka Studio di looku.site/studio dan pilih mode katalog (Wanita atau Pria) serta acara dan batas budget Rupiah.",
     },
     {
       "@type": "HowToStep",
       position: 2,
       name: "Kunci Slot & Klik Acak Serasi AI",
-      text: "Pilih Atasan, Bawahan, Outer/Knit, atau Sepatu dari 1.000 SKU nyata McAuley-Lab/Amazon-Reviews-2023 (UCSD), kunci item favorit, lalu klik Acak Serasi AI agar Hybrid RAG melengkapi sisa slot secara serasi.",
+      text: "Pilih Atasan, Bawahan, Outer & Knitwear, atau Sepatu dari 1.000 SKU nyata McAuley-Lab/Amazon-Reviews-2023 (UCSD), kunci item favorit, lalu klik Acak Serasi AI agar Hybrid RAG melengkapi sisa slot secara serasi.",
     },
     {
       "@type": "HowToStep",
       position: 3,
-      name: "Uji Personal Color Fit Check (5 Rona Nusantara)",
-      text: "Bandingkan kecocokan palet warna setelanmu dengan 5 rona kulit Nusantara (Putih Gading, Kuning Langsat, Sawo Matang, Eksotis Tropis, Deep Bronze) secara langsung.",
+      name: "Periksa Panel B2B Bundle Intelligence",
+      text: "Evaluasi Total Nilai Paket (USD), Rata-Rata Rating, Peluang High-Demand ML, komposisi klaster K-Means, serta deteksi otomatis Quality-Risk sebelum bundling dirilis.",
     },
     {
       "@type": "HowToStep",
       position: 4,
-      name: "Export Kartu Bundling PNG atau Simpan ke Shortlist",
-      text: "Unduh kartu katalog beresolusi tinggi (PNG), simpan ke Shortlist Bundling B2B (/profile), atau bandingkan item langsung di Dashboard Analitik ML (/analytics).",
+      name: "Simulasikan di /analytics, Simpan Shortlist, atau Export PNG",
+      text: "Klik Simulasikan di /analytics untuk menguji proyeksi stok & diskon, simpan ke Shortlist Bundling B2B (/profile), atau unduh kartu katalog PNG.",
     },
   ],
 };

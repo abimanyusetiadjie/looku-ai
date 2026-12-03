@@ -8,20 +8,13 @@ import Footer from "@/components/Footer";
 import type { OOTDRecommendation } from "@/lib/types";
 
 const SavedLooksDrawer = dynamic(() => import("@/components/SavedLooksDrawer"), { ssr: false });
-const PersonalColorQuizModal = dynamic(() => import("@/components/PersonalColorQuizModal"), {
-  ssr: false,
-});
 
 export default function LookbookPageClient() {
   const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
-  const [isQuizOpen, setIsQuizOpen] = useState(false);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#141414]">
-      <Navbar
-        onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
-        onOpenQuiz={() => setIsQuizOpen(true)}
-      />
+      <Navbar onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)} />
 
       <main className="flex-1 w-full">
         <CatalogExplorerPanel />
@@ -35,19 +28,6 @@ export default function LookbookPageClient() {
           onClose={() => setIsSavedDrawerOpen(false)}
           onSelectOutfit={(_outfit: OOTDRecommendation) => setIsSavedDrawerOpen(false)}
           onExportStory={(_outfit: OOTDRecommendation) => setIsSavedDrawerOpen(false)}
-        />
-      )}
-
-      {isQuizOpen && (
-        <PersonalColorQuizModal
-          isOpen={isQuizOpen}
-          onClose={() => setIsQuizOpen(false)}
-          onApplyResult={(skinToneId) => {
-            if (typeof window !== "undefined") {
-              localStorage.setItem("looku_personal_color", skinToneId);
-              window.dispatchEvent(new Event("looku_personal_color_updated"));
-            }
-          }}
         />
       )}
     </div>

@@ -121,7 +121,7 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     beforeProblem:
       "Grid 4 kartu duplikat di bawah kanvas Flat-Lay, label melayang menutupi foto pakaian, serta sisa modul Virtual Try-On 2D yang tidak presisi.",
     afterSolution:
-      "1 papan Flat-Lay Indyx terpadu tanpa duplikasi kartu, nol badge di atas foto produk, ikon kunci minimalis di sudut, dan panel Personal Color 5 rona Nusantara.",
+      "1 papan Flat-Lay Indyx terpadu tanpa duplikasi kartu, nol badge di atas foto produk, ikon kunci minimalis di sudut, dan panel B2B Bundle Intelligence (K-Means + High-Demand ML).",
     measurableGain: "0 duplikasi kartu · 0 overlay di atas foto baju",
   },
   {
@@ -168,8 +168,8 @@ export const B2B_PERSONAS: UserPersonaSpec[] = [
       "Diskon besar sering menggerus margin laba tanpa disadari sebelumnya.",
     ],
     lookuSolutions: [
-      { route: "/analytics", label: "Simulator A vs B", detail: "Simulasi diskon & momen lengkap margin bersih + target restock" },
-      { route: "/analytics", label: "Matriks Usia × Kategori", detail: "Peta panas segmen usia 18–24 s.d. 55+ dan 4 persona K-Means" },
+      { route: "/analytics", label: "Simulator A vs B", detail: "Simulasi diskon & momen lengkap elastisitas harga + rekomendasi alokasi stok" },
+      { route: "/analytics", label: "Portofolio K-Means (k=4)", detail: "Pemetaan 4 kuadran portofolio SKU & 5 faktor SHAP pendorong permintaan" },
     ],
   },
   {
@@ -186,8 +186,8 @@ export const B2B_PERSONAS: UserPersonaSpec[] = [
       "Bingung memasangkan item slow-moving dengan kategori pelengkap yang cocok.",
     ],
     lookuSolutions: [
-      { route: "/lookbook", label: "Katalog 1.000 SKU", detail: "Filter instan 732 brand nyata (UCSD 2023), kategori, gender/modest, & harga" },
-      { route: "/studio", label: "Flat-Lay + Acak AI", detail: "Kunci 1 item lalu racik 3 pelengkap serasi + export kartu PNG" },
+      { route: "/lookbook", label: "Katalog 1.000 SKU", detail: "Filter instan 732 brand nyata (UCSD 2023), kategori, klaster K-Means, gender, & harga" },
+      { route: "/studio", label: "Flat-Lay + Bundle AI", detail: "Kunci 1 item lalu racik 3 pelengkap serasi + cek B2B Bundle Intelligence & export PNG" },
     ],
   },
   {
@@ -196,7 +196,7 @@ export const B2B_PERSONAS: UserPersonaSpec[] = [
     role: "Pembeli Fashion & Mahasiswa / Evaluator Usability",
     ageRange: "18–24 tahun",
     goals: [
-      "Mencari inspirasi padu-padan hijab atau kasual yang benar-benar ada di toko beserta total biayanya.",
+      "Mencari inspirasi paket bundling formal atau kasual yang benar-benar ada di katalog beserta total biayanya.",
       "Memberi umpan balik cepat terhadap kepraktisan & tampilan website.",
     ],
     painPoints: [
@@ -229,7 +229,7 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Match Between System and the Real World",
     principleEn: "Kesesuaian dengan Dunia Nyata",
     evidenceInLooku:
-      "Seluruh istilah memakai kosakata ritel Indonesia (Kemeja, Hijab Modest, Rupiah, Best-Seller/Slow-Moving, Momen Lebaran & Harbolnas, 5 Rona Kulit Nusantara).",
+      "Seluruh istilah memakai kosakata ritel B2B yang akrab (Atasan, Bawahan, Outer & Knitwear, Flagship vs Quality-Risk, Efek Diskon, Momen Puncak Belanja, dan konversi Rupiah).",
     routesVerified: ["/", "/studio", "/lookbook", "/analytics"],
     defaultSeverity: 0,
     status: "Lolos",
@@ -336,7 +336,7 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
 export const SITE_ARCHITECTURE_ROUTES = [
   { route: "/", title: "Beranda & AI Fashion Assistant", owner: "Core + Anggota 2", b2bRole: "Konsultasi Hybrid RAG 0% Halusinasi & Vision Mix-Match" },
   { route: "/lookbook", title: "Katalog 1.000 SKU (UCSD 2023)", owner: "Anggota 2", b2bRole: "Galeri 732 brand nyata dari McAuley-Lab/Amazon-Reviews-2023" },
-  { route: "/studio", title: "Studio Flat-Lay 4-Slot", owner: "Anggota 2", b2bRole: "Penyusunan paket bundling 4 slot, Kunci Slot & Personal Color" },
+  { route: "/studio", title: "Studio Flat-Lay 4-Slot", owner: "Anggota 2", b2bRole: "Penyusunan paket bundling 4 slot, Kunci Slot & B2B Bundle Intelligence" },
   { route: "/analytics", title: "Dashboard Analitik ML & Portofolio B2B", owner: "Anggota 1", b2bRole: "Time-Series Forecast, Simulator Produk A vs B, K-Means & Feature Importance" },
   { route: "/kuesioner", title: "Kuesioner SUS & 5 Tugas Uji", owner: "Anggota 3", b2bRole: "Pengumpulan responden ISO 9241-11 + 10 butir SUS + 4 validasi B2B" },
   { route: "/sus", title: "Hub Rekap & Analisis SUS", owner: "Anggota 3", b2bRole: "Mean/SD, Grade CGS, Cronbach's Alpha, Before–After t-test, Ekspor Bab 4" },

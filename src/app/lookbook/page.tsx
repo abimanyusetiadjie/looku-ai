@@ -11,19 +11,18 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "Katalog Produk Fashion B2B (1.000 SKU · McAuley-Lab/Amazon-Reviews-2023 UCSD)",
   description:
-    "Jelajahi 1.000 SKU produk fashion terkurasi dari 8.156 SKU bersih McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry — UC San Diego) untuk Pria, Wanita, dan Modest di look.u (LookU). Klik Pasang di Studio untuk Kanvas Flat-Lay.",
+    "Jelajahi 1.000 SKU produk fashion terkurasi dari 8.156 SKU bersih McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry — UC San Diego) untuk Wanita dan Pria di look.u (LookU). Filter klaster K-Means & sortir High-Demand ML.",
   path: "/lookbook",
   ogTitle: "Katalog 1.000 SKU Fashion B2B (UCSD Amazon 2023)",
   ogVibe: "732 Brand Nyata · 1.000 SKU Terkurasi · Sumber Tunggal UCSD",
-  ogTone: "Flat-Lay Mix & Match Studio + Hybrid RAG",
+  ogTone: "Flat-Lay Bundling Studio + Hybrid RAG",
   keywords: [
     "looku katalog",
-    "katalog fashion brand indonesia",
-    "mix and match ootd studio",
-    "personal color kulit nusantara",
-    "ootd hijab casual",
+    "katalog fashion b2b 1000 sku",
+    "ucsd amazon reviews 2023 fashion",
+    "klaster k-means fashion",
     "outfit pria smart casual",
-    "ai fashion assistant indonesia",
+    "b2b fashion intelligence indonesia",
   ],
 });
 

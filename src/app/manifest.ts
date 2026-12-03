@@ -35,19 +35,19 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Studio OOTD AI",
+        name: "Studio Bundling",
         url: "/studio",
-        description: "Buka Atelier Studio Racik OOTD AI & Color Lab",
+        description: "Buka Studio Bundling Flat-Lay 4-Slot & B2B Bundle Intelligence",
       },
       {
-        name: "Kurasi Lookbook",
+        name: "Katalog 1.000 SKU",
         url: "/lookbook",
-        description: "Jelajahi inspirasi setelan tropis ramah hijab & kasual",
+        description: "Jelajahi 1.000 SKU packshot murni dengan filter klaster K-Means",
       },
       {
-        name: "Profil & Lemari",
+        name: "Shortlist B2B",
         url: "/profile",
-        description: "Akses lemari kapsul digital dan jadwal OOTD 7-hari",
+        description: "Akses paket bundling tersimpan dan catatan merchandising",
       },
     ],
   };

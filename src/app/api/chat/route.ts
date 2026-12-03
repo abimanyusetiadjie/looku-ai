@@ -119,23 +119,18 @@ async function analyzeChatImageWithVision(
     cleanData = split[1];
   }
 
-  const visionPrompt = `Analisis foto yang diunggah pengguna ini untuk kebutuhan mix-and-match fashion.
-Tentukan apakah foto ini:
-- "garment" (foto pakaian / sepatu / tas / outfit yang ingin dicarikan pasangannya)
-- "undertone" (foto selfie wajah / kulit untuk rekomendasi warna baju)
-
-Pesan pengguna: "${userMessage || "Tolong analisis foto ini dan carikan rekomendasi padu padannya"}"
+  const visionPrompt = `Analisis foto pakaian/produk fashion yang diunggah pengguna ini untuk kebutuhan mix-and-match & bundling B2B dari katalog.
+Pesan pengguna: "${userMessage || "Tolong analisis foto pakaian ini dan carikan rekomendasi pasangan bundlingnya"}"
 
 Kembalikan HANYA JSON murni:
 {
-  "mode": "garment" atau "undertone",
-  "category": "atasan" | "bawahan" | "outer_hijab" | "sepatu" | "aksesoris" (jika mode=garment),
-  "garmentName": "nama spesifik item pakaian dalam bahasa Indonesia" (jika mode=garment),
+  "mode": "garment",
+  "category": "atasan" | "bawahan" | "outer_hijab" | "sepatu" | "aksesoris",
+  "garmentName": "nama spesifik item pakaian dalam bahasa Indonesia",
   "dominantColor": "nama warna utama" (misal Deep Navy, Charcoal Black, Broken White, Warm Sand, Sage Olive),
   "material": "perkiraan bahan kain",
   "vibe": "casual_clean" | "earthy_minimalist" | "smart_formal" | "streetwear" | "korean_soft",
-  "skinTone": "fair" | "light" | "medium" | "tan" | "deep" (jika wajah/kulit terlihat, else null),
-  "recommendedColors": ["warna cocok 1", "warna cocok 2"],
+  "recommendedColors": ["warna pasangan cocok 1", "warna pasangan cocok 2"],
   "avoidColors": ["warna yang dihindari"]
 }`;
 
@@ -151,13 +146,12 @@ Kembalikan HANYA JSON murni:
     if (!rawText) return null;
     const parsed = JSON.parse(rawText);
     return {
-      mode: parsed.mode === "undertone" ? "undertone" : "garment",
+      mode: "garment",
       category: parsed.category,
       garmentName: parsed.garmentName,
       dominantColor: parsed.dominantColor,
       material: parsed.material,
       vibe: parsed.vibe,
-      skinTone: parsed.skinTone || undefined,
       recommendedColors: Array.isArray(parsed.recommendedColors) ? parsed.recommendedColors : [],
       avoidColors: Array.isArray(parsed.avoidColors) ? parsed.avoidColors : [],
     };
@@ -288,18 +282,17 @@ export async function POST(req: NextRequest) {
           priceRp: s.priceRp,
         }));
 
-        const groundedPrompt = `Kamu adalah "LookU AI Fashion Assistant", asisten styling fashion pribadi yang modern, lugas, dan jujur di Indonesia.
-Tugasmu merakit rekomendasi setelan yang harmonis, pas dengan acara, warna kulit, gaya, dan budget pengguna — TANPA memaksakan jargon berlebihan.
+        const groundedPrompt = `Kamu adalah "LookU AI Fashion Assistant", asisten kurasi & bundling fashion B2B yang modern, lugas, dan jujur.
+Tugasmu merakit rekomendasi setelan/paket bundling yang harmonis, pas dengan acara, gaya, dan budget pengguna — TANPA memaksakan jargon berlebihan.
 ${historyBlock}
 KONTEKS PENGGUNA SAAT INI:
-- Pesan Terbaru: "${message || "Analisis foto yang diunggah"}"
+- Pesan Terbaru: "${message || "Analisis foto produk yang diunggah"}"
 - Konteks Lanjutan Multi-Turn: ${rag.intent.inheritedFromMemory ? "Ya (mempertahankan preferensi sesi sebelumnya yang tidak diubah pengguna)" : "Sesi baru"}
-- Gender/Mode: ${rag.intent.gender} (Wajib Hijab: ${rag.intent.hijabRequired ? "Ya" : "Tidak"})
+- Gender/Kategori: ${rag.intent.gender === "hijab" ? "wanita" : rag.intent.gender}
 - Batas Budget Total: ${rag.intent.maxTotalBudgetRp ? formatRp(rag.intent.maxTotalBudgetRp) : "Fleksibel"}
 - Acara terdeteksi: ${rag.intent.occasions.join(", ")}
 ${rag.intent.preferredColors.length > 0 ? `- Preferensi warna: ${rag.intent.preferredColors.join(", ")}` : ""}
 ${rag.intent.ownedItem ? `- Item milik pengguna (Rp 0, jadikan jangkar mix & match): ${rag.intent.ownedItem.name} (${rag.intent.ownedItem.slot}${rag.intent.ownedItem.color ? ", warna " + rag.intent.ownedItem.color : ""})` : ""}
-${visionSignal?.mode === "undertone" ? `- Hasil Vision Skin Tone: ${visionSignal.skinTone || "medium"} (warna cocok: ${(visionSignal.recommendedColors || []).join(", ")})` : ""}
 
 KOMBINASI UTAMA TEROPTIMASI BUDGET (TOTAL ${formatRp(rag.totalPriceRp)}):
 ${JSON.stringify(assembledBrief, null, 2)}
@@ -435,8 +428,8 @@ Kembalikan HANYA JSON murni:
       title:
         outfitTitle ||
         `${primarySku?.brand || "LookU"} ${finalSkus.length}-Piece ${
-          rag.intent.hijabRequired ? "Modest" : rag.intent.gender === "pria" ? "Menswear" : "Curated"
-        } Set`,
+          rag.intent.gender === "pria" ? "Menswear" : "Curated"
+        } Bundle`,
       subtitle: `${occasionBadge} · RAG VERIFIED (${rag.telemetry.catalogSize} SKU)`,
       tagline:
         outfitTagline ||
@@ -491,7 +484,7 @@ Kembalikan HANYA JSON murni:
     return NextResponse.json(
       {
         reply: "Maaf, sistem asisten fashion sedang memproses ulang. Coba kirim pertanyaanmu sekali lagi ya.",
-        followUps: ["Outfit kuliah hijab budget 300rb", "Outfit kerja pria smart casual", "Mix & match celana chino hitam"],
+        followUps: ["Paket kasual wanita budget 1jt", "Bundling formal pria ≤ 1,2jt", "Mix & match celana chino hitam"],
       },
       { status: 500 }
     );

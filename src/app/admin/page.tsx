@@ -326,7 +326,7 @@ export default function AdminB2BPortalPage() {
                 <option value="all">Semua 5 Kategori</option>
                 <option value="atasan">Atasan</option>
                 <option value="bawahan">Bawahan</option>
-                <option value="outer_hijab">Outer &amp; Hijab</option>
+                <option value="outer_hijab">Outer &amp; Knitwear</option>
                 <option value="sepatu">Sepatu</option>
                 <option value="aksesoris">Tas &amp; Aksesoris</option>
               </select>

@@ -190,7 +190,7 @@ function buildFormulaTestSimulation(): SusResponseRecord[] {
       val: [4, 4, 4, 4],
       sec: 138,
       tasks: ["T1", "T2", "T3", "T5"],
-      fb: "Cek Personal Color di Studio membantu pilih warna hijab.",
+      fb: "Panel B2B Bundle Intelligence di Studio langsung membantu cek kelayakan paket sebelum dirilis.",
     },
     {
       name: "[Simulasi] Sesudah-08",

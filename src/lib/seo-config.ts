@@ -31,9 +31,9 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
       "look.u menggunakan 3-Stage Hybrid RAG di atas 1.000 SKU terindeks (0% halusinasi) dan melatih model ML pada 8.156 SKU bersih & 16.326 transaksi verified_purchase (2020–2023) dari McAuley-Lab/Amazon-Reviews-2023 tanpa target leakage.",
   },
   {
-    question: "Apakah look.u mendukung gaya Hijab Modest, Wanita, dan Pria?",
+    question: "Kategori produk apa saja yang tersedia di katalog 1.000 SKU look.u?",
     answer:
-      "Ya. Filter keras (hard constraint) pada mesin Hybrid RAG kami memisahkan katalog Pria, Wanita, dan Modest secara ketat serta menyelaraskan warna dengan Personal Color.",
+      "Katalog mencakup 5 kategori utama untuk Pria dan Wanita dari UCSD Amazon 2023: Atasan & Dress, Bawahan, Outer & Knitwear, Sepatu, serta Tas & Aksesoris, dilengkapi label klaster K-Means dan probabilitas High-Demand ML.",
   },
   {
     question: "Dari mana sumber dataset katalog & gambar produk di look.u?",
@@ -102,11 +102,11 @@ export function buildRootStructuredData() {
           addressCountry: "ID",
         },
         knowsAbout: [
-          "AI Fashion Assistant & Conversational Styling",
+          "B2B Fashion Intelligence & Demand Forecasting",
           "Multimodal Hybrid RAG for Fashion E-Commerce",
-          "Personal Color Analysis Nusantara",
-          "Modest Fashion, Womenswear & Menswear Styling",
-          "Interactive Flat-Lay Mix & Match Studio & Vision Mix-and-Match",
+          "K-Means Portfolio Segmentation & SHAP Explainability",
+          "Womenswear & Menswear Catalog Bundling",
+          "Interactive Flat-Lay Bundling Studio & Vision Mix-and-Match",
         ],
         sameAs: ["https://github.com/abimanyusetiadjie/looku-ai"],
       },

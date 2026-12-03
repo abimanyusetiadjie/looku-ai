@@ -4,7 +4,7 @@ import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 export const metadata: Metadata = buildPageMetadata({
   title: "Kuesioner Riset Usability (SUS) & Validasi AI Fashion Assistant",
   description:
-    "Berikan evaluasi pengalaman penggunaan look.u (LookU) melalui instrumen System Usability Scale (SUS) dan validasi akurasi rekomendasi Hybrid RAG, Mix & Match, serta Personal Color AI.",
+    "Berikan evaluasi pengalaman penggunaan look.u (LookU) melalui instrumen System Usability Scale (SUS) dan validasi akurasi rekomendasi Hybrid RAG, Studio Bundling, serta Analitik ML B2B.",
   path: "/kuesioner",
   ogTitle: "Kuesioner Riset SUS & Validasi AI",
   ogVibe: "Evaluasi Usability & Kualitas Rekomendasi",

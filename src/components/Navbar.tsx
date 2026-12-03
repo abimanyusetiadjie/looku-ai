@@ -7,7 +7,6 @@ import {
   Bookmark,
   Menu,
   X,
-  Palette,
   ChevronDown,
   BookOpen,
   Layers,
@@ -18,7 +17,6 @@ import {
 
 interface NavbarProps {
   onOpenSavedDrawer?: () => void;
-  onOpenQuiz?: () => void;
 }
 
 const PRIMARY_LINKS = [
@@ -55,7 +53,7 @@ const RESEARCH_LINKS = [
   },
 ];
 
-export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
+export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [researchOpen, setResearchOpen] = useState(false);
@@ -357,22 +355,6 @@ export default function Navbar({ onOpenSavedDrawer, onOpenQuiz }: NavbarProps) {
                   </Link>
                 );
               })}
-            </div>
-
-            {/* Secondary Tool: Personal Color */}
-            <div className="pt-3 border-t border-black/[0.06]">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  if (onOpenQuiz) onOpenQuiz();
-                  else router.push("/studio");
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#FAF9F7] text-xs font-medium text-[#4A4844] hover:text-[#141414] cursor-pointer"
-              >
-                <Palette className="w-4 h-4 text-[#B85D3B]" />
-                <span>Personal Color Fit Check (Fitur Tambahan Studio)</span>
-              </button>
             </div>
           </div>
         </div>

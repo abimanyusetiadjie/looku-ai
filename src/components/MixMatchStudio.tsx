@@ -27,88 +27,27 @@ interface MixMatchStudioProps {
   onNotify?: (toast: { title: string; description?: string; type?: "success" | "info" | "curate" }) => void;
 }
 
-type StudioGender = "hijab" | "wanita" | "pria";
+type StudioGender = "wanita" | "pria";
 type StudioOccasion = "bebas" | "kuliah" | "kantor" | "hangout" | "kondangan";
-type NusantaraToneId = "fair" | "light" | "medium" | "tan" | "deep";
-
-const NUSANTARA_SKIN_TONES: Array<{
-  id: NusantaraToneId;
-  label: string;
-  undertone: string;
-  hex: string;
-  bestKeywords: RegExp;
-  tip: string;
-}> = [
-  {
-    id: "fair",
-    label: "Putih Gading",
-    undertone: "Cool",
-    hex: "#F7E6D8",
-    bestKeywords: /navy|black|charcoal|rose|mauve|denim|blue|grey|white|burgundy/i,
-    tip: "Kontras bersih (Deep Navy, Charcoal) dan pastel lembut (Soft Denim, Dusty Rose) menjaga rona Putih Gading tetap segar.",
-  },
-  {
-    id: "light",
-    label: "Kuning Langsat",
-    undertone: "Neutral",
-    hex: "#EAD0B3",
-    bestKeywords: /sand|beige|olive|sage|navy|white|black|denim|caramel|rose/i,
-    tip: "Undertone netral Kuning Langsat fleksibel — palet earth lembut, Olive Sage, dan Broken White langsung memberi kesan cerah.",
-  },
-  {
-    id: "medium",
-    label: "Sawo Matang",
-    undertone: "Warm",
-    hex: "#C78E5F",
-    bestKeywords: /sand|beige|caramel|espresso|olive|sage|white|black|navy|warm|maroon/i,
-    tip: "Warna bumi hangat (Warm Sand, Caramel, Olive Sage) serta kontras Broken White & Deep Navy mengangkat kilau alami Sawo Matang.",
-  },
-  {
-    id: "tan",
-    label: "Eksotis Tropis",
-    undertone: "Warm Deep",
-    hex: "#9E6738",
-    bestKeywords: /white|sand|beige|olive|sage|mustard|maroon|burgundy|black|caramel/i,
-    tip: "Broken White, Warm Sand, Olive Sage, dan aksen hangat menciptakan kontras elegan pada kulit Eksotis Tropis.",
-  },
-  {
-    id: "deep",
-    label: "Deep Bronze",
-    undertone: "Deep Rich",
-    hex: "#5D3B22",
-    bestKeywords: /white|sand|beige|mustard|rose|burgundy|maroon|olive|denim|neutral/i,
-    tip: "Warna cerah bersih (Broken White, Warm Sand) dan tone kaya (Burgundy, Olive, Denim) memberi definisi mewah pada Deep Bronze.",
-  },
-];
 
 const PICKER_TABS: Array<{ id: RagSkuCategory; label: string }> = [
   { id: "atasan", label: "Atasan" },
   { id: "bawahan", label: "Bawahan" },
-  { id: "outer_hijab", label: "Hijab / Outer" },
+  { id: "outer_hijab", label: "Outer & Knitwear" },
   { id: "sepatu", label: "Sepatu" },
   { id: "aksesoris", label: "Tas" },
 ];
 
-function getSlotLabel(slot: RagSkuCategory, gender: StudioGender): string {
+function getSlotLabel(slot: RagSkuCategory): string {
   if (slot === "atasan") return "Atasan";
   if (slot === "bawahan") return "Bawahan";
-  if (slot === "outer_hijab") return gender === "hijab" ? "Hijab" : "Outer";
+  if (slot === "outer_hijab") return "Outer";
   if (slot === "sepatu") return "Sepatu";
   return "Tas";
 }
 
 function formatRp(val: number): string {
   return `Rp ${Math.round(val).toLocaleString("id-ID")}`;
-}
-
-function normalizeToneId(raw: string | null): NusantaraToneId {
-  if (!raw) return "medium";
-  const k = raw.toLowerCase();
-  if (k.includes("fair") || k.includes("gading")) return "fair";
-  if (k.includes("light") || k.includes("langsat")) return "light";
-  if (k.includes("tan") || k.includes("eksotis")) return "tan";
-  if (k.includes("deep") || k.includes("bronze") || k.includes("ebony")) return "deep";
-  return "medium";
 }
 
 interface FlatLaySlotTileProps {
@@ -247,7 +186,7 @@ export default function MixMatchStudio({
   onExportStory,
   onNotify,
 }: MixMatchStudioProps) {
-  const [gender, setGender] = useState<StudioGender>("hijab");
+  const [gender, setGender] = useState<StudioGender>("wanita");
   const [occasion, setOccasion] = useState<StudioOccasion>("bebas");
   const [maxBudget, setMaxBudget] = useState<number>(0);
 
@@ -275,8 +214,6 @@ export default function MixMatchStudio({
   const [isShuffling, setIsShuffling] = useState<boolean>(true);
   const [savedFlag, setSavedFlag] = useState<boolean>(false);
 
-  const [skinToneId, setSkinToneId] = useState<NusantaraToneId>("medium");
-
   const [pickerSlot, setPickerSlot] = useState<RagSkuCategory>("atasan");
   const [pickerQuery, setPickerQuery] = useState<string>("");
   const [debouncedQuery, setDebouncedQuery] = useState<string>("");
@@ -286,26 +223,6 @@ export default function MixMatchStudio({
   const [pickerMatched, setPickerMatched] = useState<number>(0);
   const [pickerOffset, setPickerOffset] = useState<number>(0);
   const [pickerLoading, setPickerLoading] = useState<boolean>(false);
-
-  useEffect(() => {
-    const loadTone = () => {
-      try {
-        const stored = localStorage.getItem("looku_personal_color");
-        if (stored) setSkinToneId(normalizeToneId(stored));
-      } catch {}
-    };
-    loadTone();
-    window.addEventListener("looku_personal_color_updated", loadTone);
-    return () => window.removeEventListener("looku_personal_color_updated", loadTone);
-  }, []);
-
-  const handleSelectSkinTone = (id: NusantaraToneId) => {
-    setSkinToneId(id);
-    try {
-      localStorage.setItem("looku_personal_color", id);
-      window.dispatchEvent(new Event("looku_personal_color_updated"));
-    } catch {}
-  };
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQuery(pickerQuery.trim()), 200);
@@ -387,12 +304,7 @@ export default function MixMatchStudio({
           const d = r.ok ? await r.json() : null;
           if (!cancelled && d?.item) {
             const sku: RagCatalogSku = d.item;
-            const inferredGender: StudioGender =
-              sku.gender === "pria"
-                ? "pria"
-                : sku.subCategory === "hijab" || sku.hijabFriendly
-                ? "hijab"
-                : "wanita";
+            const inferredGender: StudioGender = sku.gender === "pria" ? "pria" : "wanita";
             setGender(inferredGender);
             setPickerSlot(sku.category);
             setLockedSlots({ [sku.category]: true });
@@ -411,10 +323,7 @@ export default function MixMatchStudio({
       }
 
       if (!cancelled) {
-        const initGender: StudioGender =
-          genderParam === "pria" || genderParam === "wanita" || genderParam === "hijab"
-            ? genderParam
-            : "hijab";
+        const initGender: StudioGender = genderParam === "pria" ? "pria" : "wanita";
         setGender(initGender);
         await runSmartShuffle({ nextGender: initGender, clearLocks: true });
       }
@@ -432,12 +341,7 @@ export default function MixMatchStudio({
       try {
         const params = new URLSearchParams();
         params.set("category", pickerSlot);
-        if (gender === "hijab") {
-          params.set("gender", "wanita");
-          params.set("hijab", "true");
-        } else {
-          params.set("gender", gender);
-        }
+        params.set("gender", gender);
         if (pickerBrand !== "all") params.set("brand", pickerBrand);
         if (debouncedQuery) params.set("q", debouncedQuery);
         params.set("limit", "16");
@@ -557,34 +461,6 @@ export default function MixMatchStudio({
     return Array.from(map.entries()).map(([name, hex]) => ({ name, hex }));
   }, [activeOrderedSkus]);
 
-  const activeSkinProfile = useMemo(
-    () => NUSANTARA_SKIN_TONES.find((t) => t.id === skinToneId) || NUSANTARA_SKIN_TONES[2],
-    [skinToneId]
-  );
-
-  const skinFitEvaluation = useMemo(() => {
-    if (activeOrderedSkus.length === 0) {
-      return { score: 92, verdict: "Menunggu kepingan..." };
-    }
-    let matches = 0;
-    for (const sku of activeOrderedSkus) {
-      const tagMatch = Array.isArray(sku.skinTones) && sku.skinTones.includes(skinToneId);
-      const kwMatch = activeSkinProfile.bestKeywords.test(`${sku.colorName} ${sku.colorFamily}`);
-      if (tagMatch && kwMatch) matches += 1;
-      else if (tagMatch || kwMatch) matches += 0.78;
-      else matches += 0.55;
-    }
-    const ratio = matches / activeOrderedSkus.length;
-    const score = Math.round(78 + ratio * 20);
-    const verdict =
-      score >= 94
-        ? `Sangat cocok untuk ${activeSkinProfile.label}`
-        : score >= 88
-        ? `Serasi untuk ${activeSkinProfile.label}`
-        : `Seimbang — coba tambah aksen netral`;
-    return { score, verdict };
-  }, [activeOrderedSkus, skinToneId, activeSkinProfile]);
-
   const buildRecommendationObject = useCallback((): OOTDRecommendation => {
     const heroSku = boardItems.atasan || boardItems.outer_hijab || activeOrderedSkus[0];
     return {
@@ -597,10 +473,10 @@ export default function MixMatchStudio({
       overallVibe: harmonyMeta.label,
       comfortRating: 95,
       affordabilityRating: totalPriceRp <= 900000 ? 95 : 88,
-      modestFriendly: gender === "hijab",
-      skinToneMatch: `${activeSkinProfile.label} (${activeSkinProfile.undertone}) — ${skinFitEvaluation.score}%`,
-      whyItWorks: `Diracik di LookU Flat-Lay Studio (${activeOrderedSkus.length} SKU · Harmoni Warna ${harmonyMeta.score}% · Cocok Kulit ${activeSkinProfile.label} ${skinFitEvaluation.score}%).`,
-      stylingTip: activeSkinProfile.tip,
+      modestFriendly: false,
+      skinToneMatch: `Harmoni warna ${harmonyMeta.label} (${harmonyMeta.score}%)`,
+      whyItWorks: `Diracik di LookU Flat-Lay Studio (${activeOrderedSkus.length} SKU · Harmoni Warna ${harmonyMeta.score}% · Peluang High-Demand ${b2bBundleMetrics.avgHighDemandPct}%).`,
+      stylingTip: `Rata-rata rating paket ★ ${b2bBundleMetrics.avgRating.toFixed(2)} dari katalog terkurasi UCSD Amazon 2023.`,
       colorPalette: uniqueSwatches,
       heroImage: heroSku?.imageUrl,
       visualSource: "real_packshot",
@@ -627,9 +503,7 @@ export default function MixMatchStudio({
     boardItems.outer_hijab,
     totalPriceRp,
     harmonyMeta,
-    gender,
-    activeSkinProfile,
-    skinFitEvaluation.score,
+    b2bBundleMetrics,
     uniqueSwatches,
   ]);
 
@@ -660,14 +534,13 @@ export default function MixMatchStudio({
   const askAiPrompt = useMemo(() => {
     if (activeOrderedSkus.length === 0) return "";
     const top = boardItems.atasan;
-    const gLabel = gender === "hijab" ? "hijab modest" : gender;
     const base = top
-      ? `Aku sedang memasang ${top.brand} ${top.name} (${top.colorName}) di Studio untuk kulit ${activeSkinProfile.label}, buatkan alternatif pasangan lengkap untuk ${gLabel}`
-      : `Buatkan rekomendasi outfit lengkap untuk ${gLabel} kulit ${activeSkinProfile.label}`;
+      ? `Aku sedang memasang ${top.brand} ${top.name} (${top.colorName}) di Studio, buatkan alternatif paket bundling lengkap untuk ${gender}`
+      : `Buatkan rekomendasi paket bundling lengkap untuk ${gender}`;
     return encodeURIComponent(
       maxBudget > 0 ? `${base} budget maksimal ${maxBudget / 1000}rb` : base
     );
-  }, [activeOrderedSkus.length, boardItems.atasan, gender, maxBudget, activeSkinProfile.label]);
+  }, [activeOrderedSkus.length, boardItems.atasan, gender, maxBudget]);
 
   const lockedCount = Object.values(lockedSlots).filter(Boolean).length;
   const hasBottom = activeSlots.includes("bawahan") && Boolean(boardItems.bawahan);
@@ -687,7 +560,6 @@ export default function MixMatchStudio({
           <div className="flex items-center gap-5 border-l border-black/10 pl-6">
             {(
               [
-                { id: "hijab", label: "Hijab" },
                 { id: "wanita", label: "Wanita" },
                 { id: "pria", label: "Pria" },
               ] as const
@@ -771,7 +643,7 @@ export default function MixMatchStudio({
       {/* 2. MAIN 2-COLUMN UNIFIED WORKBENCH (ZERO DUPLICATE CARDS!)       */}
       {/* ================================================================ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        {/* LEFT COLUMN (7 cols): SINGLE FLAT-LAY CANVAS + SUMMARY + PERSONAL COLOR */}
+        {/* LEFT COLUMN (7 cols): SINGLE FLAT-LAY CANVAS + SUMMARY + B2B BUNDLE INTELLIGENCE */}
         <div className="lg:col-span-7 space-y-4">
           {/* THE SINGLE UNIFIED FLAT-LAY BOARD */}
           <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-4 sm:p-5">
@@ -783,7 +655,7 @@ export default function MixMatchStudio({
                     <FlatLaySlotTile
                       slot="atasan"
                       sku={boardItems.atasan}
-                      slotLabel={getSlotLabel("atasan", gender)}
+                      slotLabel={getSlotLabel("atasan")}
                       isFocused={pickerSlot === "atasan"}
                       isLocked={Boolean(lockedSlots.atasan)}
                       heightClass="h-[200px] sm:h-[220px]"
@@ -793,7 +665,7 @@ export default function MixMatchStudio({
                     <FlatLaySlotTile
                       slot="bawahan"
                       sku={boardItems.bawahan}
-                      slotLabel={getSlotLabel("bawahan", gender)}
+                      slotLabel={getSlotLabel("bawahan")}
                       isFocused={pickerSlot === "bawahan"}
                       isLocked={Boolean(lockedSlots.bawahan)}
                       heightClass="h-[205px] sm:h-[225px]"
@@ -815,12 +687,12 @@ export default function MixMatchStudio({
                 )}
               </div>
 
-              {/* Companion Column (Right 5 cols): Hijab/Outer + Shoes (+ Bag if Dress mode) */}
+              {/* Companion Column (Right 5 cols): Outer + Shoes (+ Bag if Dress mode) */}
               <div className="col-span-12 sm:col-span-5 flex flex-col gap-3.5">
                 <FlatLaySlotTile
                   slot="outer_hijab"
                   sku={boardItems.outer_hijab}
-                  slotLabel={getSlotLabel("outer_hijab", gender)}
+                  slotLabel={getSlotLabel("outer_hijab")}
                   isFocused={pickerSlot === "outer_hijab"}
                   isLocked={Boolean(lockedSlots.outer_hijab)}
                   heightClass={boardItems.aksesoris && !hasBottom ? "h-[140px]" : "h-[200px] sm:h-[220px]"}
@@ -1014,71 +886,6 @@ export default function MixMatchStudio({
               )}
             </div>
           )}
-
-          {/* SECONDARY FEATURE: PERSONAL COLOR DRAPING BAR */}
-          <div className="rounded-2xl bg-white border border-black/[0.08] p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[11px] uppercase tracking-[0.14em] text-[#66635E] font-medium">
-                Personal Color · 5 Rona Kulit Nusantara
-              </div>
-              <div className="text-xs text-[#141414]">
-                Skor Draping <span className="font-mono font-semibold">{skinFitEvaluation.score}%</span>{" "}
-                <span className="text-[#66635E]">· {skinFitEvaluation.verdict}</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {NUSANTARA_SKIN_TONES.map((tone) => {
-                const active = tone.id === skinToneId;
-                return (
-                  <button
-                    key={tone.id}
-                    type="button"
-                    onClick={() => handleSelectSkinTone(tone.id)}
-                    className={`px-3 py-1.5 rounded-full border text-xs inline-flex items-center gap-2 transition-colors cursor-pointer ${
-                      active
-                        ? "border-[#141414] bg-[#141414] text-white"
-                        : "border-black/12 bg-[#FAF9F7] text-[#141414] hover:border-black/35"
-                    }`}
-                  >
-                    <span
-                      className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                      style={{ backgroundColor: tone.hex }}
-                    />
-                    <span>{tone.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Clean Hairline Draping Swatch Strip */}
-            <div className="space-y-2">
-              <div className="grid grid-cols-5 gap-1.5 h-8 rounded-lg overflow-hidden border border-black/10">
-                <div
-                  title={`Kulit: ${activeSkinProfile.label}`}
-                  className="flex items-center justify-center"
-                  style={{ backgroundColor: activeSkinProfile.hex }}
-                >
-                  <span className="text-[11px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/55 text-white">
-                    Kulit
-                  </span>
-                </div>
-                {activeOrderedSkus.slice(0, 4).map((sku) => (
-                  <div
-                    key={sku.id}
-                    title={`${getSlotLabel(sku.category, gender)}: ${sku.colorName}`}
-                    className="flex items-center justify-center"
-                    style={{ backgroundColor: sku.colorHex }}
-                  >
-                    <span className="text-[11px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/55 text-white truncate max-w-[90%]">
-                      {getSlotLabel(sku.category, gender)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs text-[#66635E] leading-relaxed">{activeSkinProfile.tip}</p>
-            </div>
-          </div>
         </div>
 
         {/* ============================================================== */}
@@ -1089,7 +896,7 @@ export default function MixMatchStudio({
           <div className="px-4 pt-4 pb-3 border-b border-black/[0.07] space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-[#141414]">
-                Pilih {getSlotLabel(pickerSlot, gender)}
+                Pilih {getSlotLabel(pickerSlot)}
               </h2>
               <span className="text-[11px] font-mono text-[#8E8A84]">{pickerMatched} produk</span>
             </div>
@@ -1097,12 +904,6 @@ export default function MixMatchStudio({
             {/* Clean Underline Category Tabs */}
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar border-b border-black/[0.06] -mx-4 px-4">
               {PICKER_TABS.map((tab) => {
-                const label =
-                  tab.id === "outer_hijab"
-                    ? gender === "hijab"
-                      ? "Hijab / Outer"
-                      : "Outer"
-                    : tab.label;
                 return (
                   <button
                     key={tab.id}
@@ -1114,7 +915,7 @@ export default function MixMatchStudio({
                         : "text-[#8E8A84] border-transparent hover:text-[#141414]"
                     }`}
                   >
-                    {label}
+                    {tab.label}
                   </button>
                 );
               })}

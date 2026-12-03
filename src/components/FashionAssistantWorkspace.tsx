@@ -68,8 +68,8 @@ const PROMPT_STARTERS = [
     text: "Rancang paket bundling formal pria yang rapi dari katalog nyata, budget total maksimal 1,2 juta",
   },
   {
-    short: "Kurasi hijab modest ≤ 1jt",
-    text: "Kurasi setelan hijab modest warna earth tone dari katalog produk nyata, budget maksimal 1 juta",
+    short: "Paket kasual wanita ≤ 1jt",
+    text: "Kurasi paket bundling kasual wanita warna earth tone dari katalog produk nyata, budget maksimal 1 juta",
   },
   {
     short: "Paket kantor wanita ≤ 1,5jt",
@@ -115,9 +115,9 @@ const STUDIO_PREVIEW_TILES = [
 const CATEGORY_LABELS: Record<string, string> = {
   atasan: "Atasan",
   bawahan: "Bawahan",
-  outer_hijab: "Hijab / Outer",
+  outer_hijab: "Outer & Knitwear",
   sepatu: "Sepatu",
-  aksesoris: "Aksesoris",
+  aksesoris: "Tas & Aksesoris",
 };
 
 function parsePriceRp(priceStr?: string): number {
@@ -163,14 +163,12 @@ async function compressImageFile(file: File, maxDim = 768): Promise<string> {
 
 interface FashionAssistantWorkspaceProps {
   onNotify?: (toast: { title: string; description?: string; type?: "success" | "info" | "curate" }) => void;
-  onOpenQuiz?: () => void;
 }
 
 const CHAT_STORAGE_KEY = "looku_rag_chat_session_v1";
 
 export default function FashionAssistantWorkspace({
   onNotify,
-  onOpenQuiz,
 }: FashionAssistantWorkspaceProps) {
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [sessionContext, setSessionContext] = useState<RagSessionContext | null>(null);
@@ -245,7 +243,7 @@ export default function FashionAssistantWorkspace({
   }, [isSending]);
 
   // Quick constraint pills (optional user shortcuts)
-  const [genderPill, setGenderPill] = useState<"auto" | "hijab" | "wanita" | "pria">("auto");
+  const [genderPill, setGenderPill] = useState<"auto" | "wanita" | "pria">("auto");
   const [budgetPill, setBudgetPill] = useState<number | null>(null);
 
   // Attached photo for Multimodal Vision-to-RAG
@@ -284,9 +282,8 @@ export default function FashionAssistantWorkspace({
 
       // Apply optional quick-constraint modifiers naturally if not already mentioned
       let enrichedQuery = textToSend;
-      if (genderPill !== "auto" && !/\b(pria|cowok|wanita|cewek|hijab|modest)\b/i.test(enrichedQuery)) {
-        const label = genderPill === "hijab" ? "hijab modest" : genderPill;
-        enrichedQuery = enrichedQuery ? `${enrichedQuery} (${label})` : `Rekomendasi outfit ${label}`;
+      if (genderPill !== "auto" && !/\b(pria|cowok|wanita|cewek)\b/i.test(enrichedQuery)) {
+        enrichedQuery = enrichedQuery ? `${enrichedQuery} (${genderPill})` : `Rekomendasi paket bundling ${genderPill}`;
       }
       if (budgetPill && !/\b(\d+\s*(?:rb|ribu|k|jt|juta)|budget|rp)\b/i.test(enrichedQuery)) {
         enrichedQuery = `${enrichedQuery} budget maksimal ${budgetPill / 1000}rb`.trim();
@@ -307,7 +304,7 @@ export default function FashionAssistantWorkspace({
         sender: "user",
         text:
           textToSend ||
-          "Tolong analisis foto pakaian/selfie ini dan carikan pasangan padu-padan dari katalog.",
+          "Tolong analisis foto pakaian ini dan carikan pasangan bundling dari katalog.",
         userImage: imageToSend || undefined,
         timestamp: nowStr,
       };
@@ -528,7 +525,7 @@ export default function FashionAssistantWorkspace({
             <span className="uppercase tracking-wider text-[10px] text-[#8E8A84]">Konteks:</span>
             {sessionContext.gender && sessionContext.gender !== "any" && (
               <span className="text-[#141414] font-medium capitalize">
-                {sessionContext.gender === "hijab" ? "Hijab" : sessionContext.gender}
+                {sessionContext.gender === "hijab" ? "Wanita" : sessionContext.gender}
               </span>
             )}
             {sessionContext.occasions && sessionContext.occasions.length > 0 && (
@@ -614,8 +611,8 @@ export default function FashionAssistantWorkspace({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            title="Unggah foto baju (Mix & Match) atau selfie (Personal Color)"
-            aria-label="Unggah foto untuk Vision AI"
+            title="Unggah foto pakaian untuk Mix & Match otomatis dari katalog 1.000 SKU"
+            aria-label="Unggah foto produk untuk Vision AI"
             className="inline-flex items-center gap-1.5 text-xs text-[#66635E] hover:text-[#141414] transition-colors cursor-pointer"
           >
             <ImagePlus className="w-3.5 h-3.5" />
@@ -628,7 +625,6 @@ export default function FashionAssistantWorkspace({
             {(
               [
                 { id: "auto", label: "Auto" },
-                { id: "hijab", label: "Hijab" },
                 { id: "wanita", label: "Wanita" },
                 { id: "pria", label: "Pria" },
               ] as const
@@ -791,15 +787,6 @@ export default function FashionAssistantWorkspace({
                   <Shuffle className="w-3.5 h-3.5" />
                   <span>Studio Bundling 4-Slot</span>
                 </Link>
-                {onOpenQuiz && (
-                  <button
-                    type="button"
-                    onClick={onOpenQuiz}
-                    className="text-[#8E8A84] hover:text-[#141414] transition-colors cursor-pointer"
-                  >
-                    Personal Color (Opsional)
-                  </button>
-                )}
               </div>
             </div>
           </section>
@@ -983,7 +970,7 @@ export default function FashionAssistantWorkspace({
                     [
                       { id: "atasan", label: "Atasan" },
                       { id: "bawahan", label: "Bawahan" },
-                      { id: "outer_hijab", label: "Outer & Hijab" },
+                      { id: "outer_hijab", label: "Outer & Knitwear" },
                       { id: "sepatu", label: "Sepatu" },
                     ] as const
                   ).map((tab) => (
@@ -1375,7 +1362,7 @@ export default function FashionAssistantWorkspace({
                             className="flex-1 min-w-[160px] h-10 px-4 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors"
                           >
                             <Shuffle className="w-4 h-4 text-[#E6B39A]" />
-                            <span>Edit di Studio &amp; Cek Warna</span>
+                            <span>Edit di Studio Bundling</span>
                           </Link>
 
                           <button
@@ -1442,7 +1429,7 @@ export default function FashionAssistantWorkspace({
                 <span className="w-3.5 h-3.5 border-2 border-[#181A18]/20 border-t-[#8C5A3C] rounded-full animate-spin shrink-0" />
                 <span>
                   {sendingStage === 0 &&
-                    "1/3 · Mengekstrak intent, filter gender/hijab & memori multi-turn..."}
+                    "1/3 · Mengekstrak intent, filter kategori/gender & memori multi-turn..."}
                   {sendingStage === 1 &&
                     `2/3 · Mencari padanan dari ${catalogStats.total} SKU nyata (Vector 256-d + BM25)...`}
                   {sendingStage >= 2 &&

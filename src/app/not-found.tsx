@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import Link from "next/link";
-import { Compass, Sparkles, ArrowRight, Home, Palette, BookOpen, Bookmark } from "lucide-react";
+import { Compass, Sparkles, Home, TrendingUp, BookOpen } from "lucide-react";
 
 export default function NotFound() {
   // Telemetri otomatis pencatat rute rusak
@@ -73,35 +73,35 @@ export default function NotFound() {
             className="w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-white hover:bg-sand-100 border border-sand-300 text-charcoal-900 font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-2xs"
           >
             <Sparkles className="w-3.5 h-3.5 text-terracotta-500" />
-            <span>Buka Studio OOTD</span>
+            <span>Buka Studio Bundling</span>
           </Link>
         </div>
 
         {/* 2. Smart Shortcut Pills (Alternatif Populer) */}
         <div className="pt-4 border-t border-sand-200/80 space-y-2.5">
           <div className="text-[10px] font-mono uppercase font-bold text-sand-400 tracking-wider">
-            ATAU EKSPLORASI FITUR POPULER:
+            ATAU EKSPLORASI FITUR UTAMA:
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
+            <Link
+              href="/analytics"
+              className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-medium transition-colors flex items-center gap-1.5 shadow-2xs"
+            >
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-700" />
+              <span>Analitik Prediktif ML</span>
+            </Link>
             <Link
               href="/studio"
               className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-medium transition-colors flex items-center gap-1.5 shadow-2xs"
             >
-              <span>✨ Acak Serasi AI (Studio Mix)</span>
-            </Link>
-            <Link
-              href="/?openQuiz=true"
-              className="px-3 py-2 rounded-xl bg-sage-50 hover:bg-sage-100 border border-sage-200 text-sage-900 text-xs font-medium transition-colors flex items-center gap-1.5 shadow-2xs"
-            >
-              <Palette className="w-3.5 h-3.5 text-sage-600" />
-              <span>Tes Personal Color (60s)</span>
+              <span>Acak Serasi AI (Studio)</span>
             </Link>
             <Link
               href="/lookbook"
               className="px-3 py-2 rounded-xl bg-white hover:bg-sand-100 border border-sand-300 text-charcoal-900 text-xs font-medium transition-colors flex items-center gap-1.5 shadow-2xs"
             >
               <BookOpen className="w-3.5 h-3.5 text-terracotta-500" />
-              <span>Jelajah Lookbook</span>
+              <span>Katalog 1.000 SKU</span>
             </Link>
           </div>
         </div>

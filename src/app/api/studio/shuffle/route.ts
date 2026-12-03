@@ -58,9 +58,8 @@ function pairColorCompatibility(a: RagColorFamily, b: RagColorFamily): number {
   return 0.72;
 }
 
-function genderMatches(sku: RagCatalogSku, gender: "pria" | "wanita" | "hijab"): boolean {
+function genderMatches(sku: RagCatalogSku, gender: "pria" | "wanita"): boolean {
   if (gender === "pria") return sku.gender === "pria" || sku.gender === "unisex";
-  if (gender === "hijab") return (sku.gender === "wanita" || sku.gender === "unisex") && sku.hijabFriendly;
   return sku.gender === "wanita" || sku.gender === "unisex";
 }
 
@@ -68,10 +67,7 @@ export async function POST(req: NextRequest) {
   const t0 = performance.now();
   try {
     const body = (await req.json().catch(() => ({}))) as ShuffleRequestBody;
-    const gender: "pria" | "wanita" | "hijab" =
-      body.gender === "pria" || body.gender === "wanita" || body.gender === "hijab"
-        ? body.gender
-        : "hijab";
+    const gender: "pria" | "wanita" = body.gender === "pria" ? "pria" : "wanita";
     const occasion = body.occasion || "bebas";
     const maxBudgetRp =
       typeof body.maxBudgetRp === "number" && body.maxBudgetRp > 0 ? body.maxBudgetRp : null;
@@ -110,7 +106,7 @@ export async function POST(req: NextRequest) {
     const slotBudgetWeights: Record<RagSkuCategory, number> = {
       atasan: 0.28,
       bawahan: 0.25,
-      outer_hijab: gender === "hijab" ? 0.16 : 0.27,
+      outer_hijab: 0.27,
       sepatu: 0.30,
       aksesoris: 0.20,
     };
@@ -122,16 +118,10 @@ export async function POST(req: NextRequest) {
       const cleanPool = pool.filter((sku) => !PROMO_NOISE_RE.test(sku.name));
       if (cleanPool.length >= 4) pool = cleanPool;
 
-      // For Hijab mode, outer_hijab slot MUST prioritize real Hijab headwear
-      if (gender === "hijab" && slot === "outer_hijab") {
-        const hijabs = pool.filter((sku) => sku.subCategory === "hijab");
-        if (hijabs.length >= 3) pool = hijabs;
-      }
-
-      // For Pria/Wanita non-hijab, outer_hijab slot should NEVER pick a headscarf
-      if (gender !== "hijab" && slot === "outer_hijab") {
-        const nonHijabOuter = pool.filter((sku) => sku.subCategory !== "hijab");
-        if (nonHijabOuter.length >= 3) pool = nonHijabOuter;
+      // Outer & Knitwear slot prioritizes real outerwear/knitwear items
+      if (slot === "outer_hijab") {
+        const outerItems = pool.filter((sku) => sku.subCategory !== "hijab");
+        if (outerItems.length >= 3) pool = outerItems;
       }
 
       // If bawahan is already locked, avoid picking a dress in atasan
@@ -141,7 +131,7 @@ export async function POST(req: NextRequest) {
       }
 
       // For formal/kantor occasion, prefer clean formal/smart silhouettes
-      if (occasion === "kantor" && slot === "outer_hijab" && gender !== "hijab") {
+      if (occasion === "kantor" && slot === "outer_hijab") {
         const smartOuter = pool.filter(
           (sku) => !/\b(hoodie|tracksuit|windbreaker|coach)\b/i.test(sku.name)
         );
@@ -244,16 +234,14 @@ export async function POST(req: NextRequest) {
               sku.category === slot &&
               sku.priceRp <= allowedMax &&
               !PROMO_NOISE_RE.test(sku.name) &&
-              (gender === "hijab" && slot === "outer_hijab" ? sku.subCategory === "hijab" : true) &&
-              (gender !== "hijab" && slot === "outer_hijab" ? sku.subCategory !== "hijab" : true)
+              (slot === "outer_hijab" ? sku.subCategory !== "hijab" : true)
           );
           if (cheaperPool.length === 0) {
             cheaperPool = eligiblePool
               .filter(
                 (sku) =>
                   sku.category === slot &&
-                  (gender === "hijab" && slot === "outer_hijab" ? sku.subCategory === "hijab" : true) &&
-                  (gender !== "hijab" && slot === "outer_hijab" ? sku.subCategory !== "hijab" : true)
+                  (slot === "outer_hijab" ? sku.subCategory !== "hijab" : true)
               )
               .sort((a, b) => a.priceRp - b.priceRp);
           } else {

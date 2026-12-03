@@ -10,7 +10,7 @@ const CATEGORIES = [
   { id: "all", label: "Semua" },
   { id: "atasan", label: "Atasan" },
   { id: "bawahan", label: "Bawahan" },
-  { id: "outer_hijab", label: "Outer & Hijab" },
+  { id: "outer_hijab", label: "Outer & Knitwear" },
   { id: "sepatu", label: "Sepatu" },
   { id: "aksesoris", label: "Tas & Aksesoris" },
 ];
@@ -44,7 +44,7 @@ export default function CatalogExplorerPanel() {
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
   const [category, setCategory] = useState("all");
-  const [genderMode, setGenderMode] = useState<"all" | "hijab" | "wanita" | "pria">("all");
+  const [genderMode, setGenderMode] = useState<"all" | "wanita" | "pria">("all");
   const [brandFilter, setBrandFilter] = useState("all");
   const [segmentFilter, setSegmentFilter] = useState("all");
   const [sortBy, setSortBy] = useState<"high_demand" | "reviews" | "rating" | "price_asc" | "price_desc">("high_demand");
@@ -63,10 +63,7 @@ export default function CatalogExplorerPanel() {
         const params = new URLSearchParams();
         if (debouncedQ) params.set("q", debouncedQ);
         if (category !== "all") params.set("category", category);
-        if (genderMode === "hijab") {
-          params.set("gender", "wanita");
-          params.set("hijab", "true");
-        } else if (genderMode !== "all") {
+        if (genderMode !== "all") {
           params.set("gender", genderMode);
         }
         if (brandFilter !== "all") params.set("brand", brandFilter);
@@ -221,7 +218,6 @@ export default function CatalogExplorerPanel() {
             {(
               [
                 { id: "all", label: "Semua" },
-                { id: "hijab", label: "Modest" },
                 { id: "wanita", label: "Wanita" },
                 { id: "pria", label: "Pria" },
               ] as const

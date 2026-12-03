@@ -159,8 +159,8 @@ export const USABILITY_TASKS: UsabilityTaskDef[] = [
   {
     id: "T2",
     route: "/studio",
-    title: "Studio Mix & Match + Kunci Slot",
-    instruction: "Di Studio (/studio), kunci minimal 1 item lalu klik Acak Serasi AI dan cek skor Personal Color.",
+    title: "Studio Bundling + Kunci Slot",
+    instruction: "Di Studio (/studio), kunci minimal 1 item lalu klik Acak Serasi AI dan periksa panel B2B Bundle Intelligence.",
   },
   {
     id: "T3",
@@ -172,7 +172,7 @@ export const USABILITY_TASKS: UsabilityTaskDef[] = [
     id: "T4",
     route: "/analytics",
     title: "Baca Segmentasi Portofolio K-Means & Drivers ML",
-    instruction: "Di tab Pembeli, Usia & Variabel (/analytics), identifikasi rentang usia dominan untuk produk pilihan.",
+    instruction: "Di Tab 3 Portofolio & Model (/analytics), identifikasi 4 klaster K-Means dan 5 faktor SHAP pendorong permintaan.",
   },
   {
     id: "T5",

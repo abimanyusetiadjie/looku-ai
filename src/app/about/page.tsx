@@ -235,7 +235,7 @@ export default function AboutPage() {
                     <tr>
                       <th className="py-2.5 px-3">Arsitektur</th>
                       <th className="py-2.5 px-2 text-center">Halusinasi</th>
-                      <th className="py-2.5 px-2 text-center">Gender/Hijab</th>
+                      <th className="py-2.5 px-2 text-center">Filter Gender</th>
                       <th className="py-2.5 px-2 text-center">Budget Fit</th>
                       <th className="py-2.5 px-2 text-right">Latensi</th>
                     </tr>

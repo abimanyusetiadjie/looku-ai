@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
 import FashionAssistantWorkspace from "@/components/FashionAssistantWorkspace";
@@ -9,21 +9,11 @@ import { OOTDRecommendation } from "@/lib/types";
 
 const SavedLooksDrawer = dynamic(() => import("@/components/SavedLooksDrawer"), { ssr: false });
 const StoryShareModal = dynamic(() => import("@/components/StoryShareModal"), { ssr: false });
-const PersonalColorQuizModal = dynamic(() => import("@/components/PersonalColorQuizModal"), { ssr: false });
 
 export default function HomeClient() {
-  const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
   const [storyOutfitToExport, setStoryOutfitToExport] = useState<OOTDRecommendation | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const searchParams = new URLSearchParams(window.location.search);
-    if (searchParams.get("quiz") === "true") {
-      setIsQuizOpen(true);
-    }
-  }, []);
 
   const addToast = (toast: Omit<ToastMessage, "id">) => {
     const id = Math.random().toString(36).substring(2, 9);
@@ -34,32 +24,13 @@ export default function HomeClient() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const handleApplyQuizResult = (skinToneId: string, summary?: any) => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("looku_personal_color", skinToneId);
-      window.dispatchEvent(new Event("looku_personal_color_updated"));
-    }
-    const label = summary?.skinProfileName || skinToneId;
-    addToast({
-      title: "Profil Warna Kulit Tersimpan!",
-      description: `${label} aktif untuk rekomendasi di AI Fashion Assistant.`,
-      type: "success",
-    });
-  };
-
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#FAF9F7] text-[#141414]">
-      <Navbar
-        onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
-        onOpenQuiz={() => setIsQuizOpen(true)}
-      />
+      <Navbar onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)} />
 
       {/* Main Chat-First AI Fashion Assistant Workspace (Responsive Desktop + Mobile, zero dual-mount) */}
       <main className="flex-1 flex flex-col w-full">
-        <FashionAssistantWorkspace
-          onNotify={addToast}
-          onOpenQuiz={() => setIsQuizOpen(true)}
-        />
+        <FashionAssistantWorkspace onNotify={addToast} />
       </main>
 
       {isSavedDrawerOpen && (
@@ -81,14 +52,6 @@ export default function HomeClient() {
         <StoryShareModal
           outfit={storyOutfitToExport}
           onClose={() => setStoryOutfitToExport(null)}
-        />
-      )}
-
-      {isQuizOpen && (
-        <PersonalColorQuizModal
-          isOpen={isQuizOpen}
-          onClose={() => setIsQuizOpen(false)}
-          onApplyResult={handleApplyQuizResult}
         />
       )}
 

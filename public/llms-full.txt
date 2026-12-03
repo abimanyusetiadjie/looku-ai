@@ -16,12 +16,12 @@
 
 ## 3. Arsitektur 3-Stage Hybrid RAG (`/` & `1.000` SKU Stratifikasi)
 - **Indeks Serving:** `1.000` SKU terkurasi stratifikasi (`732` merek nyata, 100% packshot asli CDN Amazon, `1.000/1.000` vektor 256-d `gemini-embedding-001` pada `data/rag-index.json` dengan *graceful fallback* BM25 + Stage-3 Knapsack).
-- **Hasil Evaluasi (`n = 36` Skenario):** **`0,0%` halusinasi** (vs `100%` Vanilla `gemini-2.5-flash`), **`100%` gender/hijab compliance**, **`100%` budget fit**, **`100%` color harmony**, **`90,3%` occasion precision**, latensi retrieval **`0,95 ms`** (P95 `1,66 ms`).
+- **Hasil Evaluasi (`n = 36` Skenario):** **`0,0%` halusinasi** (vs `100%` Vanilla `gemini-2.5-flash`), **`100%` gender filter compliance**, **`100%` budget fit**, **`100%` color harmony**, **`90,3%` occasion precision**, latensi retrieval **`0,95 ms`** (P95 `1,66 ms`).
 
 ## 4. Peta Modul Produksi & Tata Kelola Privasi (UU PDP)
 - **Beranda Hybrid B2B-First (`/`):** Executive KPI Strip, 3 Pilar Divisi, & Hybrid RAG Composer.
 - **Dashboard Analitik ML (`/analytics`):** Simulator Produk A vs B (`?skuA=&skuB=`), Ekspor Brief `.md`, Forecast 38 bulan, Benchmark 15 Model, SHAP, & Tabel 1.000 SKU.
 - **Katalog B2B (`/lookbook`):** Galeri 1.000 SKU *zero-overlay* dengan filter 4 Klaster K-Means & sortir High-Demand ML.
-- **Studio Bundling 4-Slot (`/studio`):** Kanvas Flat-Lay, *B2B Bundle Intelligence* (peringatan *Quality-Risk*), Acak Serasi AI, Personal Color (sekunder), & Export PNG.
+- **Studio Bundling 4-Slot (`/studio`):** Kanvas Flat-Lay, *B2B Bundle Intelligence* (peringatan *Quality-Risk*), Acak Serasi AI, & Export PNG.
 - **Hub UI/UX (`/ux`), Evaluasi SUS (`/sus`, `/kuesioner`), Shortlist (`/profile`), Portal Admin (`/admin`), & Pusat Riset (`/about`).**
 - **Privasi Data (UU PDP):** Dataset Amazon 2023 tidak memuat usia individu pembeli; segmentasi ML berfokus pada portofolio produk B2B, sedangkan demografi usia responden dihimpun sukarela melalui `/kuesioner`.
