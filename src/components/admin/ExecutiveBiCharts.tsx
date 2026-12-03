@@ -939,7 +939,7 @@ export function CategorySubR2BarChart({
   return (
     <div style={{ width: "100%", height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" margin={{ top: 6, right: 24, left: 6, bottom: 4 }}>
+        <BarChart data={data} layout="vertical" margin={{ top: 20, right: 24, left: 6, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} horizontal={false} />
           <XAxis
             type="number"

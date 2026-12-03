@@ -51,6 +51,7 @@ import type {
   B2BSkuSummary,
   B2BSkuPrediction,
   B2BComparisonVerdict,
+  B2BBatchInventoryResult,
   ForecastHorizonDays,
   RetailMomentKey,
 } from "@/lib/b2b-analytics";
@@ -62,57 +63,6 @@ export type ExecutiveSection =
   | "models"
   | "research"
   | "reports";
-
-interface BatchInventoryResult {
-  summary: {
-    evaluatedCount: number;
-    unmatchedSkuIds: string[];
-    understockCount: number;
-    optimalCount: number;
-    overstockCount: number;
-    totalProjectedDemand: number;
-    totalCurrentStock: number;
-    totalRecommendedRestock: number;
-    totalExcessStock: number;
-    totalRevenueAtRiskUsd: number;
-    totalOverstockValueUsd: number;
-    holdoutMapePct: number;
-    serviceLevelZ: number;
-    horizonDays: number;
-    momentLabel: string;
-    discountPct: number;
-    reviewToUnitScale: number;
-  };
-  items: Array<{
-    skuId: string;
-    name: string;
-    brand: string;
-    category: string;
-    subgroup: string;
-    priceUsd: number;
-    rating: number;
-    portfolioSegment: string;
-    highDemandProbPct: number;
-    assessment: {
-      currentStockUnits: number;
-      leadTimeDays: number;
-      scaledHorizonDemand: number;
-      safetyStock: number;
-      reorderPoint: number;
-      targetCycleStock: number;
-      stockGapUnits: number;
-      recommendedRestockUnits: number;
-      excessStockUnits: number;
-      daysOfInventory: number | null;
-      stockCoveragePct: number;
-      status: "UNDERSTOCK" | "OPTIMAL" | "OVERSTOCK";
-      statusLabel: string;
-      actionSummary: string;
-      revenueAtRiskUsd: number;
-      overstockValueUsd: number;
-    };
-  }>;
-}
 
 const SECTION_META: Record<
   ExecutiveSection,
@@ -231,7 +181,7 @@ export default function AdminExecutiveShell({
   const [invScale, setInvScale] = useState<number>(1);
   const [invCsvText, setInvCsvText] = useState<string>("");
   const [invSourceMode, setInvSourceMode] = useState<"sample" | "uploaded">("sample");
-  const [invResult, setInvResult] = useState<BatchInventoryResult | null>(null);
+  const [invResult, setInvResult] = useState<B2BBatchInventoryResult | null>(null);
   const [loadingInv, setLoadingInv] = useState(false);
   const [invError, setInvError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -544,7 +494,7 @@ export default function AdminExecutiveShell({
     if (!invResult) return;
     const header =
       "sku_id,brand,product_name,status,projected_demand,current_stock,safety_stock,reorder_point,recommended_restock,excess_stock,doi_days,revenue_at_risk_usd,overstock_value_usd";
-    const lines = invResult.items.map((it) => {
+    const lines = (invResult.rows || []).map((it) => {
       const a = it.assessment;
       const safe = it.name.replace(/"/g, "'");
       return `${it.skuId},"${it.brand}","${safe}",${a.status},${a.scaledHorizonDemand},${a.currentStockUnits},${a.safetyStock},${a.reorderPoint},${a.recommendedRestockUnits},${a.excessStockUnits},${a.daysOfInventory ?? ""},${a.revenueAtRiskUsd},${a.overstockValueUsd}`;
@@ -1338,7 +1288,7 @@ export default function AdminExecutiveShell({
                         {invResult.summary.optimalCount} SKU
                       </div>
                       <div className="text-[11px] text-[#1F5E3B] mt-1">
-                        Stok selaras target siklus {invResult.summary.horizonDays} hari
+                        Stok selaras target siklus {invResult.horizonDays} hari
                       </div>
                     </div>
 
@@ -1375,11 +1325,11 @@ export default function AdminExecutiveShell({
                         </h3>
                       </div>
                       <span className="text-[11px] font-mono text-[#66635E]">
-                        Service Level 95% (z={invResult.summary.serviceLevelZ}) · MAPE {invResult.summary.holdoutMapePct}%
+                        Service Level 95% (z=1,65) · MAPE {bestTs?.mapePct ?? "6.76"}%
                       </span>
                     </div>
                     <DemandVsStockGroupedChart
-                      rows={invResult.items.map((it) => ({
+                      rows={(invResult.rows || []).map((it) => ({
                         skuId: it.skuId,
                         label: it.brand,
                         projectedDemand: it.assessment.scaledHorizonDemand,
@@ -1396,7 +1346,7 @@ export default function AdminExecutiveShell({
                     <div className="px-5 py-4 border-b border-black/[0.06] flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h3 className="font-semibold text-sm text-[#141414]">
-                          Tabel Prioritas Keputusan Inventori ({invResult.items.length} SKU Dievaluasi)
+                          Tabel Prioritas Keputusan Inventori ({(invResult.rows || []).length} SKU Dievaluasi)
                         </h3>
                         <p className="text-[11px] text-[#66635E]">
                           Diurutkan otomatis: Risiko Understock tertinggi → Overstock → Optimal.
@@ -1417,7 +1367,7 @@ export default function AdminExecutiveShell({
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-black/[0.05]">
-                          {invResult.items.map((it) => {
+                          {(invResult.rows || []).map((it) => {
                             const a = it.assessment;
                             const pill =
                               a.status === "UNDERSTOCK"
