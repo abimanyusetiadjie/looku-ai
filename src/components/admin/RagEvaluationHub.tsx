@@ -24,6 +24,7 @@ import {
   AlertTriangle,
   Activity,
 } from "lucide-react";
+import InfoTooltip from "@/components/InfoTooltip";
 
 interface RagReportPayload {
   ok: boolean;
@@ -229,7 +230,14 @@ export default function RagEvaluationHub() {
       {/* 4 Core RAG + IR KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-[#EDF5F0] border border-[#1F5E3B]/20 p-4">
-          <div className="text-xs font-medium text-[#1F5E3B]">Halusinasi &amp; LLM Faithfulness</div>
+          <div className="text-xs font-medium text-[#1F5E3B]">
+            Halusinasi &amp; LLM Faithfulness
+            <InfoTooltip
+              term="End-to-End LLM Faithfulness"
+              explanation="Persentase kode ASIN dan harga yang ditulis Gemini 2.5 Flash yang cocok 100% dengan katalog resmi Amazon 2023 (0 fabrikasi produk/URL)."
+              align="left"
+            />
+          </div>
           <div className="font-mono font-bold text-2xl text-[#141414] mt-1">
             0,0% <span className="text-xs font-normal text-[#1F5E3B]">/ {faith?.asinFaithfulnessPct ?? 100}% Faithful</span>
           </div>
@@ -239,7 +247,14 @@ export default function RagEvaluationHub() {
         </div>
 
         <div className="rounded-2xl bg-[#141414] text-white border border-[#141414] p-4">
-          <div className="text-xs font-medium text-white/70">Ranking IR: NDCG@5 &amp; MRR (RRF)</div>
+          <div className="text-xs font-medium text-white/70">
+            Ranking IR: NDCG@5 &amp; MRR (RRF)
+            <InfoTooltip
+              term="NDCG@5 & MRR (RRF k=60)"
+              explanation="NDCG@5 menilai kualitas urutan 5 item teratas (maks 1,0); MRR menilai seberapa cepat item sangat relevan muncul di posisi #1; RRF k=60 menggabungkan peringkat Dense + BM25 + Metadata bebas skala."
+              dark
+            />
+          </div>
           <div className="font-mono font-bold text-2xl text-white mt-1">
             {prop?.ndcgAt5 ?? 0.844} <span className="text-xs font-normal text-[#F0B499]">MRR {prop?.mrr ?? 0.8415}</span>
           </div>
@@ -249,7 +264,13 @@ export default function RagEvaluationHub() {
         </div>
 
         <div className="rounded-2xl bg-white border border-black/[0.08] p-4">
-          <div className="text-xs font-medium text-[#66635E]">Precision@5 &amp; Budget Fit (Knapsack)</div>
+          <div className="text-xs font-medium text-[#66635E]">
+            Precision@5 &amp; Budget Fit (Knapsack)
+            <InfoTooltip
+              term="Budget-Aware Multi-Slot Knapsack"
+              explanation="Algoritma optimasi kombinasi Atasan + Bawahan + Outer + Sepatu agar total harga 100% berada di bawah batas anggaran belanja pengguna."
+            />
+          </div>
           <div className="font-mono font-bold text-2xl text-[#1F5E3B] mt-1">
             {((prop?.precisionAt5 ?? 0.9969) * 100).toFixed(1)}% / {prop?.budgetCompliancePct ?? 100}%
           </div>

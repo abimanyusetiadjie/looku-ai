@@ -29,9 +29,12 @@ import {
   FileText,
   Info,
   Users,
+  Printer,
 } from "lucide-react";
 import AdminLoginView from "@/components/admin/AdminLoginView";
 import Toast, { ToastMessage } from "@/components/Toast";
+import InfoTooltip from "@/components/InfoTooltip";
+import BackToTopButton from "@/components/BackToTopButton";
 
 const BuyerAndBasketHub = dynamic(
   () => import("@/components/admin/BuyerAndBasketHub"),
@@ -823,13 +826,13 @@ export default function AdminExecutiveShell({
   return (
     <div className="min-h-screen bg-[#FAF9F7] text-[#141414] flex">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen border-r border-black/10 z-30">
+      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen border-r border-black/10 z-30 print:hidden">
         {SidebarContent}
       </aside>
 
       {/* Mobile Drawer Sidebar */}
       {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex print:hidden">
           <div className="w-72 max-w-[82vw] h-full shadow-2xl">{SidebarContent}</div>
           <button
             type="button"
@@ -843,13 +846,13 @@ export default function AdminExecutiveShell({
       {/* Main Executive Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky Top Command Bar */}
-        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-black/[0.08]">
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-black/[0.08] print:static print:border-b-2">
           <div className="px-4 sm:px-7 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
-                className="lg:hidden p-2 rounded-lg border border-black/10 hover:bg-black/[0.04] cursor-pointer"
+                className="lg:hidden p-2 rounded-lg border border-black/10 hover:bg-black/[0.04] cursor-pointer print:hidden"
                 aria-label="Buka Menu Sidebar"
               >
                 <Menu className="w-4 h-4" />
@@ -864,7 +867,7 @@ export default function AdminExecutiveShell({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 print:hidden">
               <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EDF5F0] border border-[#1F5E3B]/20 text-[11px] font-medium text-[#1F5E3B]">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 UCSD Amazon 2023 · Zero-Leakage
@@ -877,6 +880,16 @@ export default function AdminExecutiveShell({
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingBi ? "animate-spin" : ""}`} />
                 <span className="hidden sm:inline">Muat Ulang</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="h-9 px-3 rounded-lg border border-black/12 bg-white hover:border-[#141414] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                title="Cetak atau Simpan PDF ringkasan tab aktif"
+                aria-label="Cetak atau simpan PDF laporan eksekutif"
+              >
+                <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="hidden md:inline">Cetak / PDF</span>
               </button>
               <button
                 type="button"
@@ -1454,16 +1467,46 @@ export default function AdminExecutiveShell({
                         </p>
                       </div>
                     </div>
+                    <div className="sm:hidden px-4 py-1.5 bg-[#FAF9F7] border-b border-black/[0.05] text-[10px] font-mono text-[#66635E] flex items-center justify-between print:hidden">
+                      <span>← Geser tabel secara horizontal →</span>
+                      <span>7 kolom</span>
+                    </div>
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs text-left">
                         <thead className="bg-[#FAF9F7] text-[#66635E] border-b border-black/[0.06]">
                           <tr>
                             <th className="py-3 px-4 font-semibold">SKU &amp; Brand</th>
-                            <th className="py-3 px-2.5 font-semibold">Status &amp; Kelas</th>
-                            <th className="py-3 px-3 font-semibold text-right">Proyeksi (P10–P90)</th>
+                            <th className="py-3 px-2.5 font-semibold">
+                              Status &amp; Kelas
+                              <InfoTooltip
+                                term="Matriks ABC–XYZ"
+                                explanation="ABC mengelompokkan kontribusi omzet (A = tertinggi), sedangkan XYZ mengelompokkan kestabilan permintaan (X = paling stabil, Z = paling fluktuatif)."
+                                align="left"
+                              />
+                            </th>
+                            <th className="py-3 px-3 font-semibold text-right">
+                              Proyeksi (P10–P90)
+                              <InfoTooltip
+                                term="Interval CQR P10–P90"
+                                explanation="Rentang prediksi permintaan pesimistis (P10) hingga optimistis (P90) terkalibrasi Split Conformal CQR (cakupan 79,78% vs target 80%)."
+                              />
+                            </th>
                             <th className="py-3 px-3 font-semibold text-right">Stok</th>
-                            <th className="py-3 px-3 font-semibold text-right">SS / ROP / EOQ</th>
-                            <th className="py-3 px-3 font-semibold text-right">DOI</th>
+                            <th className="py-3 px-3 font-semibold text-right">
+                              SS / ROP / EOQ
+                              <InfoTooltip
+                                term="Safety Stock, ROP & EOQ"
+                                explanation="SS = stok pengaman anti-kehabisan; ROP = batas stok untuk mulai pesan ulang; EOQ = jumlah unit paling hemat biaya per satu kali PO."
+                              />
+                            </th>
+                            <th className="py-3 px-3 font-semibold text-right">
+                              DOI
+                              <InfoTooltip
+                                term="Days of Inventory (DOI)"
+                                explanation="Estimasi berapa hari stok gudang saat ini mampu bertahan pada laju permintaan harian yang diprediksi model ML."
+                                align="right"
+                              />
+                            </th>
                             <th className="py-3 px-4 font-semibold">Rekomendasi Manajemen</th>
                           </tr>
                         </thead>
@@ -2289,6 +2332,7 @@ export default function AdminExecutiveShell({
         </main>
       </div>
 
+      <BackToTopButton />
       <Toast toasts={toasts} onDismiss={(id: string) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
     </div>
   );

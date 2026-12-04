@@ -289,7 +289,55 @@ export default function MixMatchStudio({
       const params =
         typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
       const skuParam = params?.get("sku")?.trim();
+      const skusParam = params?.get("skus")?.trim();
       const genderParam = params?.get("gender")?.trim() as StudioGender | null;
+
+      if (skusParam) {
+        const ids = skusParam
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean)
+          .slice(0, 5);
+        if (ids.length > 0) {
+          try {
+            const loaded = await Promise.all(
+              ids.map(async (id) => {
+                const r = await fetch(`/api/catalog?id=${encodeURIComponent(id)}`);
+                const d = r.ok ? await r.json() : null;
+                return (d?.item as RagCatalogSku) || null;
+              })
+            );
+            const validSkus = loaded.filter((x): x is RagCatalogSku => Boolean(x));
+            if (!cancelled && validSkus.length > 0) {
+              const inferredGender: StudioGender =
+                genderParam === "pria" || validSkus.some((s) => s.gender === "pria")
+                  ? "pria"
+                  : "wanita";
+              const lockMap: Partial<Record<RagSkuCategory, string>> = {};
+              const lockFlags: Partial<Record<RagSkuCategory, boolean>> = {};
+              for (const s of validSkus) {
+                if (!lockMap[s.category]) {
+                  lockMap[s.category] = s.id;
+                  lockFlags[s.category] = true;
+                }
+              }
+              setGender(inferredGender);
+              setPickerSlot(validSkus[0].category);
+              setLockedSlots(lockFlags);
+              await runSmartShuffle({
+                nextGender: inferredGender,
+                forceLocked: lockMap,
+              });
+              onNotify?.({
+                title: "Setelan AI Dimuat ke Studio",
+                description: `${Object.keys(lockMap).length} item dari AI Stylist siap dipadu-padankan.`,
+                type: "curate",
+              });
+              return;
+            }
+          } catch {}
+        }
+      }
 
       if (skuParam) {
         try {

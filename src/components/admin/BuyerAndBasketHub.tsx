@@ -25,6 +25,7 @@ import {
   Award,
   Activity,
 } from "lucide-react";
+import InfoTooltip from "@/components/InfoTooltip";
 
 interface BuyerAndBasketHubProps {
   report: any;
@@ -126,18 +127,29 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
             <span>Anggota 1 · Pendalaman Variabel Pembeli Nyata (user_id), Apriori &amp; Quantile CQR</span>
           </div>
           <h2 className="font-semibold text-lg sm:text-xl text-[#141414] tracking-tight">
-            Segmentasi Pembeli RFE-Tenure, Market Basket (Apriori), &amp; Elastisitas per Kategori
+            Segmentasi Pembeli RFE-Tenure
+            <InfoTooltip
+              term="Segmentasi RFE-Tenure (Zero PII)"
+              explanation="Pengelompokan pembeli berdasarkan Recency (terakhir beli), Frequency (frekuensi), dan Active Months (masa aktif) murni dari user_id terverifikasi tanpa data pribadi sensitif."
+              align="left"
+            />
+            , Market Basket (Apriori), &amp; Elastisitas per Kategori
           </h2>
           <p className="text-xs text-[#66635E] max-w-3xl leading-relaxed">
             Menjawab pertanyaan bisnis <i>&ldquo;barang terlaris dibeli oleh tipe pembeli siapa &amp; produk apa yang dibeli bersamaan?&rdquo;</i> secara <b>100% empiris tanpa PII</b> dari <b>{Number(scope.uniqueVerifiedBuyers || 0).toLocaleString("id-ID")} pembeli terverifikasi</b> (<code>user_id</code>) dan <b>{Number(scope.totalVerifiedTx || 0).toLocaleString("id-ID")} transaksi nyata</b>.
           </p>
         </div>
         <div className="flex items-center gap-2 text-[11px] font-mono shrink-0">
-          <span className="px-2.5 py-1 rounded-full bg-[#FAF9F7] border border-black/[0.08] text-[#141414]">
-            Silhouette k=4: <b>{rfm.silhouetteScore}</b>
+          <span className="px-2.5 py-1 rounded-full bg-[#FAF9F7] border border-black/[0.08] text-[#141414] inline-flex items-center">
+            Silhouette k=4: <b className="ml-1">{rfm.silhouetteScore}</b>
           </span>
-          <span className="px-2.5 py-1 rounded-full bg-[#EDF5F0] text-[#1F5E3B]">
-            CQR Coverage: <b>{cqrTm.cqrCoveragePct ?? 79.8}%</b>
+          <span className="px-2.5 py-1 rounded-full bg-[#EDF5F0] text-[#1F5E3B] inline-flex items-center">
+            CQR Coverage: <b className="ml-1">{cqrTm.cqrCoveragePct ?? 79.8}%</b>
+            <InfoTooltip
+              term="Split Conformal CQR (P10–P90)"
+              explanation="Metode kalibrasi interval prediksi permintaan agar 80% realisasi permintaan SKU jatuh di dalam rentang P10–P90 tanpa asumsi distribusi normal."
+              align="right"
+            />
           </span>
         </div>
       </div>
@@ -328,6 +340,11 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
               </p>
               <h3 className="font-semibold text-sm text-[#141414]">
                 Skor Lift Co-Purchase (Lift &gt; 1,0 = Asosiasi Positif)
+                <InfoTooltip
+                  term="Apriori Lift & Confidence"
+                  explanation="Lift > 1,0 menunjukkan dua produk lebih sering dibeli bersamaan dibanding kebetulan (misal Lift 3,66× berarti 3,66 kali lebih tinggi peluang dibeli bersama)."
+                  align="left"
+                />
               </h3>
             </div>
           </div>
@@ -381,6 +398,10 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
               </p>
             </div>
             <Layers className="w-4 h-4 text-[#8E8A84] shrink-0" />
+          </div>
+          <div className="sm:hidden px-4 py-1.5 bg-[#FAF9F7] border-b border-black/[0.05] text-[10px] font-mono text-[#66635E] flex items-center justify-between print:hidden">
+            <span>← Geser tabel secara horizontal →</span>
+            <span>6 kolom</span>
           </div>
           <div className="overflow-x-auto flex-1">
             <table className="w-full text-xs text-left">

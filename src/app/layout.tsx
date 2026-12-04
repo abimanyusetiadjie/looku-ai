@@ -153,8 +153,16 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased bg-[#FAF9F7] text-[#141414]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#141414] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg print:hidden"
+        >
+          Lewati ke Konten Utama
+        </a>
         <ImageFallbackGuard />
-        {children}
+        <div id="main-content" tabIndex={-1} className="outline-none">
+          {children}
+        </div>
         <BottomNav />
       </body>
     </html>

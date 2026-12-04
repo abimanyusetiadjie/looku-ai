@@ -176,6 +176,21 @@ export default function FashionAssistantWorkspace({
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [sendingStage, setSendingStage] = useState(0);
+  const promptInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Global '/' keyboard shortcut to focus AI prompt composer
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        e.preventDefault();
+        promptInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   // Hydrate persisted multi-turn chat & session memory from localStorage on mount (with strict schema guard)
   useEffect(() => {
@@ -587,12 +602,24 @@ export default function FashionAssistantWorkspace({
         className="flex items-center gap-2"
       >
         <input
+          ref={promptInputRef}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Tanya outfit kuliah, kantor, budget, atau padukan bajumu..."
+          aria-label="Ketik permintaan outfit ke AI Stylist (tekan garis miring untuk fokus)"
           className="flex-1 h-11 px-1.5 text-sm text-[#141414] placeholder:text-[#9B968F] bg-transparent outline-none"
         />
+
+        {!input && (
+          <kbd
+            aria-hidden="true"
+            title="Tekan / untuk langsung mengetik prompt"
+            className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-[#FAF9F7] border border-black/12 text-[10px] font-mono text-[#66635E] shrink-0"
+          >
+            /
+          </kbd>
+        )}
 
         <button
           type="submit"
@@ -1182,7 +1209,7 @@ export default function FashionAssistantWorkspace({
                             <span>0% Halusinasi · {(tel.groundedSkuIds || []).length} SKU Nyata</span>
                           </span>
                           <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80">
-                            {tel.embeddingUsed ? `Vector ${tel.embeddingDims || 256}d + BM25` : "BM25 Hybrid"}
+                            {tel.embeddingUsed ? `RRF k=60 · ${tel.embeddingDims || 256}-d + BM25` : "BM25 Hybrid"}
                           </span>
                           <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80">
                             Pool {tel.filteredPoolSize ?? 0}/{tel.catalogSize ?? 1000} SKU
@@ -1352,21 +1379,25 @@ export default function FashionAssistantWorkspace({
                           })}
                         </div>
 
-                        {/* Action Bar: Open in Studio + Save to Wardrobe + Catalog */}
+                        {/* Action Bar: Open Full Outfit in Studio + Save to Wardrobe + Catalog */}
                         <div className="p-3 sm:px-4 bg-[#FAF8F5] border-t border-[#181A18]/10 flex flex-wrap items-center gap-2">
                           <Link
                             href={(() => {
-                              const anchor =
-                                activeItems.find((i) => !i.isOwnedItem && i.skuId && i.category === "atasan") ||
-                                activeItems.find((i) => !i.isOwnedItem && i.skuId);
-                              return anchor?.skuId
-                                ? `/studio?sku=${encodeURIComponent(anchor.skuId)}`
+                              const ids = activeItems
+                                .filter((i) => !i.isOwnedItem && Boolean(i.skuId))
+                                .map((i) => i.skuId as string);
+                              if (ids.length > 1) {
+                                const g = msg.intentGender === "pria" ? "&gender=pria" : "";
+                                return `/studio?skus=${encodeURIComponent(ids.join(","))}${g}`;
+                              }
+                              return ids[0]
+                                ? `/studio?sku=${encodeURIComponent(ids[0])}`
                                 : "/studio";
                             })()}
                             className="flex-1 min-w-[160px] h-10 px-4 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors"
                           >
-                            <Shuffle className="w-4 h-4 text-[#E6B39A]" />
-                            <span>Edit di Studio Bundling</span>
+                            <Shuffle className="w-4 h-4 text-[#E6B39A]" aria-hidden="true" />
+                            <span>Rakit Setelan di Studio</span>
                           </Link>
 
                           <button
@@ -1380,12 +1411,12 @@ export default function FashionAssistantWorkspace({
                           >
                             {msg.saved ? (
                               <>
-                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Tersimpan</span>
                               </>
                             ) : (
                               <>
-                                <Bookmark className="w-3.5 h-3.5" />
+                                <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Simpan Lemari</span>
                               </>
                             )}
@@ -1395,7 +1426,7 @@ export default function FashionAssistantWorkspace({
                             href="/lookbook"
                             className="h-10 px-3.5 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#181A18]/20 text-[#181A18] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                           >
-                            <ShoppingBag className="w-3.5 h-3.5" />
+                            <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
                             <span className="hidden sm:inline">Katalog {catalogStats.total} SKU</span>
                             <span className="sm:hidden">Katalog</span>
                           </Link>
@@ -1425,20 +1456,48 @@ export default function FashionAssistantWorkspace({
           })}
 
           {isSending && (
-            <div className="flex items-start gap-2.5">
+            <div role="status" aria-live="polite" className="flex items-start gap-2.5">
               <div className="w-8 h-8 rounded-full bg-[#181A18] text-[#FAF8F5] flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4 text-[#E6B39A] animate-pulse" />
+                <Sparkles className="w-4 h-4 text-[#E6B39A] animate-pulse" aria-hidden="true" />
               </div>
-              <div className="bg-white border border-[#181A18]/10 rounded-2xl rounded-tl-sm px-4 py-3 text-xs text-[#181A18]/75 flex items-center gap-2.5 shadow-2xs">
-                <span className="w-3.5 h-3.5 border-2 border-[#181A18]/20 border-t-[#8C5A3C] rounded-full animate-spin shrink-0" />
-                <span>
-                  {sendingStage === 0 &&
-                    "1/3 · Mengekstrak intent, filter kategori/gender & memori multi-turn..."}
-                  {sendingStage === 1 &&
-                    `2/3 · Mencari padanan dari ${catalogStats.total} SKU nyata (Vector 256-d + BM25)...`}
-                  {sendingStage >= 2 &&
-                    "3/3 · Mengoptimasi batas budget Rupiah & harmoni kontras warna..."}
-                </span>
+              <div className="bg-white border border-[#181A18]/10 rounded-2xl rounded-tl-sm px-4 py-3 text-xs text-[#181A18]/80 space-y-2 shadow-2xs max-w-lg w-full">
+                {/* Visual 3-Stage Hybrid RAG Progress Stepper */}
+                <div className="flex items-center gap-1.5 text-[10px] font-mono">
+                  {[
+                    { idx: 0, label: "1. Intent & Filter" },
+                    { idx: 1, label: "2. RRF k=60" },
+                    { idx: 2, label: "3. Budget & Grounding" },
+                  ].map((st) => {
+                    const done = sendingStage > st.idx;
+                    const active = sendingStage === st.idx;
+                    return (
+                      <span
+                        key={st.idx}
+                        className={`px-2 py-0.5 rounded-full border transition-colors ${
+                          done
+                            ? "bg-[#EDF5F0] text-[#1F5E3B] border-[#1F5E3B]/25 font-semibold"
+                            : active
+                            ? "bg-[#141414] text-white border-[#141414] font-semibold"
+                            : "bg-[#FAF9F7] text-[#8E8A84] border-black/10"
+                        }`}
+                      >
+                        {done ? "✓ " : ""}
+                        {st.label}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="w-3.5 h-3.5 border-2 border-[#181A18]/20 border-t-[#B85D3B] rounded-full animate-spin shrink-0" aria-hidden="true" />
+                  <span>
+                    {sendingStage === 0 &&
+                      "Memahami gaya, gender, warna & batas budget dari prompt Anda..."}
+                    {sendingStage === 1 &&
+                      `Menyaring ${catalogStats.total} SKU nyata via Reciprocal Rank Fusion (256-d + BM25)...`}
+                    {sendingStage >= 2 &&
+                      "Mengoptimasi kombinasi Budget Knapsack, harmoni warna & verifikasi ASIN..."}
+                  </span>
+                </div>
               </div>
             </div>
           )}
