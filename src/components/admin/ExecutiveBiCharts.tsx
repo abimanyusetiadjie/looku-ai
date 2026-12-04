@@ -24,26 +24,28 @@ import {
 } from "recharts";
 
 export const BI_COLORS = {
-  ink: "#141414",
-  emerald: "#1F5E3B",
-  emeraldSoft: "#EDF5F0",
-  terracotta: "#B85D3B",
-  terracottaSoft: "#FDF3EE",
-  amber: "#C27803",
-  amberSoft: "#FEF7EA",
-  slate: "#475569",
-  slateMuted: "#94A3B8",
-  crimson: "#B91C1C",
-  crimsonSoft: "#FEF2F2",
-  grid: "#ECEAE5",
-  axis: "#787570",
+  ink: "#1E293B",          // Calm Slate-800 for crisp primary text & axes
+  emerald: "#2563EB",      // Primary Calm Royal Blue (Stripe/Vercel data accent)
+  emeraldSoft: "#EFF6FF",  // Ice Blue tint
+  terracotta: "#60A5FA",   // Secondary Sky Blue (forecast / comparison accent)
+  terracottaSoft: "#DBEAFE",
+  amber: "#D97706",        // Semantic Watch / Overstock ONLY
+  amberSoft: "#FEF3C7",
+  slate: "#64748B",        // Neutral Slate-500
+  slateMuted: "#CBD5E1",   // Soft Slate-300 for baseline / muted bars
+  crimson: "#DC2626",      // Semantic Understock / Risk ONLY
+  crimsonSoft: "#FEE2E2",
+  statusGreen: "#15803D",  // Semantic Healthy Stock ONLY
+  grid: "#F1F5F9",         // Hairline near-invisible grid
+  axis: "#64748B",         // Clean Slate-500 tick labels
 };
 
+// Monochromatic Blue -> Slate 4-step ramp (Zero rainbow clash)
 const CLUSTER_COLORS: Record<string, string> = {
-  "Flagship High-Volume Best-Sellers": BI_COLORS.emerald,
-  "Value & Emerging Everyday Basics": "#334155",
-  "Premium Mid-High Ticket Brands": BI_COLORS.amber,
-  "Quality-Risk & Low-Rating Assortment": BI_COLORS.crimson,
+  "Flagship High-Volume Best-Sellers": "#2563EB",
+  "Value & Emerging Everyday Basics": "#60A5FA",
+  "Premium Mid-High Ticket Brands": "#94A3B8",
+  "Quality-Risk & Low-Rating Assortment": "#CBD5E1",
 };
 
 const CLUSTER_SHORT: Record<string, string> = {
@@ -80,21 +82,21 @@ function CustomDarkTooltip({
   const title = titleFormatter ? titleFormatter(String(label ?? ""), row) : String(label ?? "");
 
   return (
-    <div className="rounded-xl bg-[#141414]/95 text-white px-3.5 py-2.5 shadow-xl border border-white/10 text-xs max-w-[260px]">
-      {title && <div className="font-semibold text-white mb-1.5 leading-snug">{title}</div>}
+    <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[260px]">
+      {title && <div className="font-semibold text-slate-900 mb-1.5 leading-snug">{title}</div>}
       <div className="space-y-1">
         {payload
           .filter((entry) => entry.value !== null && entry.value !== undefined)
           .map((entry, idx) => (
             <div key={`${entry.dataKey}-${idx}`} className="flex items-center justify-between gap-4">
-              <span className="inline-flex items-center gap-1.5 text-white/75 truncate">
+              <span className="inline-flex items-center gap-1.5 text-slate-600 truncate">
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: entry.color || entry.fill || "#fff" }}
+                  style={{ backgroundColor: entry.color || entry.fill || "#2563EB" }}
                 />
                 <span className="truncate">{entry.name}</span>
               </span>
-              <span className="font-mono font-semibold text-white tabular-nums shrink-0">
+              <span className="font-mono font-semibold text-slate-900 tabular-nums shrink-0">
                 {valueFormatter
                   ? valueFormatter(String(entry.name), entry.value, row)
                   : typeof entry.value === "number"
@@ -153,12 +155,12 @@ export function SalesForecastAreaChart({
         <ComposedChart data={data} margin={{ top: 12, right: 14, left: -12, bottom: 4 }}>
           <defs>
             <linearGradient id="histAreaFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={BI_COLORS.ink} stopOpacity={0.18} />
-              <stop offset="95%" stopColor={BI_COLORS.ink} stopOpacity={0.01} />
+              <stop offset="5%" stopColor="#2563EB" stopOpacity={0.14} />
+              <stop offset="95%" stopColor="#2563EB" stopOpacity={0.01} />
             </linearGradient>
             <linearGradient id="forecastBandFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={BI_COLORS.terracotta} stopOpacity={0.22} />
-              <stop offset="100%" stopColor={BI_COLORS.terracotta} stopOpacity={0.08} />
+              <stop offset="0%" stopColor="#60A5FA" stopOpacity={0.22} />
+              <stop offset="100%" stopColor="#60A5FA" stopOpacity={0.06} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} vertical={false} />
@@ -179,22 +181,22 @@ export function SalesForecastAreaChart({
               if (!active || !payload || payload.length === 0) return null;
               const row = payload[0]?.payload;
               return (
-                <div className="rounded-xl bg-[#141414]/95 text-white px-3.5 py-2.5 shadow-xl border border-white/10 text-xs">
-                  <div className="font-mono font-semibold text-white mb-1">{row.month}</div>
+                <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs">
+                  <div className="font-mono font-semibold text-slate-900 mb-1">{row.month}</div>
                   {row.actual !== null && (
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-white/75">Transaksi Aktual</span>
-                      <span className="font-mono font-semibold">{row.actual.toLocaleString("id-ID")}</span>
+                      <span className="text-slate-600">Transaksi Aktual</span>
+                      <span className="font-mono font-semibold text-blue-700">{row.actual.toLocaleString("id-ID")}</span>
                     </div>
                   )}
                   {row.forecast !== null && row.actual === null && (
                     <>
                       <div className="flex items-center justify-between gap-4">
-                        <span className="text-[#F0B499]">Proyeksi Holt-Winters</span>
-                        <span className="font-mono font-semibold">{row.forecast.toLocaleString("id-ID")}</span>
+                        <span className="text-blue-600">Proyeksi Holt-Winters</span>
+                        <span className="font-mono font-semibold text-slate-900">{row.forecast.toLocaleString("id-ID")}</span>
                       </div>
                       {row.lower !== null && row.upper !== null && (
-                        <div className="flex items-center justify-between gap-4 text-[11px] text-white/65 mt-0.5">
+                        <div className="flex items-center justify-between gap-4 text-[11px] text-slate-500 mt-0.5">
                           <span>Rentang 95% CI</span>
                           <span className="font-mono">
                             {row.lower} – {row.upper}
@@ -204,7 +206,7 @@ export function SalesForecastAreaChart({
                     </>
                   )}
                   {row.avgRating && (
-                    <div className="flex items-center justify-between gap-4 text-[11px] text-white/65 mt-0.5">
+                    <div className="flex items-center justify-between gap-4 text-[11px] text-slate-500 mt-0.5">
                       <span>Rating Rata-Rata</span>
                       <span className="font-mono">{row.avgRating} / 5.0</span>
                     </div>
@@ -216,13 +218,13 @@ export function SalesForecastAreaChart({
           {splitLabel && (
             <ReferenceLine
               x={splitLabel}
-              stroke={BI_COLORS.terracotta}
+              stroke="#94A3B8"
               strokeDasharray="4 4"
-              strokeWidth={1.5}
+              strokeWidth={1.25}
               label={{
                 value: "Forecast +6 Bln",
                 position: "insideTopRight",
-                fill: BI_COLORS.terracotta,
+                fill: "#475569",
                 fontSize: 10,
                 fontWeight: 600,
               }}
@@ -240,21 +242,21 @@ export function SalesForecastAreaChart({
             type="monotone"
             dataKey="actual"
             name="Historis Aktual"
-            stroke={BI_COLORS.ink}
+            stroke="#2563EB"
             strokeWidth={2.2}
             fill="url(#histAreaFill)"
             dot={false}
-            activeDot={{ r: 4, fill: BI_COLORS.ink }}
+            activeDot={{ r: 4, fill: "#2563EB" }}
           />
           <Line
             type="monotone"
             dataKey="forecast"
             name="Proyeksi Holt-Winters"
-            stroke={BI_COLORS.terracotta}
-            strokeWidth={2.4}
+            stroke="#60A5FA"
+            strokeWidth={2.2}
             strokeDasharray="5 4"
-            dot={{ r: 3, fill: BI_COLORS.terracotta, strokeWidth: 0 }}
-            activeDot={{ r: 5, fill: BI_COLORS.terracotta }}
+            dot={{ r: 3, fill: "#2563EB", strokeWidth: 0 }}
+            activeDot={{ r: 5, fill: "#2563EB" }}
           />
         </ComposedChart>
       </ResponsiveContainer>
@@ -321,17 +323,17 @@ export function SeasonalityBarChart({
               if (!active || !payload || !payload.length) return null;
               const row = payload[0].payload;
               return (
-                <div className="rounded-xl bg-[#141414]/95 text-white px-3.5 py-2.5 shadow-xl text-xs">
-                  <div className="font-semibold mb-1">{row.monthLabel}</div>
+                <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs">
+                  <div className="font-semibold text-slate-900 mb-1">{row.monthLabel}</div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-white/70">Indeks Musiman</span>
-                    <span className="font-mono font-semibold">{Number(row.seasonalityIndex).toFixed(3)}×</span>
+                    <span className="text-slate-500">Indeks Musiman</span>
+                    <span className="font-mono font-semibold text-blue-700">{Number(row.seasonalityIndex).toFixed(3)}×</span>
                   </div>
                   <div className="flex justify-between gap-4 mt-0.5">
-                    <span className="text-white/70">Rata-Rata / Bln</span>
-                    <span className="font-mono">{Number(row.avgOrders).toFixed(1)} transaksi</span>
+                    <span className="text-slate-500">Rata-Rata / Bln</span>
+                    <span className="font-mono text-slate-800">{Number(row.avgOrders).toFixed(1)} transaksi</span>
                   </div>
-                  <div className="text-[11px] text-[#F0B499] mt-1 pt-1 border-t border-white/10">
+                  <div className="text-[11px] text-slate-600 mt-1 pt-1 border-t border-slate-100">
                     {row.tier}
                   </div>
                 </div>
@@ -344,10 +346,10 @@ export function SeasonalityBarChart({
                 key={entry.monthNum}
                 fill={
                   entry.seasonalityIndex >= 1.1
-                    ? BI_COLORS.terracotta
+                    ? "#2563EB"
                     : entry.seasonalityIndex >= 0.98
-                    ? BI_COLORS.emerald
-                    : BI_COLORS.slateMuted
+                    ? "#93C5FD"
+                    : "#CBD5E1"
                 }
               />
             ))}
@@ -412,24 +414,24 @@ export function PortfolioDonutChart({
                 if (!active || !payload || !payload.length) return null;
                 const row = payload[0].payload;
                 return (
-                  <div className="rounded-xl bg-[#141414]/95 text-white px-3.5 py-2.5 shadow-xl text-xs max-w-[230px]">
-                    <div className="font-semibold mb-1">{row.segmentName}</div>
+                  <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[230px]">
+                    <div className="font-semibold text-slate-900 mb-1">{row.segmentName}</div>
                     <div className="flex justify-between gap-4">
-                      <span className="text-white/70">Volume SKU</span>
-                      <span className="font-mono font-semibold">
+                      <span className="text-slate-500">Volume SKU</span>
+                      <span className="font-mono font-semibold text-blue-700">
                         {row.skuCount.toLocaleString("id-ID")} ({row.sharePct}%)
                       </span>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <span className="text-white/70">Median Harga</span>
+                      <span className="text-slate-500">Median Harga</span>
                       <span className="font-mono">${row.medianPriceUsd}</span>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <span className="text-white/70">Median Ulasan</span>
+                      <span className="text-slate-500">Median Ulasan</span>
                       <span className="font-mono">{row.medianReviews.toLocaleString("id-ID")}</span>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <span className="text-white/70">Avg Rating</span>
+                      <span className="text-slate-500">Avg Rating</span>
                       <span className="font-mono">★ {row.avgRating}</span>
                     </div>
                   </div>
@@ -439,20 +441,20 @@ export function PortfolioDonutChart({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <div className="font-mono font-bold text-xl text-[#141414] tabular-nums">
+          <div className="font-mono font-bold text-xl text-slate-900 tabular-nums">
             {totalSkus.toLocaleString("id-ID")}
           </div>
-          <div className="text-[10px] uppercase tracking-[0.08em] text-[#66635E] font-medium">
+          <div className="text-[10px] uppercase tracking-[0.08em] text-slate-500 font-medium">
             SKU Bersih
           </div>
         </div>
       </div>
 
-      <div className="sm:col-span-7 space-y-2.5">
+      <div className="sm:col-span-7 space-y-2">
         {data.map((seg) => (
           <div
             key={seg.segmentName}
-            className="rounded-xl bg-[#FAF9F7] border border-black/[0.06] px-3.5 py-2.5 flex items-center justify-between gap-3"
+            className="rounded-xl bg-slate-50/80 border border-slate-200/70 px-3.5 py-2.5 flex items-center justify-between gap-3"
           >
             <div className="flex items-start gap-2.5 min-w-0">
               <span
@@ -460,17 +462,17 @@ export function PortfolioDonutChart({
                 style={{ backgroundColor: seg.fill }}
               />
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-[#141414] truncate">{seg.shortName}</div>
-                <div className="text-[11px] text-[#66635E] font-mono tabular-nums">
+                <div className="text-xs font-semibold text-slate-900 truncate">{seg.shortName}</div>
+                <div className="text-[11px] text-slate-500 font-mono tabular-nums">
                   Med ${seg.medianPriceUsd} · ★ {seg.avgRating} · {seg.highDemandSharePct}% High-Demand
                 </div>
               </div>
             </div>
             <div className="text-right shrink-0">
-              <div className="font-mono font-semibold text-xs text-[#141414] tabular-nums">
+              <div className="font-mono font-semibold text-xs text-slate-900 tabular-nums">
                 {seg.sharePct}%
               </div>
-              <div className="text-[10px] font-mono text-[#8E8A84] tabular-nums">
+              <div className="text-[10px] font-mono text-slate-400 tabular-nums">
                 {seg.skuCount.toLocaleString("id-ID")} SKU
               </div>
             </div>
@@ -513,13 +515,9 @@ export function ShapHorizontalBarChart({
             ...s,
             shortVar,
             color:
-              s.directionSpearman === null
-                ? BI_COLORS.slate
-                : s.directionSpearman >= 0.2
-                ? BI_COLORS.emerald
-                : s.directionSpearman <= -0.2
-                ? BI_COLORS.terracotta
-                : BI_COLORS.amber,
+              s.directionSpearman !== null && s.directionSpearman >= 0.2
+                ? "#2563EB"
+                : "#94A3B8",
           };
         }),
     [shapItems]
@@ -551,23 +549,23 @@ export function ShapHorizontalBarChart({
               if (!active || !payload || !payload.length) return null;
               const row = payload[0].payload;
               return (
-                <div className="rounded-xl bg-[#141414]/95 text-white px-3.5 py-2.5 shadow-xl text-xs max-w-[260px]">
-                  <div className="font-semibold mb-1">{row.variable}</div>
+                <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[260px]">
+                  <div className="font-semibold text-slate-900 mb-1">{row.variable}</div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-white/70">Kontribusi SHAP</span>
-                    <span className="font-mono font-semibold">{row.importancePct}%</span>
+                    <span className="text-slate-500">Kontribusi SHAP</span>
+                    <span className="font-mono font-semibold text-blue-700">{row.importancePct}%</span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-white/70">Mean |SHAP|</span>
+                    <span className="text-slate-500">Mean |SHAP|</span>
                     <span className="font-mono">{row.meanAbsShap}</span>
                   </div>
                   {row.directionSpearman !== null && (
                     <div className="flex justify-between gap-4">
-                      <span className="text-white/70">Spearman ρ</span>
+                      <span className="text-slate-500">Spearman ρ</span>
                       <span className="font-mono">{row.directionSpearman}</span>
                     </div>
                   )}
-                  <div className="text-[11px] text-[#A7E0BE] mt-1 pt-1 border-t border-white/10">
+                  <div className="text-[11px] text-slate-600 mt-1 pt-1 border-t border-slate-100">
                     {row.directionLabel}
                   </div>
                 </div>
@@ -623,7 +621,7 @@ export function PriceBandComposedChart({
             yAxisId="right"
             orientation="right"
             domain={[0, 36]}
-            tick={{ fontSize: 11, fill: BI_COLORS.terracotta }}
+            tick={{ fontSize: 11, fill: "#2563EB" }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => `${v}%`}
@@ -651,7 +649,7 @@ export function PriceBandComposedChart({
             {priceBands.map((b) => (
               <Cell
                 key={b.band}
-                fill={b.band === "$25–$40" ? BI_COLORS.ink : "#D6D3CD"}
+                fill={b.band === "$25–$40" ? "#93C5FD" : "#CBD5E1"}
               />
             ))}
           </Bar>
@@ -660,9 +658,9 @@ export function PriceBandComposedChart({
             type="monotone"
             dataKey="highDemandSharePct"
             name="Porsi High-Demand (%)"
-            stroke={BI_COLORS.terracotta}
-            strokeWidth={2.5}
-            dot={{ r: 4, fill: BI_COLORS.terracotta, strokeWidth: 2, stroke: "#fff" }}
+            stroke="#2563EB"
+            strokeWidth={2.4}
+            dot={{ r: 4, fill: "#2563EB", strokeWidth: 2, stroke: "#fff" }}
           />
         </ComposedChart>
       </ResponsiveContainer>
@@ -749,30 +747,30 @@ export function PortfolioScatterChart({
             tickLine={false}
           />
           <ZAxis range={[34, 34]} />
-          <ReferenceLine x={45} stroke="#D6D3CD" strokeDasharray="4 4" />
-          <ReferenceLine y={2.7} stroke="#D6D3CD" strokeDasharray="4 4" />
+          <ReferenceLine x={45} stroke="#CBD5E1" strokeDasharray="4 4" />
+          <ReferenceLine y={2.7} stroke="#CBD5E1" strokeDasharray="4 4" />
           <Tooltip
             cursor={{ strokeDasharray: "3 3" }}
             content={({ active, payload }) => {
               if (!active || !payload || !payload.length) return null;
               const p = payload[0].payload;
               return (
-                <div className="rounded-xl bg-[#141414]/95 text-white px-3.5 py-2.5 shadow-xl text-xs max-w-[250px]">
-                  <div className="text-[10px] uppercase tracking-wider text-white/60">{p.brand}</div>
-                  <div className="font-semibold leading-snug mb-1.5 line-clamp-2">{p.name}</div>
+                <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[250px]">
+                  <div className="text-[10px] uppercase tracking-wider text-slate-400">{p.brand}</div>
+                  <div className="font-semibold text-slate-900 leading-snug mb-1.5 line-clamp-2">{p.name}</div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-white/70">Harga</span>
-                    <span className="font-mono font-semibold">${p.x}</span>
+                    <span className="text-slate-500">Harga</span>
+                    <span className="font-mono font-semibold text-slate-900">${p.x}</span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-white/70">Ulasan Aktual</span>
-                    <span className="font-mono font-semibold">{p.rawReviews.toLocaleString("id-ID")}</span>
+                    <span className="text-slate-500">Ulasan Aktual</span>
+                    <span className="font-mono font-semibold text-blue-700">{p.rawReviews.toLocaleString("id-ID")}</span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-white/70">Rating</span>
+                    <span className="text-slate-500">Rating</span>
                     <span className="font-mono">★ {p.rating}</span>
                   </div>
-                  <div className="text-[11px] text-[#A7E0BE] mt-1 pt-1 border-t border-white/10">
+                  <div className="text-[11px] text-slate-600 mt-1 pt-1 border-t border-slate-100">
                     {CLUSTER_SHORT[p.seg] || p.seg}
                   </div>
                 </div>
@@ -848,14 +846,14 @@ export function ModelBenchmarkGroupedBarChart({
 
   const labels =
     mode === "reg"
-      ? { a: "5-Fold CV R²", b: "Hold-Out Test R²", colA: BI_COLORS.slateMuted, colB: BI_COLORS.ink, suffix: "", domain: [0.35, 0.6] as [number, number] }
+      ? { a: "5-Fold CV R²", b: "Hold-Out Test R²", colA: "#CBD5E1", colB: "#2563EB", suffix: "", domain: [0.35, 0.6] as [number, number] }
       : mode === "clf"
-      ? { a: "5-Fold CV AUC", b: "Hold-Out Test AUC", colA: BI_COLORS.slateMuted, colB: BI_COLORS.emerald, suffix: "", domain: [0.72, 0.81] as [number, number] }
-      : { a: "Hold-Out MAPE (%)", b: "Rolling CV MAPE (%)", colA: BI_COLORS.terracotta, colB: BI_COLORS.ink, suffix: "%", domain: [0, 30] as [number, number] };
+      ? { a: "5-Fold CV AUC", b: "Hold-Out Test AUC", colA: "#CBD5E1", colB: "#2563EB", suffix: "", domain: [0.72, 0.81] as [number, number] }
+      : { a: "Hold-Out MAPE (%)", b: "Rolling CV MAPE (%)", colA: "#2563EB", colB: "#94A3B8", suffix: "%", domain: [0, 30] as [number, number] };
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
         {(
           [
             { id: "reg", label: "Regresi (5 Model · R²)" },
@@ -867,10 +865,10 @@ export function ModelBenchmarkGroupedBarChart({
             key={tab.id}
             type="button"
             onClick={() => setMode(tab.id)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               mode === tab.id
-                ? "bg-[#141414] text-white"
-                : "bg-[#FAF9F7] text-[#66635E] hover:text-[#141414] border border-black/[0.08]"
+                ? "bg-white text-blue-700 font-semibold shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             {tab.label}
@@ -958,27 +956,27 @@ export function CategorySubR2BarChart({
           />
           <ReferenceLine
             x={overallR2}
-            stroke={BI_COLORS.terracotta}
+            stroke="#94A3B8"
             strokeDasharray="4 4"
-            label={{ value: `Avg ${overallR2}`, position: "top", fill: BI_COLORS.terracotta, fontSize: 10 }}
+            label={{ value: `Avg ${overallR2}`, position: "top", fill: "#64748B", fontSize: 10 }}
           />
           <Tooltip
             content={({ active, payload }) => {
               if (!active || !payload || !payload.length) return null;
               const r = payload[0].payload;
               return (
-                <div className="rounded-xl bg-[#141414]/95 text-white px-3.5 py-2.5 shadow-xl text-xs">
-                  <div className="font-semibold mb-1">{r.label}</div>
+                <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs">
+                  <div className="font-semibold text-slate-900 mb-1">{r.label}</div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-white/70">Test Sub-R²</span>
-                    <span className="font-mono font-semibold">{r.r2}</span>
+                    <span className="text-slate-500">Test Sub-R²</span>
+                    <span className="font-mono font-semibold text-blue-700">{r.r2}</span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-white/70">MAE (Log)</span>
+                    <span className="text-slate-500">MAE (Log)</span>
                     <span className="font-mono">{r.maeLog}</span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-white/70">Sampel Test</span>
+                    <span className="text-slate-500">Sampel Test</span>
                     <span className="font-mono">{r.testCount} SKU</span>
                   </div>
                 </div>
@@ -989,7 +987,7 @@ export function CategorySubR2BarChart({
             {data.map((entry) => (
               <Cell
                 key={entry.category}
-                fill={entry.r2 >= overallR2 ? BI_COLORS.emerald : BI_COLORS.slate}
+                fill={entry.r2 >= overallR2 ? "#2563EB" : "#CBD5E1"}
               />
             ))}
           </Bar>
@@ -1055,18 +1053,18 @@ export function QuintileCalibrationChart({
             type="monotone"
             dataKey="meanActualLog"
             name="Aktual Log-Demand"
-            stroke={BI_COLORS.ink}
-            strokeWidth={2.5}
-            dot={{ r: 4, fill: BI_COLORS.ink }}
+            stroke="#94A3B8"
+            strokeWidth={2.4}
+            dot={{ r: 4, fill: "#64748B" }}
           />
           <Line
             type="monotone"
             dataKey="meanPredictedLog"
             name="Prediksi ML Log-Demand"
-            stroke={BI_COLORS.terracotta}
-            strokeWidth={2.5}
+            stroke="#2563EB"
+            strokeWidth={2.4}
             strokeDasharray="5 4"
-            dot={{ r: 4, fill: BI_COLORS.terracotta }}
+            dot={{ r: 4, fill: "#2563EB" }}
           />
         </LineChart>
       </ResponsiveContainer>
@@ -1128,28 +1126,28 @@ export function TopBrandsAndSubgroupsChart({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-1.5">
+      <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
         <button
           type="button"
           onClick={() => setView("subgroups")}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             view === "subgroups"
-              ? "bg-[#141414] text-white"
-              : "bg-[#FAF9F7] text-[#66635E] border border-black/[0.08]"
+              ? "bg-white text-blue-700 font-semibold shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          Top 8 Sub-Kategori (Kecepatan)
+          Top 8 Sub-Kategori
         </button>
         <button
           type="button"
           onClick={() => setView("brands")}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             view === "brands"
-              ? "bg-[#141414] text-white"
-              : "bg-[#FAF9F7] text-[#66635E] border border-black/[0.08]"
+              ? "bg-white text-blue-700 font-semibold shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          Top 8 Brand (Porsi High-Demand)
+          Top 8 Brand
         </button>
       </div>
 
@@ -1177,19 +1175,19 @@ export function TopBrandsAndSubgroupsChart({
                 if (!active || !payload || !payload.length) return null;
                 const r = payload[0].payload;
                 return (
-                  <div className="rounded-xl bg-[#141414]/95 text-white px-3.5 py-2.5 shadow-xl text-xs max-w-[250px]">
-                    <div className="font-semibold mb-1">{r.fullLabel}</div>
-                    <div className="font-mono font-semibold text-[#A7E0BE]">
+                  <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[250px]">
+                    <div className="font-semibold text-slate-900 mb-1">{r.fullLabel}</div>
+                    <div className="font-mono font-semibold text-blue-700">
                       {r.value} {r.unit}
                     </div>
-                    <div className="text-[11px] text-white/70 mt-1">{r.secondary}</div>
+                    <div className="text-[11px] text-slate-500 mt-1">{r.secondary}</div>
                   </div>
                 );
               }}
             />
             <Bar
               dataKey="value"
-              fill={view === "subgroups" ? BI_COLORS.ink : BI_COLORS.emerald}
+              fill={view === "subgroups" ? "#2563EB" : "#60A5FA"}
               radius={[0, 6, 6, 0]}
               barSize={18}
             />
@@ -1254,7 +1252,7 @@ export function DemandVsStockGroupedChart({
           <Bar
             dataKey="projectedDemand"
             name="Proyeksi Permintaan ML"
-            fill={BI_COLORS.ink}
+            fill="#2563EB"
             radius={[5, 5, 0, 0]}
             maxBarSize={24}
           />
@@ -1272,7 +1270,7 @@ export function DemandVsStockGroupedChart({
                     ? BI_COLORS.crimson
                     : entry.status === "OVERSTOCK"
                     ? BI_COLORS.amber
-                    : BI_COLORS.emerald
+                    : "#93C5FD"
                 }
               />
             ))}
@@ -1280,7 +1278,7 @@ export function DemandVsStockGroupedChart({
           <Bar
             dataKey="reorderPoint"
             name="Reorder Point (ROP)"
-            fill={BI_COLORS.slateMuted}
+            fill="#CBD5E1"
             radius={[5, 5, 0, 0]}
             maxBarSize={24}
           />
@@ -1312,52 +1310,52 @@ export function ConfusionMatrixHeatmap({
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2.5 text-center">
-        <div className="rounded-xl bg-[#EDF5F0] border border-[#1F5E3B]/20 p-3.5">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#1F5E3B]">
+        <div className="rounded-xl bg-blue-50/70 border border-blue-200/70 p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-700">
             True Negative (TN)
           </div>
-          <div className="font-mono font-bold text-2xl text-[#141414] mt-1 tabular-nums">{cm.tn}</div>
-          <div className="text-[11px] font-mono text-[#1F5E3B]">{pct(cm.tn)} · Non-High Tepat</div>
+          <div className="font-mono font-bold text-2xl text-slate-900 mt-1 tabular-nums">{cm.tn}</div>
+          <div className="text-[11px] font-mono text-slate-600">{pct(cm.tn)} · Non-High Tepat</div>
         </div>
-        <div className="rounded-xl bg-[#FEF7EA] border border-[#C27803]/20 p-3.5">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#C27803]">
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             False Positive (FP)
           </div>
-          <div className="font-mono font-bold text-2xl text-[#141414] mt-1 tabular-nums">{cm.fp}</div>
-          <div className="text-[11px] font-mono text-[#C27803]">{pct(cm.fp)} · Alarm Konservatif</div>
+          <div className="font-mono font-bold text-2xl text-slate-900 mt-1 tabular-nums">{cm.fp}</div>
+          <div className="text-[11px] font-mono text-slate-500">{pct(cm.fp)} · Konservatif</div>
         </div>
-        <div className="rounded-xl bg-[#FEF2F2] border border-[#B91C1C]/20 p-3.5">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#B91C1C]">
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             False Negative (FN)
           </div>
-          <div className="font-mono font-bold text-2xl text-[#141414] mt-1 tabular-nums">{cm.fn}</div>
-          <div className="text-[11px] font-mono text-[#B91C1C]">{pct(cm.fn)} · Terlewat</div>
+          <div className="font-mono font-bold text-2xl text-slate-900 mt-1 tabular-nums">{cm.fn}</div>
+          <div className="text-[11px] font-mono text-slate-500">{pct(cm.fn)} · Terlewat</div>
         </div>
-        <div className="rounded-xl bg-[#1F5E3B] text-white p-3.5">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-white/75">
+        <div className="rounded-xl bg-blue-600 text-white p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-100">
             True Positive (TP)
           </div>
           <div className="font-mono font-bold text-2xl text-white mt-1 tabular-nums">{cm.tp}</div>
-          <div className="text-[11px] font-mono text-[#A7E0BE]">{pct(cm.tp)} · High-Demand Tepat</div>
+          <div className="text-[11px] font-mono text-blue-100">{pct(cm.tp)} · High-Demand Tepat</div>
         </div>
       </div>
 
       <div className="grid grid-cols-4 gap-2 text-center pt-1">
-        <div className="rounded-lg bg-[#FAF9F7] border border-black/[0.06] py-2 px-1">
-          <div className="text-[10px] text-[#66635E]">Threshold</div>
-          <div className="font-mono font-semibold text-xs text-[#141414]">{thresholdOpt.optimalThreshold}</div>
+        <div className="rounded-lg bg-slate-50 border border-slate-200/70 py-2 px-1">
+          <div className="text-[10px] text-slate-500">Threshold</div>
+          <div className="font-mono font-semibold text-xs text-slate-900">{thresholdOpt.optimalThreshold}</div>
         </div>
-        <div className="rounded-lg bg-[#FAF9F7] border border-black/[0.06] py-2 px-1">
-          <div className="text-[10px] text-[#66635E]">F1-Score</div>
-          <div className="font-mono font-semibold text-xs text-[#1F5E3B]">{thresholdOpt.optimalTestF1}</div>
+        <div className="rounded-lg bg-slate-50 border border-slate-200/70 py-2 px-1">
+          <div className="text-[10px] text-slate-500">F1-Score</div>
+          <div className="font-mono font-semibold text-xs text-blue-700">{thresholdOpt.optimalTestF1}</div>
         </div>
-        <div className="rounded-lg bg-[#FAF9F7] border border-black/[0.06] py-2 px-1">
-          <div className="text-[10px] text-[#66635E]">Recall</div>
-          <div className="font-mono font-semibold text-xs text-[#141414]">{thresholdOpt.optimalTestRecallPct}%</div>
+        <div className="rounded-lg bg-slate-50 border border-slate-200/70 py-2 px-1">
+          <div className="text-[10px] text-slate-500">Recall</div>
+          <div className="font-mono font-semibold text-xs text-slate-900">{thresholdOpt.optimalTestRecallPct}%</div>
         </div>
-        <div className="rounded-lg bg-[#FAF9F7] border border-black/[0.06] py-2 px-1">
-          <div className="text-[10px] text-[#66635E]">Akurasi</div>
-          <div className="font-mono font-semibold text-xs text-[#141414]">{thresholdOpt.optimalTestAccuracyPct}%</div>
+        <div className="rounded-lg bg-slate-50 border border-slate-200/70 py-2 px-1">
+          <div className="text-[10px] text-slate-500">Akurasi</div>
+          <div className="font-mono font-semibold text-xs text-slate-900">{thresholdOpt.optimalTestAccuracyPct}%</div>
         </div>
       </div>
     </div>
@@ -1366,7 +1364,7 @@ export function ConfusionMatrixHeatmap({
 
 export function CrispDmFunnelVisual({
   stages,
-  accent = BI_COLORS.ink,
+  accent = BI_COLORS.slate,
 }: {
   stages: Array<{ stage: string; rows: number; removed: number; reason: string }>;
   accent?: string;
@@ -1380,27 +1378,27 @@ export function CrispDmFunnelVisual({
         return (
           <div key={s.stage} className="space-y-1">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-[#141414] truncate">{s.stage}</span>
-              <span className="font-mono font-semibold text-[#141414] tabular-nums shrink-0">
+              <span className="font-medium text-slate-900 truncate">{s.stage}</span>
+              <span className="font-mono font-semibold text-slate-900 tabular-nums shrink-0">
                 {s.rows.toLocaleString("id-ID")}
                 {s.removed > 0 && (
-                  <span className="text-[10px] text-[#B85D3B] ml-1.5">
+                  <span className="text-[10px] text-slate-400 ml-1.5">
                     (-{s.removed.toLocaleString("id-ID")})
                   </span>
                 )}
               </span>
             </div>
-            <div className="h-2.5 w-full rounded-full bg-[#EFECE7] overflow-hidden">
+            <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-300"
                 style={{
                   width: `${pct}%`,
-                  backgroundColor: idx === stages.length - 1 ? BI_COLORS.emerald : accent,
-                  opacity: idx === stages.length - 1 ? 1 : Math.max(0.42, 1 - idx * 0.1),
+                  backgroundColor: idx === stages.length - 1 ? "#2563EB" : accent,
+                  opacity: idx === stages.length - 1 ? 1 : Math.max(0.45, 0.9 - idx * 0.1),
                 }}
               />
             </div>
-            <div className="text-[10.5px] text-[#66635E] leading-snug">{s.reason}</div>
+            <div className="text-[10.5px] text-slate-500 leading-snug">{s.reason}</div>
           </div>
         );
       })}

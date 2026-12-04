@@ -8,9 +8,7 @@ import {
   PackageCheck,
   SlidersHorizontal,
   Cpu,
-  ClipboardCheck,
   FileSpreadsheet,
-  ShieldCheck,
   RefreshCw,
   Download,
   Upload,
@@ -18,11 +16,9 @@ import {
   ExternalLink,
   Menu,
   X,
-  TrendingUp,
   AlertTriangle,
   CheckCircle2,
   ArrowRight,
-  Layers,
   Database,
   Search,
   Sparkles,
@@ -30,6 +26,7 @@ import {
   Info,
   Users,
   Printer,
+  ChevronDown,
 } from "lucide-react";
 import AdminLoginView from "@/components/admin/AdminLoginView";
 import Toast, { ToastMessage } from "@/components/Toast";
@@ -41,8 +38,8 @@ const BuyerAndBasketHub = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="p-10 text-center text-xs text-[#66635E]">
-        Memuat Segmentasi Pembeli RFM, Market Basket Apriori &amp; CQR Quantile...
+      <div className="p-10 text-center text-xs text-slate-500">
+        Memuat Segmentasi Pembeli, Bundling Produk &amp; Elastisitas Diskon...
       </div>
     ),
   }
@@ -53,8 +50,8 @@ const RagEvaluationHub = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="p-10 text-center text-xs text-[#66635E]">
-        Memuat Laporan Pendalaman Hybrid RAG &amp; QA...
+      <div className="p-10 text-center text-xs text-slate-500">
+        Memuat Benchmark Hybrid RAG &amp; QA...
       </div>
     ),
   }
@@ -65,7 +62,7 @@ const UxDesignSystemHub = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="p-10 text-center text-xs text-[#66635E]">
+      <div className="p-10 text-center text-xs text-slate-500">
         Memuat Laporan Audit UI/UX Terapan &amp; Heuristik...
       </div>
     ),
@@ -100,55 +97,36 @@ export type ExecutiveSection =
   | "overview"
   | "inventory"
   | "buyers"
-  | "simulator"
-  | "models"
-  | "research"
+  | "performance"
   | "reports";
 
 const SECTION_META: Record<
   ExecutiveSection,
-  { title: string; subtitle: string; group: "primary" | "governance"; icon: React.ComponentType<{ className?: string }> }
+  { title: string; subtitle: string; icon: React.ComponentType<{ className?: string }> }
 > = {
   overview: {
-    title: "Ringkasan Eksekutif",
-    subtitle: "Ikhtisar C-Level: KPI 15 Model ML, Tren 38 Bulan, Musiman & Portofolio 8.156 SKU",
-    group: "primary",
+    title: "Ringkasan",
+    subtitle: "Ikhtisar performa katalog, tren penjualan 38 bulan, dan komposisi portofolio SKU.",
     icon: LayoutDashboard,
   },
   inventory: {
-    title: "Pembelian & Permintaan vs Stok",
-    subtitle: "ABC–XYZ, Split CQR Quantile P10–P90, EOQ, Safety Stock Dinamis (90–99%), ROP & Upload CSV",
-    group: "primary",
+    title: "Stok & Simulasi",
+    subtitle: "Audit stok gudang terhadap proyeksi permintaan ML dan perbandingan 2 kandidat SKU.",
     icon: PackageCheck,
   },
   buyers: {
-    title: "Pembeli RFM & Basket",
-    subtitle: "Segmentasi 2.738 Pembeli Nyata (user_id), Market Basket Apriori, Elastisitas per Kategori & CQR",
-    group: "primary",
+    title: "Pembeli & Bundling",
+    subtitle: "Segmen pembeli terverifikasi, pasangan produk pembelian bersama, dan sensitivitas diskon.",
     icon: Users,
   },
-  simulator: {
-    title: "Simulator SKU A vs B",
-    subtitle: "Komparasi Prediksi Permintaan, Elastisitas Diskon & Alokasi Stok Berbasis ML",
-    group: "primary",
-    icon: SlidersHorizontal,
-  },
-  models: {
-    title: "Tren, Portofolio & 15 Model",
-    subtitle: "Validasi Ilmiah: Scatter K-Means, Benchmark 15 Model, Kalibrasi, Confusion Matrix & Funnel",
-    group: "governance",
+  performance: {
+    title: "Performa AI & ML",
+    subtitle: "Validasi 15 model Machine Learning, benchmark 6 arsitektur Hybrid RAG, dan audit UI/UX.",
     icon: Cpu,
   },
-  research: {
-    title: "Riset Hybrid RAG & UI/UX",
-    subtitle: "Pendalaman 3-Stage Hybrid RAG RRF (6 Arsitektur, 36/36 Vektor & Faithfulness) serta Audit KLM-GOMS/WCAG",
-    group: "governance",
-    icon: ClipboardCheck,
-  },
   reports: {
-    title: "Pusat Laporan & Tata Kelola",
-    subtitle: "Ekspor Laporan Eksekutif, Model Card SHA-256 (.joblib) & Status Infrastruktur AI",
-    group: "governance",
+    title: "Laporan & Ekspor",
+    subtitle: "Unduh laporan eksekutif, template CSV stok, cetak PDF, dan verifikasi Model Card.",
     icon: FileSpreadsheet,
   },
 };
@@ -195,10 +173,15 @@ export default function AdminExecutiveShell({
   const [authChecked, setAuthChecked] = useState(initialAuthenticated !== undefined);
   const [isAuthenticated, setIsAuthenticated] = useState(Boolean(initialAuthenticated));
 
-  // Navigation & UI state
+  // Navigation & UI state (5 Clean Business Menus + Progressive Disclosure)
   const [activeSection, setActiveSection] = useState<ExecutiveSection>(initialSection);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [researchSubTab, setResearchSubTab] = useState<"rag" | "ux">("rag");
+  const [invSubTab, setInvSubTab] = useState<"audit" | "compare">("audit");
+  const [invResultTab, setInvResultTab] = useState<"table" | "abcxyz">("table");
+  const [showAdvancedInv, setShowAdvancedInv] = useState(false);
+  const [showAdvancedSim, setShowAdvancedSim] = useState(false);
+  const [perfSubTab, setPerfSubTab] = useState<"ml" | "rag" | "ux">("ml");
+  const [mlSubView, setMlSubView] = useState<"drivers" | "validation">("drivers");
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   // Core BI Analytics state
@@ -295,7 +278,10 @@ export default function AdminExecutiveShell({
           const sp = new URLSearchParams(window.location.search);
           paramA = sp.get("skuA") || "";
           paramB = sp.get("skuB") || "";
-          if (paramA) setActiveSection("simulator");
+          if (paramA) {
+            setActiveSection("inventory");
+            setInvSubTab("compare");
+          }
         } catch {}
 
         const sorted = [...summaries].sort((a, b) => b.mlHighDemandProbPct - a.mlHighDemandProbPct);
@@ -326,9 +312,9 @@ export default function AdminExecutiveShell({
     }
   }, [isAuthenticated, loadExecutiveData]);
 
-  // 3. Run Simulator A vs B (lazy: only fires when Simulator tab is active)
+  // 3. Run Simulator A vs B (lazy: only fires when Compare 2 SKU tab is active)
   useEffect(() => {
-    if (!isAuthenticated || activeSection !== "simulator" || !skuIdA) return;
+    if (!isAuthenticated || activeSection !== "inventory" || invSubTab !== "compare" || !skuIdA) return;
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       setLoadingSim(true);
@@ -368,6 +354,7 @@ export default function AdminExecutiveShell({
   }, [
     isAuthenticated,
     activeSection,
+    invSubTab,
     skuIdA,
     skuIdB,
     simHorizon,
@@ -494,7 +481,7 @@ export default function AdminExecutiveShell({
       const res = await fetch("/api/admin/audit-csv", { cache: "no-store" });
       if (!res.ok) throw new Error();
       const text = await res.text();
-      downloadTextFile("AUDIT_KATALOG_1000_SKU_LOOKU_B2B.csv", text, "text/csv;charset=utf-8");
+      downloadTextFile("AUDIT_KATALOG_1000_SKU_LOOKU.csv", text, "text/csv;charset=utf-8");
       addToast({ title: "Audit CSV 1.000 SKU berhasil diunduh", type: "success" });
     } catch {
       addToast({ title: "Gagal mengunduh CSV audit", type: "info" });
@@ -508,7 +495,7 @@ export default function AdminExecutiveShell({
     const bestTs = report.timeSeriesForecast?.modelComparison?.[0];
     const segs = report.portfolioSegmentation?.segments || [];
     const md = [
-      `# Laporan Ringkasan Eksekutif BI — look.u B2B Fashion Intelligence`,
+      `# Laporan Ringkasan Eksekutif BI — look.u Fashion Intelligence`,
       `Tanggal Ekspor: ${new Date().toISOString()}`,
       `Dataset Resmi: McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry, UC San Diego — Hou et al., 2024)`,
       ``,
@@ -670,9 +657,9 @@ export default function AdminExecutiveShell({
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen bg-[#141414] flex flex-col items-center justify-center gap-3 text-white">
-        <div className="w-7 h-7 border-2 border-white border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs text-white/60">Memverifikasi sesi portal eksekutif...</p>
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-3 text-slate-900">
+        <div className="w-7 h-7 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs text-slate-500">Memverifikasi sesi portal eksekutif...</p>
       </div>
     );
   }
@@ -700,122 +687,75 @@ export default function AdminExecutiveShell({
   }));
 
   const SidebarContent = (
-    <div className="flex flex-col h-full bg-[#141414] text-white select-none">
+    <div className="flex flex-col h-full bg-white text-slate-900 border-r border-slate-200 select-none">
       {/* Brand Header */}
-      <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
+      <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200/80 shrink-0">
         <div className="flex items-center gap-2.5">
-          <span className="font-sans font-semibold text-xl tracking-[-0.04em] text-white">
-            look<span className="text-[#B85D3B]">.</span>u
+          <span className="font-sans font-semibold text-xl tracking-[-0.04em] text-slate-900">
+            look<span className="text-blue-600">.</span>u
           </span>
-          <span className="px-2 py-0.5 rounded bg-white/10 border border-white/10 text-[10px] font-mono uppercase tracking-wider text-[#F0B499]">
+          <span className="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/70 text-[10px] font-mono font-semibold uppercase tracking-wider text-blue-700">
             Exec BI
           </span>
         </div>
         <button
           type="button"
           onClick={() => setMobileSidebarOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-white/70 cursor-pointer"
+          className="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
           aria-label="Tutup Navigasi"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Sidebar Navigation Groups */}
-      <nav aria-label="Navigasi Portal Eksekutif" className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
-        <div className="space-y-1">
-          <div className="px-3 pb-1.5 text-[10px] font-mono uppercase tracking-[0.12em] text-white/40">
-            Analitik Eksekutif
-          </div>
-          {navItems
-            .filter((n) => n.group === "primary")
-            .map((item) => {
-              const Icon = item.icon;
-              const active = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    setMobileSidebarOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
-                    active
-                      ? "bg-white text-[#141414] font-semibold shadow-sm"
-                      : "text-white/70 hover:text-white hover:bg-white/[0.07]"
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#B85D3B]" : "text-white/55"}`} />
-                  <span className="truncate">{item.title}</span>
-                </button>
-              );
-            })}
+      {/* 5 Clean Business Menus (Zero Jargon Clutter) */}
+      <nav aria-label="Navigasi Portal Eksekutif" className="flex-1 overflow-y-auto px-3 py-5">
+        <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+          Menu Utama
         </div>
-
         <div className="space-y-1">
-          <div className="px-3 pb-1.5 text-[10px] font-mono uppercase tracking-[0.12em] text-white/40">
-            Validasi &amp; Laporan
-          </div>
-          {navItems
-            .filter((n) => n.group === "governance")
-            .map((item) => {
-              const Icon = item.icon;
-              const active = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    setMobileSidebarOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
-                    active
-                      ? "bg-white text-[#141414] font-semibold shadow-sm"
-                      : "text-white/70 hover:text-white hover:bg-white/[0.07]"
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#B85D3B]" : "text-white/55"}`} />
-                  <span className="truncate">{item.title}</span>
-                </button>
-              );
-            })}
-        </div>
-
-        {/* Governance Quick Status Pill inside Sidebar */}
-        <div className="mx-1.5 p-3.5 rounded-2xl bg-white/[0.05] border border-white/10 space-y-2">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="text-white/60">Anti-Leakage</span>
-            <span className="font-mono text-[#A7E0BE] font-semibold">LOLOS</span>
-          </div>
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="text-white/60">Dataset Aktif</span>
-            <span className="font-mono text-white/90">8.156 SKU</span>
-          </div>
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="text-white/60">Hybrid RAG</span>
-            <span className="font-mono text-[#A7E0BE] font-semibold">0% Halusinasi</span>
-          </div>
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveSection(item.id);
+                  setMobileSidebarOpen(false);
+                }}
+                aria-current={active ? "page" : undefined}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition-colors cursor-pointer text-left ${
+                  active
+                    ? "bg-blue-50 text-blue-700 font-semibold"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
+                }`}
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${active ? "text-blue-600" : "text-slate-400"}`} />
+                <span className="truncate">{item.title}</span>
+              </button>
+            );
+          })}
         </div>
       </nav>
 
-      {/* Sidebar Bottom Controls */}
-      <div className="p-3 border-t border-white/10 space-y-1.5 shrink-0">
+      {/* Clean Bottom Actions */}
+      <div className="p-3 border-t border-slate-200/80 space-y-1 shrink-0">
         <Link
           href="/"
-          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-white/70 hover:text-white hover:bg-white/[0.07] transition-colors"
+          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
         >
           <span>Lihat Portal Publik</span>
-          <ExternalLink className="w-3.5 h-3.5" />
+          <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
         </Link>
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-red-300/85 hover:text-red-200 hover:bg-red-500/15 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Keluar Sesi Admin</span>
+          <span>Keluar Sesi</span>
         </button>
       </div>
     </div>
@@ -824,58 +764,54 @@ export default function AdminExecutiveShell({
   const meta = SECTION_META[activeSection];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F7] text-[#141414] flex">
-      {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen border-r border-black/10 z-30 print:hidden">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex">
+      {/* Desktop Fixed Light Sidebar */}
+      <aside className="hidden lg:block w-60 shrink-0 sticky top-0 h-screen z-30 print:hidden">
         {SidebarContent}
       </aside>
 
       {/* Mobile Drawer Sidebar */}
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex print:hidden">
-          <div className="w-72 max-w-[82vw] h-full shadow-2xl">{SidebarContent}</div>
+          <div className="w-68 max-w-[82vw] h-full shadow-2xl">{SidebarContent}</div>
           <button
             type="button"
-            className="flex-1 bg-black/50 backdrop-blur-xs"
+            className="flex-1 bg-slate-900/35 backdrop-blur-xs"
             onClick={() => setMobileSidebarOpen(false)}
             aria-label="Tutup Overlay"
           />
         </div>
       )}
 
-      {/* Main Executive Workspace */}
+      {/* Main Calm Executive Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Sticky Top Command Bar */}
-        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-black/[0.08] print:static print:border-b-2">
-          <div className="px-4 sm:px-7 h-16 flex items-center justify-between gap-3">
+        {/* Clean Sticky Top Header */}
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/90 print:static print:border-b-2">
+          <div className="px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
-                className="lg:hidden p-2 rounded-lg border border-black/10 hover:bg-black/[0.04] cursor-pointer print:hidden"
+                className="lg:hidden p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer print:hidden"
                 aria-label="Buka Menu Sidebar"
               >
                 <Menu className="w-4 h-4" />
               </button>
               <div className="min-w-0">
-                <h1 className="font-semibold tracking-tight text-base sm:text-lg text-[#141414] truncate leading-tight">
+                <h1 className="font-semibold tracking-tight text-base sm:text-lg text-slate-900 truncate leading-tight">
                   {meta.title}
                 </h1>
-                <p className="text-[11px] text-[#66635E] truncate hidden sm:block">
+                <p className="text-[11px] text-slate-500 truncate hidden sm:block">
                   {meta.subtitle}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0 print:hidden">
-              <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EDF5F0] border border-[#1F5E3B]/20 text-[11px] font-medium text-[#1F5E3B]">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                UCSD Amazon 2023 · Zero-Leakage
-              </span>
               <button
                 type="button"
                 onClick={() => void loadExecutiveData()}
-                className="h-9 px-3 rounded-lg border border-black/12 bg-white hover:border-[#141414] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 title="Muat Ulang Data BI"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingBi ? "animate-spin" : ""}`} />
@@ -884,7 +820,7 @@ export default function AdminExecutiveShell({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="h-9 px-3 rounded-lg border border-black/12 bg-white hover:border-[#141414] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 title="Cetak atau Simpan PDF ringkasan tab aktif"
                 aria-label="Cetak atau simpan PDF laporan eksekutif"
               >
@@ -895,17 +831,17 @@ export default function AdminExecutiveShell({
                 type="button"
                 onClick={handleDownloadExecutiveReportMd}
                 disabled={!report}
-                className="h-9 px-3.5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Laporan BI (.md)</span>
+                <span className="hidden sm:inline">Laporan (.md)</span>
               </button>
             </div>
           </div>
         </header>
 
         {/* Content Body */}
-        <main className="flex-1 p-4 sm:p-7 max-w-[1440px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-8 max-w-[1380px] w-full mx-auto space-y-6">
           {biError && (
             <div className="rounded-2xl bg-red-50 border border-red-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-red-800">
               <div className="flex items-center gap-2">
@@ -915,7 +851,7 @@ export default function AdminExecutiveShell({
               <button
                 type="button"
                 onClick={() => void loadExecutiveData()}
-                className="px-3 py-1.5 rounded-lg bg-red-700 text-white font-medium cursor-pointer self-start sm:self-auto"
+                className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium cursor-pointer self-start sm:self-auto"
               >
                 Coba Lagi
               </button>
@@ -923,119 +859,106 @@ export default function AdminExecutiveShell({
           )}
 
           {loadingBi && !report ? (
-            <div className="rounded-2xl bg-white border border-black/[0.08] p-16 text-center space-y-3">
-              <div className="w-7 h-7 border-2 border-[#141414] border-t-transparent rounded-full animate-spin mx-auto" />
-              <p className="text-xs text-[#66635E]">Memuat data Business Intelligence &amp; 15 Model ML...</p>
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-16 text-center space-y-3">
+              <div className="w-7 h-7 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-xs text-slate-500">Memuat data analitik &amp; 15 Model ML...</p>
             </div>
           ) : null}
 
           {/* ============================================================== */}
-          {/* SECTION 1: RINGKASAN EKSEKUTIF (MULTI-CHART C-LEVEL OVERVIEW)  */}
+          {/* MENU 1: RINGKASAN (CLEAN C-LEVEL OVERVIEW — 4 KPI + 2 CHARTS)  */}
           {/* ============================================================== */}
           {report && activeSection === "overview" && (
             <div className="space-y-6">
-              {/* Executive KPI Strip */}
+              {/* 4 Uniform Calm White KPI Cards */}
               <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 flex flex-col justify-between gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#66635E]">Portofolio Bersih (CRISP-DM)</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FAF9F7] border border-black/[0.08] text-[10px] font-mono text-[#141414]">
-                      5 Kategori
-                    </span>
-                  </div>
-                  <div className="font-mono font-bold text-2xl sm:text-3xl text-[#141414] tabular-nums">
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <span className="text-xs font-medium text-slate-500">Portofolio Katalog</span>
+                  <div className="font-mono font-bold text-2xl sm:text-3xl text-slate-900 tabular-nums">
                     {(report.dataSources?.cleanProductsCount ?? 8156).toLocaleString("id-ID")} SKU
                   </div>
-                  <div className="text-[11px] text-[#66635E]">
-                    <span className="font-mono font-semibold text-[#141414]">
+                  <div className="text-[11px] text-slate-500">
+                    <span className="font-mono font-medium text-slate-700">
                       {(report.dataSources?.uniqueBrandsCount ?? 4093).toLocaleString("id-ID")}
                     </span>{" "}
-                    brand · 16.326 transaksi terverifikasi
+                    brand · 16.326 transaksi
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 flex flex-col justify-between gap-2">
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#66635E]">Regresi Permintaan (Stacking)</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#EDF5F0] text-[10px] font-mono font-semibold text-[#1F5E3B]">
-                      +0,0706 FE
+                    <span className="text-xs font-medium text-slate-500">Akurasi Permintaan (ML)</span>
+                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[10px] font-mono font-semibold text-blue-700">
+                      Stacking
                     </span>
                   </div>
-                  <div className="font-mono font-bold text-2xl sm:text-3xl text-[#1F5E3B] tabular-nums">
+                  <div className="font-mono font-bold text-2xl sm:text-3xl text-blue-700 tabular-nums">
                     R² {bestReg?.r2 ?? "0.5456"}
                   </div>
-                  <div className="text-[11px] text-[#66635E]">
-                    5-Fold CV <span className="font-mono text-[#141414]">{bestReg?.cvR2Mean ?? "0.5205"}</span> · MAE Log{" "}
-                    <span className="font-mono text-[#141414]">{bestReg?.mae ?? "1.1766"}</span>
+                  <div className="text-[11px] text-slate-500">
+                    5-Fold CV <span className="font-mono text-slate-700">{bestReg?.cvR2Mean ?? "0.5205"}</span> · MAE{" "}
+                    <span className="font-mono text-slate-700">{bestReg?.mae ?? "1.1766"}</span>
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 flex flex-col justify-between gap-2">
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#66635E]">Klasifikasi High-Demand</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#EDF5F0] text-[10px] font-mono font-semibold text-[#1F5E3B]">
+                    <span className="text-xs font-medium text-slate-500">Deteksi Produk Laris</span>
+                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-mono font-medium text-slate-600">
                       Recall {thresholdOpt?.optimalTestRecallPct ?? "69.6"}%
                     </span>
                   </div>
-                  <div className="font-mono font-bold text-2xl sm:text-3xl text-[#141414] tabular-nums">
+                  <div className="font-mono font-bold text-2xl sm:text-3xl text-slate-900 tabular-nums">
                     AUC {bestClf?.rocAuc ?? "0.7821"}
                   </div>
-                  <div className="text-[11px] text-[#66635E]">
-                    F1 Optimal <span className="font-mono text-[#141414]">{thresholdOpt?.optimalTestF1 ?? "0.5493"}</span> · Threshold{" "}
-                    <span className="font-mono text-[#141414]">{thresholdOpt?.optimalThreshold ?? "0.26"}</span>
+                  <div className="text-[11px] text-slate-500">
+                    F1 Optimal <span className="font-mono text-slate-700">{thresholdOpt?.optimalTestF1 ?? "0.5493"}</span> · Threshold{" "}
+                    <span className="font-mono text-slate-700">{thresholdOpt?.optimalThreshold ?? "0.26"}</span>
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 flex flex-col justify-between gap-2">
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#66635E]">Peramalan Holt-Winters</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FDF3EE] text-[10px] font-mono font-semibold text-[#B85D3B]">
-                      ADF p=0,0061
+                    <span className="text-xs font-medium text-slate-500">Peramalan Holt-Winters</span>
+                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-mono font-medium text-slate-600">
+                      38 + 6 bln
                     </span>
                   </div>
-                  <div className="font-mono font-bold text-2xl sm:text-3xl text-[#B85D3B] tabular-nums">
+                  <div className="font-mono font-bold text-2xl sm:text-3xl text-slate-900 tabular-nums">
                     MAPE {bestTs?.mapePct ?? "6.76"}%
                   </div>
-                  <div className="text-[11px] text-[#66635E]">
-                    Rolling CV <span className="font-mono text-[#141414]">{bestTs?.rollingCvMapePct ?? "6.93"}%</span> · 38 bln + 6 bln CI
+                  <div className="text-[11px] text-slate-500">
+                    Rolling CV <span className="font-mono text-slate-700">{bestTs?.rollingCvMapePct ?? "6.93"}%</span> · ADF p=0,0061
                   </div>
                 </div>
               </section>
 
-              {/* Row 1: Hero Time-Series Area Chart + K-Means Portfolio Donut */}
+              {/* ONLY 2 Hero Charts for Maximum Clarity */}
               <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-                <div className="xl:col-span-7 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                    <div>
-                      <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#B85D3B]">
-                        Backtesting Empiris 38 Bulan + Proyeksi +6 Bulan (95% CI)
-                      </p>
-                      <h2 className="font-semibold text-base text-[#141414] mt-0.5">
-                        Tren Volume Transaksi Terverifikasi &amp; Holt-Winters Forecast
-                      </h2>
-                    </div>
-                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-[#FAF9F7] border border-black/[0.08] text-[#66635E] shrink-0">
-                      Retrainable 2026+
-                    </span>
+                <div className="xl:col-span-7 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <div>
+                    <h2 className="font-semibold text-[15px] text-slate-900">
+                      Tren Transaksi 38 Bulan &amp; Proyeksi +6 Bulan
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Backtesting empiris 2020–2023 dengan rentang kepercayaan 95% CI Holt-Winters (siap rolling retraining).
+                    </p>
                   </div>
                   <SalesForecastAreaChart
                     historical={report.timeSeriesForecast?.historicalMonthly || []}
                     forecast={report.timeSeriesForecast?.futureForecast6m || []}
                     height={285}
                   />
-                  <p className="text-[11px] text-[#66635E] leading-relaxed border-t border-black/[0.06] pt-3">
-                    Benchmark historis 2020–2023 adalah validasi empiris terukur (bukan ekstrapolasi kosong 5 tahun). Saat diadopsi mitra bisnis 2026+, pipeline menerima data transaksi terbaru secara <i>rolling retraining</i> tiap 3–6 bulan.
-                  </p>
                 </div>
 
-                <div className="xl:col-span-5 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
+                <div className="xl:col-span-5 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#1F5E3B]">
-                      K-Means Clustering (k=4 · Silhouette 0,2849)
-                    </p>
-                    <h2 className="font-semibold text-base text-[#141414] mt-0.5">
+                    <h2 className="font-semibold text-[15px] text-slate-900">
                       Komposisi 4 Klaster Portofolio SKU
                     </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Segmentasi K-Means k=4 (Silhouette 0,2849) pada 8.156 SKU terverifikasi.
+                    </p>
                   </div>
                   <PortfolioDonutChart
                     segments={segments}
@@ -1044,1195 +967,1310 @@ export default function AdminExecutiveShell({
                 </div>
               </section>
 
-              {/* Row 2: 12-Month Seasonality Index + Top 9 SHAP Drivers */}
-              <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-                <div className="xl:col-span-6 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#B85D3B]">
-                        Pola Siklis Lintas Tahun (Berlaku 2026+)
-                      </p>
-                      <h2 className="font-semibold text-base text-[#141414] mt-0.5">
-                        Indeks Musiman 12 Bulan (Puncak Des–Jan 1,26×)
-                      </h2>
-                    </div>
-                  </div>
-                  <SeasonalityBarChart
-                    seasonality={report.timeSeriesForecast?.monthlySeasonality || []}
-                    height={265}
-                  />
-                </div>
-
-                <div className="xl:col-span-6 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#1F5E3B]">
-                      SHAP Explainability (Zero Leakage · TreeSHAP)
-                    </p>
-                    <h2 className="font-semibold text-base text-[#141414] mt-0.5">
-                      9 Faktor Penentu Permintaan Produk (Hijau = Positif, Terakota = Negatif)
-                    </h2>
-                  </div>
-                  <ShapHorizontalBarChart
-                    shapItems={report.demandRegression?.shapExplainability?.globalImportance || []}
-                    height={265}
-                  />
-                </div>
-              </section>
-
-              {/* Row 3: Price Band Composed Chart + Top Brands/Subgroups */}
-              <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-                <div className="xl:col-span-6 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#66635E]">
-                      Elastisitas Harga Log-Linear β = {report.demandRegression?.logPriceElasticityBeta ?? "-0.5874"}
-                    </p>
-                    <h2 className="font-semibold text-base text-[#141414] mt-0.5">
-                      Distribusi Band Harga USD vs Porsi High-Demand (%)
-                    </h2>
-                  </div>
-                  <PriceBandComposedChart
-                    priceBands={report.demandRegression?.priceBandAnalysis || []}
-                    height={275}
-                  />
-                </div>
-
-                <div className="xl:col-span-6 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#66635E]">
-                      Benchmark Performa Katalog
-                    </p>
-                    <h2 className="font-semibold text-base text-[#141414] mt-0.5">
-                      Peringkat Sub-Kategori &amp; Brand Paling Kompetitif
-                    </h2>
-                  </div>
-                  <TopBrandsAndSubgroupsChart
-                    topBrands={report.topBrands || []}
-                    subgroups={report.timeSeriesForecast?.subgroupBenchmarks || []}
-                    height={240}
-                  />
-                </div>
-              </section>
-
-              {/* Row 4: Actionable C-Level Strategic Decision Cards */}
+              {/* 3 Calm White Quick-Action Cards */}
               <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="rounded-2xl bg-[#141414] text-white p-5 flex flex-col justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveSection("inventory");
+                    setInvSubTab("audit");
+                  }}
+                  className="group rounded-2xl bg-white border border-slate-200/80 hover:border-blue-300 p-5 text-left flex flex-col justify-between gap-4 transition-all cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                >
                   <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#A7E0BE]">
-                      Keputusan 01 · Kesiapan Stok
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-semibold">
+                      Operasional Stok
                     </span>
-                    <h3 className="font-semibold text-sm">Cegah Kehabisan Stok Puncak (Des–Jan 1,26×)</h3>
-                    <p className="text-xs text-white/70 leading-relaxed">
-                      Audit stok gudang Anda langsung terhadap proyeksi ML + Safety Stock (95% Service Level) untuk mendeteksi SKU <b>UNDERSTOCK</b> dan <b>OVERSTOCK</b>.
+                    <h3 className="font-semibold text-sm text-slate-900 group-hover:text-blue-700 transition-colors">
+                      Audit Stok Gudang &amp; Simulasi 2 SKU
+                    </h3>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      Upload CSV stok gudang untuk deteksi understock/overstock, EOQ, ROP, dan bandingkan 2 kandidat SKU.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSection("inventory")}
-                    className="inline-flex items-center justify-between px-3.5 py-2 rounded-xl bg-white text-[#141414] text-xs font-semibold cursor-pointer hover:bg-[#FAF9F7] transition-colors"
-                  >
-                    <span>Buka Stok vs Permintaan</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600">
+                    <span>Buka Stok &amp; Simulasi</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </button>
 
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 flex flex-col justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("buyers")}
+                  className="group rounded-2xl bg-white border border-slate-200/80 hover:border-blue-300 p-5 text-left flex flex-col justify-between gap-4 transition-all cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                >
                   <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#B85D3B]">
-                      Keputusan 02 · Alokasi Modal
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                      Retensi &amp; Bundling
                     </span>
-                    <h3 className="font-semibold text-sm text-[#141414]">Lindungi Margin Flagship ($25–$40 Sweet Spot)</h3>
-                    <p className="text-xs text-[#66635E] leading-relaxed">
-                      Segmen <b>$25–$40 USD</b> menyumbang porsi High-Demand tertinggi (<b>29,9%</b>). Bandingkan 2 kandidat SKU sebelum alokasi anggaran PO.
+                    <h3 className="font-semibold text-sm text-slate-900 group-hover:text-blue-700 transition-colors">
+                      Segmen Pembeli &amp; Pasangan Produk
+                    </h3>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      Pantau 2.738 pembeli terverifikasi (71,1% repeat), aturan bundling Apriori, dan sensitivitas diskon per kategori.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSection("simulator")}
-                    className="inline-flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#FAF9F7] border border-black/12 hover:border-[#141414] text-xs font-semibold text-[#141414] cursor-pointer transition-colors"
-                  >
-                    <span>Buka Simulator SKU A vs B</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600">
+                    <span>Buka Pembeli &amp; Bundling</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </button>
 
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 flex flex-col justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveSection("performance");
+                    setPerfSubTab("ml");
+                  }}
+                  className="group rounded-2xl bg-white border border-slate-200/80 hover:border-blue-300 p-5 text-left flex flex-col justify-between gap-4 transition-all cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                >
                   <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#B91C1C]">
-                      Keputusan 03 · Mitigasi Risiko
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                      Validasi Teknis
                     </span>
-                    <h3 className="font-semibold text-sm text-[#141414]">Audit 550 SKU Quality-Risk (6,7%)</h3>
-                    <p className="text-xs text-[#66635E] leading-relaxed">
-                      Rating kualitas adalah pendorong SHAP #1 (<b>24,51%</b>). Tahan pengadaan klaster Quality-Risk (avg rating 3,25) sampai perbaikan bahan/sizing tuntas.
+                    <h3 className="font-semibold text-sm text-slate-900 group-hover:text-blue-700 transition-colors">
+                      Detail 15 Model ML, Hybrid RAG &amp; UX
+                    </h3>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      Eksplorasi SHAP, musiman 12 bulan, validasi 15 model, benchmark 6 arsitektur Hybrid RAG (0% halusinasi), dan audit UI/UX.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSection("models")}
-                    className="inline-flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#FAF9F7] border border-black/12 hover:border-[#141414] text-xs font-semibold text-[#141414] cursor-pointer transition-colors"
-                  >
-                    <span>Lihat Validasi 15 Model &amp; Scatter</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600">
+                    <span>Buka Performa AI &amp; ML</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </button>
               </section>
             </div>
           )}
 
           {/* ============================================================== */}
-          {/* SECTION 2: PEMBELIAN & PERMINTAAN VS STOK BARANG               */}
+          {/* MENU 2: STOK & SIMULASI (PROGRESSIVE DISCLOSURE + 2 SUB-TABS)  */}
           {/* ============================================================== */}
           {report && activeSection === "inventory" && (
             <div className="space-y-6">
-              {/* 3-Layer Executive Analytical Framing: Pembelian Historis vs Permintaan ML vs Stok Gudang */}
-              <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-4 space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#66635E]">
-                    Lapisan 1 · Pembelian Historis Aktual
-                  </div>
-                  <div className="font-semibold text-sm text-[#141414]">
-                    16.326 Transaksi Terverifikasi (2020–2023)
-                  </div>
-                  <p className="text-[11px] text-[#66635E] leading-relaxed">
-                    Dataset resmi UCSD Amazon 2023 merekam <i>verified purchase</i> &amp; volume ulasan historis (<code className="font-mono">rating_number</code>) per SKU sebagai basis empiris kecepatan pembelian nyata.
-                  </p>
+              {/* Top 2-Pill Switch: Audit Stok & CSV vs Bandingkan 2 SKU */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={() => setInvSubTab("audit")}
+                    className={`px-4 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all inline-flex items-center gap-1.5 ${
+                      invSubTab === "audit"
+                        ? "bg-white text-blue-700 font-semibold shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <PackageCheck className="w-3.5 h-3.5" />
+                    <span>Audit Stok &amp; CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInvSubTab("compare")}
+                    className={`px-4 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all inline-flex items-center gap-1.5 ${
+                      invSubTab === "compare"
+                        ? "bg-white text-blue-700 font-semibold shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Bandingkan 2 SKU</span>
+                  </button>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-4 space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#1F5E3B]">
-                    Lapisan 2 · Permintaan Prediktif ML &amp; CQR P10–P90
-                  </div>
-                  <div className="font-semibold text-sm text-[#141414]">
-                    Stacking R² 0,5456 + Quantile CQR ({report?.quantileConformalForecast?.testMetrics?.cqrCoveragePct ?? 79.78}%)
-                  </div>
-                  <p className="text-[11px] text-[#66635E] leading-relaxed">
-                    Proyeksi 30/60/90 hari memadukan musiman 12 bulan (Des–Jan 1,26×), <b>elastisitas harga per kategori</b> (β<sub>c</sub>), serta ketidakpastian per-SKU dari LightGBM Quantile CQR.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl bg-[#141414] text-white p-4 space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#F0B499]">
-                    Lapisan 3 · Rasio Cakupan Stok Gudang &amp; EOQ
-                  </div>
-                  <div className="font-mono font-bold text-lg text-white tabular-nums">
-                    {invResult
-                      ? `${Math.round((invResult.summary.totalCurrentStock / Math.max(1, invResult.summary.totalProjectedDemand)) * 100)}% Cakupan (${invResult.summary.totalCurrentStock.toLocaleString("id-ID")} / ${Math.round(invResult.summary.totalProjectedDemand).toLocaleString("id-ID")} unit)`
-                      : "Menghitung rasio stok..."}
-                  </div>
-                  <p className="text-[11px] text-white/70 leading-relaxed">
-                    Membandingkan stok gudang (input/CSV) terhadap proyeksi ML, <b>Service Level dinamis ({invServiceLevel}%)</b>, ROP, EOQ, dan matriks klasifikasi <b>ABC–XYZ</b>.
-                  </p>
-                </div>
-              </section>
-
-              {/* Control & Upload Card */}
-              <section className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-5">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-black/[0.06]">
-                  <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-[#EDF5F0] text-[#1F5E3B] text-[10px] font-mono font-semibold">
-                        Analisis Pembelian &amp; Permintaan vs Stok
-                      </span>
-                      {invSourceMode === "sample" ? (
-                        <span className="px-2 py-0.5 rounded-full bg-[#FEF7EA] text-[#C27803] text-[10px] font-medium">
-                          Skenario Contoh 8 SKU · Upload CSV Gudang Anda untuk Data Riil
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-[#141414] text-white text-[10px] font-medium">
-                          Mode Audit CSV Gudang Aktif
-                        </span>
+                {invSubTab === "audit" && invResult && (
+                  <span className="text-xs font-mono text-slate-500">
+                    Cakupan stok:{" "}
+                    <b className="text-slate-900">
+                      {Math.round(
+                        (invResult.summary.totalCurrentStock /
+                          Math.max(1, invResult.summary.totalProjectedDemand)) *
+                          100
                       )}
-                    </div>
-                    <h2 className="font-semibold text-base text-[#141414]">
-                      Perbandingan Pembelian Historis, Proyeksi Permintaan ML vs Stok Gudang Aktual
-                    </h2>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".csv,text/csv"
-                      onChange={handleCsvUpload}
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="h-9 px-3.5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload CSV Stok</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadTemplateCsv}
-                      className="h-9 px-3 rounded-lg border border-black/15 bg-white hover:border-[#141414] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Template 10 SKU</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setInvSourceMode("sample");
-                        void runInventoryAudit({ mode: "sample" });
-                      }}
-                      className="h-9 px-3 rounded-lg bg-[#FAF9F7] border border-black/10 hover:border-black/30 text-xs font-medium cursor-pointer"
-                    >
-                      Reset Skenario 8 SKU
-                    </button>
-                    {invResult && (
-                      <button
-                        type="button"
-                        onClick={handleDownloadInventoryCsv}
-                        className="h-9 px-3 rounded-lg bg-[#EDF5F0] text-[#1F5E3B] border border-[#1F5E3B]/20 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <FileSpreadsheet className="w-3.5 h-3.5" />
-                        <span>Ekspor Hasil CSV</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Scenario Parameters */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[#66635E] block">Horizon Perencanaan</label>
-                    <select
-                      value={invHorizon}
-                      onChange={(e) => setInvHorizon(Number(e.target.value) as ForecastHorizonDays)}
-                      className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium leading-normal truncate"
-                    >
-                      <option value={30}>30 Hari (1 Bulan)</option>
-                      <option value={60}>60 Hari (2 Bulan)</option>
-                      <option value={90}>90 Hari (1 Kuartal)</option>
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[#66635E] block">Momen Musiman</label>
-                    <select
-                      value={invMoment}
-                      onChange={(e) => setInvMoment(e.target.value as RetailMomentKey)}
-                      className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium leading-normal truncate"
-                    >
-                      {MOMENT_OPTIONS.map((m) => (
-                        <option key={m.value} value={m.value}>
-                          {m.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[#66635E] block">Simulasi Diskon ({invDiscount}%)</label>
-                    <input
-                      type="range"
-                      min={0}
-                      max={30}
-                      step={5}
-                      value={invDiscount}
-                      onChange={(e) => setInvDiscount(Number(e.target.value))}
-                      className="w-full accent-[#141414] mt-2.5"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[#66635E] block">Lead Time (Hari)</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={60}
-                      value={invLeadTime}
-                      onChange={(e) => setInvLeadTime(Math.max(1, Math.min(60, Number(e.target.value) || 14)))}
-                      className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-mono"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[#66635E] block">Service Level (z)</label>
-                    <select
-                      value={invServiceLevel}
-                      onChange={(e) => setInvServiceLevel(Number(e.target.value) as ServiceLevelPct)}
-                      className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium leading-normal truncate"
-                    >
-                      <option value={90}>90% (z = 1,28 · Hemat)</option>
-                      <option value={95}>95% (z = 1,65 · Standar)</option>
-                      <option value={99}>99% (z = 2,33 · Ketat)</option>
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[#66635E] block">Kalibrasi Ulasan → Unit</label>
-                    <select
-                      value={invScale}
-                      onChange={(e) => setInvScale(Number(e.target.value))}
-                      className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium leading-normal truncate"
-                    >
-                      <option value={1}>1× (Indeks Ulasan)</option>
-                      <option value={5}>5× (1 Ulasan = 5 Unit)</option>
-                      <option value={10}>10× (1 Ulasan = 10 Unit)</option>
-                    </select>
-                  </div>
-                </div>
-
-                {invError && (
-                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-                    {invError}
-                  </div>
+                      %
+                    </b>{" "}
+                    ({invResult.summary.totalCurrentStock.toLocaleString("id-ID")} /{" "}
+                    {Math.round(invResult.summary.totalProjectedDemand).toLocaleString("id-ID")} unit)
+                  </span>
                 )}
-              </section>
+              </div>
 
-              {loadingInv && !invResult ? (
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-12 text-center text-xs text-[#66635E]">
-                  Menghitung Safety Stock CQR, EOQ, ROP &amp; selisih stok...
-                </div>
-              ) : invResult ? (
-                <>
-                  {/* 4 Inventory KPI Summary Cards */}
-                  <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div className="rounded-2xl bg-[#FEF2F2] border border-[#B91C1C]/20 p-5">
-                      <div className="text-xs font-medium text-[#B91C1C]">Risiko Understock (Restock Segera)</div>
-                      <div className="font-mono font-bold text-2xl text-[#141414] mt-1 tabular-nums">
-                        {invResult.summary.understockCount} SKU
-                      </div>
-                      <div className="text-[11px] text-[#B91C1C] mt-1">
-                        Total Restock: <b>+{invResult.summary.totalRecommendedRestock.toLocaleString("id-ID")} unit</b>
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl bg-[#EDF5F0] border border-[#1F5E3B]/20 p-5">
-                      <div className="text-xs font-medium text-[#1F5E3B]">Status Optimal (Aman)</div>
-                      <div className="font-mono font-bold text-2xl text-[#141414] mt-1 tabular-nums">
-                        {invResult.summary.optimalCount} SKU
-                      </div>
-                      <div className="text-[11px] text-[#1F5E3B] mt-1">
-                        Stok selaras target siklus {invResult.horizonDays} hari
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl bg-[#FEF7EA] border border-[#C27803]/20 p-5">
-                      <div className="text-xs font-medium text-[#C27803]">Surplus Overstock (Bundling/Promo)</div>
-                      <div className="font-mono font-bold text-2xl text-[#141414] mt-1 tabular-nums">
-                        {invResult.summary.overstockCount} SKU
-                      </div>
-                      <div className="text-[11px] text-[#C27803] mt-1">
-                        Kelebihan: <b>{invResult.summary.totalExcessStock.toLocaleString("id-ID")} unit</b>
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl bg-white border border-black/[0.08] p-5">
-                      <div className="text-xs font-medium text-[#66635E]">Eksposur Nilai Risiko &amp; Modal</div>
-                      <div className="font-mono font-bold text-xl text-[#141414] mt-1 tabular-nums">
-                        {fmtUsd(invResult.summary.totalRevenueAtRiskUsd)} <span className="text-xs font-normal text-[#B91C1C]">At-Risk</span>
-                      </div>
-                      <div className="text-[11px] text-[#66635E] mt-1 font-mono">
-                        Overstock: {fmtUsd(invResult.summary.totalOverstockValueUsd)} ({fmtIdrFromUsd(invResult.summary.totalOverstockValueUsd)})
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Multi-Series Grouped Bar Chart: Projected Demand vs Current Stock vs ROP */}
-                  <section className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#B85D3B]">
-                          Visualisasi Perbandingan Multi-Variabel
-                        </p>
-                        <h3 className="font-semibold text-base text-[#141414]">
-                          Proyeksi Permintaan ML vs Stok Gudang Aktual vs Reorder Point (ROP)
-                        </h3>
-                      </div>
-                      <span className="text-[11px] font-mono text-[#66635E]">
-                        Service Level {invResult.serviceLevelPct ?? invServiceLevel}% · CQR Quantile σᵢ Per-SKU
-                      </span>
-                    </div>
-                    <DemandVsStockGroupedChart
-                      rows={(invResult.rows || []).map((it) => ({
-                        skuId: it.skuId,
-                        label: it.brand,
-                        projectedDemand: it.assessment.scaledHorizonDemand,
-                        currentStock: it.assessment.currentStockUnits,
-                        reorderPoint: it.assessment.reorderPoint,
-                        status: it.assessment.status,
-                      }))}
-                      height={290}
-                    />
-                  </section>
-
-                  {/* Prioritized Executive Action Table */}
-                  <section className="rounded-2xl bg-white border border-black/[0.08] overflow-hidden">
-                    <div className="px-5 py-4 border-b border-black/[0.06] flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h3 className="font-semibold text-sm text-[#141414]">
-                          Tabel Prioritas Keputusan Inventori ({(invResult.rows || []).length} SKU Dievaluasi)
-                        </h3>
-                        <p className="text-[11px] text-[#66635E]">
-                          Dilengkapi klasifikasi <b>ABC–XYZ</b>, rentang ketidakpastian <b>CQR P10–P90</b>, <b>EOQ</b> (unit/PO), serta <b>Safety Stock / ROP</b> per-SKU.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="sm:hidden px-4 py-1.5 bg-[#FAF9F7] border-b border-black/[0.05] text-[10px] font-mono text-[#66635E] flex items-center justify-between print:hidden">
-                      <span>← Geser tabel secara horizontal →</span>
-                      <span>7 kolom</span>
-                    </div>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-xs text-left">
-                        <thead className="bg-[#FAF9F7] text-[#66635E] border-b border-black/[0.06]">
-                          <tr>
-                            <th className="py-3 px-4 font-semibold">SKU &amp; Brand</th>
-                            <th className="py-3 px-2.5 font-semibold">
-                              Status &amp; Kelas
-                              <InfoTooltip
-                                term="Matriks ABC–XYZ"
-                                explanation="ABC mengelompokkan kontribusi omzet (A = tertinggi), sedangkan XYZ mengelompokkan kestabilan permintaan (X = paling stabil, Z = paling fluktuatif)."
-                                align="left"
-                              />
-                            </th>
-                            <th className="py-3 px-3 font-semibold text-right">
-                              Proyeksi (P10–P90)
-                              <InfoTooltip
-                                term="Interval CQR P10–P90"
-                                explanation="Rentang prediksi permintaan pesimistis (P10) hingga optimistis (P90) terkalibrasi Split Conformal CQR (cakupan 79,78% vs target 80%)."
-                              />
-                            </th>
-                            <th className="py-3 px-3 font-semibold text-right">Stok</th>
-                            <th className="py-3 px-3 font-semibold text-right">
-                              SS / ROP / EOQ
-                              <InfoTooltip
-                                term="Safety Stock, ROP & EOQ"
-                                explanation="SS = stok pengaman anti-kehabisan; ROP = batas stok untuk mulai pesan ulang; EOQ = jumlah unit paling hemat biaya per satu kali PO."
-                              />
-                            </th>
-                            <th className="py-3 px-3 font-semibold text-right">
-                              DOI
-                              <InfoTooltip
-                                term="Days of Inventory (DOI)"
-                                explanation="Estimasi berapa hari stok gudang saat ini mampu bertahan pada laju permintaan harian yang diprediksi model ML."
-                                align="right"
-                              />
-                            </th>
-                            <th className="py-3 px-4 font-semibold">Rekomendasi Manajemen</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-black/[0.05]">
-                          {(invResult.rows || []).map((it) => {
-                            const a = it.assessment;
-                            const pill =
-                              a.status === "UNDERSTOCK"
-                                ? "bg-[#FEF2F2] text-[#B91C1C] border-[#B91C1C]/20"
-                                : a.status === "OVERSTOCK"
-                                ? "bg-[#FEF7EA] text-[#C27803] border-[#C27803]/20"
-                                : "bg-[#EDF5F0] text-[#1F5E3B] border-[#1F5E3B]/20";
-                            return (
-                              <tr key={it.skuId} className="hover:bg-[#FAF9F7]/70">
-                                <td className="py-3 px-4 max-w-[230px]">
-                                  <div className="font-semibold text-[#141414] truncate">{it.brand}</div>
-                                  <div className="text-[11px] text-[#66635E] truncate">{it.name}</div>
-                                  <div className="text-[10px] font-mono text-[#8E8A84]">
-                                    {it.skuId} · ${it.priceUsd} · ★ {it.rating}
-                                  </div>
-                                </td>
-                                <td className="py-3 px-2.5 whitespace-nowrap space-y-1">
-                                  <div>
-                                    <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${pill}`}>
-                                      {a.status}
-                                    </span>
-                                  </div>
-                                  <div className="text-[10px] font-mono text-[#66635E]">
-                                    Kelas <b className="text-[#141414]">{a.abcXyzCell || "BY"}</b> · CV {a.skuUncertaintyCv ?? 0.25}
-                                  </div>
-                                </td>
-                                <td className="py-3 px-3 text-right font-mono tabular-nums">
-                                  <div className="font-semibold text-[#141414]">{a.scaledHorizonDemand.toLocaleString("id-ID")}</div>
-                                  <div className="text-[10px] text-[#8E8A84]">
-                                    [{a.cqrP10Horizon?.toLocaleString("id-ID") ?? "—"}–{a.cqrP90Horizon?.toLocaleString("id-ID") ?? "—"}]
-                                  </div>
-                                </td>
-                                <td className="py-3 px-3 text-right font-mono tabular-nums">
-                                  {a.currentStockUnits.toLocaleString("id-ID")}
-                                </td>
-                                <td className="py-3 px-3 text-right font-mono text-[#66635E] tabular-nums">
-                                  <div>{a.safetyStock} / <b className="text-[#141414]">{a.reorderPoint}</b></div>
-                                  <div className="text-[10px] text-[#1F5E3B]">EOQ {a.eoqUnits ?? "—"}</div>
-                                </td>
-                                <td className="py-3 px-3 text-right font-mono tabular-nums">
-                                  {a.daysOfInventory !== null ? `${a.daysOfInventory} hr` : "—"}
-                                </td>
-                                <td className="py-3 px-4 text-[11px] text-[#4A4844] max-w-[270px]">
-                                  {a.actionSummary}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </section>
-
-                  {/* ABC-XYZ 3x3 Strategic Portfolio Matrix (8,156 Clean SKUs) */}
-                  {report?.abcXyzInventoryMatrix?.matrixCells && (
-                    <section className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                          <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#1F5E3B]">
-                            Matriks Strategi Persediaan Enterprise (8.156 SKU Bersih)
-                          </p>
-                          <h3 className="font-semibold text-base text-[#141414]">
-                            Klasifikasi ABC (Pareto Omzet ML) × XYZ (Volatilitas Quantile CQR)
-                          </h3>
+              {/* SUB-TAB 2A: AUDIT STOK & CSV */}
+              {invSubTab === "audit" && (
+                <div className="space-y-5">
+                  {/* Compact Primary Toolbar + Collapsible Advanced Settings */}
+                  <section className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="font-semibold text-[15px] text-slate-900">
+                            Audit Stok Gudang vs Proyeksi Permintaan
+                          </h2>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                              invSourceMode === "uploaded"
+                                ? "bg-blue-50 text-blue-700 border border-blue-200/70"
+                                : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            {invSourceMode === "uploaded" ? "CSV Gudang Aktif" : "Contoh 8 SKU"}
+                          </span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-[11px] font-mono">
-                          {(report.abcXyzInventoryMatrix.abcSummary || []).map((a: any) => (
-                            <span key={a.abcClass} className="px-2 py-0.5 rounded-full bg-[#FAF9F7] border border-black/[0.08] text-[#141414]">
-                              <b>{a.abcClass}</b>: {a.skuSharePct}% SKU → {a.revenueSharePct}% omzet
+                        <p className="text-xs text-slate-500">
+                          Unggah file CSV stok toko Anda untuk menghitung status stok, Safety Stock, ROP, dan EOQ otomatis.
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept=".csv,text/csv"
+                          onChange={handleCsvUpload}
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Upload CSV Stok</span>
+                        </button>
+                        <select
+                          aria-label="Periode Perencanaan"
+                          value={invHorizon}
+                          onChange={(e) => setInvHorizon(Number(e.target.value) as ForecastHorizonDays)}
+                          className="h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700 cursor-pointer"
+                        >
+                          <option value={30}>30 Hari</option>
+                          <option value={60}>60 Hari</option>
+                          <option value={90}>90 Hari</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={handleDownloadTemplateCsv}
+                          className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Template CSV</span>
+                        </button>
+                        {invResult && (
+                          <button
+                            type="button"
+                            onClick={handleDownloadInventoryCsv}
+                            className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <FileSpreadsheet className="w-3.5 h-3.5" />
+                            <span>Ekspor CSV</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setShowAdvancedInv((v) => !v)}
+                          aria-expanded={showAdvancedInv}
+                          className={`h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                            showAdvancedInv
+                              ? "border-blue-200 bg-blue-50 text-blue-700"
+                              : "border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          <span>Pengaturan Lanjutan</span>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 transition-transform ${showAdvancedInv ? "rotate-180" : ""}`}
+                          />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Progressive Disclosure: Advanced Parameters Hidden by Default */}
+                    {showAdvancedInv && (
+                      <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-medium text-slate-500 block">Momen Musiman</label>
+                          <select
+                            value={invMoment}
+                            onChange={(e) => setInvMoment(e.target.value as RetailMomentKey)}
+                            className="w-full h-9 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800"
+                          >
+                            {MOMENT_OPTIONS.map((m) => (
+                              <option key={m.value} value={m.value}>
+                                {m.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-medium text-slate-500 block">
+                            Simulasi Diskon ({invDiscount}%)
+                          </label>
+                          <input
+                            type="range"
+                            min={0}
+                            max={30}
+                            step={5}
+                            value={invDiscount}
+                            onChange={(e) => setInvDiscount(Number(e.target.value))}
+                            className="w-full accent-blue-600 mt-2"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-medium text-slate-500 block">Lead Time (Hari)</label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={60}
+                            value={invLeadTime}
+                            onChange={(e) =>
+                              setInvLeadTime(Math.max(1, Math.min(60, Number(e.target.value) || 14)))
+                            }
+                            className="w-full h-9 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-medium text-slate-500 block">Service Level (z)</label>
+                          <select
+                            value={invServiceLevel}
+                            onChange={(e) => setInvServiceLevel(Number(e.target.value) as ServiceLevelPct)}
+                            className="w-full h-9 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800"
+                          >
+                            <option value={90}>90% (z = 1,28 · Hemat)</option>
+                            <option value={95}>95% (z = 1,65 · Standar)</option>
+                            <option value={99}>99% (z = 2,33 · Ketat)</option>
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-medium text-slate-500 block">Kalibrasi Ulasan → Unit</label>
+                          <div className="flex gap-1.5">
+                            <select
+                              value={invScale}
+                              onChange={(e) => setInvScale(Number(e.target.value))}
+                              className="flex-1 h-9 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800"
+                            >
+                              <option value={1}>1× Indeks</option>
+                              <option value={5}>5× Unit</option>
+                              <option value={10}>10× Unit</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInvSourceMode("sample");
+                                void runInventoryAudit({ mode: "sample" });
+                              }}
+                              className="h-9 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-600 cursor-pointer shrink-0"
+                            >
+                              Reset
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {invError && (
+                      <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+                        {invError}
+                      </div>
+                    )}
+                  </section>
+
+                  {loadingInv && !invResult ? (
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-12 text-center text-xs text-slate-500">
+                      Menghitung Safety Stock CQR, EOQ, ROP &amp; selisih stok...
+                    </div>
+                  ) : invResult ? (
+                    <>
+                      {/* 4 Uniform Calm White KPI Cards (Semantic Accents ONLY on Status Pills) */}
+                      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-medium text-slate-500">Risiko Understock</span>
+                            <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200/70 text-[10px] font-semibold">
+                              Restock
                             </span>
-                          ))}
+                          </div>
+                          <div className="font-mono font-bold text-2xl text-slate-900 mt-1.5 tabular-nums">
+                            {invResult.summary.understockCount} SKU
+                          </div>
+                          <div className="text-[11px] text-slate-500 mt-1">
+                            Tambah <b className="text-red-700 font-mono">+{invResult.summary.totalRecommendedRestock.toLocaleString("id-ID")} unit</b>
+                          </div>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-medium text-slate-500">Status Optimal</span>
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold">
+                              Aman
+                            </span>
+                          </div>
+                          <div className="font-mono font-bold text-2xl text-slate-900 mt-1.5 tabular-nums">
+                            {invResult.summary.optimalCount} SKU
+                          </div>
+                          <div className="text-[11px] text-slate-500 mt-1">
+                            Selaras target siklus {invResult.horizonDays} hari
+                          </div>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-medium text-slate-500">Surplus Overstock</span>
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 text-[10px] font-semibold">
+                              Promo
+                            </span>
+                          </div>
+                          <div className="font-mono font-bold text-2xl text-slate-900 mt-1.5 tabular-nums">
+                            {invResult.summary.overstockCount} SKU
+                          </div>
+                          <div className="text-[11px] text-slate-500 mt-1">
+                            Kelebihan <b className="text-amber-700 font-mono">{invResult.summary.totalExcessStock.toLocaleString("id-ID")} unit</b>
+                          </div>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                          <div className="text-xs font-medium text-slate-500">Eksposur Risiko &amp; Modal</div>
+                          <div className="font-mono font-bold text-2xl text-slate-900 mt-1.5 tabular-nums">
+                            {fmtUsd(invResult.summary.totalRevenueAtRiskUsd)}
+                          </div>
+                          <div className="text-[11px] text-slate-500 mt-1 font-mono truncate">
+                            Overstock: {fmtUsd(invResult.summary.totalOverstockValueUsd)} ({fmtIdrFromUsd(invResult.summary.totalOverstockValueUsd)})
+                          </div>
+                        </div>
+                      </section>
+
+                      {/* 2-Pill Results Switch: Grafik & Tabel vs Matriks ABC-XYZ */}
+                      <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                        <button
+                          type="button"
+                          onClick={() => setInvResultTab("table")}
+                          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+                            invResultTab === "table"
+                              ? "bg-white text-blue-700 font-semibold shadow-xs"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          Grafik &amp; Tabel Prioritas ({(invResult.rows || []).length} SKU)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setInvResultTab("abcxyz")}
+                          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+                            invResultTab === "abcxyz"
+                              ? "bg-white text-blue-700 font-semibold shadow-xs"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          Matriks ABC–XYZ (8.156 SKU)
+                        </button>
+                      </div>
+
+                      {invResultTab === "table" ? (
+                        <div className="space-y-5">
+                          <section className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                              <div>
+                                <h3 className="font-semibold text-[15px] text-slate-900">
+                                  Proyeksi Permintaan vs Stok Aktual &amp; Reorder Point (ROP)
+                                </h3>
+                                <p className="text-xs text-slate-500">
+                                  Biru = proyeksi permintaan ML · Merah/Kuning = stok understock/overstock · Abu = batas ROP.
+                                </p>
+                              </div>
+                              <span className="text-[11px] font-mono text-slate-500">
+                                Service Level {invResult.serviceLevelPct ?? invServiceLevel}%
+                              </span>
+                            </div>
+                            <DemandVsStockGroupedChart
+                              rows={(invResult.rows || []).map((it) => ({
+                                skuId: it.skuId,
+                                label: it.brand,
+                                projectedDemand: it.assessment.scaledHorizonDemand,
+                                currentStock: it.assessment.currentStockUnits,
+                                reorderPoint: it.assessment.reorderPoint,
+                                status: it.assessment.status,
+                              }))}
+                              height={280}
+                            />
+                          </section>
+
+                          <section className="rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                            <div className="px-5 py-4 border-b border-slate-100">
+                              <h3 className="font-semibold text-sm text-slate-900">
+                                Tabel Prioritas Keputusan Inventori ({(invResult.rows || []).length} SKU)
+                              </h3>
+                              <p className="text-[11px] text-slate-500">
+                                Lengkap dengan kelas ABC–XYZ, rentang CQR P10–P90, EOQ, Safety Stock, dan ROP per SKU.
+                              </p>
+                            </div>
+                            <div className="sm:hidden px-4 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-mono text-slate-500 flex items-center justify-between print:hidden">
+                              <span>← Geser tabel secara horizontal →</span>
+                              <span>7 kolom</span>
+                            </div>
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-xs text-left">
+                                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200/70">
+                                  <tr>
+                                    <th className="py-3 px-4 font-semibold">SKU &amp; Brand</th>
+                                    <th className="py-3 px-2.5 font-semibold">
+                                      Status &amp; Kelas
+                                      <InfoTooltip
+                                        term="Matriks ABC–XYZ"
+                                        explanation="ABC mengelompokkan kontribusi omzet (A = tertinggi), sedangkan XYZ mengelompokkan kestabilan permintaan (X = paling stabil, Z = paling fluktuatif)."
+                                        align="left"
+                                      />
+                                    </th>
+                                    <th className="py-3 px-3 font-semibold text-right">
+                                      Proyeksi (P10–P90)
+                                      <InfoTooltip
+                                        term="Interval CQR P10–P90"
+                                        explanation="Rentang prediksi permintaan pesimistis (P10) hingga optimistis (P90) terkalibrasi Split Conformal CQR (cakupan 79,78% vs target 80%)."
+                                      />
+                                    </th>
+                                    <th className="py-3 px-3 font-semibold text-right">Stok</th>
+                                    <th className="py-3 px-3 font-semibold text-right">
+                                      SS / ROP / EOQ
+                                      <InfoTooltip
+                                        term="Safety Stock, ROP & EOQ"
+                                        explanation="SS = stok pengaman anti-kehabisan; ROP = batas stok untuk mulai pesan ulang; EOQ = jumlah unit paling hemat biaya per satu kali PO."
+                                      />
+                                    </th>
+                                    <th className="py-3 px-3 font-semibold text-right">
+                                      DOI
+                                      <InfoTooltip
+                                        term="Days of Inventory (DOI)"
+                                        explanation="Estimasi berapa hari stok gudang saat ini mampu bertahan pada laju permintaan harian yang diprediksi model ML."
+                                        align="right"
+                                      />
+                                    </th>
+                                    <th className="py-3 px-4 font-semibold">Rekomendasi</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                  {(invResult.rows || []).map((it) => {
+                                    const a = it.assessment;
+                                    const pill =
+                                      a.status === "UNDERSTOCK"
+                                        ? "bg-red-50 text-red-700 border-red-200"
+                                        : a.status === "OVERSTOCK"
+                                        ? "bg-amber-50 text-amber-700 border-amber-200"
+                                        : "bg-emerald-50 text-emerald-700 border-emerald-200";
+                                    return (
+                                      <tr key={it.skuId} className="hover:bg-slate-50/70">
+                                        <td className="py-3 px-4 max-w-[230px]">
+                                          <div className="font-semibold text-slate-900 truncate">{it.brand}</div>
+                                          <div className="text-[11px] text-slate-500 truncate">{it.name}</div>
+                                          <div className="text-[10px] font-mono text-slate-400">
+                                            {it.skuId} · ${it.priceUsd} · ★ {it.rating}
+                                          </div>
+                                        </td>
+                                        <td className="py-3 px-2.5 whitespace-nowrap space-y-1">
+                                          <div>
+                                            <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${pill}`}>
+                                              {a.status}
+                                            </span>
+                                          </div>
+                                          <div className="text-[10px] font-mono text-slate-500">
+                                            Kelas <b className="text-slate-900">{a.abcXyzCell || "BY"}</b> · CV {a.skuUncertaintyCv ?? 0.25}
+                                          </div>
+                                        </td>
+                                        <td className="py-3 px-3 text-right font-mono tabular-nums">
+                                          <div className="font-semibold text-slate-900">
+                                            {a.scaledHorizonDemand.toLocaleString("id-ID")}
+                                          </div>
+                                          <div className="text-[10px] text-slate-400">
+                                            [{a.cqrP10Horizon?.toLocaleString("id-ID") ?? "—"}–{a.cqrP90Horizon?.toLocaleString("id-ID") ?? "—"}]
+                                          </div>
+                                        </td>
+                                        <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-800">
+                                          {a.currentStockUnits.toLocaleString("id-ID")}
+                                        </td>
+                                        <td className="py-3 px-3 text-right font-mono text-slate-500 tabular-nums">
+                                          <div>
+                                            {a.safetyStock} / <b className="text-slate-900">{a.reorderPoint}</b>
+                                          </div>
+                                          <div className="text-[10px] text-blue-700">EOQ {a.eoqUnits ?? "—"}</div>
+                                        </td>
+                                        <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-700">
+                                          {a.daysOfInventory !== null ? `${a.daysOfInventory} hr` : "—"}
+                                        </td>
+                                        <td className="py-3 px-4 text-[11px] text-slate-600 max-w-[270px]">
+                                          {a.actionSummary}
+                                        </td>
+                                      </tr>
+                                    );
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+                          </section>
+                        </div>
+                      ) : (
+                        /* ABC-XYZ 3x3 Strategic Portfolio Matrix (Calm White/Blue Cards) */
+                        report?.abcXyzInventoryMatrix?.matrixCells && (
+                          <section className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                              <div>
+                                <h3 className="font-semibold text-[15px] text-slate-900">
+                                  Matriks Klasifikasi ABC × XYZ (8.156 SKU Bersih)
+                                </h3>
+                                <p className="text-xs text-slate-500">
+                                  ABC = Pareto potensi omzet ML · XYZ = kestabilan permintaan Quantile CQR.
+                                </p>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                                {(report.abcXyzInventoryMatrix.abcSummary || []).map((a: any) => (
+                                  <span
+                                    key={a.abcClass}
+                                    className="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700"
+                                  >
+                                    <b>{a.abcClass}</b>: {a.skuSharePct}% SKU → {a.revenueSharePct}% omzet
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                              {(report.abcXyzInventoryMatrix.matrixCells || []).map((c: any) => {
+                                const tone =
+                                  c.cell === "AX"
+                                    ? "bg-blue-50/70 border-blue-200"
+                                    : c.abcClass === "A"
+                                    ? "bg-white border-blue-100"
+                                    : c.cell === "CZ"
+                                    ? "bg-white border-red-200"
+                                    : "bg-slate-50/60 border-slate-200/80";
+                                return (
+                                  <div key={c.cell} className={`rounded-xl border p-4 space-y-1.5 ${tone}`}>
+                                    <div className="flex items-center justify-between">
+                                      <span className={`font-mono font-bold text-sm ${c.cell === "AX" ? "text-blue-700" : c.cell === "CZ" ? "text-red-700" : "text-slate-900"}`}>
+                                        {c.cell}
+                                      </span>
+                                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
+                                        SL {c.recommendedServiceLevel} · {c.revenueSharePct}% Omzet
+                                      </span>
+                                    </div>
+                                    <div className="text-xs font-semibold text-slate-900">{c.policyTitle}</div>
+                                    <div className="text-[11px] font-mono text-slate-500">
+                                      {c.skuCount.toLocaleString("id-ID")} SKU ({c.skuSharePct}%) · Med ${c.medianPriceUsd}
+                                    </div>
+                                    <p className="text-[11px] leading-relaxed text-slate-600">{c.policyDetail}</p>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </section>
+                        )
+                      )}
+
+                      {/* Concise Supply Chain Method Footer */}
+                      <section className="rounded-xl bg-white border border-slate-200/70 px-4 py-3 text-[11px] text-slate-500 flex items-start gap-2.5">
+                        <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <p className="leading-relaxed">
+                          <strong className="text-slate-800">Rumus Supply Chain (CQR {report?.quantileConformalForecast?.testMetrics?.cqrCoveragePct ?? 79.78}%):</strong>{" "}
+                          <code className="font-mono text-slate-700">SS = z(SL)·σᵢ·√L</code> ·{" "}
+                          <code className="font-mono text-slate-700">ROP = d̄·L + SS</code> ·{" "}
+                          <code className="font-mono text-slate-700">EOQ = √(2·D·S / H)</code> ·{" "}
+                          <code className="font-mono text-slate-700">DOI = Stok / d̄</code>.
+                        </p>
+                      </section>
+                    </>
+                  ) : null}
+                </div>
+              )}
+
+              {/* SUB-TAB 2B: BANDINGKAN 2 SKU (SIMULATOR A VS B) */}
+              {invSubTab === "compare" && (
+                <div className="space-y-5">
+                  <section className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h2 className="font-semibold text-[15px] text-slate-900">
+                          Bandingkan 2 Kandidat SKU (What-If Simulator)
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                          Pilih SKU A dan SKU B untuk simulasi elastisitas diskon, momen musiman, dan kecukupan stok.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <button
+                          type="button"
+                          onClick={() => setShowAdvancedSim((v) => !v)}
+                          aria-expanded={showAdvancedSim}
+                          className={`h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                            showAdvancedSim
+                              ? "border-blue-200 bg-blue-50 text-blue-700"
+                              : "border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          <span>Pengaturan Skenario</span>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 transition-transform ${showAdvancedSim ? "rotate-180" : ""}`}
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleDownloadSimBrief}
+                          disabled={!simPrimary}
+                          className="h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Brief (.md)</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Primary Search + 2 SKU Dropdowns */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                      <div className="lg:col-span-4 space-y-1">
+                        <label className="text-[11px] font-medium text-slate-500 block">
+                          Cari Brand / ASIN / Sub-Kategori
+                        </label>
+                        <div className="relative">
+                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="text"
+                            value={skuSearch}
+                            onChange={(e) => setSkuSearch(e.target.value)}
+                            placeholder="Ketik mis. Skechers, Jeans, B07..."
+                            className="w-full h-9 pl-9 pr-3 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-none focus:border-blue-500 focus:bg-white"
+                          />
                         </div>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        {(report.abcXyzInventoryMatrix.matrixCells || []).map((c: any) => {
-                          const tone =
-                            c.cell === "AX"
-                              ? "bg-[#141414] text-white border-[#141414]"
-                              : c.abcClass === "A"
-                              ? "bg-[#EDF5F0] text-[#141414] border-[#1F5E3B]/25"
-                              : c.cell === "CZ"
-                              ? "bg-[#FEF2F2] text-[#141414] border-[#B91C1C]/20"
-                              : "bg-[#FAF9F7] text-[#141414] border-black/[0.08]";
-                          const subTone = c.cell === "AX" ? "text-white/75" : "text-[#66635E]";
-                          return (
-                            <div key={c.cell} className={`rounded-xl border p-3.5 space-y-1.5 ${tone}`}>
-                              <div className="flex items-center justify-between">
-                                <span className="font-mono font-bold text-sm">{c.cell}</span>
-                                <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${c.cell === "AX" ? "bg-white/15 text-[#F0B499]" : "bg-white border border-black/10 text-[#141414]"}`}>
-                                  SL {c.recommendedServiceLevel} · {c.revenueSharePct}% Omzet
-                                </span>
-                              </div>
-                              <div className="text-xs font-semibold">{c.policyTitle}</div>
-                              <div className={`text-[11px] font-mono ${subTone}`}>
-                                {c.skuCount.toLocaleString("id-ID")} SKU ({c.skuSharePct}%) · Median ${c.medianPriceUsd}
-                              </div>
-                              <p className={`text-[11px] leading-relaxed ${subTone}`}>{c.policyDetail}</p>
-                            </div>
-                          );
-                        })}
+                      <div className="lg:col-span-4 space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-700 block">
+                          Kandidat SKU A (Utama)
+                        </label>
+                        <select
+                          value={skuIdA}
+                          onChange={(e) => setSkuIdA(e.target.value)}
+                          className="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-800"
+                        >
+                          {filteredSkuOptions.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.brand} · {s.name.slice(0, 42)} (${s.priceUsd} · {s.mlHighDemandProbPct}%)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="lg:col-span-4 space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-700 block">
+                          Kandidat SKU B (Pembanding)
+                        </label>
+                        <select
+                          value={skuIdB}
+                          onChange={(e) => setSkuIdB(e.target.value)}
+                          className="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-800"
+                        >
+                          {filteredSkuOptions.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.brand} · {s.name.slice(0, 42)} (${s.priceUsd} · {s.mlHighDemandProbPct}%)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Collapsible What-If Scenario Controls */}
+                    {showAdvancedSim && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-4 border-t border-slate-100">
+                        <div className="space-y-1">
+                          <label className="text-[11px] text-slate-500 block">Periode</label>
+                          <select
+                            value={simHorizon}
+                            onChange={(e) => setSimHorizon(Number(e.target.value) as ForecastHorizonDays)}
+                            className="w-full h-9 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                          >
+                            <option value={30}>30 Hari</option>
+                            <option value={60}>60 Hari</option>
+                            <option value={90}>90 Hari</option>
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] text-slate-500 block">Momen Musiman</label>
+                          <select
+                            value={simMoment}
+                            onChange={(e) => setSimMoment(e.target.value as RetailMomentKey)}
+                            className="w-full h-9 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                          >
+                            {MOMENT_OPTIONS.map((m) => (
+                              <option key={m.value} value={m.value}>
+                                {m.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] text-slate-500 block">Diskon ({simDiscount}%)</label>
+                          <input
+                            type="range"
+                            min={0}
+                            max={30}
+                            step={5}
+                            value={simDiscount}
+                            onChange={(e) => setSimDiscount(Number(e.target.value))}
+                            className="w-full accent-blue-600 mt-2"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] text-slate-500 block">Stok Gudang A</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={simStockA}
+                            onChange={(e) => setSimStockA(e.target.value)}
+                            className="w-full h-9 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] text-slate-500 block">Stok Gudang B</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={simStockB}
+                            onChange={(e) => setSimStockB(e.target.value)}
+                            className="w-full h-9 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] text-slate-500 block">Skala &amp; Lead Time</label>
+                          <div className="flex gap-1.5">
+                            <select
+                              value={simScale}
+                              onChange={(e) => setSimScale(Number(e.target.value))}
+                              className="w-1/2 h-9 px-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono"
+                            >
+                              <option value={1}>1×</option>
+                              <option value={5}>5×</option>
+                              <option value={10}>10×</option>
+                            </select>
+                            <input
+                              type="number"
+                              min={1}
+                              max={60}
+                              value={simLeadTime}
+                              onChange={(e) => setSimLeadTime(Math.max(1, Number(e.target.value) || 14))}
+                              className="w-1/2 h-9 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono"
+                              title="Lead time supplier (hari)"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </section>
+
+                  {/* Calm Light-Blue Verdict Banner */}
+                  {simVerdict && (
+                    <section className="rounded-2xl bg-blue-50/70 border border-blue-200/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Rekomendasi Alokasi ({loadingSim ? "Menghitung..." : "Live ML"})</span>
+                        </div>
+                        <h3 className="font-semibold text-sm sm:text-base text-slate-900">{simVerdict.summary}</h3>
+                        <p className="text-xs text-slate-600 leading-relaxed">{simVerdict.allocationRecommendation}</p>
+                      </div>
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <div className="rounded-xl bg-white border border-blue-200/70 px-3.5 py-2 text-center">
+                          <div className="text-[10px] text-slate-500">Unggul Permintaan</div>
+                          <div className="font-mono font-bold text-sm text-blue-700">SKU {simVerdict.winnerDemand}</div>
+                        </div>
+                        <div className="rounded-xl bg-white border border-blue-200/70 px-3.5 py-2 text-center">
+                          <div className="text-[10px] text-slate-500">Unggul Gross Index</div>
+                          <div className="font-mono font-bold text-sm text-slate-900">SKU {simVerdict.winnerGrossIndex}</div>
+                        </div>
                       </div>
                     </section>
                   )}
 
-                  {/* Supply Chain Method Transparency */}
-                  <section className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-4 text-xs text-[#66635E] flex items-start gap-3">
-                    <Info className="w-4 h-4 text-[#141414] shrink-0 mt-0.5" />
-                    <div className="space-y-1 leading-relaxed">
-                      <strong className="text-[#141414]">Metodologi Supply Chain Enterprise (Chopra &amp; Meindl; Heizer &amp; Render; Romano et al., 2019):</strong>{" "}
-                      Setiap SKU menggunakan volatilitas permintaan individual dari <b>Split Conformal Quantile Regression (CQR P10–P90, cakupan uji {report?.quantileConformalForecast?.testMetrics?.cqrCoveragePct ?? 79.78}%)</b> dan elastisitas harga per kategori (β<sub>c</sub>):{" "}
-                      <code className="font-mono text-[#141414]">Safety Stock = z(SL) × σᵢ × √L</code>,{" "}
-                      <code className="font-mono text-[#141414]">ROP = (d̄ × L) + SS</code>,{" "}
-                      <code className="font-mono text-[#141414]">EOQ = √(2·D·S / H)</code>, serta{" "}
-                      <code className="font-mono text-[#141414]">DOI = Stok / d̄</code>.
-                    </div>
-                  </section>
-                </>
-              ) : null}
+                  {/* Side-by-Side Candidate Cards */}
+                  {simPrimary && (
+                    <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                      {[
+                        { tag: "Kandidat A", pred: simPrimary },
+                        ...(simComparison ? [{ tag: "Kandidat B", pred: simComparison }] : []),
+                      ].map(({ tag, pred }) => {
+                        const inv = pred.inventoryAssessment;
+                        return (
+                          <div
+                            key={tag}
+                            className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-blue-700 font-semibold">
+                                  {tag} · {pred.sku.id} · {pred.sku.categoryLabel}
+                                </span>
+                                <h3 className="font-semibold text-sm text-slate-900 mt-0.5 line-clamp-2">
+                                  {pred.sku.brand} — {pred.sku.name}
+                                </h3>
+                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                  Klaster: <b className="text-slate-700">{pred.mlInference.portfolioSegment}</b> · ★ {pred.sku.rating} ({pred.sku.reviewCount.toLocaleString("id-ID")} ulasan)
+                                </p>
+                              </div>
+                              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-900 text-[11px] font-mono font-semibold shrink-0">
+                                ${pred.mlInference.effectivePriceUsd}
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-2.5">
+                              <div className="rounded-xl bg-slate-50 p-3">
+                                <div className="text-[10px] text-slate-500">Proyeksi ({simHorizon} hr)</div>
+                                <div className="font-mono font-bold text-lg text-slate-900">
+                                  {inv?.scaledHorizonDemand ?? pred.mlInference.projectedHorizonDemandIndex}
+                                </div>
+                              </div>
+                              <div className="rounded-xl bg-slate-50 p-3">
+                                <div className="text-[10px] text-slate-500">Prob. Laris</div>
+                                <div className="font-mono font-bold text-lg text-blue-700">
+                                  {pred.mlInference.highDemandProbPct}%
+                                </div>
+                              </div>
+                              <div className="rounded-xl bg-slate-50 p-3">
+                                <div className="text-[10px] text-slate-500">Gross Index</div>
+                                <div className="font-mono font-bold text-lg text-slate-900">
+                                  {fmtUsd(pred.mlInference.projectedGrossIndexUsd)}
+                                </div>
+                              </div>
+                            </div>
+
+                            {inv && (
+                              <div
+                                className={`rounded-xl p-3.5 border text-xs space-y-1 ${
+                                  inv.status === "UNDERSTOCK"
+                                    ? "bg-red-50 border-red-200 text-red-800"
+                                    : inv.status === "OVERSTOCK"
+                                    ? "bg-amber-50 border-amber-200 text-amber-800"
+                                    : "bg-emerald-50 border-emerald-200 text-emerald-800"
+                                }`}
+                              >
+                                <div className="flex items-center justify-between font-semibold">
+                                  <span>Stok ({inv.currentStockUnits} unit): {inv.statusLabel}</span>
+                                  <span className="font-mono">ROP {inv.reorderPoint} · DOI {inv.daysOfInventory ?? "—"} hr</span>
+                                </div>
+                                <p className="text-[11px] opacity-90">{inv.actionSummary}</p>
+                              </div>
+                            )}
+
+                            <div className="space-y-1.5 pt-1 border-t border-slate-100">
+                              <div className="text-[11px] font-semibold text-slate-800">Rekomendasi Aksi</div>
+                              <ul className="space-y-1 text-[11px] text-slate-600 list-disc pl-4">
+                                {pred.b2bRecommendations.slice(0, 3).map((rec, i) => (
+                                  <li key={i}>{rec}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </section>
+                  )}
+
+                  {simChartRows.length > 0 && (
+                    <section className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div>
+                        <h3 className="font-semibold text-[15px] text-slate-900">
+                          Grafik Perbandingan SKU A vs SKU B
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          Perbandingan proyeksi permintaan ML, stok gudang saat ini, dan batas pesan ulang (ROP).
+                        </p>
+                      </div>
+                      <DemandVsStockGroupedChart rows={simChartRows} height={240} />
+                    </section>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
           {/* ============================================================== */}
-          {/* SECTION 2B: PEMBELI RFM, MARKET BASKET & ELASTISITAS           */}
+          {/* MENU 3: PEMBELI & BUNDLING (CALM 3-PILL HUB)                   */}
           {/* ============================================================== */}
           {report && activeSection === "buyers" && (
             <BuyerAndBasketHub report={report} />
           )}
 
           {/* ============================================================== */}
-          {/* SECTION 3: SIMULATOR SKU A VS B (EXECUTIVE DECISION TOOL)      */}
+          {/* MENU 4: PERFORMA AI & ML (3 PILLS: ML · HYBRID RAG · AUDIT UX) */}
           {/* ============================================================== */}
-          {report && activeSection === "simulator" && (
+          {activeSection === "performance" && (
             <div className="space-y-6">
-              {/* Executive Selector & Scenario Panel (NO raw 1,000-SKU packshot grid!) */}
-              <section className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-black/[0.06]">
-                  <div>
-                    <h2 className="font-semibold text-base text-[#141414]">
-                      Konfigurasi Komparasi Kandidat SKU A vs SKU B
-                    </h2>
-                    <p className="text-xs text-[#66635E]">
-                      Pilih 2 SKU dari 1.000 SKU terindeks untuk simulasi elastisitas diskon (β = -0,5874), momen musiman &amp; skenario stok.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleDownloadSimBrief}
-                    disabled={!simPrimary}
-                    className="h-9 px-3.5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Unduh Decision Brief (.md)</span>
-                  </button>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                  {(
+                    [
+                      { id: "ml", label: "15 Model ML & SHAP" },
+                      { id: "rag", label: "Hybrid RAG (RRF)" },
+                      { id: "ux", label: "Audit UI/UX" },
+                    ] as const
+                  ).map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setPerfSubTab(t.id)}
+                      className={`px-4 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+                        perfSubTab === t.id
+                          ? "bg-white text-blue-700 font-semibold shadow-xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
                 </div>
 
-                {/* Quick Filter + Selectors */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                  <div className="lg:col-span-4 space-y-1.5">
-                    <label className="text-[11px] font-semibold text-[#66635E] block">
-                      Filter Pencarian SKU (Brand / ASIN / Sub-Kategori)
-                    </label>
-                    <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-[#8E8A84] absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        value={skuSearch}
-                        onChange={(e) => setSkuSearch(e.target.value)}
-                        placeholder="Ketik mis. Skechers, Jeans, B07..."
-                        className="w-full h-9 pl-9 pr-3 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs outline-none focus:border-[#141414]"
-                      />
+                {perfSubTab === "ml" && report && (
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                    <button
+                      type="button"
+                      onClick={() => setMlSubView("drivers")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+                        mlSubView === "drivers"
+                          ? "bg-white text-slate-900 font-semibold shadow-xs"
+                          : "text-slate-500 hover:text-slate-900"
+                      }`}
+                    >
+                      Faktor &amp; Musiman
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMlSubView("validation")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+                        mlSubView === "validation"
+                          ? "bg-white text-slate-900 font-semibold shadow-xs"
+                          : "text-slate-500 hover:text-slate-900"
+                      }`}
+                    >
+                      Validasi 15 Model
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* SUB-TAB 4A: 15 MODEL ML & SHAP */}
+              {perfSubTab === "ml" && report && mlSubView === "drivers" && (
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                  <div className="xl:col-span-6 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div>
+                      <h2 className="font-semibold text-[15px] text-slate-900">
+                        Indeks Musiman 12 Bulan (Puncak Des–Jan 1,26×)
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Pola siklis lintas tahun: biru tua menandai bulan puncak untuk persiapan restock.
+                      </p>
                     </div>
+                    <SeasonalityBarChart
+                      seasonality={report.timeSeriesForecast?.monthlySeasonality || []}
+                      height={265}
+                    />
                   </div>
-                  <div className="lg:col-span-4 space-y-1.5">
-                    <label className="text-[11px] font-semibold text-[#141414] block">
-                      Kandidat SKU A (Utama)
-                    </label>
-                    <select
-                      value={skuIdA}
-                      onChange={(e) => setSkuIdA(e.target.value)}
-                      className="w-full h-9 px-3 rounded-lg bg-white border border-black/15 text-xs font-medium"
-                    >
-                      {filteredSkuOptions.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.brand} · {s.name.slice(0, 42)} (${s.priceUsd} · {s.mlHighDemandProbPct}%)
-                        </option>
-                      ))}
-                    </select>
+
+                  <div className="xl:col-span-6 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div>
+                      <h2 className="font-semibold text-[15px] text-slate-900">
+                        9 Faktor Penentu Permintaan (TreeSHAP)
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Biru = pendorong positif dominan (Spearman ρ ≥ 0,20) · Abu = faktor struktural/korektif.
+                      </p>
+                    </div>
+                    <ShapHorizontalBarChart
+                      shapItems={report.demandRegression?.shapExplainability?.globalImportance || []}
+                      height={265}
+                    />
                   </div>
-                  <div className="lg:col-span-4 space-y-1.5">
-                    <label className="text-[11px] font-semibold text-[#141414] block">
-                      Kandidat SKU B (Pembanding)
-                    </label>
-                    <select
-                      value={skuIdB}
-                      onChange={(e) => setSkuIdB(e.target.value)}
-                      className="w-full h-9 px-3 rounded-lg bg-white border border-black/15 text-xs font-medium"
-                    >
-                      {filteredSkuOptions.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.brand} · {s.name.slice(0, 42)} (${s.priceUsd} · {s.mlHighDemandProbPct}%)
-                        </option>
-                      ))}
-                    </select>
+
+                  <div className="xl:col-span-6 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div>
+                      <h2 className="font-semibold text-[15px] text-slate-900">
+                        Distribusi Band Harga USD vs Porsi High-Demand (%)
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Elastisitas harga log-linear β = {report.demandRegression?.logPriceElasticityBeta ?? "-0.5874"} · Sweet spot di $25–$40.
+                      </p>
+                    </div>
+                    <PriceBandComposedChart
+                      priceBands={report.demandRegression?.priceBandAnalysis || []}
+                      height={270}
+                    />
+                  </div>
+
+                  <div className="xl:col-span-6 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div>
+                      <h2 className="font-semibold text-[15px] text-slate-900">
+                        Peringkat Sub-Kategori &amp; Brand Terkompetitif
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Kecepatan ulasan per tahun dan proporsi produk High-Demand di katalog.
+                      </p>
+                    </div>
+                    <TopBrandsAndSubgroupsChart
+                      topBrands={report.topBrands || []}
+                      subgroups={report.timeSeriesForecast?.subgroupBenchmarks || []}
+                      height={235}
+                    />
                   </div>
                 </div>
-
-                {/* Parameter Sliders & What-If Stock */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-black/[0.06]">
-                  <div className="space-y-1">
-                    <label className="text-[11px] text-[#66635E] block">Horizon</label>
-                    <select
-                      value={simHorizon}
-                      onChange={(e) => setSimHorizon(Number(e.target.value) as ForecastHorizonDays)}
-                      className="w-full h-9 px-2 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs"
-                    >
-                      <option value={30}>30 Hari</option>
-                      <option value={60}>60 Hari</option>
-                      <option value={90}>90 Hari</option>
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] text-[#66635E] block">Momen Musiman</label>
-                    <select
-                      value={simMoment}
-                      onChange={(e) => setSimMoment(e.target.value as RetailMomentKey)}
-                      className="w-full h-9 px-2 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs"
-                    >
-                      {MOMENT_OPTIONS.map((m) => (
-                        <option key={m.value} value={m.value}>
-                          {m.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] text-[#66635E] block">Diskon ({simDiscount}%)</label>
-                    <input
-                      type="range"
-                      min={0}
-                      max={30}
-                      step={5}
-                      value={simDiscount}
-                      onChange={(e) => setSimDiscount(Number(e.target.value))}
-                      className="w-full accent-[#141414] mt-2"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] text-[#66635E] block">Stok Gudang SKU A</label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={simStockA}
-                      onChange={(e) => setSimStockA(e.target.value)}
-                      className="w-full h-9 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-mono"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] text-[#66635E] block">Stok Gudang SKU B</label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={simStockB}
-                      onChange={(e) => setSimStockB(e.target.value)}
-                      className="w-full h-9 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-mono"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] text-[#66635E] block">Skala &amp; Lead Time</label>
-                    <div className="flex gap-1.5">
-                      <select
-                        value={simScale}
-                        onChange={(e) => setSimScale(Number(e.target.value))}
-                        className="w-1/2 h-9 px-1.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-mono"
-                      >
-                        <option value={1}>1×</option>
-                        <option value={5}>5×</option>
-                        <option value={10}>10×</option>
-                      </select>
-                      <input
-                        type="number"
-                        min={1}
-                        max={60}
-                        value={simLeadTime}
-                        onChange={(e) => setSimLeadTime(Math.max(1, Number(e.target.value) || 14))}
-                        className="w-1/2 h-9 px-2 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-mono"
-                        title="Lead time supplier (hari)"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              {/* Verdict Allocation Banner */}
-              {simVerdict && (
-                <section className="rounded-2xl bg-[#141414] text-white p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#A7E0BE]">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>PUTUSAN ALOKASI EKSEKUTIF ({loadingSim ? "Menghitung..." : "Live ML"})</span>
-                    </div>
-                    <h3 className="font-semibold text-base">{simVerdict.summary}</h3>
-                    <p className="text-xs text-white/75 leading-relaxed">{simVerdict.allocationRecommendation}</p>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="rounded-xl bg-white/10 px-3.5 py-2 text-center">
-                      <div className="text-[10px] text-white/60">Unggul Permintaan</div>
-                      <div className="font-mono font-bold text-sm text-[#A7E0BE]">SKU {simVerdict.winnerDemand}</div>
-                    </div>
-                    <div className="rounded-xl bg-white/10 px-3.5 py-2 text-center">
-                      <div className="text-[10px] text-white/60">Unggul Gross Index</div>
-                      <div className="font-mono font-bold text-sm text-[#F0B499]">SKU {simVerdict.winnerGrossIndex}</div>
-                    </div>
-                  </div>
-                </section>
               )}
 
-              {/* Side-by-Side Executive Comparison Cards */}
-              {simPrimary && (
-                <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                  {[
-                    { tag: "Kandidat A", pred: simPrimary },
-                    ...(simComparison ? [{ tag: "Kandidat B", pred: simComparison }] : []),
-                  ].map(({ tag, pred }) => {
-                    const inv = pred.inventoryAssessment;
-                    return (
-                      <div key={tag} className="rounded-2xl bg-white border border-black/[0.08] p-5 space-y-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <span className="text-[10px] font-mono uppercase tracking-wider text-[#B85D3B]">
-                              {tag} · {pred.sku.id} · {pred.sku.categoryLabel}
-                            </span>
-                            <h3 className="font-semibold text-sm text-[#141414] mt-0.5 line-clamp-2">
-                              {pred.sku.brand} — {pred.sku.name}
-                            </h3>
-                            <p className="text-[11px] text-[#66635E] mt-0.5">
-                              Klaster: <b>{pred.mlInference.portfolioSegment}</b> · ★ {pred.sku.rating} ({pred.sku.reviewCount.toLocaleString("id-ID")} ulasan)
-                            </p>
-                          </div>
-                          <span className="px-2.5 py-1 rounded-full bg-[#FAF9F7] border border-black/10 text-[11px] font-mono font-semibold shrink-0">
-                            ${pred.mlInference.effectivePriceUsd}
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-3 gap-2.5">
-                          <div className="rounded-xl bg-[#FAF9F7] p-3">
-                            <div className="text-[10px] text-[#66635E]">Proyeksi ({simHorizon} hr)</div>
-                            <div className="font-mono font-bold text-lg text-[#141414]">
-                              {inv?.scaledHorizonDemand ?? pred.mlInference.projectedHorizonDemandIndex}
-                            </div>
-                          </div>
-                          <div className="rounded-xl bg-[#FAF9F7] p-3">
-                            <div className="text-[10px] text-[#66635E]">Prob. High-Demand</div>
-                            <div className="font-mono font-bold text-lg text-[#1F5E3B]">
-                              {pred.mlInference.highDemandProbPct}%
-                            </div>
-                          </div>
-                          <div className="rounded-xl bg-[#FAF9F7] p-3">
-                            <div className="text-[10px] text-[#66635E]">Gross Index</div>
-                            <div className="font-mono font-bold text-lg text-[#141414]">
-                              {fmtUsd(pred.mlInference.projectedGrossIndexUsd)}
-                            </div>
-                          </div>
-                        </div>
-
-                        {inv && (
-                          <div
-                            className={`rounded-xl p-3.5 border text-xs space-y-1 ${
-                              inv.status === "UNDERSTOCK"
-                                ? "bg-[#FEF2F2] border-[#B91C1C]/20 text-[#7F1D1D]"
-                                : inv.status === "OVERSTOCK"
-                                ? "bg-[#FEF7EA] border-[#C27803]/20 text-[#78350F]"
-                                : "bg-[#EDF5F0] border-[#1F5E3B]/20 text-[#14532D]"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between font-semibold">
-                              <span>Evaluasi Stok ({inv.currentStockUnits} unit): {inv.statusLabel}</span>
-                              <span className="font-mono">ROP {inv.reorderPoint} · DOI {inv.daysOfInventory ?? "—"} hr</span>
-                            </div>
-                            <p className="text-[11px] opacity-90">{inv.actionSummary}</p>
-                          </div>
-                        )}
-
-                        <div className="space-y-1.5 pt-1 border-t border-black/[0.06]">
-                          <div className="text-[11px] font-semibold text-[#141414]">Rekomendasi Aksi B2B</div>
-                          <ul className="space-y-1 text-[11px] text-[#66635E] list-disc pl-4">
-                            {pred.b2bRecommendations.slice(0, 3).map((rec, i) => (
-                              <li key={i}>{rec}</li>
-                            ))}
-                          </ul>
-                        </div>
+              {perfSubTab === "ml" && report && mlSubView === "validation" && (
+                <div className="space-y-5">
+                  <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                    <div className="xl:col-span-6 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div>
+                        <h2 className="font-semibold text-[15px] text-slate-900">
+                          Peta Sebaran Harga vs Volume Ulasan (4 Klaster)
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                          Sampel terstratifikasi katalog nyata pada skala logaritmik ulasan.
+                        </p>
                       </div>
-                    );
-                  })}
-                </section>
+                      <PortfolioScatterChart catalogSummaries={catalogSummaries} height={300} />
+                    </div>
+
+                    <div className="xl:col-span-6 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div>
+                        <h2 className="font-semibold text-[15px] text-slate-900">
+                          Benchmark 15 Model (CV vs Hold-Out Test)
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                          Evaluasi bebas test-snooping untuk Regresi, Klasifikasi, dan Deret Waktu.
+                        </p>
+                      </div>
+                      <ModelBenchmarkGroupedBarChart
+                        regressionModels={report.demandRegression?.modelComparison || []}
+                        classificationModels={report.highDemandClassification?.modelComparison || []}
+                        timeSeriesModels={report.timeSeriesForecast?.modelComparison || []}
+                        height={255}
+                      />
+                    </div>
+                  </section>
+
+                  <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div>
+                        <h3 className="font-semibold text-sm text-slate-900">Akurasi Sub-R² per 5 Kategori</h3>
+                        <p className="text-[11px] text-slate-500">Heterogenitas performa di tiap lini fashion.</p>
+                      </div>
+                      <CategorySubR2BarChart
+                        byCategory={report.demandRegression?.errorAnalysis?.byCategory || []}
+                        overallR2={bestReg?.r2 ?? 0.5456}
+                        height={235}
+                      />
+                    </div>
+
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div>
+                        <h3 className="font-semibold text-sm text-slate-900">Kurva Kalibrasi 5 Kuintil</h3>
+                        <p className="text-[11px] text-slate-500">Kesesuaian prediksi vs aktual (n=1.632 test).</p>
+                      </div>
+                      <QuintileCalibrationChart
+                        quintiles={report.demandRegression?.residualDiagnostics?.quintileCalibration || []}
+                        height={235}
+                      />
+                    </div>
+
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div>
+                        <h3 className="font-semibold text-sm text-slate-900">2×2 Confusion Matrix (OOF 0,26)</h3>
+                        <p className="text-[11px] text-slate-500">Klasifikasi High-Demand (Top 25%).</p>
+                      </div>
+                      {thresholdOpt && <ConfusionMatrixHeatmap thresholdOpt={thresholdOpt} />}
+                    </div>
+                  </section>
+
+                  <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div>
+                        <h3 className="font-semibold text-sm text-slate-900">
+                          Corong Pembersihan Produk: 30.000 → 8.156 SKU
+                        </h3>
+                        <p className="text-[11px] text-slate-500">Tahapan CRISP-DM Data Preparation katalog produk.</p>
+                      </div>
+                      <CrispDmFunnelVisual
+                        stages={report.preprocessingFunnel?.products || []}
+                        accent="#64748B"
+                      />
+                    </div>
+
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div>
+                        <h3 className="font-semibold text-sm text-slate-900">
+                          Corong Pembersihan Transaksi: 50.000 → 16.326
+                        </h3>
+                        <p className="text-[11px] text-slate-500">Tahapan verifikasi transaksi 38 bulan.</p>
+                      </div>
+                      <CrispDmFunnelVisual
+                        stages={report.preprocessingFunnel?.reviews || []}
+                        accent="#60A5FA"
+                      />
+                    </div>
+                  </section>
+
+                  <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div className="rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div className="px-5 py-4 border-b border-slate-100">
+                        <h3 className="font-semibold text-sm text-slate-900">
+                          Uji Signifikansi 10-Fold Paired t-test
+                        </h3>
+                        <p className="text-[11px] text-slate-500">
+                          Pembanding terhadap {report.demandRegression?.statisticalSignificance?.referenceModel}
+                        </p>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                          <thead className="bg-slate-50 text-slate-500 border-b border-slate-200/70">
+                            <tr>
+                              <th className="py-2.5 px-4 text-left">Model Pembanding</th>
+                              <th className="py-2.5 px-3 text-right">Δ R²</th>
+                              <th className="py-2.5 px-3 text-right">p-value</th>
+                              <th className="py-2.5 px-4 text-left">Putusan</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {(report.demandRegression?.statisticalSignificance?.comparisons || []).map((c: any) => (
+                              <tr key={c.comparator}>
+                                <td className="py-2.5 px-4 font-medium text-slate-900">{c.comparator}</td>
+                                <td className="py-2.5 px-3 text-right font-mono text-blue-700">+{c.meanDelta}</td>
+                                <td className="py-2.5 px-3 text-right font-mono text-slate-700">
+                                  {Number(c.pairedTPValue).toExponential(2)}
+                                </td>
+                                <td className="py-2.5 px-4">
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                      c.significantAt5Pct
+                                        ? "bg-blue-50 text-blue-700"
+                                        : "bg-slate-100 text-slate-600"
+                                    }`}
+                                  >
+                                    {c.significantAt5Pct ? "Signifikan (p<0,05)" : "Setara Statistik"}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <div className="rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                      <div className="px-5 py-4 border-b border-slate-100">
+                        <h3 className="font-semibold text-sm text-slate-900">
+                          Validasi Jumlah Klaster K-Means (k = 2..8)
+                        </h3>
+                        <p className="text-[11px] text-slate-500">
+                          k = 4 terpilih (Silhouette 0,2849 · Davies-Bouldin 1,1204).
+                        </p>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                          <thead className="bg-slate-50 text-slate-500 border-b border-slate-200/70">
+                            <tr>
+                              <th className="py-2.5 px-4 text-left">Klaster</th>
+                              <th className="py-2.5 px-3 text-right">Inertia</th>
+                              <th className="py-2.5 px-3 text-right">Silhouette ↑</th>
+                              <th className="py-2.5 px-4 text-right">DBI ↓</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {(report.portfolioSegmentation?.kSelectionDiagnostics || []).map((row: any) => (
+                              <tr key={row.k} className={row.selected ? "bg-blue-50/60 font-semibold" : ""}>
+                                <td className="py-2.5 px-4 font-mono text-slate-900">
+                                  k = {row.k}{" "}
+                                  {row.selected && (
+                                    <span className="ml-1.5 text-[10px] text-blue-700">(TERPILIH)</span>
+                                  )}
+                                </td>
+                                <td className="py-2.5 px-3 text-right font-mono text-slate-700">
+                                  {Number(row.inertia).toLocaleString("id-ID")}
+                                </td>
+                                <td className="py-2.5 px-3 text-right font-mono text-slate-900">{row.silhouette}</td>
+                                <td className="py-2.5 px-4 text-right font-mono text-slate-700">{row.daviesBouldin}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </section>
+                </div>
               )}
 
-              {/* Grouped Chart Comparing SKU A vs SKU B Demand, Stock & ROP */}
-              {simChartRows.length > 0 && (
-                <section className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-3">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#B85D3B]">
-                      Komparasi Visual Permintaan vs Stok
-                    </p>
-                    <h3 className="font-semibold text-base text-[#141414]">
-                      Grafik Perbandingan SKU A vs SKU B (Proyeksi ML, Stok Aktual &amp; ROP)
-                    </h3>
-                  </div>
-                  <DemandVsStockGroupedChart rows={simChartRows} height={240} />
-                </section>
+              {/* SUB-TAB 4B: HYBRID RAG (RRF) */}
+              {perfSubTab === "rag" && <RagEvaluationHub />}
+
+              {/* SUB-TAB 4C: AUDIT UI/UX */}
+              {perfSubTab === "ux" && (
+                <div className="rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <UxDesignSystemHub />
+                </div>
               )}
             </div>
           )}
 
           {/* ============================================================== */}
-          {/* SECTION 4: TREN, PORTOFOLIO & 15 MODEL ML (DEEP VALIDATION)    */}
-          {/* ============================================================== */}
-          {report && activeSection === "models" && (
-            <div className="space-y-6">
-              {/* Row 1: 2D Portfolio Quadrant Scatter + 15-Model Benchmark Switcher */}
-              <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-                <div className="xl:col-span-6 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-3">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#1F5E3B]">
-                      Peta Kuadran 2D (Sampel Real Katalog Terstratifikasi)
-                    </p>
-                    <h2 className="font-semibold text-base text-[#141414]">
-                      Sebaran Harga (USD) vs Volume Ulasan (Log-Scale) per Klaster K-Means
-                    </h2>
-                  </div>
-                  <PortfolioScatterChart catalogSummaries={catalogSummaries} height={305} />
-                </div>
-
-                <div className="xl:col-span-6 rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-3">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#B85D3B]">
-                      Evaluasi Lintas 15 Model (Zero Test Snooping)
-                    </p>
-                    <h2 className="font-semibold text-base text-[#141414]">
-                      Perbandingan CV vs Hold-Out Test (Regresi, Klasifikasi &amp; Time-Series)
-                    </h2>
-                  </div>
-                  <ModelBenchmarkGroupedBarChart
-                    regressionModels={report.demandRegression?.modelComparison || []}
-                    classificationModels={report.highDemandClassification?.modelComparison || []}
-                    timeSeriesModels={report.timeSeriesForecast?.modelComparison || []}
-                    height={260}
-                  />
-                </div>
-              </section>
-
-              {/* Row 2: 5-Category Sub-R², Quintile Calibration & Confusion Matrix */}
-              <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 space-y-3">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#1F5E3B]">
-                      Heterogenitas Kategori
-                    </p>
-                    <h3 className="font-semibold text-sm text-[#141414]">
-                      Akurasi Sub-R² per 5 Kategori Fashion
-                    </h3>
-                  </div>
-                  <CategorySubR2BarChart
-                    byCategory={report.demandRegression?.errorAnalysis?.byCategory || []}
-                    overallR2={bestReg?.r2 ?? 0.5456}
-                    height={235}
-                  />
-                </div>
-
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 space-y-3">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#B85D3B]">
-                      Kalibrasi Prediksi (n=1.632 Test)
-                    </p>
-                    <h3 className="font-semibold text-sm text-[#141414]">
-                      Kurva Kalibrasi 5 Kuintil (Prediksi vs Aktual)
-                    </h3>
-                  </div>
-                  <QuintileCalibrationChart
-                    quintiles={report.demandRegression?.residualDiagnostics?.quintileCalibration || []}
-                    height={235}
-                  />
-                </div>
-
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 space-y-3">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#141414]">
-                      Matriks Klasifikasi High-Demand (Top 25%)
-                    </p>
-                    <h3 className="font-semibold text-sm text-[#141414]">
-                      2×2 Confusion Matrix (Threshold OOF = 0,26)
-                    </h3>
-                  </div>
-                  {thresholdOpt && <ConfusionMatrixHeatmap thresholdOpt={thresholdOpt} />}
-                </div>
-              </section>
-
-              {/* Row 3: Dual CRISP-DM Cleaning Funnel */}
-              <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#66635E]">
-                      CRISP-DM Data Preparation · Katalog Produk
-                    </p>
-                    <h3 className="font-semibold text-sm text-[#141414]">
-                      Corong Pembersihan Produk: 30.000 → 8.156 SKU Bersih
-                    </h3>
-                  </div>
-                  <CrispDmFunnelVisual
-                    stages={report.preprocessingFunnel?.products || []}
-                    accent="#141414"
-                  />
-                </div>
-
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#66635E]">
-                      CRISP-DM Data Preparation · Log Transaksi
-                    </p>
-                    <h3 className="font-semibold text-sm text-[#141414]">
-                      Corong Pembersihan Transaksi: 50.000 → 16.326 Terverifikasi
-                    </h3>
-                  </div>
-                  <CrispDmFunnelVisual
-                    stages={report.preprocessingFunnel?.reviews || []}
-                    accent="#B85D3B"
-                  />
-                </div>
-              </section>
-
-              {/* Row 4: Statistical Significance + K-Means k=2..8 Diagnostics */}
-              <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div className="rounded-2xl bg-white border border-black/[0.08] overflow-hidden">
-                  <div className="px-5 py-4 border-b border-black/[0.06]">
-                    <h3 className="font-semibold text-sm text-[#141414]">
-                      Uji Signifikansi Statistik (10-Fold Paired t-test &amp; Wilcoxon)
-                    </h3>
-                    <p className="text-[11px] text-[#66635E]">
-                      Pembanding terhadap pemenang {report.demandRegression?.statisticalSignificance?.referenceModel}
-                    </p>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
-                      <thead className="bg-[#FAF9F7] text-[#66635E] border-b border-black/[0.06]">
-                        <tr>
-                          <th className="py-2.5 px-4 text-left">Model Pembanding</th>
-                          <th className="py-2.5 px-3 text-right">Δ R²</th>
-                          <th className="py-2.5 px-3 text-right">p-value (t)</th>
-                          <th className="py-2.5 px-4 text-left">Putusan</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-black/[0.05]">
-                        {(report.demandRegression?.statisticalSignificance?.comparisons || []).map((c: any) => (
-                          <tr key={c.comparator}>
-                            <td className="py-2.5 px-4 font-medium text-[#141414]">{c.comparator}</td>
-                            <td className="py-2.5 px-3 text-right font-mono text-[#1F5E3B]">+{c.meanDelta}</td>
-                            <td className="py-2.5 px-3 text-right font-mono">{Number(c.pairedTPValue).toExponential(2)}</td>
-                            <td className="py-2.5 px-4">
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                                  c.significantAt5Pct
-                                    ? "bg-[#EDF5F0] text-[#1F5E3B]"
-                                    : "bg-[#FAF9F7] text-[#66635E]"
-                                }`}
-                              >
-                                {c.significantAt5Pct ? "Signifikan (p<0,05)" : "Setara Statistik"}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl bg-white border border-black/[0.08] overflow-hidden">
-                  <div className="px-5 py-4 border-b border-black/[0.06]">
-                    <h3 className="font-semibold text-sm text-[#141414]">
-                      Validasi Jumlah Klaster K-Means (k = 2 s.d. 8)
-                    </h3>
-                    <p className="text-[11px] text-[#66635E]">
-                      k = 4 terpilih sebagai keseimbangan Silhouette tinggi (0,2849) &amp; Davies-Bouldin rendah (1,1204).
-                    </p>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
-                      <thead className="bg-[#FAF9F7] text-[#66635E] border-b border-black/[0.06]">
-                        <tr>
-                          <th className="py-2.5 px-4 text-left">Jumlah Klaster</th>
-                          <th className="py-2.5 px-3 text-right">Inertia</th>
-                          <th className="py-2.5 px-3 text-right">Silhouette ↑</th>
-                          <th className="py-2.5 px-4 text-right">Davies-Bouldin ↓</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-black/[0.05]">
-                        {(report.portfolioSegmentation?.kSelectionDiagnostics || []).map((row: any) => (
-                          <tr key={row.k} className={row.selected ? "bg-[#EDF5F0]/70 font-semibold" : ""}>
-                            <td className="py-2.5 px-4 font-mono">
-                              k = {row.k} {row.selected && <span className="ml-1.5 text-[10px] text-[#1F5E3B]">(TERPILIH)</span>}
-                            </td>
-                            <td className="py-2.5 px-3 text-right font-mono">{Number(row.inertia).toLocaleString("id-ID")}</td>
-                            <td className="py-2.5 px-3 text-right font-mono">{row.silhouette}</td>
-                            <td className="py-2.5 px-4 text-right font-mono">{row.daviesBouldin}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </section>
-            </div>
-          )}
-
-          {/* ============================================================== */}
-          {/* SECTION 5: RISET HYBRID RAG & UI/UX TERAPAN                    */}
-          {/* ============================================================== */}
-          {activeSection === "research" && (
-            <div className="space-y-5">
-              <div className="rounded-2xl bg-white border border-black/[0.08] p-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setResearchSubTab("rag")}
-                    className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
-                      researchSubTab === "rag"
-                        ? "bg-[#141414] text-white"
-                        : "bg-[#FAF9F7] text-[#66635E] hover:text-[#141414]"
-                    }`}
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Pendalaman 3-Stage Hybrid RAG &amp; QA</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setResearchSubTab("ux")}
-                    className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
-                      researchSubTab === "ux"
-                        ? "bg-[#141414] text-white"
-                        : "bg-[#FAF9F7] text-[#66635E] hover:text-[#141414]"
-                    }`}
-                  >
-                    <Layers className="w-3.5 h-3.5" />
-                    <span>Audit UI/UX Terapan &amp; 10 Heuristik Nielsen</span>
-                  </button>
-                </div>
-                <span className="text-[11px] text-[#66635E]">
-                  3 Pilar Capstone: Prediksi ML · Pendalaman Hybrid RAG · UI/UX Terapan
-                </span>
-              </div>
-
-              <div className="rounded-2xl bg-white border border-black/[0.08] overflow-hidden">
-                {researchSubTab === "rag" ? <RagEvaluationHub /> : <UxDesignSystemHub />}
-              </div>
-            </div>
-          )}
-
-          {/* ============================================================== */}
-          {/* SECTION 6: PUSAT LAPORAN, MODEL CARD & TATA KELOLA             */}
+          {/* MENU 5: LAPORAN & EKSPOR (4 EXPORT CARDS + MODEL CARD)         */}
           {/* ============================================================== */}
           {report && activeSection === "reports" && (
             <div className="space-y-6">
-              {/* 4 One-Click Export Cards */}
               <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 flex flex-col justify-between gap-4">
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div className="space-y-1.5">
-                    <FileText className="w-5 h-5 text-[#141414]" />
-                    <h3 className="font-semibold text-sm">Ringkasan Eksekutif BI</h3>
-                    <p className="text-xs text-[#66635E]">
-                      Laporan Markdown siap baca berisi KPI 15 Model ML, 4 Klaster K-Means, Hybrid RAG &amp; UI/UX Terapan.
+                    <FileText className="w-5 h-5 text-blue-600" />
+                    <h3 className="font-semibold text-sm text-slate-900">Ringkasan Eksekutif BI</h3>
+                    <p className="text-xs text-slate-500">
+                      Laporan Markdown siap baca berisi KPI 15 Model ML, 4 Klaster, Hybrid RAG &amp; UI/UX.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleDownloadExecutiveReportMd}
-                    className="h-9 px-3 rounded-lg bg-[#141414] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Unduh (.md)</span>
                   </button>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 flex flex-col justify-between gap-4">
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div className="space-y-1.5">
-                    <Database className="w-5 h-5 text-[#1F5E3B]" />
-                    <h3 className="font-semibold text-sm">Audit 1.000 SKU Terkurasi</h3>
-                    <p className="text-xs text-[#66635E]">
-                      Ekspor CSV penuh 1.000 SKU beserta skor probabilitas High-Demand &amp; label klaster K-Means.
+                    <Database className="w-5 h-5 text-slate-600" />
+                    <h3 className="font-semibold text-sm text-slate-900">Audit 1.000 SKU Terkurasi</h3>
+                    <p className="text-xs text-slate-500">
+                      Ekspor CSV penuh 1.000 SKU dengan probabilitas High-Demand &amp; klaster K-Means.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleDownloadCatalogAuditCsv}
-                    className="h-9 px-3 rounded-lg border border-black/15 hover:border-[#141414] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Unduh Audit (.csv)</span>
                   </button>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 flex flex-col justify-between gap-4">
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div className="space-y-1.5">
-                    <PackageCheck className="w-5 h-5 text-[#B85D3B]" />
-                    <h3 className="font-semibold text-sm">Template Stok Gudang</h3>
-                    <p className="text-xs text-[#66635E]">
-                      Format CSV 10 SKU siap isi untuk audit permintaan vs stok pada Inventory Decision Engine.
+                    <PackageCheck className="w-5 h-5 text-slate-600" />
+                    <h3 className="font-semibold text-sm text-slate-900">Template Stok Gudang</h3>
+                    <p className="text-xs text-slate-500">
+                      Format CSV 10 SKU siap isi untuk audit permintaan vs stok pada menu Stok &amp; Simulasi.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleDownloadTemplateCsv}
-                    className="h-9 px-3 rounded-lg border border-black/15 hover:border-[#141414] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Unduh Template (.csv)</span>
                   </button>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-black/[0.08] p-5 flex flex-col justify-between gap-4">
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div className="space-y-1.5">
-                    <Cpu className="w-5 h-5 text-[#475569]" />
-                    <h3 className="font-semibold text-sm">Telemetri 15 Model ML</h3>
-                    <p className="text-xs text-[#66635E]">
+                    <Cpu className="w-5 h-5 text-slate-600" />
+                    <h3 className="font-semibold text-sm text-slate-900">Telemetri 15 Model ML</h3>
+                    <p className="text-xs text-slate-500">
                       Snapshot JSON lengkap seluruh metrik eksperimen, SHAP, ablasi fitur &amp; hash SHA-256.
                     </p>
                   </div>
@@ -2246,7 +2284,7 @@ export default function AdminExecutiveShell({
                       );
                       addToast({ title: "Telemetri JSON berhasil diunduh", type: "success" });
                     }}
-                    className="h-9 px-3 rounded-lg border border-black/15 hover:border-[#141414] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Unduh JSON</span>
@@ -2254,22 +2292,22 @@ export default function AdminExecutiveShell({
                 </div>
               </section>
 
-              {/* Model Card SHA-256 & Infrastructure Health */}
+              {/* Model Card SHA-256 & System Health */}
               <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-                <div className="xl:col-span-8 rounded-2xl bg-white border border-black/[0.08] overflow-hidden">
-                  <div className="px-5 py-4 border-b border-black/[0.06] flex flex-wrap items-center justify-between gap-2">
+                <div className="xl:col-span-8 rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="font-semibold text-sm text-[#141414]">
+                      <h3 className="font-semibold text-sm text-slate-900">
                         Model Card &amp; Verifikasi Integritas Artefak (.joblib SHA-256)
                       </h3>
-                      <p className="text-[11px] text-[#66635E]">
+                      <p className="text-[11px] text-slate-500">
                         Random Seed: {report.modelCard?.randomSeed ?? 42} · Generated: {report.modelCard?.generatedAt?.slice(0, 10)}
                       </p>
                     </div>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
-                      <thead className="bg-[#FAF9F7] text-[#66635E] border-b border-black/[0.06]">
+                      <thead className="bg-slate-50 text-slate-500 border-b border-slate-200/70">
                         <tr>
                           <th className="py-2.5 px-4 text-left">Artefak Model</th>
                           <th className="py-2.5 px-3 text-left">Path File</th>
@@ -2277,13 +2315,13 @@ export default function AdminExecutiveShell({
                           <th className="py-2.5 px-4 text-left">SHA-256 Prefix</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-black/[0.05]">
+                      <tbody className="divide-y divide-slate-100">
                         {Object.entries(artifacts).map(([key, val]: [string, any]) => (
                           <tr key={key}>
-                            <td className="py-2.5 px-4 font-semibold text-[#141414]">{key}</td>
-                            <td className="py-2.5 px-3 font-mono text-[11px] text-[#66635E]">{val.file}</td>
-                            <td className="py-2.5 px-3 text-right font-mono tabular-nums">{val.sizeKb} KB</td>
-                            <td className="py-2.5 px-4 font-mono text-[11px] text-[#1F5E3B]">{val.sha256}</td>
+                            <td className="py-2.5 px-4 font-semibold text-slate-900">{key}</td>
+                            <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500">{val.file}</td>
+                            <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">{val.sizeKb} KB</td>
+                            <td className="py-2.5 px-4 font-mono text-[11px] text-blue-700">{val.sha256}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -2291,34 +2329,34 @@ export default function AdminExecutiveShell({
                   </div>
                 </div>
 
-                <div className="xl:col-span-4 rounded-2xl bg-white border border-black/[0.08] p-5 space-y-4">
-                  <h3 className="font-semibold text-sm text-[#141414]">Kesehatan Sistem &amp; Stack ML</h3>
+                <div className="xl:col-span-4 rounded-2xl bg-white border border-slate-200/80 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <h3 className="font-semibold text-sm text-slate-900">Kesehatan Sistem &amp; Stack ML</h3>
                   <div className="space-y-2.5 text-xs">
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF9F7]">
-                      <span className="text-[#66635E]">3-Stage Hybrid RAG (n=36)</span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#1F5E3B]">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50">
+                      <span className="text-slate-600">Hybrid RAG (n=36)</span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        0,0% Halusinasi · 1,49 ms (RRF)
+                        0,0% Halusinasi · 1,49 ms
                       </span>
                     </div>
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF9F7]">
-                      <span className="text-[#66635E]">Hybrid RAG Vector Index</span>
-                      <span className="font-mono font-semibold text-[#141414]">1.000 SKU · 256-d</span>
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50">
+                      <span className="text-slate-600">Vector Index</span>
+                      <span className="font-mono font-semibold text-slate-900">1.000 SKU · 256-d</span>
                     </div>
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF9F7]">
-                      <span className="text-[#66635E]">Anti-Leakage Guard</span>
-                      <span className="font-mono font-semibold text-[#1F5E3B]">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50">
+                      <span className="text-slate-600">Anti-Leakage Guard</span>
+                      <span className="font-mono font-semibold text-emerald-700">
                         LOLOS (|r| ≤ {report.edaAndCorrelations?.maxFeaturePairAbsR ?? "0.4123"})
                       </span>
                     </div>
                   </div>
-                  <div className="pt-2 border-t border-black/[0.06]">
-                    <div className="text-[11px] font-semibold text-[#66635E] mb-2">Versi Library Pelatihan Python</div>
+                  <div className="pt-2 border-t border-slate-100">
+                    <div className="text-[11px] font-semibold text-slate-500 mb-2">Versi Library Pelatihan Python</div>
                     <div className="flex flex-wrap gap-1.5">
                       {Object.entries(libraries).map(([lib, ver]) => (
                         <span
                           key={lib}
-                          className="px-2 py-1 rounded-md bg-[#FAF9F7] border border-black/[0.08] font-mono text-[10.5px] text-[#141414]"
+                          className="px-2 py-1 rounded-md bg-slate-50 border border-slate-200/80 font-mono text-[10.5px] text-slate-700"
                         >
                           {lib} {String(ver)}
                         </span>

@@ -9,20 +9,20 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Katalog Produk Fashion B2B (1.000 SKU · McAuley-Lab/Amazon-Reviews-2023 UCSD)",
+  title: "Katalog Produk Fashion (1.000 SKU · McAuley-Lab/Amazon-Reviews-2023 UCSD)",
   description:
     "Jelajahi 1.000 SKU produk fashion terkurasi dari 8.156 SKU bersih McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry — UC San Diego) untuk Wanita dan Pria di look.u (LookU). Filter klaster K-Means & sortir High-Demand ML.",
   path: "/lookbook",
-  ogTitle: "Katalog 1.000 SKU Fashion B2B (UCSD Amazon 2023)",
+  ogTitle: "Katalog 1.000 SKU Fashion (UCSD Amazon 2023)",
   ogVibe: "732 Brand Nyata · 1.000 SKU Terkurasi · Sumber Tunggal UCSD",
   ogTone: "Flat-Lay Bundling Studio + Hybrid RAG",
   keywords: [
     "looku katalog",
-    "katalog fashion b2b 1000 sku",
+    "katalog fashion 1000 sku",
     "ucsd amazon reviews 2023 fashion",
     "klaster k-means fashion",
     "outfit pria smart casual",
-    "b2b fashion intelligence indonesia",
+    "fashion intelligence indonesia",
   ],
 });
 
@@ -38,9 +38,9 @@ function buildCatalogCollectionSchema() {
     "@type": "CollectionPage",
     "@id": `${SITE_URL}/lookbook#collection`,
     url: `${SITE_URL}/lookbook`,
-    name: "Katalog 1.000 SKU Fashion B2B (McAuley-Lab/Amazon-Reviews-2023) — look.u (LookU)",
+    name: "Katalog 1.000 SKU Fashion (McAuley-Lab/Amazon-Reviews-2023) — look.u (LookU)",
     description:
-      "Basis data 1.000 SKU produk fashion terkurasi dari dataset riset resmi McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry — UC San Diego) untuk Studio Flat-Lay 4-Slot, Hybrid RAG Chat, dan Dashboard Analitik B2B.",
+      "Basis data 1.000 SKU produk fashion terkurasi dari dataset riset resmi McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry — UC San Diego) untuk Studio Flat-Lay 4-Slot, Hybrid RAG Chat, dan Dashboard Analitik.",
     inLanguage: "id-ID",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {

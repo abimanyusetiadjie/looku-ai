@@ -33,15 +33,15 @@ function loadTelemetryReports() {
 }
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Riset & Arsitektur 3 Pilar Platform B2B Fashion LookU",
+  title: "Riset & Arsitektur 3 Pilar Platform Fashion AI LookU",
   description:
-    "Pusat riset 3 divisi Capstone LookU B2B E-Commerce Fashion berbasis dataset resmi McAuley-Lab/Amazon-Reviews-2023 (UC San Diego): Prediksi ML & Stok Barang, Pendalaman 3-Stage Hybrid RAG, serta UI/UX Terapan Dua Portal.",
+    "Pusat riset 3 divisi Capstone LookU Fashion AI & Analitik Ritel berbasis dataset resmi McAuley-Lab/Amazon-Reviews-2023 (UC San Diego): Prediksi ML & Stok Barang, Pendalaman 3-Stage Hybrid RAG, serta UI/UX Terapan Dua Portal.",
   path: "/about",
-  ogTitle: "Riset 3 Pilar & Benchmark LookU B2B",
+  ogTitle: "Riset 3 Pilar & Benchmark LookU",
   ogVibe: "1.000 SKU UCSD Amazon 2023 · Prediksi ML · Hybrid RAG · UI/UX Terapan",
   ogTone: "Editorial Research Hub",
   keywords: [
-    "looku b2b research",
+    "looku fashion ai research",
     "prediksi permintaan fashion ml",
     "hybrid rag fashion ecommerce",
     "amazon reviews 2023 fashion",
@@ -54,7 +54,7 @@ const aboutSchema = {
   "@type": "AboutPage",
   "@id": `${SITE_URL}/about#aboutpage`,
   url: `${SITE_URL}/about`,
-  name: "Riset & Arsitektur 3 Divisi LookU B2B E-Commerce Fashion",
+  name: "Riset & Arsitektur 3 Divisi LookU Fashion AI",
   description:
     "Integrasi Prediksi Permintaan & Stok ML, Pendalaman 3-Stage Hybrid RAG 0% Halusinasi, dan UI/UX Terapan Dua Portal pada 1.000 SKU terkurasi dari McAuley-Lab/Amazon-Reviews-2023 (UCSD).",
   inLanguage: "id-ID",

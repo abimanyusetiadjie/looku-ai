@@ -7,20 +7,20 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Studio Bundling Flat-Lay 4-Slot & B2B Bundle Intelligence",
+  title: "Studio Padu Padan Flat-Lay 4-Slot & Bundle Intelligence",
   description:
-    "Racik paket bundling 4-slot dari 1.000 SKU produk fashion terkurasi (atasan, bawahan, outer & knitwear, sepatu, tas) bersumber McAuley-Lab/Amazon-Reviews-2023 (UCSD) di Studio look.u. Kunci slot favorit, klik Acak Serasi AI, cek B2B Bundle Intelligence (K-Means & High-Demand ML), lalu export kartu PNG.",
+    "Racik paket padu padan 4-slot dari 1.000 SKU produk fashion terkurasi (atasan, bawahan, outer & knitwear, sepatu, tas) bersumber McAuley-Lab/Amazon-Reviews-2023 (UCSD) di Studio look.u. Kunci slot favorit, klik Acak Serasi AI, cek kecocokan budget & gaya, lalu export kartu PNG.",
   path: "/studio",
-  ogTitle: "Studio Bundling Flat-Lay 4-Slot & B2B Bundle Intelligence",
+  ogTitle: "Studio Padu Padan Flat-Lay 4-Slot look.u",
   ogVibe: "1.000 SKU UCSD Amazon 2023 · Kunci Slot · Acak Serasi AI",
-  ogTone: "B2B Bundle Intelligence · K-Means & High-Demand ML",
+  ogTone: "Studio Padu Padan AI · Hybrid RAG",
   keywords: [
-    "studio bundling fashion b2b",
+    "studio padu padan fashion ai",
     "look.u studio",
-    "flat-lay bundling 4 slot",
+    "flat-lay outfit 4 slot",
     "mix and match outfit ai",
     "acak serasi ai hybrid rag",
-    "b2b bundle intelligence k-means",
+    "kurasi outfit fashion ai",
   ],
 });
 

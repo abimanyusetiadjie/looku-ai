@@ -3,17 +3,17 @@ import ProfilePageClient from "@/components/ProfilePageClient";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Shortlist & Koleksi Bundling B2B",
+  title: "Koleksi Outfit & Shortlist Tersimpan",
   description:
-    "Kelola shortlist paket bundling 4-slot tersimpan dari Studio dan AI Fashion Assistant, bandingkan kombinasi, edit catatan merchandising, dan ekspor cadangan JSON di look.u.",
+    "Kelola koleksi outfit dan paket padu padan 4-slot tersimpan dari Studio dan AI Fashion Assistant, bandingkan kombinasi, edit catatan, dan ekspor cadangan JSON di look.u.",
   path: "/profile",
-  ogTitle: "Shortlist & Koleksi Bundling B2B",
+  ogTitle: "Koleksi Outfit & Shortlist Tersimpan",
   ogVibe: "Workspace Koleksi Tersimpan · 1.000 SKU UCSD Amazon 2023",
-  ogTone: "B2B Merchandising Shortlist look.u",
+  ogTone: "Koleksi Outfit look.u",
   keywords: [
-    "shortlist bundling fashion b2b",
     "koleksi outfit tersimpan looku",
-    "perbandingan paket bundling studio",
+    "shortlist fashion ai",
+    "perbandingan padu padan studio",
   ],
 });
 
