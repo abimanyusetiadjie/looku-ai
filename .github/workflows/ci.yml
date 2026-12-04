@@ -1,0 +1,36 @@
+name: look.u CI Verification & Production Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-and-build:
+    name: CI Data Contracts, Security Hygiene, Typecheck & Next.js Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated data, hygiene & isolation checks
+        run: npm run test:ci
+
+      - name: Run TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Build Next.js 14 production bundle
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

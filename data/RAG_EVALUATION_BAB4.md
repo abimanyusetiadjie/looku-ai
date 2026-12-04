@@ -2,7 +2,7 @@
 - **Tanggal Evaluasi:** 2026-12-04T01:56:22.441Z
 - **Katalog Terindeks:** 1000 SKU (732 brand nyata McAuley-Lab/Amazon-Reviews-2023)
 - **Live 256-d Query Embeddings:** **36/36** (`gemini-embedding-001`, 256-dimensi int8)
-- **Algoritma Fusion:** Reciprocal Rank Fusion (RRF, k=60: 0.45 Dense 256-d + 0.35 BM25 + 0.20 Metadata)
+- **Algoritma Fusion:** Reciprocal Rank Fusion (RRF, k=60: 0.35 Dense 256-d + 0.25 BM25 + 0.40 Metadata)
 - **Kohort Uji (Zero Hijab):** 9 Pria, 9 Outer & Layering, 9 Wanita, 9 Mix & Match (`n = 36`)
 
 ## 1. Benchmark 6 Arsitektur (Vanilla LLM vs Ablation Retrieval vs RRF Hybrid RAG)

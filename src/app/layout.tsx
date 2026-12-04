@@ -33,11 +33,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: BRAND_DISPLAY,
   title: {
-    default: "look.u (LookU) — B2B Fashion Intelligence, Studio & Hybrid RAG 1.000 SKU",
+    default: "look.u (LookU) — Platform E-Commerce Fashion Intelligence, AI Studio & Hybrid RAG 1.000 SKU",
     template: `%s | ${BRAND_DISPLAY}`,
   },
   description:
-    "look.u (LookU) adalah platform B2B E-Commerce Fashion Intelligence & AI Fashion Studio berbasis dataset resmi McAuley-Lab/Amazon-Reviews-2023 (1.000 SKU terkurasi dari 8.156 SKU bersih) dengan Prediksi ML, 3-Stage Hybrid RAG, dan UI/UX Terapan.",
+    "look.u (LookU) adalah platform E-Commerce Fashion Intelligence & AI Fashion Studio berbasis dataset resmi McAuley-Lab/Amazon-Reviews-2023 (1.000 SKU terkurasi dari 8.156 SKU bersih) dengan Prediksi ML, 3-Stage Hybrid RAG RRF, dan UI/UX Terapan.",
   manifest: "/manifest.webmanifest",
   authors: [{ name: "look.u (LookU) Atelier", url: SITE_URL }],
   creator: BRAND_DISPLAY,
@@ -90,17 +90,17 @@ export const metadata: Metadata = {
     "Personal Stylist AI Indonesia",
     "AI Fashion Assistant Indonesia",
     "Hybrid RAG Fashion E-Commerce",
-    "B2B Fashion Intelligence Indonesia",
+    "E-Commerce Fashion Intelligence Indonesia",
     "Prediksi Permintaan Machine Learning Fashion",
     "Studio Bundling Flat-Lay 4-Slot",
     "Katalog 1000 SKU Amazon Reviews 2023",
-    "System Usability Scale E-Commerce",
+    "KLM-GOMS & W3C WCAG 2.1 UX Audit",
     "K-Means Segmentasi Portofolio Produk",
   ],
   openGraph: {
-    title: "look.u (LookU) — B2B Fashion Intelligence & Hybrid RAG 1.000 SKU",
+    title: "look.u (LookU) — Platform E-Commerce Fashion Intelligence & Hybrid RAG 1.000 SKU",
     description:
-      "Platform B2B E-Commerce Fashion berbasis McAuley-Lab/Amazon-Reviews-2023 (UCSD): Prediksi ML & Analisis Stok Barang, Studio Flat-Lay 4-Slot, 3-Stage Hybrid RAG 0% Halusinasi, dan UI/UX Terapan di looku.site.",
+      "Platform E-Commerce Fashion Intelligence berbasis McAuley-Lab/Amazon-Reviews-2023 (UCSD): Prediksi ML & Analisis Stok Barang, Studio Flat-Lay 4-Slot, 3-Stage Hybrid RAG 0% Halusinasi, dan UI/UX Terapan di looku.site.",
     url: SITE_URL,
     siteName: BRAND_DISPLAY,
     images: [
@@ -108,7 +108,7 @@ export const metadata: Metadata = {
         url: "/api/og",
         width: 1200,
         height: 630,
-        alt: "look.u (LookU) — B2B Fashion Intelligence & Hybrid RAG 1.000 SKU",
+        alt: "look.u (LookU) — Platform E-Commerce Fashion Intelligence & Hybrid RAG 1.000 SKU",
       },
     ],
     type: "website",
@@ -116,7 +116,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "look.u (LookU) — B2B Fashion Intelligence & Hybrid RAG 1.000 SKU",
+    title: "look.u (LookU) — Platform E-Commerce Fashion Intelligence & Hybrid RAG 1.000 SKU",
     description:
       "Prediksi Permintaan & Stok ML (UCSD Amazon 2023), Studio Flat-Lay 1.000 SKU, UI/UX Terapan, dan Hybrid RAG 0% Halusinasi di looku.site.",
     images: ["/api/og"],

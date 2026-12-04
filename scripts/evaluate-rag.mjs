@@ -879,7 +879,7 @@ Kembalikan HANYA JSON murni:
     catalogSize: N,
     embeddingModel: EMBED_MODEL,
     embeddingDims: EMBED_DIMS,
-    fusionMethod: `Reciprocal Rank Fusion (RRF, k=${RRF_K}: 0.45 Dense 256-d + 0.35 BM25 + 0.20 Metadata)`,
+    fusionMethod: `Reciprocal Rank Fusion (RRF, k=${RRF_K}: 0.35 Dense 256-d + 0.25 BM25 + 0.40 Metadata)`,
     queryEmbeddingsUsed: queryVecs ? queryVecs.length : 0,
     scenariosEvaluated: SCENARIOS.length,
     cohorts: ["Pria", "Outer & Layering", "Wanita", "MixMatch"],

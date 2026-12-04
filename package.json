@@ -8,11 +8,12 @@
     "start": "next start",
     "lint": "next lint",
     "optimize:images": "node scripts/optimize-images.mjs",
-    "catalog:fetch-real": "node scripts/fetch-real-fashion-dataset.mjs",
     "catalog:ingest": "node scripts/ingest-catalog.mjs",
     "catalog:sets": "node scripts/build-real-lookbook-sets.mjs",
     "rag:index": "node scripts/build-rag-index.mjs",
-    "rag:eval": "node scripts/evaluate-rag.mjs"
+    "rag:eval": "node scripts/evaluate-rag.mjs",
+    "ux:audit": "node scripts/audit_ux_quantitative.mjs",
+    "test:ci": "node scripts/ci-verify.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.2.3",

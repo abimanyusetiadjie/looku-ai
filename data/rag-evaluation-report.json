@@ -3,7 +3,7 @@
   "catalogSize": 1000,
   "embeddingModel": "gemini-embedding-001",
   "embeddingDims": 256,
-  "fusionMethod": "Reciprocal Rank Fusion (RRF, k=60: 0.45 Dense 256-d + 0.35 BM25 + 0.20 Metadata)",
+  "fusionMethod": "Reciprocal Rank Fusion (RRF, k=60: 0.35 Dense 256-d + 0.25 BM25 + 0.40 Metadata)",
   "queryEmbeddingsUsed": 36,
   "scenariosEvaluated": 36,
   "cohorts": [
