@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
       : null;
 
     return NextResponse.json(
-      { ok: true, evaluation, ingest },
+      { ok: true, evaluation, ingest, evalReport: evaluation, ingestReport: ingest },
       {
         headers: {
           "Cache-Control": "private, max-age=300, stale-while-revalidate=600",

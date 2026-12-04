@@ -27,8 +27,10 @@ import {
 
 interface RagReportPayload {
   ok: boolean;
-  evalReport: any;
-  ingestReport: any;
+  evaluation?: any;
+  ingest?: any;
+  evalReport?: any;
+  ingestReport?: any;
 }
 
 const BLACKBOX_QA_CASES = [
@@ -76,8 +78,8 @@ export default function RagEvaluationHub() {
     };
   }, []);
 
-  const evalData = data?.evalReport;
-  const ingestData = data?.ingestReport;
+  const evalData = data?.evaluation ?? data?.evalReport;
+  const ingestData = data?.ingest ?? data?.ingestReport;
   const sys = evalData?.systems || {};
   const v0 = sys.baseline_0_vanilla_gemini_no_rag;
   const bA = sys.baseline_naive_keyword;
