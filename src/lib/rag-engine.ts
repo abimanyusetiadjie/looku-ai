@@ -722,24 +722,40 @@ export async function runHybridRagRetrieval(
       ? Math.round((intent.maxTotalBudgetRp * slotWeight[slot]) / activeWeightSum)
       : null;
 
-    // Score BM25 first to normalize per-slot
+    // Score BM25, Dense 256-d Vector, and Metadata per-slot, then fuse via Reciprocal Rank Fusion (RRF, k=60)
     const rawBm25 = slotPool.map((s) => computeBm25(queryTerms, s.id, store));
     const maxBm25 = Math.max(0.0001, ...rawBm25);
+    const rawVec = slotPool.map((s) => {
+      const skuVec = store.vectors[s.id];
+      return queryVec && skuVec ? dotCosineInt8(queryVec, skuVec) : 0;
+    });
+    const rawMeta = slotPool.map((s) => computeMetadataScore(s, intent, slotBudgetCap));
+    const hasAnyVec = Boolean(queryVec && slotPool.some((s) => Boolean(store.vectors[s.id])));
+
+    // Compute 1-based ranks for scale-invariant Reciprocal Rank Fusion (Cormack et al., 2009)
+    const rankOrder = (vals: number[]): number[] => {
+      const idxs = vals.map((_, i) => i).sort((a, b) => vals[b] - vals[a]);
+      const ranks = new Array<number>(vals.length);
+      for (let r = 0; r < idxs.length; r++) ranks[idxs[r]] = r + 1;
+      return ranks;
+    };
+    const bm25Ranks = rankOrder(rawBm25);
+    const vecRanks = hasAnyVec ? rankOrder(rawVec) : [];
+    const metaRanks = rankOrder(rawMeta);
+    const RRF_K = 60;
+    const maxPossibleRrf = 1 / (RRF_K + 1);
 
     const scored: RagScoredSku[] = slotPool.map((sku, idx) => {
       const bm25Norm = rawBm25[idx] / maxBm25;
-      const skuVec = store.vectors[sku.id];
-      const hasVec = Boolean(queryVec && skuVec);
-      const vectorScore = hasVec ? dotCosineInt8(queryVec!, skuVec) : 0;
-      const metaScore = computeMetadataScore(sku, intent, slotBudgetCap);
+      const vectorScore = rawVec[idx];
+      const metaScore = rawMeta[idx];
       const noveltyPenalty = prevSkuSet.has(sku.id) ? 0.09 : 0;
 
-      const hybrid = Math.max(
-        0,
-        (hasVec
-          ? 0.5 * vectorScore + 0.3 * bm25Norm + 0.2 * metaScore
-          : 0.65 * bm25Norm + 0.35 * metaScore) - noveltyPenalty
-      );
+      const rrfRaw = hasAnyVec
+        ? 0.35 / (RRF_K + vecRanks[idx]) + 0.25 / (RRF_K + bm25Ranks[idx]) + 0.40 / (RRF_K + metaRanks[idx])
+        : 0.55 / (RRF_K + bm25Ranks[idx]) + 0.45 / (RRF_K + metaRanks[idx]);
+      const rrfNorm = Math.min(1, rrfRaw / maxPossibleRrf);
+      const hybrid = Math.max(0, rrfNorm - noveltyPenalty);
 
       return {
         ...sku,

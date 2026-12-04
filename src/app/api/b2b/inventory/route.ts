@@ -6,6 +6,7 @@ import {
   type B2BBatchInventoryInputRow,
   type ForecastHorizonDays,
   type RetailMomentKey,
+  type ServiceLevelPct,
 } from "@/lib/b2b-analytics";
 
 export const dynamic = "force-dynamic";
@@ -151,6 +152,8 @@ export async function POST(req: NextRequest) {
       : 14;
     const rawScale = Number(body.reviewToUnitScale);
     const reviewToUnitScale = rawScale === 5 || rawScale === 10 ? rawScale : 1;
+    const rawSvc = Number(body.serviceLevelPct);
+    const serviceLevelPct: ServiceLevelPct = rawSvc === 90 || rawSvc === 99 ? rawSvc : 95;
 
     let items: B2BBatchInventoryInputRow[] = [];
     if (typeof body.csvText === "string" && body.csvText.trim()) {
@@ -186,6 +189,7 @@ export async function POST(req: NextRequest) {
       moment,
       defaultLeadTimeDays,
       reviewToUnitScale,
+      serviceLevelPct,
     });
 
     return NextResponse.json({

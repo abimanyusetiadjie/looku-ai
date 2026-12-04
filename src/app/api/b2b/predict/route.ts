@@ -5,6 +5,7 @@ import {
   buildComparisonVerdict,
   type ForecastHorizonDays,
   type RetailMomentKey,
+  type ServiceLevelPct,
 } from "@/lib/b2b-analytics";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +56,8 @@ export async function POST(req: NextRequest) {
       : 14;
     const rawScale = Number(body.reviewToUnitScale);
     const reviewToUnitScale = rawScale === 5 || rawScale === 10 ? rawScale : 1;
+    const rawSvc = Number(body.serviceLevelPct);
+    const serviceLevelPct: ServiceLevelPct = rawSvc === 90 || rawSvc === 99 ? rawSvc : 95;
 
     if (!skuIdA) {
       return NextResponse.json(
@@ -71,6 +74,7 @@ export async function POST(req: NextRequest) {
       currentStockUnits: stockA,
       leadTimeDays,
       reviewToUnitScale,
+      serviceLevelPct,
     });
 
     if (!primary) {
@@ -91,6 +95,7 @@ export async function POST(req: NextRequest) {
         currentStockUnits: stockB,
         leadTimeDays,
         reviewToUnitScale,
+        serviceLevelPct,
       });
       if (comparison) {
         verdict = buildComparisonVerdict(primary, comparison);

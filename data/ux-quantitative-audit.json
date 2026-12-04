@@ -1,0 +1,173 @@
+{
+  "generatedAt": "2026-12-04T01:59:15.724Z",
+  "methodology": "Automated W3C WCAG 2.1 Luminance Audit + KLM-GOMS Task Efficiency (Card, Moran & Newell, 1983) + Static Codebase Portal-Separation Scan",
+  "wcagContrastAudit": {
+    "pairsTested": 8,
+    "aaaCount": 4,
+    "aaOrHigherCount": 8,
+    "maxContrastRatio": 18.42,
+    "pairs": [
+      {
+        "pair": "Obsidian Ink pada Pure White",
+        "fg": "#141414",
+        "bg": "#FFFFFF",
+        "usage": "Teks utama & tombol CTA Portal Publik",
+        "contrastRatio": 18.42,
+        "grade": "WCAG AAA",
+        "passedAaOrHigher": true
+      },
+      {
+        "pair": "Obsidian Ink pada Warm Paper",
+        "fg": "#141414",
+        "bg": "#FAF9F7",
+        "usage": "Kartu KPI Eksekutif & kanvas Studio",
+        "contrastRatio": 17.51,
+        "grade": "WCAG AAA",
+        "passedAaOrHigher": true
+      },
+      {
+        "pair": "Pure White pada Obsidian Sidebar",
+        "fg": "#FFFFFF",
+        "bg": "#141414",
+        "usage": "Navigasi aktif Portal Eksekutif BI Admin",
+        "contrastRatio": 18.42,
+        "grade": "WCAG AAA",
+        "passedAaOrHigher": true
+      },
+      {
+        "pair": "Botanical Sage pada Pure White",
+        "fg": "#1F5E3B",
+        "bg": "#FFFFFF",
+        "usage": "Indikator positif, Optimal & 0% Halusinasi",
+        "contrastRatio": 7.71,
+        "grade": "WCAG AAA",
+        "passedAaOrHigher": true
+      },
+      {
+        "pair": "Botanical Sage pada Sage Tint",
+        "fg": "#1F5E3B",
+        "bg": "#EDF5F0",
+        "usage": "Badge status CQR, Anti-Leakage & PASS",
+        "contrastRatio": 6.95,
+        "grade": "WCAG AA",
+        "passedAaOrHigher": true
+      },
+      {
+        "pair": "Crimson Alert pada Rose Tint",
+        "fg": "#B91C1C",
+        "bg": "#FEF2F2",
+        "usage": "Peringatan Understock & Bukti Halusinasi",
+        "contrastRatio": 5.91,
+        "grade": "WCAG AA",
+        "passedAaOrHigher": true
+      },
+      {
+        "pair": "Muted Stone pada Pure White",
+        "fg": "#66635E",
+        "bg": "#FFFFFF",
+        "usage": "Teks deskriptif sekunder & metadata SKU",
+        "contrastRatio": 5.98,
+        "grade": "WCAG AA",
+        "passedAaOrHigher": true
+      },
+      {
+        "pair": "Atelier Terracotta pada Pure White",
+        "fg": "#B85D3B",
+        "bg": "#FFFFFF",
+        "usage": "Aksen judul data & metrik latensi (Bold/Large)",
+        "contrastRatio": 4.5,
+        "grade": "WCAG AA",
+        "passedAaOrHigher": true
+      }
+    ]
+  },
+  "klmGomsAudit": {
+    "tasksEvaluated": 6,
+    "totalClicksBefore": 43,
+    "totalClicksAfter": 13,
+    "avgClickReductionPct": 68.7,
+    "avgTimeReductionPct": 64.8,
+    "tasks": [
+      {
+        "id": "T1",
+        "portal": "Portal Publik",
+        "task": "Cari rekomendasi outfit pria budget Rp 1,5 jt di Beranda (/)",
+        "beforeClicks": 5,
+        "afterClicks": 2,
+        "clickReductionPct": 60,
+        "beforeTimeSec": 19.46,
+        "afterTimeSec": 13.16,
+        "timeReductionPct": 32.4,
+        "improvementNote": "Hero terpusat + 4 prompt cepat menghilangkan gulir 5 blok & gangguan FAB mengambang."
+      },
+      {
+        "id": "T2",
+        "portal": "Portal Publik",
+        "task": "Filter katalog 1.000 SKU berdasarkan kategori + simpan ke Shortlist (/lookbook)",
+        "beforeClicks": 6,
+        "afterClicks": 3,
+        "clickReductionPct": 50,
+        "beforeTimeSec": 11.4,
+        "afterTimeSec": 5.1,
+        "timeReductionPct": 55.3,
+        "improvementNote": "Bar filter 1-baris persisten + tombol Shortlist bersih tanpa overlay badge pada foto packshot."
+      },
+      {
+        "id": "T3",
+        "portal": "Portal Publik",
+        "task": "Rakit setelan 4 slot & acak padu-padan otomatis (/studio)",
+        "beforeClicks": 8,
+        "afterClicks": 2,
+        "clickReductionPct": 75,
+        "beforeTimeSec": 15.2,
+        "afterTimeSec": 3.8,
+        "timeReductionPct": 75,
+        "improvementNote": "Papan Flat-Lay 4-slot dengan tombol Acak Pintar & sinkronisasi total harga langsung."
+      },
+      {
+        "id": "T4",
+        "portal": "Portal Eksekutif BI",
+        "task": "Inspeksi tren 38 bulan, SHAP, dan segmentasi klaster K-Means (/admin)",
+        "beforeClicks": 7,
+        "afterClicks": 1,
+        "clickReductionPct": 85.7,
+        "beforeTimeSec": 13.9,
+        "afterTimeSec": 2.5,
+        "timeReductionPct": 82,
+        "improvementNote": "Ringkasan Eksekutif langsung memuat 12 grafik Recharts terstruktur + SSR pre-hydration tanpa grid katalog mentah."
+      },
+      {
+        "id": "T5",
+        "portal": "Portal Eksekutif BI",
+        "task": "Audit Pembelian & Permintaan vs Stok (Upload CSV + Service Level + EOQ)",
+        "beforeClicks": 9,
+        "afterClicks": 3,
+        "clickReductionPct": 66.7,
+        "beforeTimeSec": 16.5,
+        "afterTimeSec": 5.1,
+        "timeReductionPct": 69.1,
+        "improvementNote": "Modul Inventori terdedikasi di sidebar (1 klik) + Upload CSV & matriks ABC–XYZ langsung terlihat."
+      },
+      {
+        "id": "T6",
+        "portal": "Portal Eksekutif BI",
+        "task": "Tinjau segmen Pembeli RFM, Market Basket Apriori, & Benchmark 6 Arsitektur RAG",
+        "beforeClicks": 8,
+        "afterClicks": 2,
+        "clickReductionPct": 75,
+        "beforeTimeSec": 15.2,
+        "afterTimeSec": 3.8,
+        "timeReductionPct": 75,
+        "improvementNote": "Tab sidebar langsung ke Pembeli RFM & Riset Hybrid RAG (tanpa berpindah halaman terpisah)."
+      }
+    ]
+  },
+  "codebaseAudit": {
+    "totalSourceFilesScanned": 72,
+    "ariaAttributesCount": 38,
+    "semanticLandmarksCount": 70,
+    "publicB2bApiLeakCount": 0,
+    "susRoutesRemoved": true,
+    "twoPortalSeparationPassed": true
+  }
+}

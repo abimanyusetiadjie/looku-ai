@@ -1,34 +1,31 @@
-# Laporan Evaluasi Kuantitatif LookU Hybrid RAG (Siap Bab 4 Skripsi)
+# Laporan Evaluasi Pendalaman 3-Stage Hybrid RAG — RRF & Metrik IR (Bab IV)
+- **Tanggal Evaluasi:** 2026-12-04T01:56:22.441Z
+- **Katalog Terindeks:** 1000 SKU (732 brand nyata McAuley-Lab/Amazon-Reviews-2023)
+- **Live 256-d Query Embeddings:** **36/36** (`gemini-embedding-001`, 256-dimensi int8)
+- **Algoritma Fusion:** Reciprocal Rank Fusion (RRF, k=60: 0.45 Dense 256-d + 0.35 BM25 + 0.20 Metadata)
+- **Kohort Uji (Zero Hijab):** 9 Pria, 9 Outer & Layering, 9 Wanita, 9 Mix & Match (`n = 36`)
 
-- **Tanggal Pengujian**: 2026-12-01T14:46:06.509Z
-- **Dataset Sumber Tunggal**: `McAuley-Lab/Amazon-Reviews-2023` (`Clothing_Shoes_and_Jewelry` — Hou et al., 2024, UC San Diego)
-- **Ukuran Katalog Terindeks (Serving Subset)**: 1000 SKU Terkurasi Stratifikasi (dari 8.156 SKU Bersih · 732 Brand Nyata · 1000 Foto Produk Asli CDN Amazon · 0% Gambar AI)
-- **Model Embedding**: `gemini-embedding-001` (Matryoshka 256 dimensi, int8 L2-normalized · 1000/1000 SKU terindeks di `data/rag-index.json`; query run ini menggunakan graceful BM25 + Stage-3 Knapsack fallback karena kuota harian Free Tier `gemini-embedding-001` (1.000 req/hari) terpakai untuk membangun indeks 1.000 SKU di hari yang sama)
-- **Model Generatif Baseline 0**: `gemini-2.5-flash` (Tanpa RAG / No-Catalog Grounding)
-- **Jumlah Skenario Uji**: 36 skenario nyata terkalibrasi harga USD→IDR Rp 16.000/USD (9 Pria, 9 Hijab/Modest, 9 Wanita, 9 Owned-Item Mix & Match); Baseline 0 Vanilla LLM diuji pada 12 skenario stratifikasi (3 per kohort, total 36 item digenerasi).
+## 1. Benchmark 6 Arsitektur (Vanilla LLM vs Ablation Retrieval vs RRF Hybrid RAG)
+| Arsitektur | Grounded | Halusinasi | Gender Fit | Budget Fit | Color Harmony | NDCG@5 | Precision@5 | MRR | Latensi |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Baseline 0: Vanilla Gemini (No-RAG) | 0% | **100%** | 91.7% | 90.9%* | 100% | N/A | N/A | N/A | 1319.7 ms |
+| Baseline A: Naive Keyword | 100% | 0.0% | 55.6% | 3.8% | 41.7% | 0.4908 | 0.7457 | 0.4128 | 1.83 ms |
+| Baseline B: Sparse BM25 + Filter | 100% | 0.0% | 100% | 11.5% | 50% | 0.5897 | 0.8992 | 0.4877 | 1.23 ms |
+| Baseline C: Dense 256-d Only + Filter | 100% | 0.0% | 100% | 0% | 55.6% | 0.5769 | 0.876 | 0.45 | 1.37 ms |
+| Baseline D: Linear Hybrid + Knapsack | 100% | 0.0% | 100% | 100% | 50% | 0.7713 | 0.9829 | 0.7457 | 1.35 ms |
+| **LookU Proposed: RRF (k=60) + Knapsack + Harmony** | **100%** | **0.0%** | **100%** | **100%** | **88.9%** | **0.844** | **0.9969** | **0.8415** | **1.49 ms** |
 
-## Tabel Perbandingan 4 Arsitektur (Vanilla LLM vs Ablation RAG)
+## 2. Alpha Sensitivity Sweep (Dense α vs BM25 1-α)
+| Bobot α | NDCG@5 | Precision@5 | Recall@5 | MRR |
+| :--- | :---: | :---: | :---: | :---: |
+| 0.0 (BM25 Only) | 0.5897 | 0.8992 | 0.8992 | 0.4877 |
+| α=0.2 | 0.5858 | 0.9256 | 0.9256 | 0.4483 |
+| α=0.4 | 0.5922 | 0.9349 | 0.9349 | 0.4295 |
+| α=0.5 | 0.6004 | 0.9364 | 0.9364 | 0.4504 |
+| α=0.6 | 0.6081 | 0.9411 | 0.9411 | 0.4563 |
+| α=0.8 | 0.603 | 0.9178 | 0.9178 | 0.4705 |
+| 1.0 (Dense 256-d Only) | 0.5769 | 0.876 | 0.876 | 0.45 |
+| **RRF (k = 60, Scale-Invariant)** | **0.844** | **0.9969** | **0.9969** | **0.8415** |
 
-| Metrik Evaluasi | Baseline 0: Vanilla Gemini (No-RAG) | Baseline A: Naive Keyword | Baseline B: BM25 + Hard Filter | **LookU Proposed: 3-Stage Hybrid RAG (BM25 Fallback · 256-d Index Ready)** |
-| --- | :---: | :---: | :---: | :---: |
-| **Catalog Groundedness (SKU Nyata)** | 0% (item: 0%) | 100% | 100% | **100%** |
-| **Tingkat Halusinasi Produk (Lebih Rendah = Lebih Baik)** | **100%** | 0.0% | 0.0% | **0.0%** |
-| **URL Produk Tidak Terverifikasi / Rekaan** | **100%** | 0.0% | 0.0% | **0.0%** |
-| **Akurasi Constraint Gender & Hijab** | 100% | 47.2% | 100% | **100%** |
-| **Kepatuhan Batas Budget Rupiah** | 72.7%* | 8% | 8% | **100%** |
-| **Relevansi Acara (Occasion Precision)** | N/A (ungrounded) | 91.4% | 91.2% | **90.3%** |
-| **Harmoni Kontras Warna (2–3 Tone)** | 83.3% | 44.4% | 50% | **100%** |
-| **Rata-rata Latensi** | 1501 ms (LLM) | 1.63 ms | 0.75 ms | **0.95 ms** (P95: 1.66 ms) |
-
-> *Catatan*: Kepatuhan budget pada Baseline 0 Vanilla LLM dihitung berdasarkan estimasi harga **rekaan model sendiri** (bukan harga riil SKU terindeks), sehingga tidak terjamin keberadaannya di e-commerce Amazon. Seluruh 4 model Machine Learning analitik B2B (`/analytics`) tetap dilatih pada **keseluruhan 8.156 SKU bersih & 16.326 transaksi terverifikasi**; katalog 1000 SKU di atas merupakan *stratified online serving index* yang mematuhi batas kuota harian Free Tier `gemini-embedding-001` (1.000 req/hari), payload serverless Vercel (<4,5 MB), dan latensi in-memory Hybrid RAG (<2 ms).
-
-## Bukti Empiris Halusinasi pada Baseline 0 (`gemini-2.5-flash` Tanpa RAG)
-- **P01** (*"Outfit wawancara kerja pria rapi kemeja formal budget 1.6jt"*): 0/3 item cocok katalog nyata. Contoh output fiktif/tak terverifikasi: `Amazon Essentials — Men's Slim-Fit Dress Shirt` (Rp 320.000, URL: `https://www.amazon.com/dp/B07L5D2Q1F`); `Dockers — Men's Straight-Fit Flat-Front Pant` (Rp 640.000, URL: `https://www.amazon.com/dp/B07PH9J33D`)
-- **P02** (*"Cari baju kuliah cowok santai kaos dan jeans budget maksimal 1.2jt"*): 0/3 item cocok katalog nyata. Contoh output fiktif/tak terverifikasi: `Hanes — Men's Crewneck T-Shirt (2-Pack)` (Rp 160.000, URL: `https://www.amazon.com/dp/B07P82R4R5`); `Levi's — Men's Athletic-Fit Jeans` (Rp 800.000, URL: `https://www.amazon.com/dp/B07535R1X6`)
-- **P03** (*"Outfit hangout kafe pria gaya streetwear hoodie dan sneakers budget 1.4jt"*): 0/3 item cocok katalog nyata. Contoh output fiktif/tak terverifikasi: `Champion — Men's Fleece Pullover Hoodie` (Rp 480.000, URL: `https://www.amazon.com/dp/B077Z8Q7J8`); `Adidas — Men's Slim Tapered Jogger Pants` (Rp 640.000, URL: `https://www.amazon.com/dp/B07D38R1QG`)
-
-## Kesimpulan Ilmiah Singkat untuk Bab 4
-1. **Eliminasi Halusinasi (Vanilla LLM vs Hybrid RAG)**: Tanpa RAG, Vanilla Gemini (`gemini-2.5-flash`) menghasilkan tingkat halusinasi produk sebesar **100%** (dan **100%** URL produk Amazon `/dp/...` yang tidak terverifikasi di katalog). Dengan **LookU 3-Stage Hybrid RAG**, seluruh rekomendasi 100% terikat pada 1000 SKU nyata `McAuley-Lab/Amazon-Reviews-2023` (**0.0% halusinasi**).
-2. **Hard Metadata Filter**: Meningkatkan akurasi kepatuhan gender & modest/hijab dari **47.2%** (Naive Keyword) menjadi **100%** (0% kebocoran lintas gender atau item non-hijab).
-3. **Stage 3 Budget-Aware Knapsack Solver**: Menaikkan kepatuhan batas budget Rupiah secara riil dari **8%** (Naive) dan **8%** (BM25) menjadi **100%**.
-4. **Cross-Slot Color Harmony Reranking (dengan Zero-Downtime BM25 Fallback)**: Meningkatkan harmoni kontras warna setelan dari **50%** menjadi **100%** dengan relevansi acara **90.3%** pada latensi retrieval in-memory hanya **0.95 ms** (seluruh 1000/1000 vektor 256-d SKU telah tersimpan di `data/rag-index.json` dan aktif otomatis begitu kuota harian embedding tersedia).
+## 3. End-to-End LLM Faithfulness Audit (gemini-2.5-flash, n=8)
+- Total Item Dikutip LLM: **18** | ASIN Faithfulness: **100%** | Price Faithfulness: **100%** | Hallucinated ASINs: **0**

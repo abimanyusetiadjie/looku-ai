@@ -28,9 +28,22 @@ import {
   Sparkles,
   FileText,
   Info,
+  Users,
 } from "lucide-react";
 import AdminLoginView from "@/components/admin/AdminLoginView";
 import Toast, { ToastMessage } from "@/components/Toast";
+
+const BuyerAndBasketHub = dynamic(
+  () => import("@/components/admin/BuyerAndBasketHub"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="p-10 text-center text-xs text-[#66635E]">
+        Memuat Segmentasi Pembeli RFM, Market Basket Apriori &amp; CQR Quantile...
+      </div>
+    ),
+  }
+);
 
 const RagEvaluationHub = dynamic(
   () => import("@/components/admin/RagEvaluationHub"),
@@ -77,11 +90,13 @@ import type {
   B2BBatchInventoryResult,
   ForecastHorizonDays,
   RetailMomentKey,
+  ServiceLevelPct,
 } from "@/lib/b2b-analytics";
 
 export type ExecutiveSection =
   | "overview"
   | "inventory"
+  | "buyers"
   | "simulator"
   | "models"
   | "research"
@@ -99,9 +114,15 @@ const SECTION_META: Record<
   },
   inventory: {
     title: "Pembelian & Permintaan vs Stok",
-    subtitle: "Analisis Pembelian Historis, Proyeksi Permintaan ML vs Stok Gudang (Safety Stock, ROP & DOI)",
+    subtitle: "ABC–XYZ, Split CQR Quantile P10–P90, EOQ, Safety Stock Dinamis (90–99%), ROP & Upload CSV",
     group: "primary",
     icon: PackageCheck,
+  },
+  buyers: {
+    title: "Pembeli RFM & Basket",
+    subtitle: "Segmentasi 2.738 Pembeli Nyata (user_id), Market Basket Apriori, Elastisitas per Kategori & CQR",
+    group: "primary",
+    icon: Users,
   },
   simulator: {
     title: "Simulator SKU A vs B",
@@ -205,6 +226,7 @@ export default function AdminExecutiveShell({
   const [invDiscount, setInvDiscount] = useState<number>(0);
   const [invLeadTime, setInvLeadTime] = useState<number>(14);
   const [invScale, setInvScale] = useState<number>(1);
+  const [invServiceLevel, setInvServiceLevel] = useState<ServiceLevelPct>(95);
   const [invCsvText, setInvCsvText] = useState<string>("");
   const [invSourceMode, setInvSourceMode] = useState<"sample" | "uploaded">("sample");
   const [invResult, setInvResult] = useState<B2BBatchInventoryResult | null>(null);
@@ -389,6 +411,7 @@ export default function AdminExecutiveShell({
           moment: invMoment,
           defaultLeadTimeDays: invLeadTime,
           reviewToUnitScale: invScale,
+          serviceLevelPct: invServiceLevel,
         };
         if (mode === "uploaded" && csvPayload.trim()) {
           body.csvText = csvPayload;
@@ -423,6 +446,7 @@ export default function AdminExecutiveShell({
       invMoment,
       invLeadTime,
       invScale,
+      invServiceLevel,
       buildSampleInventoryItems,
     ]
   );
@@ -1151,25 +1175,25 @@ export default function AdminExecutiveShell({
                     16.326 Transaksi Terverifikasi (2020–2023)
                   </div>
                   <p className="text-[11px] text-[#66635E] leading-relaxed">
-                    Dataset resmi UCSD Amazon 2023 merekam <i>verified purchase</i> &amp; volume ulasan historis (`rating_number`) per SKU sebagai basis empiris kecepatan pembelian nyata.
+                    Dataset resmi UCSD Amazon 2023 merekam <i>verified purchase</i> &amp; volume ulasan historis (<code className="font-mono">rating_number</code>) per SKU sebagai basis empiris kecepatan pembelian nyata.
                   </p>
                 </div>
 
                 <div className="rounded-2xl bg-white border border-black/[0.08] p-4 space-y-1.5">
                   <div className="text-[10px] font-mono uppercase tracking-wider text-[#1F5E3B]">
-                    Lapisan 2 · Permintaan Prediktif ML
+                    Lapisan 2 · Permintaan Prediktif ML &amp; CQR P10–P90
                   </div>
                   <div className="font-semibold text-sm text-[#141414]">
-                    Stacking R² 0,5456 + Holt-Winters (MAPE 6,76%)
+                    Stacking R² 0,5456 + Quantile CQR ({report?.quantileConformalForecast?.testMetrics?.cqrCoveragePct ?? 79.78}%)
                   </div>
                   <p className="text-[11px] text-[#66635E] leading-relaxed">
-                    Memproyeksikan permintaan ke depan (30/60/90 hari) dengan faktor musiman 12 bulan (puncak Des–Jan 1,26×) serta elastisitas harga log-linear (β = -0,5874).
+                    Proyeksi 30/60/90 hari memadukan musiman 12 bulan (Des–Jan 1,26×), <b>elastisitas harga per kategori</b> (β<sub>c</sub>), serta ketidakpastian per-SKU dari LightGBM Quantile CQR.
                   </p>
                 </div>
 
                 <div className="rounded-2xl bg-[#141414] text-white p-4 space-y-1.5">
                   <div className="text-[10px] font-mono uppercase tracking-wider text-[#F0B499]">
-                    Lapisan 3 · Rasio Cakupan Stok Gudang
+                    Lapisan 3 · Rasio Cakupan Stok Gudang &amp; EOQ
                   </div>
                   <div className="font-mono font-bold text-lg text-white tabular-nums">
                     {invResult
@@ -1177,7 +1201,7 @@ export default function AdminExecutiveShell({
                       : "Menghitung rasio stok..."}
                   </div>
                   <p className="text-[11px] text-white/70 leading-relaxed">
-                    Membandingkan stok aktual gudang (input langsung / CSV mitra) terhadap proyeksi permintaan &amp; Safety Stock 95% (z=1,65) guna mencegah <i>stockout</i> dan penumpukan modal.
+                    Membandingkan stok gudang (input/CSV) terhadap proyeksi ML, <b>Service Level dinamis ({invServiceLevel}%)</b>, ROP, EOQ, dan matriks klasifikasi <b>ABC–XYZ</b>.
                   </p>
                 </div>
               </section>
@@ -1253,7 +1277,7 @@ export default function AdminExecutiveShell({
                 </div>
 
                 {/* Scenario Parameters */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
                   <div className="space-y-1">
                     <label className="text-[11px] font-medium text-[#66635E] block">Horizon Perencanaan</label>
                     <select
@@ -1293,7 +1317,7 @@ export default function AdminExecutiveShell({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[#66635E] block">Lead Time Supplier (Hari)</label>
+                    <label className="text-[11px] font-medium text-[#66635E] block">Lead Time (Hari)</label>
                     <input
                       type="number"
                       min={1}
@@ -1302,6 +1326,18 @@ export default function AdminExecutiveShell({
                       onChange={(e) => setInvLeadTime(Math.max(1, Math.min(60, Number(e.target.value) || 14)))}
                       className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-mono"
                     />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-medium text-[#66635E] block">Service Level (z)</label>
+                    <select
+                      value={invServiceLevel}
+                      onChange={(e) => setInvServiceLevel(Number(e.target.value) as ServiceLevelPct)}
+                      className="w-full h-10 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs font-medium leading-normal truncate"
+                    >
+                      <option value={90}>90% (z = 1,28 · Hemat)</option>
+                      <option value={95}>95% (z = 1,65 · Standar)</option>
+                      <option value={99}>99% (z = 2,33 · Ketat)</option>
+                    </select>
                   </div>
                   <div className="space-y-1">
                     <label className="text-[11px] font-medium text-[#66635E] block">Kalibrasi Ulasan → Unit</label>
@@ -1326,7 +1362,7 @@ export default function AdminExecutiveShell({
 
               {loadingInv && !invResult ? (
                 <div className="rounded-2xl bg-white border border-black/[0.08] p-12 text-center text-xs text-[#66635E]">
-                  Menghitung Safety Stock, ROP &amp; selisih stok...
+                  Menghitung Safety Stock CQR, EOQ, ROP &amp; selisih stok...
                 </div>
               ) : invResult ? (
                 <>
@@ -1385,7 +1421,7 @@ export default function AdminExecutiveShell({
                         </h3>
                       </div>
                       <span className="text-[11px] font-mono text-[#66635E]">
-                        Service Level 95% (z=1,65) · MAPE {bestTs?.mapePct ?? "6.76"}%
+                        Service Level {invResult.serviceLevelPct ?? invServiceLevel}% · CQR Quantile σᵢ Per-SKU
                       </span>
                     </div>
                     <DemandVsStockGroupedChart
@@ -1409,7 +1445,7 @@ export default function AdminExecutiveShell({
                           Tabel Prioritas Keputusan Inventori ({(invResult.rows || []).length} SKU Dievaluasi)
                         </h3>
                         <p className="text-[11px] text-[#66635E]">
-                          Diurutkan otomatis: Risiko Understock tertinggi → Overstock → Optimal.
+                          Dilengkapi klasifikasi <b>ABC–XYZ</b>, rentang ketidakpastian <b>CQR P10–P90</b>, <b>EOQ</b> (unit/PO), serta <b>Safety Stock / ROP</b> per-SKU.
                         </p>
                       </div>
                     </div>
@@ -1418,10 +1454,10 @@ export default function AdminExecutiveShell({
                         <thead className="bg-[#FAF9F7] text-[#66635E] border-b border-black/[0.06]">
                           <tr>
                             <th className="py-3 px-4 font-semibold">SKU &amp; Brand</th>
-                            <th className="py-3 px-3 font-semibold">Status</th>
-                            <th className="py-3 px-3 font-semibold text-right">Proyeksi ML</th>
-                            <th className="py-3 px-3 font-semibold text-right">Stok Aktual</th>
-                            <th className="py-3 px-3 font-semibold text-right">Safety / ROP</th>
+                            <th className="py-3 px-2.5 font-semibold">Status &amp; Kelas</th>
+                            <th className="py-3 px-3 font-semibold text-right">Proyeksi (P10–P90)</th>
+                            <th className="py-3 px-3 font-semibold text-right">Stok</th>
+                            <th className="py-3 px-3 font-semibold text-right">SS / ROP / EOQ</th>
                             <th className="py-3 px-3 font-semibold text-right">DOI</th>
                             <th className="py-3 px-4 font-semibold">Rekomendasi Manajemen</th>
                           </tr>
@@ -1437,31 +1473,40 @@ export default function AdminExecutiveShell({
                                 : "bg-[#EDF5F0] text-[#1F5E3B] border-[#1F5E3B]/20";
                             return (
                               <tr key={it.skuId} className="hover:bg-[#FAF9F7]/70">
-                                <td className="py-3 px-4 max-w-[260px]">
+                                <td className="py-3 px-4 max-w-[230px]">
                                   <div className="font-semibold text-[#141414] truncate">{it.brand}</div>
                                   <div className="text-[11px] text-[#66635E] truncate">{it.name}</div>
                                   <div className="text-[10px] font-mono text-[#8E8A84]">
                                     {it.skuId} · ${it.priceUsd} · ★ {it.rating}
                                   </div>
                                 </td>
-                                <td className="py-3 px-3 whitespace-nowrap">
-                                  <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${pill}`}>
-                                    {a.status}
-                                  </span>
+                                <td className="py-3 px-2.5 whitespace-nowrap space-y-1">
+                                  <div>
+                                    <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${pill}`}>
+                                      {a.status}
+                                    </span>
+                                  </div>
+                                  <div className="text-[10px] font-mono text-[#66635E]">
+                                    Kelas <b className="text-[#141414]">{a.abcXyzCell || "BY"}</b> · CV {a.skuUncertaintyCv ?? 0.25}
+                                  </div>
                                 </td>
-                                <td className="py-3 px-3 text-right font-mono font-semibold tabular-nums">
-                                  {a.scaledHorizonDemand.toLocaleString("id-ID")}
+                                <td className="py-3 px-3 text-right font-mono tabular-nums">
+                                  <div className="font-semibold text-[#141414]">{a.scaledHorizonDemand.toLocaleString("id-ID")}</div>
+                                  <div className="text-[10px] text-[#8E8A84]">
+                                    [{a.cqrP10Horizon?.toLocaleString("id-ID") ?? "—"}–{a.cqrP90Horizon?.toLocaleString("id-ID") ?? "—"}]
+                                  </div>
                                 </td>
                                 <td className="py-3 px-3 text-right font-mono tabular-nums">
                                   {a.currentStockUnits.toLocaleString("id-ID")}
                                 </td>
                                 <td className="py-3 px-3 text-right font-mono text-[#66635E] tabular-nums">
-                                  {a.safetyStock} / <b className="text-[#141414]">{a.reorderPoint}</b>
+                                  <div>{a.safetyStock} / <b className="text-[#141414]">{a.reorderPoint}</b></div>
+                                  <div className="text-[10px] text-[#1F5E3B]">EOQ {a.eoqUnits ?? "—"}</div>
                                 </td>
                                 <td className="py-3 px-3 text-right font-mono tabular-nums">
                                   {a.daysOfInventory !== null ? `${a.daysOfInventory} hr` : "—"}
                                 </td>
-                                <td className="py-3 px-4 text-[11px] text-[#4A4844] max-w-[290px]">
+                                <td className="py-3 px-4 text-[11px] text-[#4A4844] max-w-[270px]">
                                   {a.actionSummary}
                                 </td>
                               </tr>
@@ -1472,17 +1517,79 @@ export default function AdminExecutiveShell({
                     </div>
                   </section>
 
+                  {/* ABC-XYZ 3x3 Strategic Portfolio Matrix (8,156 Clean SKUs) */}
+                  {report?.abcXyzInventoryMatrix?.matrixCells && (
+                    <section className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#1F5E3B]">
+                            Matriks Strategi Persediaan Enterprise (8.156 SKU Bersih)
+                          </p>
+                          <h3 className="font-semibold text-base text-[#141414]">
+                            Klasifikasi ABC (Pareto Omzet ML) × XYZ (Volatilitas Quantile CQR)
+                          </h3>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-[11px] font-mono">
+                          {(report.abcXyzInventoryMatrix.abcSummary || []).map((a: any) => (
+                            <span key={a.abcClass} className="px-2 py-0.5 rounded-full bg-[#FAF9F7] border border-black/[0.08] text-[#141414]">
+                              <b>{a.abcClass}</b>: {a.skuSharePct}% SKU → {a.revenueSharePct}% omzet
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        {(report.abcXyzInventoryMatrix.matrixCells || []).map((c: any) => {
+                          const tone =
+                            c.cell === "AX"
+                              ? "bg-[#141414] text-white border-[#141414]"
+                              : c.abcClass === "A"
+                              ? "bg-[#EDF5F0] text-[#141414] border-[#1F5E3B]/25"
+                              : c.cell === "CZ"
+                              ? "bg-[#FEF2F2] text-[#141414] border-[#B91C1C]/20"
+                              : "bg-[#FAF9F7] text-[#141414] border-black/[0.08]";
+                          const subTone = c.cell === "AX" ? "text-white/75" : "text-[#66635E]";
+                          return (
+                            <div key={c.cell} className={`rounded-xl border p-3.5 space-y-1.5 ${tone}`}>
+                              <div className="flex items-center justify-between">
+                                <span className="font-mono font-bold text-sm">{c.cell}</span>
+                                <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${c.cell === "AX" ? "bg-white/15 text-[#F0B499]" : "bg-white border border-black/10 text-[#141414]"}`}>
+                                  SL {c.recommendedServiceLevel} · {c.revenueSharePct}% Omzet
+                                </span>
+                              </div>
+                              <div className="text-xs font-semibold">{c.policyTitle}</div>
+                              <div className={`text-[11px] font-mono ${subTone}`}>
+                                {c.skuCount.toLocaleString("id-ID")} SKU ({c.skuSharePct}%) · Median ${c.medianPriceUsd}
+                              </div>
+                              <p className={`text-[11px] leading-relaxed ${subTone}`}>{c.policyDetail}</p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+
                   {/* Supply Chain Method Transparency */}
                   <section className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-4 text-xs text-[#66635E] flex items-start gap-3">
                     <Info className="w-4 h-4 text-[#141414] shrink-0 mt-0.5" />
                     <div className="space-y-1 leading-relaxed">
-                      <strong className="text-[#141414]">Metodologi Ilmiah Supply Chain (Chopra &amp; Meindl; Heizer &amp; Render):</strong>{" "}
-                      Dataset UCSD Amazon 2023 menyediakan permintaan empiris (bukan data gudang internal). Oleh karena itu, modul ini mengombinasikan proyeksi ML + error empiris Hold-Out MAPE (<b>6,76%</b>) dengan input stok gudang aktual pengguna: <code className="font-mono text-[#141414]">Safety Stock = 1,65 × σ_LT</code>, <code className="font-mono text-[#141414]">ROP = (d_harian × LeadTime) + SS</code>, dan <code className="font-mono text-[#141414]">DOI = Stok / d_harian</code>.
+                      <strong className="text-[#141414]">Metodologi Supply Chain Enterprise (Chopra &amp; Meindl; Heizer &amp; Render; Romano et al., 2019):</strong>{" "}
+                      Setiap SKU menggunakan volatilitas permintaan individual dari <b>Split Conformal Quantile Regression (CQR P10–P90, cakupan uji {report?.quantileConformalForecast?.testMetrics?.cqrCoveragePct ?? 79.78}%)</b> dan elastisitas harga per kategori (β<sub>c</sub>):{" "}
+                      <code className="font-mono text-[#141414]">Safety Stock = z(SL) × σᵢ × √L</code>,{" "}
+                      <code className="font-mono text-[#141414]">ROP = (d̄ × L) + SS</code>,{" "}
+                      <code className="font-mono text-[#141414]">EOQ = √(2·D·S / H)</code>, serta{" "}
+                      <code className="font-mono text-[#141414]">DOI = Stok / d̄</code>.
                     </div>
                   </section>
                 </>
               ) : null}
             </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* SECTION 2B: PEMBELI RFM, MARKET BASKET & ELASTISITAS           */}
+          {/* ============================================================== */}
+          {report && activeSection === "buyers" && (
+            <BuyerAndBasketHub report={report} />
           )}
 
           {/* ============================================================== */}

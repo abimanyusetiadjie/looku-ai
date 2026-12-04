@@ -1,7 +1,10 @@
 /**
- * LookU UI/UX Design System, User-Centered Design (UCD) & Jakob Nielsen Heuristic Data
- * Shared across /ux (Anggota 2 Hub) and Bab 4 Report Exporter.
+ * LookU UI/UX Design System, User-Centered Design (UCD), KLM-GOMS & Jakob Nielsen Heuristic Data
+ * Shared across /ux, /admin (Anggota 2 Hub) and Bab 4 Report Exporter.
  */
+import uxQuantitativeRaw from "../../data/ux-quantitative-audit.json";
+
+export const UX_QUANTITATIVE_AUDIT = uxQuantitativeRaw;
 
 export interface ColorTokenSpec {
   name: string;
@@ -370,6 +373,21 @@ export function generateUxHeuristicBab4Markdown(
     const note = notes[h.id]?.trim() ? notes[h.id].trim() : h.evidenceInLooku;
     lines.push(`| ${h.code} | ${h.principle} (*${h.principleEn}*) | \`${sev}\` | ${h.status} | ${note} |`);
   }
+
+  lines.push(
+    "",
+    "## 3. Audit Efisiensi KLM-GOMS & Click-Depth (Before vs After — Card, Moran & Newell, 1983)",
+    `- **Reduksi Klik (6 Tugas Inti):** \`${UX_QUANTITATIVE_AUDIT.klmGomsAudit.totalClicksBefore}\` → \`${UX_QUANTITATIVE_AUDIT.klmGomsAudit.totalClicksAfter}\` klik (**−${UX_QUANTITATIVE_AUDIT.klmGomsAudit.avgClickReductionPct}%** rata-rata) | **Reduksi Waktu KLM:** **−${UX_QUANTITATIVE_AUDIT.klmGomsAudit.avgTimeReductionPct}%**.`,
+    `- **Audit Kontras W3C WCAG 2.1:** \`${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.aaOrHigherCount}/${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.pairsTested}\` pasangan lulus ≥ AA (\`${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.aaaCount}\` AAA, maks \`${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.maxContrastRatio}:1\`).`,
+    `- **Audit Kode & Isolasi 2 Portal (${UX_QUANTITATIVE_AUDIT.codebaseAudit.totalSourceFilesScanned} berkas TSX/TS):** \`${UX_QUANTITATIVE_AUDIT.codebaseAudit.ariaAttributesCount}\` atribut ARIA · \`${UX_QUANTITATIVE_AUDIT.codebaseAudit.semanticLandmarksCount}\` landmark semantik · \`${UX_QUANTITATIVE_AUDIT.codebaseAudit.publicB2bApiLeakCount}\` kebocoran API B2B di portal publik.`,
+    "",
+    "| ID | Portal | Tugas Inti | Klik (Pra→Pasca) | Waktu KLM (Pra→Pasca) | Reduksi Waktu |",
+    "| :---: | :--- | :--- | :---: | :---: | :---: |",
+    ...UX_QUANTITATIVE_AUDIT.klmGomsAudit.tasks.map(
+      (t) =>
+        `| ${t.id} | ${t.portal} | ${t.task} | \`${t.beforeClicks} → ${t.afterClicks}\` (−${t.clickReductionPct}%) | \`${t.beforeTimeSec}s → ${t.afterTimeSec}s\` | **−${t.timeReductionPct}%** |`
+    )
+  );
 
   return lines.join("\n") + "\n";
 }

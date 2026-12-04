@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import {
   UX_REDUCTION_METRICS,
+  UX_QUANTITATIVE_AUDIT,
   DESIGN_TOKENS,
   BEFORE_AFTER_CASES,
   B2B_PERSONAS,
@@ -26,7 +27,7 @@ import {
   generateUxHeuristicBab4Markdown,
 } from "@/lib/ux-audit-data";
 
-type UxTab = "before_after" | "design_system" | "ucd_sitemap" | "heuristics";
+type UxTab = "before_after" | "klm_wcag" | "design_system" | "ucd_sitemap" | "heuristics";
 
 const HEURISTIC_STORAGE_KEY = "looku_ux_heuristic_eval_v1";
 
@@ -217,6 +218,7 @@ export default function UxDesignSystemHub() {
       <div className="border-b border-black/[0.08] flex items-center gap-6 overflow-x-auto no-scrollbar">
         {[
           { id: "before_after" as const, label: "Studi Kasus Before vs After", icon: Layers },
+          { id: "klm_wcag" as const, label: "KLM-GOMS & Audit WCAG 2.1", icon: ShieldCheck },
           { id: "design_system" as const, label: "Design System & UI Kit", icon: Palette },
           { id: "ucd_sitemap" as const, label: "Persona B2B & Arsitektur Info", icon: Compass },
           { id: "heuristics" as const, label: "Evaluasi 10 Heuristik Nielsen", icon: SlidersHorizontal },
@@ -663,6 +665,139 @@ export default function UxDesignSystemHub() {
                 </article>
               );
             })}
+          </div>
+        </section>
+      )}
+
+      {/* ================================================================ */}
+      {/* TAB 2: KLM-GOMS TASK EFFICIENCY & AUTOMATED W3C WCAG 2.1 AUDIT   */}
+      {/* ================================================================ */}
+      {activeTab === "klm_wcag" && (
+        <section className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-2xl bg-[#141414] text-white p-4">
+              <div className="text-[11px] font-mono text-white/65">Reduksi Klik KLM-GOMS</div>
+              <div className="font-mono font-bold text-2xl mt-1">
+                −{UX_QUANTITATIVE_AUDIT.klmGomsAudit.avgClickReductionPct}%
+              </div>
+              <div className="text-[11px] text-[#F0B499] mt-0.5">
+                {UX_QUANTITATIVE_AUDIT.klmGomsAudit.totalClicksBefore} → {UX_QUANTITATIVE_AUDIT.klmGomsAudit.totalClicksAfter} klik pada 6 tugas inti
+              </div>
+            </div>
+            <div className="rounded-2xl bg-[#EDF5F0] border border-[#1F5E3B]/20 p-4">
+              <div className="text-[11px] font-mono text-[#1F5E3B]">Efisiensi Waktu KLM</div>
+              <div className="font-mono font-bold text-2xl text-[#141414] mt-1">
+                −{UX_QUANTITATIVE_AUDIT.klmGomsAudit.avgTimeReductionPct}%
+              </div>
+              <div className="text-[11px] text-[#1F5E3B] mt-0.5">
+                Card, Moran &amp; Newell (1983) · 6 tugas
+              </div>
+            </div>
+            <div className="rounded-2xl bg-white border border-black/[0.08] p-4">
+              <div className="text-[11px] font-mono text-[#66635E]">Audit W3C WCAG 2.1</div>
+              <div className="font-mono font-bold text-2xl text-[#1F5E3B] mt-1">
+                {UX_QUANTITATIVE_AUDIT.wcagContrastAudit.aaOrHigherCount}/{UX_QUANTITATIVE_AUDIT.wcagContrastAudit.pairsTested} Lulus
+              </div>
+              <div className="text-[11px] text-[#66635E] mt-0.5">
+                {UX_QUANTITATIVE_AUDIT.wcagContrastAudit.aaaCount} AAA · Maks {UX_QUANTITATIVE_AUDIT.wcagContrastAudit.maxContrastRatio}:1
+              </div>
+            </div>
+            <div className="rounded-2xl bg-white border border-black/[0.08] p-4">
+              <div className="text-[11px] font-mono text-[#66635E]">Audit Kode &amp; Isolasi Portal</div>
+              <div className="font-mono font-bold text-2xl text-[#141414] mt-1">
+                {UX_QUANTITATIVE_AUDIT.codebaseAudit.ariaAttributesCount} ARIA / {UX_QUANTITATIVE_AUDIT.codebaseAudit.semanticLandmarksCount} HTML5
+              </div>
+              <div className="text-[11px] text-[#1F5E3B] mt-0.5">
+                {UX_QUANTITATIVE_AUDIT.codebaseAudit.publicB2bApiLeakCount} kebocoran B2B di portal publik
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-white border border-black/[0.08] overflow-hidden">
+            <div className="px-5 py-4 border-b border-black/[0.06]">
+              <h3 className="font-semibold text-sm text-[#141414]">
+                Pengukuran Efisiensi Tugas KLM-GOMS &amp; Click-Depth (Sebelum vs Sesudah Redesign 2 Portal)
+              </h3>
+              <p className="text-[11px] text-[#66635E]">
+                Operator standar HCI: Point (P = 1,1s), Click (B = 0,2s), Mental Prep (M = 1,2s), Homing (H = 0,4s), Keystroke (K = 0,28s).
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead className="bg-[#FAF9F7] border-b border-black/[0.06] text-[10px] font-mono uppercase tracking-[0.06em] text-[#8E8A84]">
+                  <tr>
+                    <th className="py-2.5 px-4">ID</th>
+                    <th className="py-2.5 px-3">Portal</th>
+                    <th className="py-2.5 px-3">Alur Tugas Inti</th>
+                    <th className="py-2.5 px-3 text-right">Klik (Pra → Pasca)</th>
+                    <th className="py-2.5 px-3 text-right">Waktu KLM (s)</th>
+                    <th className="py-2.5 px-4 text-right">Efisiensi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/[0.05]">
+                  {UX_QUANTITATIVE_AUDIT.klmGomsAudit.tasks.map((t) => (
+                    <tr key={t.id} className="hover:bg-[#FAF9F7]/70">
+                      <td className="py-2.5 px-4 font-mono font-semibold text-[#141414]">{t.id}</td>
+                      <td className="py-2.5 px-3 whitespace-nowrap text-[#66635E]">{t.portal}</td>
+                      <td className="py-2.5 px-3 text-[#141414]">
+                        <div className="font-medium">{t.task}</div>
+                        <div className="text-[10px] text-[#8E8A84] mt-0.5">{t.improvementNote}</div>
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono">
+                        {t.beforeClicks} → <b>{t.afterClicks}</b>
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono">
+                        {t.beforeTimeSec}s → <b>{t.afterTimeSec}s</b>
+                      </td>
+                      <td className="py-2.5 px-4 text-right">
+                        <span className="px-2 py-0.5 rounded-full bg-[#EDF5F0] text-[#1F5E3B] font-mono text-[10px] font-semibold">
+                          −{t.timeReductionPct}%
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-white border border-black/[0.08] overflow-hidden">
+            <div className="px-5 py-4 border-b border-black/[0.06]">
+              <h3 className="font-semibold text-sm text-[#141414]">
+                Verifikasi Matematis Rasio Kontras W3C WCAG 2.1 (8 Pasangan Token Editorial)
+              </h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead className="bg-[#FAF9F7] border-b border-black/[0.06] text-[10px] font-mono uppercase tracking-[0.06em] text-[#8E8A84]">
+                  <tr>
+                    <th className="py-2.5 px-4">Pasangan Token</th>
+                    <th className="py-2.5 px-3">Hex FG / BG</th>
+                    <th className="py-2.5 px-3 text-right">Rasio W3C</th>
+                    <th className="py-2.5 px-3">Standar</th>
+                    <th className="py-2.5 px-4">Peran Antarmuka</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/[0.05]">
+                  {UX_QUANTITATIVE_AUDIT.wcagContrastAudit.pairs.map((p) => (
+                    <tr key={p.pair} className="hover:bg-[#FAF9F7]/70">
+                      <td className="py-2.5 px-4 font-medium text-[#141414]">{p.pair}</td>
+                      <td className="py-2.5 px-3 font-mono text-[11px] text-[#66635E]">
+                        <span className="inline-block w-2.5 h-2.5 rounded-full mr-1 border border-black/15 align-middle" style={{ backgroundColor: p.fg }} />
+                        {p.fg} / {p.bg}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-[#141414]">{p.contrastRatio}:1</td>
+                      <td className="py-2.5 px-3">
+                        <span className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold ${p.grade === "WCAG AAA" ? "bg-[#EDF5F0] text-[#1F5E3B]" : "bg-[#FAF9F7] text-[#141414] border border-black/10"}`}>
+                          {p.grade}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-4 text-[#66635E]">{p.usage}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       )}

@@ -41,6 +41,14 @@ export interface RagCatalogSku {
   mlPredictedReviews?: number;
   mlHighDemandProb?: number;
   mlSegmentName?: string;
+  mlPredP10?: number;
+  mlPredP50?: number;
+  mlPredP90?: number;
+  mlUncertaintyCv?: number;
+  mlCategoryElasticity?: number;
+  abcClass?: "A" | "B" | "C";
+  xyzClass?: "X" | "Y" | "Z";
+  abcXyzCell?: string;
   source:
     | "amazon_reviews_2023_ucsd"
     | "official_indonesian_brand"

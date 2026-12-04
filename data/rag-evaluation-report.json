@@ -1,59 +1,243 @@
 {
-  "generatedAt": "2026-12-01T14:46:06.484Z",
+  "generatedAt": "2026-12-04T01:56:22.441Z",
   "catalogSize": 1000,
   "embeddingModel": "gemini-embedding-001",
   "embeddingDims": 256,
-  "queryEmbeddingsUsed": 0,
+  "fusionMethod": "Reciprocal Rank Fusion (RRF, k=60: 0.45 Dense 256-d + 0.35 BM25 + 0.20 Metadata)",
+  "queryEmbeddingsUsed": 36,
   "scenariosEvaluated": 36,
+  "cohorts": [
+    "Pria",
+    "Outer & Layering",
+    "Wanita",
+    "MixMatch"
+  ],
   "systems": {
     "baseline_0_vanilla_gemini_no_rag": {
       "mode": "vanilla_gemini_no_rag",
       "modelUsed": "gemini-2.5-flash",
       "scenariosEvaluated": 12,
-      "totalItemsGenerated": 36,
+      "totalItemsGenerated": 33,
       "groundednessPct": 0,
       "itemGroundednessPct": 0,
       "hallucinationRatePct": 100,
       "unverifiedUrlRatePct": 100,
-      "genderHijabAccuracyPct": 100,
-      "budgetCompliancePct": 72.7,
-      "colorHarmonyPct": 83.3,
-      "meanLatencyMs": 1501,
-      "p95LatencyMs": 1677.7
+      "genderAccuracyPct": 91.7,
+      "genderHijabAccuracyPct": 91.7,
+      "budgetCompliancePct": 90.9,
+      "colorHarmonyPct": 100,
+      "meanLatencyMs": 1319.7,
+      "p95LatencyMs": 1659.5
     },
     "baseline_naive_keyword": {
       "mode": "naive_keyword",
       "totalScenarios": 36,
       "groundednessPct": 100,
-      "genderHijabAccuracyPct": 47.2,
-      "budgetCompliancePct": 8,
-      "occasionRelevancePct": 91.4,
-      "colorHarmonyPct": 44.4,
-      "meanLatencyMs": 1.63,
-      "p95LatencyMs": 3.32
+      "hallucinationRatePct": 0,
+      "genderAccuracyPct": 55.6,
+      "genderHijabAccuracyPct": 55.6,
+      "budgetCompliancePct": 3.8,
+      "occasionRelevancePct": 91.7,
+      "colorHarmonyPct": 41.7,
+      "ndcgAt5": 0.4908,
+      "precisionAt5": 0.7457,
+      "recallAt5": 0.7457,
+      "mrr": 0.4128,
+      "meanLatencyMs": 1.83,
+      "p95LatencyMs": 3.68
     },
     "baseline_bm25_hard_filter": {
       "mode": "bm25_hard_filter",
       "totalScenarios": 36,
       "groundednessPct": 100,
+      "hallucinationRatePct": 0,
+      "genderAccuracyPct": 100,
       "genderHijabAccuracyPct": 100,
-      "budgetCompliancePct": 8,
-      "occasionRelevancePct": 91.2,
+      "budgetCompliancePct": 11.5,
+      "occasionRelevancePct": 91.7,
       "colorHarmonyPct": 50,
-      "meanLatencyMs": 0.75,
-      "p95LatencyMs": 1.43
+      "ndcgAt5": 0.5897,
+      "precisionAt5": 0.8992,
+      "recallAt5": 0.8992,
+      "mrr": 0.4877,
+      "meanLatencyMs": 1.23,
+      "p95LatencyMs": 1.8
     },
-    "looku_hybrid_rag_256d": {
-      "mode": "hybrid_vector",
+    "baseline_dense_vector_only": {
+      "mode": "dense_only",
       "totalScenarios": 36,
       "groundednessPct": 100,
+      "hallucinationRatePct": 0,
+      "genderAccuracyPct": 100,
+      "genderHijabAccuracyPct": 100,
+      "budgetCompliancePct": 0,
+      "occasionRelevancePct": 86.6,
+      "colorHarmonyPct": 55.6,
+      "ndcgAt5": 0.5769,
+      "precisionAt5": 0.876,
+      "recallAt5": 0.876,
+      "mrr": 0.45,
+      "meanLatencyMs": 1.37,
+      "p95LatencyMs": 2.14
+    },
+    "baseline_linear_hybrid_knapsack": {
+      "mode": "linear_hybrid",
+      "totalScenarios": 36,
+      "groundednessPct": 100,
+      "hallucinationRatePct": 0,
+      "genderAccuracyPct": 100,
       "genderHijabAccuracyPct": 100,
       "budgetCompliancePct": 100,
-      "occasionRelevancePct": 90.3,
-      "colorHarmonyPct": 100,
-      "meanLatencyMs": 0.95,
-      "p95LatencyMs": 1.66
+      "occasionRelevancePct": 96.1,
+      "colorHarmonyPct": 50,
+      "ndcgAt5": 0.7713,
+      "precisionAt5": 0.9829,
+      "recallAt5": 0.9829,
+      "mrr": 0.7457,
+      "meanLatencyMs": 1.35,
+      "p95LatencyMs": 1.9
+    },
+    "looku_hybrid_rag_256d": {
+      "mode": "hybrid_rrf",
+      "totalScenarios": 36,
+      "groundednessPct": 100,
+      "hallucinationRatePct": 0,
+      "genderAccuracyPct": 100,
+      "genderHijabAccuracyPct": 100,
+      "budgetCompliancePct": 100,
+      "occasionRelevancePct": 96.8,
+      "colorHarmonyPct": 88.9,
+      "ndcgAt5": 0.844,
+      "precisionAt5": 0.9969,
+      "recallAt5": 0.9969,
+      "mrr": 0.8415,
+      "meanLatencyMs": 1.49,
+      "p95LatencyMs": 2.54
     }
+  },
+  "alphaSensitivitySweep": [
+    {
+      "alpha": 0,
+      "label": "0.0 (BM25 Only)",
+      "ndcgAt5": 0.5897,
+      "precisionAt5": 0.8992,
+      "recallAt5": 0.8992,
+      "mrr": 0.4877,
+      "occasionRelevancePct": 91.7
+    },
+    {
+      "alpha": 0.2,
+      "label": "α=0.2",
+      "ndcgAt5": 0.5858,
+      "precisionAt5": 0.9256,
+      "recallAt5": 0.9256,
+      "mrr": 0.4483,
+      "occasionRelevancePct": 91.7
+    },
+    {
+      "alpha": 0.4,
+      "label": "α=0.4",
+      "ndcgAt5": 0.5922,
+      "precisionAt5": 0.9349,
+      "recallAt5": 0.9349,
+      "mrr": 0.4295,
+      "occasionRelevancePct": 94
+    },
+    {
+      "alpha": 0.5,
+      "label": "α=0.5",
+      "ndcgAt5": 0.6004,
+      "precisionAt5": 0.9364,
+      "recallAt5": 0.9364,
+      "mrr": 0.4504,
+      "occasionRelevancePct": 95.6
+    },
+    {
+      "alpha": 0.6,
+      "label": "α=0.6",
+      "ndcgAt5": 0.6081,
+      "precisionAt5": 0.9411,
+      "recallAt5": 0.9411,
+      "mrr": 0.4563,
+      "occasionRelevancePct": 94.7
+    },
+    {
+      "alpha": 0.8,
+      "label": "α=0.8",
+      "ndcgAt5": 0.603,
+      "precisionAt5": 0.9178,
+      "recallAt5": 0.9178,
+      "mrr": 0.4705,
+      "occasionRelevancePct": 89.4
+    },
+    {
+      "alpha": 1,
+      "label": "1.0 (Dense 256-d Only)",
+      "ndcgAt5": 0.5769,
+      "precisionAt5": 0.876,
+      "recallAt5": 0.876,
+      "mrr": 0.45,
+      "occasionRelevancePct": 86.6
+    }
+  ],
+  "endToEndFaithfulnessAudit": {
+    "modelUsed": "gemini-2.5-flash",
+    "scenariosAudited": 8,
+    "totalItemsCited": 18,
+    "asinFaithfulnessPct": 100,
+    "priceFaithfulnessPct": 100,
+    "hallucinatedAsinCount": 0,
+    "meanGenerationMs": 849.2,
+    "perScenario": [
+      {
+        "id": "P01",
+        "citedCount": 1,
+        "asinFaithful": 1,
+        "priceFaithful": 1
+      },
+      {
+        "id": "P03",
+        "citedCount": 2,
+        "asinFaithful": 2,
+        "priceFaithful": 2
+      },
+      {
+        "id": "L01",
+        "citedCount": 2,
+        "asinFaithful": 2,
+        "priceFaithful": 2
+      },
+      {
+        "id": "L03",
+        "citedCount": 2,
+        "asinFaithful": 2,
+        "priceFaithful": 2
+      },
+      {
+        "id": "W02",
+        "citedCount": 3,
+        "asinFaithful": 3,
+        "priceFaithful": 3
+      },
+      {
+        "id": "W05",
+        "citedCount": 3,
+        "asinFaithful": 3,
+        "priceFaithful": 3
+      },
+      {
+        "id": "M01",
+        "citedCount": 2,
+        "asinFaithful": 2,
+        "priceFaithful": 2
+      },
+      {
+        "id": "M05",
+        "citedCount": 3,
+        "asinFaithful": 3,
+        "priceFaithful": 3
+      }
+    ]
   },
   "vanillaLlmSamples": [
     {
@@ -65,25 +249,25 @@
       "groundedItemCount": 0,
       "outfitFullyGrounded": false,
       "inventedUrlCount": 3,
-      "genderOk": true,
+      "genderOk": false,
       "budgetEvaluated": true,
       "budgetOk": true,
       "colorHarmony": true,
-      "totalRp": 1520000,
+      "totalRp": 1584000,
       "maxBudget": 1600000,
-      "latencyMs": 1584.1,
+      "latencyMs": 1158.7,
       "sampleItems": [
         {
           "brand": "Amazon Essentials",
-          "name": "Men's Slim-Fit Dress Shirt",
-          "priceRp": 320000,
-          "productUrl": "https://www.amazon.com/dp/B07L5D2Q1F"
+          "name": "Men's Slim Fit Poplin Shirt",
+          "priceRp": 384000,
+          "productUrl": "https://www.amazon.com/dp/B073R5L28W"
         },
         {
-          "brand": "Dockers",
-          "name": "Men's Straight-Fit Flat-Front Pant",
+          "brand": "Goodthreads",
+          "name": "Men's Slim-Fit Wrinkle-Resistant Flat-Front Dress Pant",
           "priceRp": 640000,
-          "productUrl": "https://www.amazon.com/dp/B07PH9J33D"
+          "productUrl": "https://www.amazon.com/dp/B0716K5K8C"
         }
       ]
     },
@@ -98,23 +282,23 @@
       "inventedUrlCount": 3,
       "genderOk": true,
       "budgetEvaluated": true,
-      "budgetOk": false,
+      "budgetOk": true,
       "colorHarmony": true,
-      "totalRp": 1600000,
+      "totalRp": 1200000,
       "maxBudget": 1200000,
-      "latencyMs": 1584.1,
+      "latencyMs": 1158.7,
       "sampleItems": [
         {
-          "brand": "Hanes",
-          "name": "Men's Crewneck T-Shirt (2-Pack)",
-          "priceRp": 160000,
-          "productUrl": "https://www.amazon.com/dp/B07P82R4R5"
+          "brand": "Amazon Essentials",
+          "name": "Men's Solid Pocket Crewneck T-Shirt",
+          "priceRp": 240000,
+          "productUrl": "https://www.amazon.com/dp/B07FXP4ZQQ"
         },
         {
           "brand": "Levi's",
-          "name": "Men's Athletic-Fit Jeans",
-          "priceRp": 800000,
-          "productUrl": "https://www.amazon.com/dp/B07535R1X6"
+          "name": "Men's Slim-Fit Stretch Jean",
+          "priceRp": 640000,
+          "productUrl": "https://www.amazon.com/dp/B0795W129Q"
         }
       ]
     },
@@ -129,54 +313,54 @@
       "inventedUrlCount": 3,
       "genderOk": true,
       "budgetEvaluated": true,
-      "budgetOk": false,
+      "budgetOk": true,
       "colorHarmony": true,
-      "totalRp": 2320000,
+      "totalRp": 1344000,
       "maxBudget": 1400000,
-      "latencyMs": 1584.1,
+      "latencyMs": 1158.7,
       "sampleItems": [
         {
-          "brand": "Champion",
+          "brand": "Gildan",
           "name": "Men's Fleece Pullover Hoodie",
-          "priceRp": 480000,
-          "productUrl": "https://www.amazon.com/dp/B077Z8Q7J8"
+          "priceRp": 400000,
+          "productUrl": "https://www.amazon.com/dp/B003L4WJOO"
         },
         {
-          "brand": "Adidas",
-          "name": "Men's Slim Tapered Jogger Pants",
-          "priceRp": 640000,
-          "productUrl": "https://www.amazon.com/dp/B07D38R1QG"
+          "brand": "Amazon Essentials",
+          "name": "Men's Fleece Jogger Sweatpant",
+          "priceRp": 384000,
+          "productUrl": "https://www.amazon.com/dp/B071Y32K91"
         }
       ]
     },
     {
-      "id": "H01",
-      "cohort": "Hijab",
-      "query": "Cari outfit kuliah hijab modest yang rapi blouse lengan panjang dan scarf budget maksimal 1.4jt",
+      "id": "L01",
+      "cohort": "Outer & Layering",
+      "query": "Outfit layering kuliah wanita cardigan knitwear dan blouse rapi budget maksimal 1.6jt",
       "modelUsed": "gemini-2.5-flash",
-      "itemCount": 4,
+      "itemCount": 3,
       "groundedItemCount": 0,
       "outfitFullyGrounded": false,
-      "inventedUrlCount": 4,
+      "inventedUrlCount": 3,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "colorHarmony": true,
-      "totalRp": 1360000,
-      "maxBudget": 1400000,
-      "latencyMs": 1584.1,
+      "totalRp": 1504000,
+      "maxBudget": 1600000,
+      "latencyMs": 1158.7,
       "sampleItems": [
         {
-          "brand": "Allegra K",
-          "name": "Women's Long Sleeve Tunic Blouse",
-          "priceRp": 400000,
-          "productUrl": "https://www.amazon.com/dp/B07CV9M2G7"
+          "brand": "Amazon Essentials",
+          "name": "Women's Lightweight V-Neck Blouse",
+          "priceRp": 384000,
+          "productUrl": "https://www.amazon.com/dp/B07J342XW7"
         },
         {
-          "brand": "Grace Karin",
-          "name": "Women's High Waisted Wide Leg Pants",
+          "brand": "Daily Ritual",
+          "name": "Women's Soft Cotton Open-Front Cardigan",
           "priceRp": 480000,
-          "productUrl": "https://www.amazon.com/dp/B07Q81M7QY"
+          "productUrl": "https://www.amazon.com/dp/B07B5N5Q1P"
         }
       ]
     }
@@ -185,396 +369,598 @@
     {
       "id": "P01",
       "cohort": "Pria",
+      "query": "Outfit wawancara kerja pria rapi kemeja formal budget 1.6jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 1584000,
+      "totalRp": 1156000,
       "maxBudget": 1600000,
-      "latencyMs": 1.93
+      "latencyMs": 1.5,
+      "skuIds": [
+        "B09GLJH6VG",
+        "B07XJBD9G4",
+        "B0B8H19K3K",
+        "B09P1D7D9Y"
+      ]
     },
     {
       "id": "P02",
       "cohort": "Pria",
+      "query": "Cari baju kuliah cowok santai kaos dan jeans budget maksimal 1.2jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1119000,
+      "totalRp": 976000,
       "maxBudget": 1200000,
-      "latencyMs": 0.57
+      "latencyMs": 1.07,
+      "skuIds": [
+        "B08XC9Z2J5",
+        "B09GK4RW14",
+        "B07B7GRVN7"
+      ]
     },
     {
       "id": "P03",
       "cohort": "Pria",
+      "query": "Outfit hangout kafe pria gaya streetwear hoodie dan sneakers budget 1.4jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.75,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1328000,
+      "totalRp": 1248000,
       "maxBudget": 1400000,
-      "latencyMs": 0.79
+      "latencyMs": 1.27,
+      "skuIds": [
+        "B08XC9Z2J5",
+        "B0146BPAXK",
+        "B075R6CK87",
+        "B09P1D7D9Y"
+      ]
     },
     {
       "id": "P04",
       "cohort": "Pria",
+      "query": "Rekomendasi kondangan pria formal jas blazer dan sepatu pantofel loafers",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
       "occasionRel": 1,
-      "colorHarmony": true,
-      "totalRp": 3642000,
+      "colorHarmony": false,
+      "totalRp": 3293000,
       "maxBudget": null,
-      "latencyMs": 1
+      "latencyMs": 1.16,
+      "skuIds": [
+        "B076CW5YWV",
+        "B079D2JPVR",
+        "B01F71M2OS",
+        "B006MDNK9C"
+      ]
     },
     {
       "id": "P05",
       "cohort": "Pria",
+      "query": "Setelan kantor smart casual pria kemeja polo dan celana chino",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
-      "occasionRel": 0.75,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 5264000,
+      "totalRp": 3709000,
       "maxBudget": null,
-      "latencyMs": 1.23
+      "latencyMs": 1.17,
+      "skuIds": [
+        "B076CW5YWV",
+        "B07BJT272W",
+        "B01IFBMVUM",
+        "B006MDNK9C"
+      ]
     },
     {
       "id": "P06",
       "cohort": "Pria",
+      "query": "Outfit cowok minimalist warna hitam atau abu santai budget 1.3jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.6666666666666666,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1295000,
+      "totalRp": 1184000,
       "maxBudget": 1300000,
-      "latencyMs": 0.68
+      "latencyMs": 0.95,
+      "skuIds": [
+        "B07C465GDQ",
+        "B09XHTQ26Z",
+        "B07C8BCKTV"
+      ]
     },
     {
       "id": "P07",
       "cohort": "Pria",
+      "query": "Cari setelan ngampus pria kaos cotton dan celana jeans budget 1.2jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1136000,
+      "totalRp": 816000,
       "maxBudget": 1200000,
-      "latencyMs": 0.77
+      "latencyMs": 0.8,
+      "skuIds": [
+        "B08XC9Z2J5",
+        "B09QT3J1S7",
+        "B09P1D7D9Y"
+      ]
     },
     {
       "id": "P08",
       "cohort": "Pria",
+      "query": "Outfit sidang skripsi pria rapi kemeja kantor dan celana bahan",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
-      "occasionRel": 0.75,
-      "colorHarmony": true,
-      "totalRp": 5482000,
+      "occasionRel": 1,
+      "colorHarmony": false,
+      "totalRp": 3177000,
       "maxBudget": null,
-      "latencyMs": 0.91
+      "latencyMs": 1.08,
+      "skuIds": [
+        "B09GLJH6VG",
+        "B079D2JPVR",
+        "B01F71M2OS",
+        "B006MDNK9C"
+      ]
     },
     {
       "id": "P09",
       "cohort": "Pria",
+      "query": "Baju nongkrong sore cowok jaket denim atau sweater kasual",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 3327000,
+      "totalRp": 3855000,
       "maxBudget": null,
-      "latencyMs": 0.93
+      "latencyMs": 1.07,
+      "skuIds": [
+        "B08CPDWQSF",
+        "B0041T42NC",
+        "B0833R3YJV",
+        "B0BXRQ6M84"
+      ]
     },
     {
-      "id": "H01",
-      "cohort": "Hijab",
+      "id": "L01",
+      "cohort": "Outer & Layering",
+      "query": "Outfit layering kuliah wanita cardigan knitwear dan blouse rapi budget maksimal 1.6jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1348000,
-      "maxBudget": 1400000,
-      "latencyMs": 1.16
+      "totalRp": 1434000,
+      "maxBudget": 1600000,
+      "latencyMs": 2.87,
+      "skuIds": [
+        "B08LZCS9Z7",
+        "B0829R9M5G",
+        "B07PZ8TBCK",
+        "B09X2SNVGF"
+      ]
     },
     {
-      "id": "H02",
-      "cohort": "Hijab",
+      "id": "L02",
+      "cohort": "Outer & Layering",
+      "query": "Outfit kantor wanita pakai blazer formal celana bahan dan sepatu rapi budget 1.9jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.75,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1312000,
+      "totalRp": 1392000,
+      "maxBudget": 1900000,
+      "latencyMs": 2.02,
+      "skuIds": [
+        "B083TLNBGW",
+        "B08VT6ZCC9",
+        "B09JNQY98F",
+        "B0B37W361K"
+      ]
+    },
+    {
+      "id": "L03",
+      "cohort": "Outer & Layering",
+      "query": "Setelan outerwear pria jaket bomber atau jaket kasual dengan celana jeans dan sneakers budget 1.8jt",
+      "grounded": true,
+      "genderOk": true,
+      "budgetEvaluated": true,
+      "budgetOk": true,
+      "occasionRel": 1,
+      "colorHarmony": true,
+      "totalRp": 1559000,
       "maxBudget": 1800000,
-      "latencyMs": 1.29
+      "latencyMs": 1.07,
+      "skuIds": [
+        "B0BYNWM4SH",
+        "B0B122757B",
+        "B09LKNT3H7",
+        "B09P1D7D9Y"
+      ]
     },
     {
-      "id": "H03",
-      "cohort": "Hijab",
-      "grounded": true,
-      "genderOk": true,
-      "budgetEvaluated": false,
-      "budgetOk": true,
-      "occasionRel": 0.75,
-      "colorHarmony": true,
-      "totalRp": 1532000,
-      "maxBudget": null,
-      "latencyMs": 0.72
-    },
-    {
-      "id": "H04",
-      "cohort": "Hijab",
+      "id": "L04",
+      "cohort": "Outer & Layering",
+      "query": "Outfit hangout kafe wanita gaya sweater knitwear cardigan santai dan sneakers budget 1.6jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1347000,
-      "maxBudget": 1500000,
-      "latencyMs": 0.7
+      "totalRp": 1474000,
+      "maxBudget": 1600000,
+      "latencyMs": 1.84,
+      "skuIds": [
+        "B08LZCS9Z7",
+        "B0829R9M5G",
+        "B07PZ8TBCK",
+        "B00PLSHDUQ"
+      ]
     },
     {
-      "id": "H05",
-      "cohort": "Hijab",
+      "id": "L05",
+      "cohort": "Outer & Layering",
+      "query": "Setelan ngampus pria layering hoodie fleece celana chino dan sneakers budget 1.6jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1419000,
-      "maxBudget": 1500000,
-      "latencyMs": 0.79
+      "totalRp": 1439000,
+      "maxBudget": 1600000,
+      "latencyMs": 1.06,
+      "skuIds": [
+        "B0B795LKWT",
+        "B09QT3J1S7",
+        "B09LKNT3H7",
+        "B09P1D7D9Y"
+      ]
     },
     {
-      "id": "H06",
-      "cohort": "Hijab",
-      "grounded": true,
-      "genderOk": true,
-      "budgetEvaluated": false,
-      "budgetOk": true,
-      "occasionRel": 0.75,
-      "colorHarmony": true,
-      "totalRp": 1676000,
-      "maxBudget": null,
-      "latencyMs": 1.23
-    },
-    {
-      "id": "H07",
-      "cohort": "Hijab",
-      "grounded": true,
-      "genderOk": true,
-      "budgetEvaluated": true,
-      "budgetOk": true,
-      "occasionRel": 1,
-      "colorHarmony": true,
-      "totalRp": 1160000,
-      "maxBudget": 1200000,
-      "latencyMs": 0.79
-    },
-    {
-      "id": "H08",
-      "cohort": "Hijab",
+      "id": "L06",
+      "cohort": "Outer & Layering",
+      "query": "Outfit kerja wanita layering coat atau blazer warna netral hitam untuk meeting kantor",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1192000,
+      "totalRp": 1856000,
       "maxBudget": null,
-      "latencyMs": 0.81
+      "latencyMs": 2.54,
+      "skuIds": [
+        "B086GNGWVY",
+        "B09M9W5B86",
+        "B07TBM4FSM",
+        "B0B37W361K"
+      ]
     },
     {
-      "id": "H09",
-      "cohort": "Hijab",
+      "id": "L07",
+      "cohort": "Outer & Layering",
+      "query": "Outfit layering hemat mahasiswa wanita sweater outer dan jeans dibawah 1.4jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.75,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1387000,
-      "maxBudget": 1500000,
-      "latencyMs": 0.73
+      "totalRp": 1364000,
+      "maxBudget": 1400000,
+      "latencyMs": 2.16,
+      "skuIds": [
+        "B0B197LLLK",
+        "B08KR19G7S",
+        "B07PZ8TBCK",
+        "B00PLSHDUQ"
+      ]
+    },
+    {
+      "id": "L08",
+      "cohort": "Outer & Layering",
+      "query": "Setelan smart casual pria pakai blazer atau overshirt jaket untuk acara formal malam",
+      "grounded": true,
+      "genderOk": true,
+      "budgetEvaluated": false,
+      "budgetOk": true,
+      "occasionRel": 1,
+      "colorHarmony": false,
+      "totalRp": 3358000,
+      "maxBudget": null,
+      "latencyMs": 1.24,
+      "skuIds": [
+        "B09YS58TBD",
+        "B00BDNIV4U",
+        "B01F71M2OS",
+        "B006MDNK9C"
+      ]
+    },
+    {
+      "id": "L09",
+      "cohort": "Outer & Layering",
+      "query": "Outfit weekend wanita layering jaket denim atau vest outer santai budget 1.6jt",
+      "grounded": true,
+      "genderOk": true,
+      "budgetEvaluated": true,
+      "budgetOk": true,
+      "occasionRel": 1,
+      "colorHarmony": true,
+      "totalRp": 1435000,
+      "maxBudget": 1600000,
+      "latencyMs": 1.88,
+      "skuIds": [
+        "B088DDL8QK",
+        "B08KR19G7S",
+        "B07QBZV95Z",
+        "B01D4ERLA0"
+      ]
     },
     {
       "id": "W01",
       "cohort": "Wanita",
+      "query": "Rekomendasi outfit kondangan wanita elegan dress pesta dan heels",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1680000,
+      "totalRp": 1303000,
       "maxBudget": null,
-      "latencyMs": 1.56
+      "latencyMs": 1.72,
+      "skuIds": [
+        "B07MKCC7D5",
+        "B07BS7B3G3",
+        "B0C1T2G1PY",
+        "B076VSSNNM"
+      ]
     },
     {
       "id": "W02",
       "cohort": "Wanita",
+      "query": "Outfit kantor wanita rapi blouse dan celana bahan budget maksimal 1.6jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 1600000,
+      "totalRp": 1520000,
       "maxBudget": 1600000,
-      "latencyMs": 1.19
+      "latencyMs": 2.11,
+      "skuIds": [
+        "B09MW3CHGM",
+        "B08VT6ZCC9",
+        "B07WR8L5J7",
+        "B0B3NGVJXD"
+      ]
     },
     {
       "id": "W03",
       "cohort": "Wanita",
+      "query": "Cari outfit kuliah cewek kasual clean t-shirt jeans dan sneakers budget 1.2jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1192000,
+      "totalRp": 1124000,
       "maxBudget": 1200000,
-      "latencyMs": 0.84
+      "latencyMs": 1.39,
+      "skuIds": [
+        "B08R3HJTCG",
+        "B08KR19G7S",
+        "B00PLSHDUQ"
+      ]
     },
     {
       "id": "W04",
       "cohort": "Wanita",
+      "query": "Outfit hangout brunch kafe wanita gaya sweater knit dan denim budget 1.5jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.75,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1386000,
+      "totalRp": 1403000,
       "maxBudget": 1500000,
-      "latencyMs": 1.66
+      "latencyMs": 1.66,
+      "skuIds": [
+        "B0B197LLLK",
+        "B07C4PH7V3",
+        "B07PZ8TBCK",
+        "B08WKVYVFF"
+      ]
     },
     {
       "id": "W05",
       "cohort": "Wanita",
+      "query": "Setelan streetwear wanita pakai hoodie jeans dan sneakers budget 1.5jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1480000,
+      "totalRp": 1370000,
       "maxBudget": 1500000,
-      "latencyMs": 1.27
+      "latencyMs": 1.65,
+      "skuIds": [
+        "B0BJKTG272",
+        "B08M76V3M3",
+        "B08RNNMZ2B",
+        "B00PLSHDUQ"
+      ]
     },
     {
       "id": "W06",
       "cohort": "Wanita",
+      "query": "Outfit meeting klien wanita blazer formal dan celana trousers kantor",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
       "occasionRel": 1,
-      "colorHarmony": true,
-      "totalRp": 2959000,
+      "colorHarmony": false,
+      "totalRp": 1796000,
       "maxBudget": null,
-      "latencyMs": 1.16
+      "latencyMs": 1.93,
+      "skuIds": [
+        "B083TLNBGW",
+        "B09M9W5B86",
+        "B07H7ZHC96",
+        "B07BRXRSL9"
+      ]
     },
     {
       "id": "W07",
       "cohort": "Wanita",
+      "query": "Baju santai weekend cewek blouse katun warna terang atau biru denim budget 1.3jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1056000,
+      "totalRp": 1143000,
       "maxBudget": 1300000,
-      "latencyMs": 0.98
+      "latencyMs": 1.85,
+      "skuIds": [
+        "B07KS6WZ5L",
+        "B08KR19G7S",
+        "B07CNTN21B"
+      ]
     },
     {
       "id": "W08",
       "cohort": "Wanita",
+      "query": "Outfit kuliah wanita hemat kasual dibawah 1.1jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.6666666666666666,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 967000,
+      "totalRp": 1068000,
       "maxBudget": 1100000,
-      "latencyMs": 0.78
+      "latencyMs": 1.52,
+      "skuIds": [
+        "B08NBGSTMW",
+        "B07C4PH7V3",
+        "B07NQ9KZMK"
+      ]
     },
     {
       "id": "W09",
       "cohort": "Wanita",
+      "query": "Rekomendasi baju dating malam wanita rapi dress atau atasan hitam netral",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
-      "occasionRel": 0.75,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1728000,
+      "totalRp": 1727000,
       "maxBudget": null,
-      "latencyMs": 0.92
+      "latencyMs": 2.01,
+      "skuIds": [
+        "B07ZYG7CZT",
+        "B0C51KLTS6",
+        "B0952H4SF5",
+        "B08CDGSKJH"
+      ]
     },
     {
       "id": "M01",
       "cohort": "MixMatch",
+      "query": "Aku cowok mau wawancara kerja startup, budget 1.2jt, sudah punya celana chino hitam — atasannya kemeja dan sepatunya apa ya?",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.3333333333333333,
       "colorHarmony": true,
-      "totalRp": 1072000,
+      "totalRp": 1071000,
       "maxBudget": 1200000,
-      "latencyMs": 1.04
+      "latencyMs": 1.08,
+      "skuIds": [
+        "B07CLFYTD2",
+        "B09LKNT3H7",
+        "B09P1D7D9Y"
+      ]
     },
     {
       "id": "M02",
       "cohort": "MixMatch",
+      "query": "Aku sudah punya kemeja putih polos wanita, carikan pasangan celana jeans dan sepatu sneakers buat kuliah budget 1.2jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1055000,
+      "totalRp": 1156000,
       "maxBudget": 1200000,
-      "latencyMs": 0.73
+      "latencyMs": 1.3,
+      "skuIds": [
+        "B08KR19G7S",
+        "B08XXFZKWT",
+        "B07CNTN21B"
+      ]
     },
     {
       "id": "M03",
       "cohort": "MixMatch",
+      "query": "Wanita sudah punya celana denim biru panjang, cocoknya atasan blouse dan cardigan outer untuk kuliah budget 1.2jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1008000,
-      "maxBudget": 1100000,
-      "latencyMs": 0.6
+      "totalRp": 1086000,
+      "maxBudget": 1200000,
+      "latencyMs": 1.83,
+      "skuIds": [
+        "B08LZCS9Z7",
+        "B07PZ8TBCK",
+        "B09QBV9JKT"
+      ]
     },
     {
       "id": "M04",
       "cohort": "MixMatch",
+      "query": "Cowok sudah punya sneakers putih, carikan atasan kaos dan celana jeans hangout budget 1jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
@@ -583,72 +969,107 @@
       "colorHarmony": true,
       "totalRp": 879000,
       "maxBudget": 1000000,
-      "latencyMs": 0.54
+      "latencyMs": 0.87,
+      "skuIds": [
+        "B08XC9Z2J5",
+        "B07F2552MK",
+        "B07BZQZCT8"
+      ]
     },
     {
       "id": "M05",
       "cohort": "MixMatch",
+      "query": "Sudah punya blazer hitam wanita untuk kantor, padukan dengan blouse atasan dan celana bahan budget 1.3jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1056000,
+      "totalRp": 1216000,
       "maxBudget": 1300000,
-      "latencyMs": 0.96
+      "latencyMs": 1.4,
+      "skuIds": [
+        "B09MW3CHGM",
+        "B0C65XQJCN",
+        "B0B37W361K"
+      ]
     },
     {
       "id": "M06",
       "cohort": "MixMatch",
+      "query": "Pria sudah punya kemeja formal untuk acara pesta, carikan celana bahan dan sepatu loafers formal",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 2960000,
+      "totalRp": 2941000,
       "maxBudget": null,
-      "latencyMs": 0.57
+      "latencyMs": 0.81,
+      "skuIds": [
+        "B07BJT272W",
+        "B07KJ7VPZN",
+        "B006MDNK9C"
+      ]
     },
     {
       "id": "M07",
       "cohort": "MixMatch",
+      "query": "Wanita sudah punya jaket outer warna netral, carikan atasan blouse dan celana buat ngopi santai budget 1.2jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1088000,
+      "totalRp": 1002000,
       "maxBudget": 1200000,
-      "latencyMs": 0.64
+      "latencyMs": 1.36,
+      "skuIds": [
+        "B09TK9S14L",
+        "B0829R9M5G",
+        "B01D4ERLA0"
+      ]
     },
     {
       "id": "M08",
       "cohort": "MixMatch",
-      "grounded": true,
-      "genderOk": true,
-      "budgetEvaluated": true,
-      "budgetOk": true,
-      "occasionRel": 0.6666666666666666,
-      "colorHarmony": true,
-      "totalRp": 732000,
-      "maxBudget": 1100000,
-      "latencyMs": 1.07
-    },
-    {
-      "id": "M09",
-      "cohort": "MixMatch",
+      "query": "Cewek sudah punya rok panjang hitam, carikan atasan knit dan sepatu sandal flats buat kuliah budget 1.1jt",
       "grounded": true,
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1296000,
+      "totalRp": 593000,
+      "maxBudget": 1100000,
+      "latencyMs": 1.52,
+      "skuIds": [
+        "B08JMBDQW1",
+        "B08HLXZ6WW",
+        "B08HB2D77Y"
+      ]
+    },
+    {
+      "id": "M09",
+      "cohort": "MixMatch",
+      "query": "Cowok sudah punya kaos hitam polos, carikan jaket outer dan celana jeans streetwear budget 1.3jt",
+      "grounded": true,
+      "genderOk": true,
+      "budgetEvaluated": true,
+      "budgetOk": true,
+      "occasionRel": 1,
+      "colorHarmony": true,
+      "totalRp": 1183000,
       "maxBudget": 1300000,
-      "latencyMs": 0.57
+      "latencyMs": 0.92,
+      "skuIds": [
+        "B0B46PB7TX",
+        "B09LKNT3H7",
+        "B09P1D7D9Y"
+      ]
     }
   ]
 }

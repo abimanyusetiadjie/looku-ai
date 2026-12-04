@@ -2579,7 +2579,15 @@
     "intercept": 5.908448,
     "logPriceElasticityBeta": -0.58743,
     "servingValidation": "5-Fold Out-of-Fold (Zero In-Sample Bias)",
-    "simulatorNote": "Skor dasar tiap SKU berasal dari prediksi 5-Fold Out-of-Fold Stacking Ensemble (XGB+LGB+RF) Python, sedangkan sensitivitas slider diskon (0-30%) & momen musiman dihitung memakai elastisitas harga Ridge (β = -0.5874) + indeks musiman 38 bulan."
+    "simulatorNote": "Skor dasar tiap SKU berasal dari prediksi 5-Fold Out-of-Fold Stacking Ensemble (XGB+LGB+RF) Python, sedangkan sensitivitas slider diskon (0-30%) & momen musiman dihitung memakai elastisitas harga Ridge (β = -0.5874) + indeks musiman 38 bulan.",
+    "categoryPriceElasticityMap": {
+      "aksesoris": -0.4653,
+      "atasan": -0.2708,
+      "bawahan": -0.7693,
+      "outer_hijab": -0.4582,
+      "sepatu": -0.725
+    },
+    "cqrCalibrationOffsetLog": 0.3139
   },
   "modelCard": {
     "generatedAt": "2026-12-02T02:30:45.184486+00:00",
@@ -2648,5 +2656,1295 @@
         "sha256": "b6c0c45c8b5bcfe7"
       }
     }
+  },
+  "wave1DeepAnalyticsAt": "2026-12-04T01:43:15.989180+00:00",
+  "buyerRfmSegmentation": {
+    "method": "K-Means Behavioral RFE-Tenure Segmentation (100% Observed Verified User Signals — Zero PII, Zero Imputed Spend)",
+    "datasetScope": {
+      "totalVerifiedTx": 16326,
+      "uniqueVerifiedBuyers": 2738,
+      "repeatBuyersCount": 1947,
+      "repeatBuyersPct": 71.1,
+      "powerBuyers10PlusCount": 404,
+      "top10PctBuyersTxSharePct": 47.5,
+      "matchedMetaTxCount": 1951,
+      "matchedMetaBuyersCount": 999
+    },
+    "kValidationSweep": [
+      {
+        "k": 2,
+        "inertia": 7182.8,
+        "silhouette": 0.3349,
+        "daviesBouldin": 1.1183,
+        "selected": false
+      },
+      {
+        "k": 3,
+        "inertia": 5310.7,
+        "silhouette": 0.3515,
+        "daviesBouldin": 1.0475,
+        "selected": false
+      },
+      {
+        "k": 4,
+        "inertia": 3914.1,
+        "silhouette": 0.3445,
+        "daviesBouldin": 0.9476,
+        "selected": true
+      },
+      {
+        "k": 5,
+        "inertia": 3179.0,
+        "silhouette": 0.3251,
+        "daviesBouldin": 0.961,
+        "selected": false
+      },
+      {
+        "k": 6,
+        "inertia": 2826.0,
+        "silhouette": 0.3269,
+        "daviesBouldin": 0.983,
+        "selected": false
+      },
+      {
+        "k": 7,
+        "inertia": 2524.0,
+        "silhouette": 0.3063,
+        "daviesBouldin": 1.0582,
+        "selected": false
+      }
+    ],
+    "selectedK": 4,
+    "silhouetteScore": 0.3445,
+    "daviesBouldinIndex": 0.9476,
+    "segments": [
+      {
+        "clusterId": 2,
+        "segmentName": "Power Buyers & Champions",
+        "buyerCount": 356,
+        "buyerSharePct": 13.0,
+        "txCount": 8524,
+        "txSharePct": 52.2,
+        "medianRecencyDays": 82.0,
+        "meanFrequency": 23.94,
+        "medianFrequency": 17.0,
+        "meanActiveMonths": 10.37,
+        "meanRating": 4.23,
+        "lowRatingTxPct": 12.7,
+        "photoReviewPct": 5.5,
+        "matchedTxCount": 1026,
+        "observedMedianPriceUsd": 24.9,
+        "topCategories": [
+          {
+            "category": "atasan",
+            "label": "Atasan & Dress (Tops, Shirts, Dresses)",
+            "txCount": 491,
+            "sharePct": 47.9
+          },
+          {
+            "category": "sepatu",
+            "label": "Sepatu & Footwear (Sneakers, Sandals, Boots)",
+            "txCount": 194,
+            "sharePct": 18.9
+          },
+          {
+            "category": "bawahan",
+            "label": "Bawahan (Jeans, Pants, Shorts, Skirts)",
+            "txCount": 180,
+            "sharePct": 17.5
+          }
+        ],
+        "topBrands": [
+          {
+            "brand": "Funny Civil Engineers Shirt",
+            "txCount": 105
+          },
+          {
+            "brand": "Amazon Essentials",
+            "txCount": 45
+          },
+          {
+            "brand": "Hanes",
+            "txCount": 31
+          }
+        ],
+        "b2bStrategy": "Frekuensi tinggi & multi-bulan aktif; prioritas program loyalitas, akses early-drop, dan bundling grosir."
+      },
+      {
+        "clusterId": 1,
+        "segmentName": "Active Loyal Repeaters",
+        "buyerCount": 1189,
+        "buyerSharePct": 43.4,
+        "txCount": 5495,
+        "txSharePct": 33.7,
+        "medianRecencyDays": 198.0,
+        "meanFrequency": 4.62,
+        "medianFrequency": 4.0,
+        "meanActiveMonths": 3.25,
+        "meanRating": 4.48,
+        "lowRatingTxPct": 9.0,
+        "photoReviewPct": 4.4,
+        "matchedTxCount": 669,
+        "observedMedianPriceUsd": 24.74,
+        "topCategories": [
+          {
+            "category": "atasan",
+            "label": "Atasan & Dress (Tops, Shirts, Dresses)",
+            "txCount": 310,
+            "sharePct": 46.3
+          },
+          {
+            "category": "sepatu",
+            "label": "Sepatu & Footwear (Sneakers, Sandals, Boots)",
+            "txCount": 150,
+            "sharePct": 22.4
+          },
+          {
+            "category": "bawahan",
+            "label": "Bawahan (Jeans, Pants, Shorts, Skirts)",
+            "txCount": 93,
+            "sharePct": 13.9
+          }
+        ],
+        "topBrands": [
+          {
+            "brand": "Funny Civil Engineers Shirt",
+            "txCount": 82
+          },
+          {
+            "brand": "Amazon Essentials",
+            "txCount": 27
+          },
+          {
+            "brand": "Skechers",
+            "txCount": 21
+          }
+        ],
+        "b2bStrategy": "Baru bertransaksi & puas (rating tinggi); target ideal cross-sell lintas kategori dan retensi musiman."
+      },
+      {
+        "clusterId": 0,
+        "segmentName": "Dormant & Occasional Buyers",
+        "buyerCount": 782,
+        "buyerSharePct": 28.6,
+        "txCount": 1483,
+        "txSharePct": 9.1,
+        "medianRecencyDays": 757.5,
+        "meanFrequency": 1.9,
+        "medianFrequency": 1.0,
+        "meanActiveMonths": 1.52,
+        "meanRating": 4.74,
+        "lowRatingTxPct": 3.4,
+        "photoReviewPct": 3.4,
+        "matchedTxCount": 179,
+        "observedMedianPriceUsd": 24.99,
+        "topCategories": [
+          {
+            "category": "atasan",
+            "label": "Atasan & Dress (Tops, Shirts, Dresses)",
+            "txCount": 78,
+            "sharePct": 43.6
+          },
+          {
+            "category": "sepatu",
+            "label": "Sepatu & Footwear (Sneakers, Sandals, Boots)",
+            "txCount": 41,
+            "sharePct": 22.9
+          },
+          {
+            "category": "outer_hijab",
+            "label": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)",
+            "txCount": 23,
+            "sharePct": 12.8
+          }
+        ],
+        "topBrands": [
+          {
+            "brand": "Funny Civil Engineers Shirt",
+            "txCount": 16
+          },
+          {
+            "brand": "Hanes",
+            "txCount": 6
+          },
+          {
+            "brand": "Amazon Essentials",
+            "txCount": 6
+          }
+        ],
+        "b2bStrategy": "Recency lama & frekuensi rendah; reaktivasi lewat voucher diskon terarah pada puncak Des–Jan."
+      },
+      {
+        "clusterId": 3,
+        "segmentName": "Critical / Quality-Sensitive Buyers",
+        "buyerCount": 411,
+        "buyerSharePct": 15.0,
+        "txCount": 824,
+        "txSharePct": 5.0,
+        "medianRecencyDays": 426.0,
+        "meanFrequency": 2.0,
+        "medianFrequency": 1.0,
+        "meanActiveMonths": 1.75,
+        "meanRating": 2.18,
+        "lowRatingTxPct": 62.1,
+        "photoReviewPct": 7.3,
+        "matchedTxCount": 77,
+        "observedMedianPriceUsd": 21.99,
+        "topCategories": [
+          {
+            "category": "atasan",
+            "label": "Atasan & Dress (Tops, Shirts, Dresses)",
+            "txCount": 34,
+            "sharePct": 44.2
+          },
+          {
+            "category": "sepatu",
+            "label": "Sepatu & Footwear (Sneakers, Sandals, Boots)",
+            "txCount": 17,
+            "sharePct": 22.1
+          },
+          {
+            "category": "bawahan",
+            "label": "Bawahan (Jeans, Pants, Shorts, Skirts)",
+            "txCount": 15,
+            "sharePct": 19.5
+          }
+        ],
+        "topBrands": [
+          {
+            "brand": "Hanes",
+            "txCount": 4
+          },
+          {
+            "brand": "LEGGINGS DEPOT",
+            "txCount": 3
+          },
+          {
+            "brand": "Gildan",
+            "txCount": 2
+          }
+        ],
+        "b2bStrategy": "Memberikan rating kritis (≤3,8); fokus audit QC ukuran/bahan & mitigasi retur sebelum restock."
+      }
+    ],
+    "reviewQualitySignals": {
+      "ratingDistribution": [
+        {
+          "star": 5,
+          "txCount": 10772,
+          "sharePct": 65.98,
+          "avgHelpfulVotes": 0.87,
+          "avgTextLen": 161.8,
+          "photoSharePct": 4.76
+        },
+        {
+          "star": 4,
+          "txCount": 2032,
+          "sharePct": 12.45,
+          "avgHelpfulVotes": 0.97,
+          "avgTextLen": 208.4,
+          "photoSharePct": 5.12
+        },
+        {
+          "star": 3,
+          "txCount": 1386,
+          "sharePct": 8.49,
+          "avgHelpfulVotes": 0.71,
+          "avgTextLen": 212.8,
+          "photoSharePct": 4.33
+        },
+        {
+          "star": 2,
+          "txCount": 864,
+          "sharePct": 5.29,
+          "avgHelpfulVotes": 0.78,
+          "avgTextLen": 209.8,
+          "photoSharePct": 6.02
+        },
+        {
+          "star": 1,
+          "txCount": 1272,
+          "sharePct": 7.79,
+          "avgHelpfulVotes": 0.83,
+          "avgTextLen": 168.5,
+          "photoSharePct": 7.23
+        }
+      ],
+      "defectRate1To2StarPct": 13.08,
+      "fiveStarSharePct": 65.98,
+      "negativeHelpfulAmplification": 0.92,
+      "avgHelpfulNeg": 0.81,
+      "avgHelpfulPos": 0.89
+    },
+    "monthlyBuyerCohort": [
+      {
+        "yearMonth": "2020-01",
+        "newBuyerTx": 602,
+        "repeatBuyerTx": 0,
+        "repeatSharePct": 0.0
+      },
+      {
+        "yearMonth": "2020-02",
+        "newBuyerTx": 294,
+        "repeatBuyerTx": 140,
+        "repeatSharePct": 32.3
+      },
+      {
+        "yearMonth": "2020-03",
+        "newBuyerTx": 173,
+        "repeatBuyerTx": 152,
+        "repeatSharePct": 46.8
+      },
+      {
+        "yearMonth": "2020-04",
+        "newBuyerTx": 135,
+        "repeatBuyerTx": 93,
+        "repeatSharePct": 40.8
+      },
+      {
+        "yearMonth": "2020-05",
+        "newBuyerTx": 154,
+        "repeatBuyerTx": 194,
+        "repeatSharePct": 55.7
+      },
+      {
+        "yearMonth": "2020-06",
+        "newBuyerTx": 138,
+        "repeatBuyerTx": 273,
+        "repeatSharePct": 66.4
+      },
+      {
+        "yearMonth": "2020-07",
+        "newBuyerTx": 184,
+        "repeatBuyerTx": 283,
+        "repeatSharePct": 60.6
+      },
+      {
+        "yearMonth": "2020-08",
+        "newBuyerTx": 119,
+        "repeatBuyerTx": 296,
+        "repeatSharePct": 71.3
+      },
+      {
+        "yearMonth": "2020-09",
+        "newBuyerTx": 109,
+        "repeatBuyerTx": 280,
+        "repeatSharePct": 72.0
+      },
+      {
+        "yearMonth": "2020-10",
+        "newBuyerTx": 99,
+        "repeatBuyerTx": 306,
+        "repeatSharePct": 75.6
+      },
+      {
+        "yearMonth": "2020-11",
+        "newBuyerTx": 97,
+        "repeatBuyerTx": 305,
+        "repeatSharePct": 75.9
+      },
+      {
+        "yearMonth": "2020-12",
+        "newBuyerTx": 184,
+        "repeatBuyerTx": 346,
+        "repeatSharePct": 65.3
+      },
+      {
+        "yearMonth": "2021-01",
+        "newBuyerTx": 154,
+        "repeatBuyerTx": 404,
+        "repeatSharePct": 72.4
+      },
+      {
+        "yearMonth": "2021-02",
+        "newBuyerTx": 75,
+        "repeatBuyerTx": 319,
+        "repeatSharePct": 81.0
+      },
+      {
+        "yearMonth": "2021-03",
+        "newBuyerTx": 140,
+        "repeatBuyerTx": 408,
+        "repeatSharePct": 74.5
+      },
+      {
+        "yearMonth": "2021-04",
+        "newBuyerTx": 99,
+        "repeatBuyerTx": 561,
+        "repeatSharePct": 85.0
+      },
+      {
+        "yearMonth": "2021-05",
+        "newBuyerTx": 76,
+        "repeatBuyerTx": 466,
+        "repeatSharePct": 86.0
+      },
+      {
+        "yearMonth": "2021-06",
+        "newBuyerTx": 62,
+        "repeatBuyerTx": 440,
+        "repeatSharePct": 87.6
+      },
+      {
+        "yearMonth": "2021-07",
+        "newBuyerTx": 83,
+        "repeatBuyerTx": 445,
+        "repeatSharePct": 84.3
+      },
+      {
+        "yearMonth": "2021-08",
+        "newBuyerTx": 101,
+        "repeatBuyerTx": 360,
+        "repeatSharePct": 78.1
+      },
+      {
+        "yearMonth": "2021-09",
+        "newBuyerTx": 46,
+        "repeatBuyerTx": 287,
+        "repeatSharePct": 86.2
+      },
+      {
+        "yearMonth": "2021-10",
+        "newBuyerTx": 44,
+        "repeatBuyerTx": 335,
+        "repeatSharePct": 88.4
+      },
+      {
+        "yearMonth": "2021-11",
+        "newBuyerTx": 43,
+        "repeatBuyerTx": 327,
+        "repeatSharePct": 88.4
+      },
+      {
+        "yearMonth": "2021-12",
+        "newBuyerTx": 73,
+        "repeatBuyerTx": 426,
+        "repeatSharePct": 85.4
+      },
+      {
+        "yearMonth": "2022-01",
+        "newBuyerTx": 66,
+        "repeatBuyerTx": 468,
+        "repeatSharePct": 87.6
+      },
+      {
+        "yearMonth": "2022-02",
+        "newBuyerTx": 60,
+        "repeatBuyerTx": 290,
+        "repeatSharePct": 82.9
+      },
+      {
+        "yearMonth": "2022-03",
+        "newBuyerTx": 45,
+        "repeatBuyerTx": 310,
+        "repeatSharePct": 87.3
+      },
+      {
+        "yearMonth": "2022-04",
+        "newBuyerTx": 39,
+        "repeatBuyerTx": 331,
+        "repeatSharePct": 89.5
+      },
+      {
+        "yearMonth": "2022-05",
+        "newBuyerTx": 51,
+        "repeatBuyerTx": 295,
+        "repeatSharePct": 85.3
+      },
+      {
+        "yearMonth": "2022-06",
+        "newBuyerTx": 54,
+        "repeatBuyerTx": 359,
+        "repeatSharePct": 86.9
+      },
+      {
+        "yearMonth": "2022-07",
+        "newBuyerTx": 33,
+        "repeatBuyerTx": 359,
+        "repeatSharePct": 91.6
+      },
+      {
+        "yearMonth": "2022-08",
+        "newBuyerTx": 55,
+        "repeatBuyerTx": 378,
+        "repeatSharePct": 87.3
+      },
+      {
+        "yearMonth": "2022-09",
+        "newBuyerTx": 39,
+        "repeatBuyerTx": 303,
+        "repeatSharePct": 88.6
+      },
+      {
+        "yearMonth": "2022-10",
+        "newBuyerTx": 49,
+        "repeatBuyerTx": 354,
+        "repeatSharePct": 87.8
+      },
+      {
+        "yearMonth": "2022-11",
+        "newBuyerTx": 52,
+        "repeatBuyerTx": 289,
+        "repeatSharePct": 84.8
+      },
+      {
+        "yearMonth": "2022-12",
+        "newBuyerTx": 50,
+        "repeatBuyerTx": 452,
+        "repeatSharePct": 90.0
+      },
+      {
+        "yearMonth": "2023-01",
+        "newBuyerTx": 50,
+        "repeatBuyerTx": 415,
+        "repeatSharePct": 89.2
+      },
+      {
+        "yearMonth": "2023-02",
+        "newBuyerTx": 24,
+        "repeatBuyerTx": 326,
+        "repeatSharePct": 93.1
+      }
+    ],
+    "privacyStatement": "Dataset McAuley-Lab/Amazon-Reviews-2023 menggunakan ID pengguna teranonimisasi (`user_id`) tanpa atribut PII (umur, nomor rekening, nomor telepon). Segmentasi pembeli dilakukan murni berbasis perilaku transaksi aktual (Recency, Frequency, Active Months, Rating, Helpful Votes) tanpa mengarang variabel demografis maupun belanja sintetis."
+  },
+  "marketBasketAssociation": {
+    "method": "Apriori Pairwise Co-Purchase Association Rule Mining (Support, Confidence, Lift, Leverage, Conviction)",
+    "datasetScope": {
+      "matchedVerifiedTx": 3174,
+      "uniqueVerifiedBuyers": 1468,
+      "multiCategoryBuyers": 522,
+      "multiCategoryBuyerPct": 35.6,
+      "uniqueMatchedSkus": 1785
+    },
+    "categoryRules": [
+      {
+        "antecedent": "outer_hijab",
+        "consequent": "bawahan",
+        "coPurchaseBuyers": 66,
+        "supportPct": 4.5,
+        "confidencePct": 28.33,
+        "lift": 1.1,
+        "leverage": 0.0041,
+        "conviction": 1.04,
+        "antecedentLabel": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)",
+        "consequentLabel": "Bawahan (Jeans, Pants, Shorts, Skirts)"
+      },
+      {
+        "antecedent": "bawahan",
+        "consequent": "outer_hijab",
+        "coPurchaseBuyers": 66,
+        "supportPct": 4.5,
+        "confidencePct": 17.46,
+        "lift": 1.1,
+        "leverage": 0.0041,
+        "conviction": 1.02,
+        "antecedentLabel": "Bawahan (Jeans, Pants, Shorts, Skirts)",
+        "consequentLabel": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)"
+      },
+      {
+        "antecedent": "aksesoris",
+        "consequent": "outer_hijab",
+        "coPurchaseBuyers": 33,
+        "supportPct": 2.25,
+        "confidencePct": 16.75,
+        "lift": 1.055,
+        "leverage": 0.0012,
+        "conviction": 1.01,
+        "antecedentLabel": "Tas & Aksesoris (Bags, Wallets, Hats, Eyewear)",
+        "consequentLabel": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)"
+      },
+      {
+        "antecedent": "outer_hijab",
+        "consequent": "aksesoris",
+        "coPurchaseBuyers": 33,
+        "supportPct": 2.25,
+        "confidencePct": 14.16,
+        "lift": 1.055,
+        "leverage": 0.0012,
+        "conviction": 1.01,
+        "antecedentLabel": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)",
+        "consequentLabel": "Tas & Aksesoris (Bags, Wallets, Hats, Eyewear)"
+      },
+      {
+        "antecedent": "bawahan",
+        "consequent": "sepatu",
+        "coPurchaseBuyers": 132,
+        "supportPct": 8.99,
+        "confidencePct": 34.92,
+        "lift": 0.898,
+        "leverage": -0.0102,
+        "conviction": 0.94,
+        "antecedentLabel": "Bawahan (Jeans, Pants, Shorts, Skirts)",
+        "consequentLabel": "Sepatu & Footwear (Sneakers, Sandals, Boots)"
+      },
+      {
+        "antecedent": "sepatu",
+        "consequent": "bawahan",
+        "coPurchaseBuyers": 132,
+        "supportPct": 8.99,
+        "confidencePct": 23.12,
+        "lift": 0.898,
+        "leverage": -0.0102,
+        "conviction": 0.97,
+        "antecedentLabel": "Sepatu & Footwear (Sneakers, Sandals, Boots)",
+        "consequentLabel": "Bawahan (Jeans, Pants, Shorts, Skirts)"
+      },
+      {
+        "antecedent": "outer_hijab",
+        "consequent": "sepatu",
+        "coPurchaseBuyers": 81,
+        "supportPct": 5.52,
+        "confidencePct": 34.76,
+        "lift": 0.894,
+        "leverage": -0.0066,
+        "conviction": 0.94,
+        "antecedentLabel": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)",
+        "consequentLabel": "Sepatu & Footwear (Sneakers, Sandals, Boots)"
+      },
+      {
+        "antecedent": "sepatu",
+        "consequent": "outer_hijab",
+        "coPurchaseBuyers": 81,
+        "supportPct": 5.52,
+        "confidencePct": 14.19,
+        "lift": 0.894,
+        "leverage": -0.0066,
+        "conviction": 0.98,
+        "antecedentLabel": "Sepatu & Footwear (Sneakers, Sandals, Boots)",
+        "consequentLabel": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)"
+      },
+      {
+        "antecedent": "bawahan",
+        "consequent": "atasan",
+        "coPurchaseBuyers": 190,
+        "supportPct": 12.94,
+        "confidencePct": 50.26,
+        "lift": 0.881,
+        "leverage": -0.0176,
+        "conviction": 0.86,
+        "antecedentLabel": "Bawahan (Jeans, Pants, Shorts, Skirts)",
+        "consequentLabel": "Atasan & Dress (Tops, Shirts, Dresses)"
+      },
+      {
+        "antecedent": "atasan",
+        "consequent": "bawahan",
+        "coPurchaseBuyers": 190,
+        "supportPct": 12.94,
+        "confidencePct": 22.67,
+        "lift": 0.881,
+        "leverage": -0.0176,
+        "conviction": 0.96,
+        "antecedentLabel": "Atasan & Dress (Tops, Shirts, Dresses)",
+        "consequentLabel": "Bawahan (Jeans, Pants, Shorts, Skirts)"
+      },
+      {
+        "antecedent": "outer_hijab",
+        "consequent": "atasan",
+        "coPurchaseBuyers": 117,
+        "supportPct": 7.97,
+        "confidencePct": 50.21,
+        "lift": 0.88,
+        "leverage": -0.0109,
+        "conviction": 0.86,
+        "antecedentLabel": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)",
+        "consequentLabel": "Atasan & Dress (Tops, Shirts, Dresses)"
+      },
+      {
+        "antecedent": "atasan",
+        "consequent": "outer_hijab",
+        "coPurchaseBuyers": 117,
+        "supportPct": 7.97,
+        "confidencePct": 13.96,
+        "lift": 0.88,
+        "leverage": -0.0109,
+        "conviction": 0.98,
+        "antecedentLabel": "Atasan & Dress (Tops, Shirts, Dresses)",
+        "consequentLabel": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)"
+      },
+      {
+        "antecedent": "aksesoris",
+        "consequent": "bawahan",
+        "coPurchaseBuyers": 41,
+        "supportPct": 2.79,
+        "confidencePct": 20.81,
+        "lift": 0.808,
+        "leverage": -0.0066,
+        "conviction": 0.94,
+        "antecedentLabel": "Tas & Aksesoris (Bags, Wallets, Hats, Eyewear)",
+        "consequentLabel": "Bawahan (Jeans, Pants, Shorts, Skirts)"
+      },
+      {
+        "antecedent": "aksesoris",
+        "consequent": "sepatu",
+        "coPurchaseBuyers": 60,
+        "supportPct": 4.09,
+        "confidencePct": 30.46,
+        "lift": 0.783,
+        "leverage": -0.0113,
+        "conviction": 0.88,
+        "antecedentLabel": "Tas & Aksesoris (Bags, Wallets, Hats, Eyewear)",
+        "consequentLabel": "Sepatu & Footwear (Sneakers, Sandals, Boots)"
+      }
+    ],
+    "categoryLiftMatrix": {
+      "outer_hijab": {
+        "sepatu": 0.894,
+        "atasan": 0.88,
+        "bawahan": 1.1,
+        "aksesoris": 1.055
+      },
+      "sepatu": {
+        "outer_hijab": 0.894,
+        "atasan": 0.721,
+        "bawahan": 0.898,
+        "aksesoris": 0.783
+      },
+      "atasan": {
+        "bawahan": 0.881,
+        "sepatu": 0.721,
+        "aksesoris": 0.774,
+        "outer_hijab": 0.88
+      },
+      "bawahan": {
+        "atasan": 0.881,
+        "sepatu": 0.898,
+        "aksesoris": 0.808,
+        "outer_hijab": 1.1
+      },
+      "aksesoris": {
+        "bawahan": 0.808,
+        "sepatu": 0.783,
+        "atasan": 0.774,
+        "outer_hijab": 1.055
+      }
+    },
+    "departmentSlotRules": [
+      {
+        "antecedent": "Men · Accessories",
+        "consequent": "Men · Shoes",
+        "coPurchaseBuyers": 14,
+        "supportPct": 0.95,
+        "confidencePct": 23.73,
+        "lift": 1.914,
+        "leverage": 0.0046,
+        "conviction": 1.15
+      },
+      {
+        "antecedent": "Men · Uniforms, Work & Safety",
+        "consequent": "Men · Shoes",
+        "coPurchaseBuyers": 10,
+        "supportPct": 0.68,
+        "confidencePct": 23.26,
+        "lift": 1.876,
+        "leverage": 0.0032,
+        "conviction": 1.14
+      },
+      {
+        "antecedent": "Men · Accessories",
+        "consequent": "Men · Clothing",
+        "coPurchaseBuyers": 19,
+        "supportPct": 1.29,
+        "confidencePct": 32.2,
+        "lift": 1.491,
+        "leverage": 0.0043,
+        "conviction": 1.16
+      },
+      {
+        "antecedent": "Boot Shop",
+        "consequent": "Women · Shoes",
+        "coPurchaseBuyers": 12,
+        "supportPct": 0.82,
+        "confidencePct": 32.43,
+        "lift": 1.421,
+        "leverage": 0.0024,
+        "conviction": 1.14
+      },
+      {
+        "antecedent": "Men · Shoes",
+        "consequent": "Men · Clothing",
+        "coPurchaseBuyers": 52,
+        "supportPct": 3.54,
+        "confidencePct": 28.57,
+        "lift": 1.323,
+        "leverage": 0.0087,
+        "conviction": 1.1
+      },
+      {
+        "antecedent": "Women · Handbags & Wallets",
+        "consequent": "Women · Clothing",
+        "coPurchaseBuyers": 12,
+        "supportPct": 0.82,
+        "confidencePct": 60.0,
+        "lift": 1.305,
+        "leverage": 0.0019,
+        "conviction": 1.35
+      },
+      {
+        "antecedent": "Sport Specific Clothing",
+        "consequent": "Women · Shoes",
+        "coPurchaseBuyers": 19,
+        "supportPct": 1.29,
+        "confidencePct": 29.69,
+        "lift": 1.301,
+        "leverage": 0.003,
+        "conviction": 1.1
+      },
+      {
+        "antecedent": "Girls · Clothing",
+        "consequent": "Women · Clothing",
+        "coPurchaseBuyers": 13,
+        "supportPct": 0.89,
+        "confidencePct": 54.17,
+        "lift": 1.178,
+        "leverage": 0.0013,
+        "conviction": 1.18
+      },
+      {
+        "antecedent": "Women · Accessories",
+        "consequent": "Women · Shoes",
+        "coPurchaseBuyers": 11,
+        "supportPct": 0.75,
+        "confidencePct": 26.83,
+        "lift": 1.176,
+        "leverage": 0.0011,
+        "conviction": 1.05
+      },
+      {
+        "antecedent": "Boot Shop",
+        "consequent": "Women · Clothing",
+        "coPurchaseBuyers": 19,
+        "supportPct": 1.29,
+        "confidencePct": 51.35,
+        "lift": 1.117,
+        "leverage": 0.0014,
+        "conviction": 1.11
+      },
+      {
+        "antecedent": "Women · Accessories",
+        "consequent": "Women · Clothing",
+        "coPurchaseBuyers": 21,
+        "supportPct": 1.43,
+        "confidencePct": 51.22,
+        "lift": 1.114,
+        "leverage": 0.0015,
+        "conviction": 1.11
+      },
+      {
+        "antecedent": "Sport Specific Clothing",
+        "consequent": "Women · Clothing",
+        "coPurchaseBuyers": 32,
+        "supportPct": 2.18,
+        "confidencePct": 50.0,
+        "lift": 1.087,
+        "leverage": 0.0018,
+        "conviction": 1.08
+      }
+    ],
+    "brandCoPurchaseRules": [
+      {
+        "antecedent": "Ekouaer",
+        "consequent": "Bali",
+        "coPurchaseBuyers": 4,
+        "supportPct": 0.49,
+        "confidencePct": 25.0,
+        "lift": 9.193,
+        "leverage": 0.0044,
+        "conviction": 1.3
+      },
+      {
+        "antecedent": "Bali",
+        "consequent": "Ekouaer",
+        "coPurchaseBuyers": 4,
+        "supportPct": 0.49,
+        "confidencePct": 18.18,
+        "lift": 9.193,
+        "leverage": 0.0044,
+        "conviction": 1.2
+      },
+      {
+        "antecedent": "Carhartt",
+        "consequent": "Levi's",
+        "coPurchaseBuyers": 4,
+        "supportPct": 0.49,
+        "confidencePct": 15.38,
+        "lift": 3.661,
+        "leverage": 0.0036,
+        "conviction": 1.13
+      },
+      {
+        "antecedent": "Reebok",
+        "consequent": "Amazon Essentials",
+        "coPurchaseBuyers": 5,
+        "supportPct": 0.62,
+        "confidencePct": 41.67,
+        "lift": 3.548,
+        "leverage": 0.0044,
+        "conviction": 1.51
+      },
+      {
+        "antecedent": "adidas",
+        "consequent": "Amazon Essentials",
+        "coPurchaseBuyers": 4,
+        "supportPct": 0.49,
+        "confidencePct": 25.0,
+        "lift": 2.129,
+        "leverage": 0.0026,
+        "conviction": 1.18
+      },
+      {
+        "antecedent": "Funny Grumpy Old Grandfather Gift Ideas",
+        "consequent": "Funny Civil Engineers Shirt",
+        "coPurchaseBuyers": 4,
+        "supportPct": 0.49,
+        "confidencePct": 36.36,
+        "lift": 1.54,
+        "leverage": 0.0017,
+        "conviction": 1.2
+      },
+      {
+        "antecedent": "Fruit of the Loom",
+        "consequent": "Skechers",
+        "coPurchaseBuyers": 9,
+        "supportPct": 1.11,
+        "confidencePct": 16.36,
+        "lift": 1.539,
+        "leverage": 0.0039,
+        "conviction": 1.07
+      },
+      {
+        "antecedent": "Playtex",
+        "consequent": "Hanes",
+        "coPurchaseBuyers": 4,
+        "supportPct": 0.49,
+        "confidencePct": 16.0,
+        "lift": 1.454,
+        "leverage": 0.0015,
+        "conviction": 1.06
+      },
+      {
+        "antecedent": "Carhartt",
+        "consequent": "Skechers",
+        "coPurchaseBuyers": 4,
+        "supportPct": 0.49,
+        "confidencePct": 15.38,
+        "lift": 1.447,
+        "leverage": 0.0015,
+        "conviction": 1.06
+      },
+      {
+        "antecedent": "Crocs",
+        "consequent": "Hanes",
+        "coPurchaseBuyers": 5,
+        "supportPct": 0.62,
+        "confidencePct": 15.15,
+        "lift": 1.377,
+        "leverage": 0.0017,
+        "conviction": 1.05
+      }
+    ]
+  },
+  "categoryPriceElasticity": {
+    "method": "Multivariate Ridge Log-Price Elasticity per Kategori (Train-Only n=6.524, 200x Bootstrap 95% CI, kontrol rating/usia/foto/gender/subgroup)",
+    "byCategory": [
+      {
+        "category": "bawahan",
+        "label": "Bawahan (Jeans, Pants, Shorts, Skirts)",
+        "trainSkuCount": 542,
+        "medianPriceUsd": 30.99,
+        "betaLogPrice": -0.7693,
+        "ci95Low": -1.1414,
+        "ci95High": -0.3011,
+        "stdError": 0.2141,
+        "zScore": 3.59,
+        "significant95Pct": true,
+        "simulated10PctDiscountLiftPct": 8.15,
+        "elasticityRegime": "Sangat Elastis (Sensitif Diskon Tinggi)"
+      },
+      {
+        "category": "sepatu",
+        "label": "Sepatu & Footwear (Sneakers, Sandals, Boots)",
+        "trainSkuCount": 1827,
+        "medianPriceUsd": 48.99,
+        "betaLogPrice": -0.725,
+        "ci95Low": -0.8484,
+        "ci95High": -0.5854,
+        "stdError": 0.0711,
+        "zScore": 10.19,
+        "significant95Pct": true,
+        "simulated10PctDiscountLiftPct": 7.76,
+        "elasticityRegime": "Elastis Moderat (Responsif Promo Terukur)"
+      },
+      {
+        "category": "aksesoris",
+        "label": "Tas & Aksesoris (Bags, Wallets, Hats, Eyewear)",
+        "trainSkuCount": 715,
+        "medianPriceUsd": 19.99,
+        "betaLogPrice": -0.4653,
+        "ci95Low": -0.7183,
+        "ci95High": -0.2411,
+        "stdError": 0.1221,
+        "zScore": 3.81,
+        "significant95Pct": true,
+        "simulated10PctDiscountLiftPct": 4.77,
+        "elasticityRegime": "Elastis Moderat (Responsif Promo Terukur)"
+      },
+      {
+        "category": "outer_hijab",
+        "label": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)",
+        "trainSkuCount": 856,
+        "medianPriceUsd": 33.99,
+        "betaLogPrice": -0.4582,
+        "ci95Low": -0.6807,
+        "ci95High": -0.2221,
+        "stdError": 0.1273,
+        "zScore": 3.6,
+        "significant95Pct": true,
+        "simulated10PctDiscountLiftPct": 4.79,
+        "elasticityRegime": "Elastis Moderat (Responsif Promo Terukur)"
+      },
+      {
+        "category": "atasan",
+        "label": "Atasan & Dress (Tops, Shirts, Dresses)",
+        "trainSkuCount": 2584,
+        "medianPriceUsd": 24.99,
+        "betaLogPrice": -0.2708,
+        "ci95Low": -0.4303,
+        "ci95High": -0.1064,
+        "stdError": 0.0884,
+        "zScore": 3.06,
+        "significant95Pct": true,
+        "simulated10PctDiscountLiftPct": 2.78,
+        "elasticityRegime": "Inelastis Ringan (Margin-Resilient)"
+      }
+    ],
+    "betaMap": {
+      "aksesoris": -0.4653,
+      "atasan": -0.2708,
+      "bawahan": -0.7693,
+      "outer_hijab": -0.4582,
+      "sepatu": -0.725
+    }
+  },
+  "quantileConformalForecast": {
+    "method": "LightGBM Quantile Regression (τ = 0.10, 0.50, 0.90) + Split Conformalized Quantile Regression (CQR, Romano et al., 2019)",
+    "splitInfo": {
+      "properTrainCount": 5219,
+      "calibrationCount": 1305,
+      "heldOutTestCount": 1632,
+      "targetCoveragePct": 80.0
+    },
+    "cqrCalibrationOffsetLog": 0.3139,
+    "testMetrics": {
+      "pinballLossP10": 0.2864,
+      "pinballLossP50": 0.6052,
+      "pinballLossP90": 0.2885,
+      "meanPinballLoss": 0.3934,
+      "rawQuantileCoveragePct": 71.69,
+      "cqrCoveragePct": 79.78,
+      "rawMeanWidthLog": 3.524,
+      "cqrMeanWidthLog": 4.152,
+      "winklerScoreRaw": 5.749,
+      "winklerScoreCqr": 5.628
+    },
+    "byCategory": [
+      {
+        "category": "outer_hijab",
+        "label": "Outerwear & Knitwear (Jackets, Sweaters, Scarves)",
+        "testCount": 214,
+        "cqrCoveragePct": 81.3,
+        "meanWidthLog": 4.012,
+        "impliedDemandRatioP90vsP10": 55.25
+      },
+      {
+        "category": "sepatu",
+        "label": "Sepatu & Footwear (Sneakers, Sandals, Boots)",
+        "testCount": 457,
+        "cqrCoveragePct": 79.4,
+        "meanWidthLog": 4.097,
+        "impliedDemandRatioP90vsP10": 60.19
+      },
+      {
+        "category": "atasan",
+        "label": "Atasan & Dress (Tops, Shirts, Dresses)",
+        "testCount": 647,
+        "cqrCoveragePct": 78.4,
+        "meanWidthLog": 4.178,
+        "impliedDemandRatioP90vsP10": 65.25
+      },
+      {
+        "category": "bawahan",
+        "label": "Bawahan (Jeans, Pants, Shorts, Skirts)",
+        "testCount": 135,
+        "cqrCoveragePct": 82.2,
+        "meanWidthLog": 4.266,
+        "impliedDemandRatioP90vsP10": 71.21
+      },
+      {
+        "category": "aksesoris",
+        "label": "Tas & Aksesoris (Bags, Wallets, Hats, Eyewear)",
+        "testCount": 179,
+        "cqrCoveragePct": 82.1,
+        "meanWidthLog": 4.278,
+        "impliedDemandRatioP90vsP10": 72.07
+      }
+    ],
+    "artifact": {
+      "file": "data/models/quantile_lgbm_cqr.joblib",
+      "sizeKb": 10902.7,
+      "sha256": "0d47584f5dad1119"
+    }
+  },
+  "abcXyzInventoryMatrix": {
+    "method": "ABC Pareto (Potensi Pendapatan Tahunan ML) × XYZ (Volatilitas Interval CQR Quantile P10–P90)",
+    "totalSkusClassified": 8156,
+    "xyzThresholdsCv": {
+      "xMax": 0.2375,
+      "yMax": 0.3148
+    },
+    "eoqDefaultAssumptions": {
+      "orderingCostUsd": 45.0,
+      "holdingCostRatePct": 22.0,
+      "note": "Asumsi standar ritel fesyen (biaya pemesanan $45/PO & biaya simpan 22%/tahun dari harga unit), dapat dikustomisasi di Portal Admin."
+    },
+    "abcSummary": [
+      {
+        "abcClass": "A",
+        "skuCount": 2548,
+        "skuSharePct": 31.2,
+        "revenueSharePct": 80.0
+      },
+      {
+        "abcClass": "B",
+        "skuCount": 2271,
+        "skuSharePct": 27.8,
+        "revenueSharePct": 15.0
+      },
+      {
+        "abcClass": "C",
+        "skuCount": 3337,
+        "skuSharePct": 40.9,
+        "revenueSharePct": 5.0
+      }
+    ],
+    "matrixCells": [
+      {
+        "cell": "AX",
+        "abcClass": "A",
+        "xyzClass": "X",
+        "skuCount": 1859,
+        "skuSharePct": 22.8,
+        "revenueSharePct": 57.1,
+        "medianPriceUsd": 34.99,
+        "meanUncertaintyCv": 0.193,
+        "recommendedServiceLevel": "99%",
+        "policyTitle": "Replenishment Otomatis Ketat (JIT + EOQ)",
+        "policyDetail": "Kontribusi omzet tertinggi & permintaan stabil; jaga ketersediaan 99% tanpa overstock."
+      },
+      {
+        "cell": "AY",
+        "abcClass": "A",
+        "xyzClass": "Y",
+        "skuCount": 499,
+        "skuSharePct": 6.1,
+        "revenueSharePct": 16.2,
+        "medianPriceUsd": 39.99,
+        "meanUncertaintyCv": 0.266,
+        "recommendedServiceLevel": "95%",
+        "policyTitle": "Buffer Musiman Dinamis (Holt-Winters)",
+        "policyDetail": "Omzet tinggi namun sensitif musim; naikkan safety stock menjelang puncak Des–Jan."
+      },
+      {
+        "cell": "AZ",
+        "abcClass": "A",
+        "xyzClass": "Z",
+        "skuCount": 190,
+        "skuSharePct": 2.3,
+        "revenueSharePct": 6.7,
+        "medianPriceUsd": 38.99,
+        "meanUncertaintyCv": 0.357,
+        "recommendedServiceLevel": "95%",
+        "policyTitle": "Monitoring Mingguan & CQR Buffer Ketat",
+        "policyDetail": "Omzet tinggi tetapi volatilitas tinggi; pecah batch pemesanan & pantau ROP mingguan."
+      },
+      {
+        "cell": "BX",
+        "abcClass": "B",
+        "xyzClass": "X",
+        "skuCount": 700,
+        "skuSharePct": 8.6,
+        "revenueSharePct": 5.0,
+        "medianPriceUsd": 23.99,
+        "meanUncertaintyCv": 0.212,
+        "recommendedServiceLevel": "95%",
+        "policyTitle": "Reorder Point Standar (EOQ Periodik)",
+        "policyDetail": "Produk menengah stabil; kelola otomatis berbasis titik ROP & EOQ."
+      },
+      {
+        "cell": "BY",
+        "abcClass": "B",
+        "xyzClass": "Y",
+        "skuCount": 1140,
+        "skuSharePct": 14.0,
+        "revenueSharePct": 7.4,
+        "medianPriceUsd": 32.99,
+        "meanUncertaintyCv": 0.271,
+        "recommendedServiceLevel": "95%",
+        "policyTitle": "Review Bulanan & Bundling Promosi",
+        "policyDetail": "Produk menengah musiman; kombinasikan cross-sell saat fase landai."
+      },
+      {
+        "cell": "BZ",
+        "abcClass": "B",
+        "xyzClass": "Z",
+        "skuCount": 431,
+        "skuSharePct": 5.3,
+        "revenueSharePct": 2.6,
+        "medianPriceUsd": 39.99,
+        "meanUncertaintyCv": 0.357,
+        "recommendedServiceLevel": "90%",
+        "policyTitle": "Stok Hati-Hati / Pre-Order Terbatas",
+        "policyDetail": "Volatilitas tinggi dengan kontribusi menengah; hindari penumpukan modal gudang."
+      },
+      {
+        "cell": "CX",
+        "abcClass": "C",
+        "xyzClass": "X",
+        "skuCount": 157,
+        "skuSharePct": 1.9,
+        "revenueSharePct": 0.4,
+        "medianPriceUsd": 17.9,
+        "meanUncertaintyCv": 0.222,
+        "recommendedServiceLevel": "90%",
+        "policyTitle": "Auto-Replenish Batch Kecil",
+        "policyDetail": "Long-tail stabil; simpan stok minimum untuk melengkapi variasi katalog."
+      },
+      {
+        "cell": "CY",
+        "abcClass": "C",
+        "xyzClass": "Y",
+        "skuCount": 1085,
+        "skuSharePct": 13.3,
+        "revenueSharePct": 2.2,
+        "medianPriceUsd": 20.99,
+        "meanUncertaintyCv": 0.281,
+        "recommendedServiceLevel": "90%",
+        "policyTitle": "Order Sesuai Permintaan / Dropship",
+        "policyDetail": "Kontribusi rendah & musiman; hanya restock bila ada permintaan spesifik."
+      },
+      {
+        "cell": "CZ",
+        "abcClass": "C",
+        "xyzClass": "Z",
+        "skuCount": 2095,
+        "skuSharePct": 25.7,
+        "revenueSharePct": 2.3,
+        "medianPriceUsd": 25.99,
+        "meanUncertaintyCv": 0.428,
+        "recommendedServiceLevel": "90%",
+        "policyTitle": "Kandidat Rasionalisasi / Clearance",
+        "policyDetail": "Kontribusi omzet rendah & sangat volatil; prioritas markdown atau pengurangan SKU."
+      }
+    ]
   }
 }

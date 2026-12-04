@@ -5,18 +5,34 @@ import type { RagCatalogSku } from "@/lib/rag-types";
 export type ForecastHorizonDays = 30 | 60 | 90;
 export type RetailMomentKey = "normal" | "peak_holiday" | "mid_year" | "transition";
 export type InventoryStatus = "UNDERSTOCK" | "OPTIMAL" | "OVERSTOCK";
+export type ServiceLevelPct = 90 | 95 | 99;
 
 export const USD_TO_IDR_BENCHMARK = 16000;
-export const INVENTORY_SERVICE_LEVEL_Z = 1.65; // 95% Cycle Service Level (Chopra & Meindl; Heizer & Render)
+export const INVENTORY_SERVICE_LEVEL_Z = 1.65; // Default 95% Cycle Service Level (Chopra & Meindl; Heizer & Render)
+export const SERVICE_LEVEL_Z_MAP: Record<ServiceLevelPct, number> = {
+  90: 1.28,
+  95: 1.65,
+  99: 2.33,
+};
+export const EOQ_ORDERING_COST_USD = 45; // Standard fashion retail PO processing cost ($45/order)
+export const EOQ_HOLDING_COST_RATE = 0.22; // 22% annual holding cost rate of unit price
 
 export interface B2BInventoryAssessment {
   currentStockUnits: number;
   leadTimeDays: number;
   reviewToUnitScale: number;
+  serviceLevelPct: ServiceLevelPct;
   serviceLevelZ: number;
+  skuUncertaintyCv: number;
+  eoqUnits: number;
+  abcClass: "A" | "B" | "C";
+  xyzClass: "X" | "Y" | "Z";
+  abcXyzCell: string;
   scaledHorizonDemand: number;
   scaledLowerBound: number;
   scaledUpperBound: number;
+  cqrP10Horizon: number;
+  cqrP90Horizon: number;
   dailyDemandRate: number;
   leadTimeDemand: number;
   safetyStock: number;
@@ -52,9 +68,11 @@ export interface B2BSkuSummary {
   releaseYear: number;
   productAgeDays: number;
   numImages: number;
-  mlPredictedReviews: number; // Real Gradient Boosting Regressor output
-  mlHighDemandProbPct: number; // Real Gradient Boosting Classifier probability (%)
+  mlPredictedReviews: number; // Real Stacking Ensemble OOF output
+  mlHighDemandProbPct: number; // Real Stacking Classifier OOF probability (%)
   mlSegmentName: string; // Real K-Means k=4 portfolio cluster
+  abcXyzCell: string; // Real ABC Pareto x XYZ Quantile Volatility cell
+  mlUncertaintyCv: number; // Learned CQR Quantile spread CV
   demandTier: "High-Demand" | "Above-Average" | "Moderate" | "Low-Demand";
   imageUrl: string;
   productUrl: string;
@@ -83,6 +101,9 @@ export interface B2BSkuPrediction {
     numImages: number;
     numFeatures: number;
     storeSkuCount: number;
+    abcClass: "A" | "B" | "C";
+    xyzClass: "X" | "Y" | "Z";
+    abcXyzCell: string;
     imageUrl: string;
     productUrl: string;
   };
@@ -93,6 +114,7 @@ export interface B2BSkuPrediction {
     momentLabel: string;
     empiricalSeasonIndex: number;
     empiricalPriceBeta: number;
+    elasticitySource: string;
   };
   mlInference: {
     baselinePredictedReviews: number;
@@ -101,6 +123,10 @@ export interface B2BSkuPrediction {
     projectedHorizonDemandIndex: number;
     lowerBoundIndex: number;
     upperBoundIndex: number;
+    cqrP10HorizonIndex: number;
+    cqrP50HorizonIndex: number;
+    cqrP90HorizonIndex: number;
+    skuUncertaintyCv: number;
     priceLiftPct: number;
     seasonLiftPct: number;
     effectivePriceUsd: number;
@@ -136,6 +162,7 @@ export interface B2BSkuPrediction {
     rating: number;
     reviewCount: number;
     imageUrl: string;
+    associationLift: number;
     combinedBundleUsd: number;
     combinedBundleRp: number;
   }>;
@@ -266,6 +293,8 @@ export function getAllCompactCatalogSummaries(): B2BSkuSummary[] {
       mlPredictedReviews: mlPredRev,
       mlHighDemandProbPct: probPct,
       mlSegmentName: sku.mlSegmentName || "Value & Emerging Everyday Basics",
+      abcXyzCell: sku.abcXyzCell || "BY",
+      mlUncertaintyCv: Number(sku.mlUncertaintyCv ?? 0.25),
       demandTier: getDemandTier(probPct),
       imageUrl: sku.imageUrl,
       productUrl: sku.productUrl || sku.shopeeUrl,
@@ -278,16 +307,20 @@ export function assessSkuInventory(params: {
   currentStockUnits: number;
   leadTimeDays?: number;
   reviewToUnitScale?: number;
+  serviceLevelPct?: ServiceLevelPct;
 }): B2BInventoryAssessment {
   const { prediction } = params;
   const currentStockUnits = Math.max(0, Math.round(Number(params.currentStockUnits) || 0));
   const leadTimeDays = Math.max(1, Math.min(60, Math.round(Number(params.leadTimeDays) || 14)));
   const rawScale = Number(params.reviewToUnitScale);
   const reviewToUnitScale = rawScale === 5 || rawScale === 10 ? rawScale : 1;
+  const rawSvc = Number(params.serviceLevelPct);
+  const serviceLevelPct: ServiceLevelPct = rawSvc === 90 || rawSvc === 99 ? rawSvc : 95;
+  const serviceLevelZ = SERVICE_LEVEL_Z_MAP[serviceLevelPct];
 
   const horizonDays = prediction.scenario.horizonDays || 90;
   const effectivePriceUsd = prediction.mlInference.effectivePriceUsd;
-  const holdoutMapePct = Math.max(1, Number(prediction.mlInference.holdoutMapePct || 6.76));
+  const skuUncertaintyCv = Math.max(0.1, Number(prediction.mlInference.skuUncertaintyCv || 0.25));
 
   const scaledHorizonDemand = Math.max(
     1,
@@ -301,19 +334,35 @@ export function assessSkuInventory(params: {
     scaledHorizonDemand,
     Math.round(prediction.mlInference.upperBoundIndex * reviewToUnitScale * 10) / 10
   );
+  const cqrP10Horizon = Math.max(
+    0.5,
+    Math.round(prediction.mlInference.cqrP10HorizonIndex * reviewToUnitScale * 10) / 10
+  );
+  const cqrP90Horizon = Math.max(
+    scaledHorizonDemand,
+    Math.round(prediction.mlInference.cqrP90HorizonIndex * reviewToUnitScale * 10) / 10
+  );
 
   const dailyDemandRate = Math.max(0.01, Math.round((scaledHorizonDemand / horizonDays) * 100) / 100);
   const leadTimeDemand = Math.round(dailyDemandRate * leadTimeDays * 10) / 10;
 
-  // Normal approximation sigma from empirical Hold-Out MAPE (~1.25 * MAPE * mean), scaled by sqrt(L)
-  const dailySigma = dailyDemandRate * (holdoutMapePct / 100) * 1.25;
+  // Per-SKU uncertainty sigma learned via Split Conformal Quantile Regression (P10-P90)
+  const dailySigma = dailyDemandRate * skuUncertaintyCv;
   const safetyStock = Math.max(
     1,
-    Math.ceil(INVENTORY_SERVICE_LEVEL_Z * dailySigma * Math.sqrt(leadTimeDays))
+    Math.ceil(serviceLevelZ * dailySigma * Math.sqrt(leadTimeDays))
   );
   const reorderPoint = Math.ceil(leadTimeDemand + safetyStock);
   const targetCycleStock = Math.ceil(scaledHorizonDemand + safetyStock);
   const overstockCeiling = Math.ceil(scaledUpperBound * 1.25 + safetyStock);
+
+  // Economic Order Quantity (EOQ = sqrt(2 * D_annual * S / H))
+  const annualDemandUnits = Math.max(1, dailyDemandRate * 365);
+  const annualHoldingCostUsd = Math.max(0.5, effectivePriceUsd * EOQ_HOLDING_COST_RATE);
+  const eoqUnits = Math.max(
+    1,
+    Math.round(Math.sqrt((2 * annualDemandUnits * EOQ_ORDERING_COST_USD) / annualHoldingCostUsd))
+  );
 
   const stockGapUnits = currentStockUnits - targetCycleStock;
   const recommendedRestockUnits = Math.max(0, targetCycleStock - currentStockUnits);
@@ -325,17 +374,17 @@ export function assessSkuInventory(params: {
 
   let status: InventoryStatus = "OPTIMAL";
   let statusLabel = "Stok Optimal";
-  let actionSummary = `Stok saat ini (${currentStockUnits.toLocaleString("id-ID")}) memadai untuk memenuhi proyeksi permintaan ${horizonDays} hari (${scaledHorizonDemand.toLocaleString("id-ID")}) dengan cadangan pengaman (Safety Stock ${safetyStock}).`;
+  let actionSummary = `Stok (${currentStockUnits.toLocaleString("id-ID")}) memadai untuk permintaan ${horizonDays} hari (${scaledHorizonDemand.toLocaleString("id-ID")}) · CQR P10–P90 [${cqrP10Horizon}–${cqrP90Horizon}] · EOQ ${eoqUnits} unit (Kelas ${prediction.sku.abcXyzCell}).`;
 
   const understockFloor = Math.ceil(scaledHorizonDemand + safetyStock * 0.5);
   if (currentStockUnits < understockFloor || currentStockUnits <= reorderPoint) {
     status = "UNDERSTOCK";
     statusLabel = "Defisit / Understock";
-    actionSummary = `Risiko kehabisan stok dalam ~${daysOfInventory ?? 0} hari. Segera restock minimal +${recommendedRestockUnits.toLocaleString("id-ID")} unit sebelum stok menyentuh Reorder Point (${reorderPoint.toLocaleString("id-ID")}).`;
+    actionSummary = `Risiko stockout dalam ~${daysOfInventory ?? 0} hari (Kelas ${prediction.sku.abcXyzCell}). Restock +${recommendedRestockUnits.toLocaleString("id-ID")} unit (EOQ optimal ${eoqUnits} unit/PO, ROP ${reorderPoint.toLocaleString("id-ID")} pada SL ${serviceLevelPct}%).`;
   } else if (currentStockUnits > overstockCeiling) {
     status = "OVERSTOCK";
     statusLabel = "Berlebih / Overstock";
-    actionSummary = `Kelebihan +${excessStockUnits.toLocaleString("id-ID")} unit di atas batas atas permintaan (${overstockCeiling.toLocaleString("id-ID")}). Disarankan aktifkan simulasi diskon (elastisitas β = ${prediction.scenario.empiricalPriceBeta}) atau paket bundling di /studio.`;
+    actionSummary = `Surplus +${excessStockUnits.toLocaleString("id-ID")} unit di atas batas atas (${overstockCeiling.toLocaleString("id-ID")}). Aktifkan promo kategori (β = ${prediction.scenario.empiricalPriceBeta}) atau bundling Apriori.`;
   }
 
   const revenueAtRiskUsd =
@@ -349,10 +398,18 @@ export function assessSkuInventory(params: {
     currentStockUnits,
     leadTimeDays,
     reviewToUnitScale,
-    serviceLevelZ: INVENTORY_SERVICE_LEVEL_Z,
+    serviceLevelPct,
+    serviceLevelZ,
+    skuUncertaintyCv: Math.round(skuUncertaintyCv * 1000) / 1000,
+    eoqUnits,
+    abcClass: prediction.sku.abcClass,
+    xyzClass: prediction.sku.xyzClass,
+    abcXyzCell: prediction.sku.abcXyzCell,
     scaledHorizonDemand,
     scaledLowerBound,
     scaledUpperBound,
+    cqrP10Horizon,
+    cqrP90Horizon,
     dailyDemandRate,
     leadTimeDemand,
     safetyStock,
@@ -379,6 +436,7 @@ export function predictSingleSku(params: {
   currentStockUnits?: number | null;
   leadTimeDays?: number;
   reviewToUnitScale?: number;
+  serviceLevelPct?: ServiceLevelPct;
 }): B2BSkuPrediction | null {
   const report = loadB2BAnalyticsReport();
   const catalog = loadFullCatalog();
@@ -397,7 +455,7 @@ export function predictSingleSku(params: {
   const effectivePriceUsd = Math.round(priceUsd * (1 - discountPct / 100) * 100) / 100;
   const effectivePriceRp = Math.round((effectivePriceUsd * USD_TO_IDR_BENCHMARK) / 1000) * 1000;
 
-  // 1. Real ML baseline from trained Gradient Boosting Regressor & Classifier on 8,156 clean UCSD SKUs
+  // 1. Real ML baseline from Stacking Ensemble OOF & Split Conformal Quantile (P10/P50/P90)
   const baselinePredictedReviews = Math.max(
     1,
     Math.round(Number(sku.mlPredictedReviews ?? sku.soldCount) * 10) / 10
@@ -407,12 +465,24 @@ export function predictSingleSku(params: {
   const baselineAnnualVelocity =
     Math.round((baselinePredictedReviews / Math.max(0.25, productAgeYears)) * 10) / 10;
 
-  // 2. Genuine empirical log-price elasticity beta learned by tuned Ridge model (e.g., -0.5784)
-  const empiricalPriceBeta = Number(
+  // 2. Per-Category Empirical Log-Price Elasticity beta_c (Train-Only 200x Bootstrap Ridge)
+  const catBetaMap: Record<string, number> =
+    report?.categoryPriceElasticity?.betaMap ||
+    report?.inferenceModel?.categoryPriceElasticityMap ||
+    {};
+  const globalBeta = Number(
     report?.inferenceModel?.logPriceElasticityBeta ??
       report?.demandRegression?.logPriceElasticityBeta ??
-      -0.5784
+      -0.5874
   );
+  const hasCatBeta = typeof catBetaMap[sku.category] === "number" && Number.isFinite(catBetaMap[sku.category]);
+  const empiricalPriceBeta = hasCatBeta
+    ? Number(catBetaMap[sku.category])
+    : Number(sku.mlCategoryElasticity ?? globalBeta);
+  const elasticitySource = hasCatBeta
+    ? `Elastisitas Kategori ${CAT_LABELS[sku.category] || sku.category} (β = ${empiricalPriceBeta})`
+    : `Elastisitas Global Ridge (β = ${empiricalPriceBeta})`;
+
   const deltaLogPrice = Math.log1p(effectivePriceUsd) - Math.log1p(priceUsd);
   const priceMult = Math.exp(empiricalPriceBeta * deltaLogPrice);
   const priceLiftPct = Math.round((priceMult - 1) * 1000) / 10;
@@ -421,7 +491,7 @@ export function predictSingleSku(params: {
   const empiricalSeasonIndex = getEmpiricalMomentIndex(report, moment);
   const seasonLiftPct = Math.round((empiricalSeasonIndex - 1) * 1000) / 10;
 
-  // 4. Horizon projection (30 / 60 / 90 days) scaled from ML baseline velocity × empirical elasticities
+  // 4. Horizon projection (30 / 60 / 90 days) scaled from ML baseline velocity × category elasticity × seasonality
   const monthsCount = horizonDays / 30;
   const monthlyBase = baselineAnnualVelocity / 12;
   const projectedHorizonDemandIndex = Math.max(
@@ -429,14 +499,27 @@ export function predictSingleSku(params: {
     Math.round(monthlyBase * monthsCount * priceMult * empiricalSeasonIndex * 10) / 10
   );
 
-  // 5. Uncertainty band directly derived from real Time-Series Hold-Out MAPE (e.g., 13.92%)
-  const holdoutMapePct = Number(report?.timeSeriesForecast?.modelComparison?.[0]?.mapePct ?? 13.92);
-  const bandFrac = (holdoutMapePct / 100) * (1 + (monthsCount - 1) * 0.12);
+  // 5. Split Conformal Quantile (P10/P50/P90) uncertainty intervals per SKU + Time-Series Hold-Out MAPE
+  const holdoutMapePct = Number(report?.timeSeriesForecast?.modelComparison?.[0]?.mapePct ?? 6.76);
+  const skuUncertaintyCv = Math.max(0.1, Number(sku.mlUncertaintyCv ?? 0.25));
+  const rawP10 = Math.max(1, Number(sku.mlPredP10 ?? baselinePredictedReviews * 0.55));
+  const rawP50 = Math.max(1, Number(sku.mlPredP50 ?? baselinePredictedReviews));
+  const rawP90 = Math.max(rawP50, Number(sku.mlPredP90 ?? baselinePredictedReviews * 1.65));
+  const velFactor = (monthsCount / (12 * Math.max(0.25, productAgeYears))) * priceMult * empiricalSeasonIndex;
+  const cqrP10HorizonIndex = Math.max(0.5, Math.round(rawP10 * velFactor * 10) / 10);
+  const cqrP50HorizonIndex = Math.max(1, Math.round(rawP50 * velFactor * 10) / 10);
+  const cqrP90HorizonIndex = Math.max(projectedHorizonDemandIndex, Math.round(rawP90 * velFactor * 10) / 10);
+
+  const bandFrac = Math.min(0.65, skuUncertaintyCv * (1 + (monthsCount - 1) * 0.08));
   const lowerBoundIndex = Math.max(
     0.5,
     Math.round(projectedHorizonDemandIndex * (1 - bandFrac) * 10) / 10
   );
   const upperBoundIndex = Math.round(projectedHorizonDemandIndex * (1 + bandFrac) * 10) / 10;
+
+  const abcClass = (sku.abcClass || "B") as "A" | "B" | "C";
+  const xyzClass = (sku.xyzClass || "Y") as "X" | "Y" | "Z";
+  const abcXyzCell = sku.abcXyzCell || `${abcClass}${xyzClass}`;
 
   const projectedGrossIndexUsd = Math.round(projectedHorizonDemandIndex * effectivePriceUsd * 100) / 100;
   const projectedGrossIndexRp = Math.round((projectedGrossIndexUsd * USD_TO_IDR_BENCHMARK) / 1000) * 1000;
@@ -541,7 +624,9 @@ export function predictSingleSku(params: {
     );
   }
 
-  // 8. Cross-sell bundles from real unified Amazon 2023 catalog (different category, compatible gender, rating >= 4.3)
+  // 8. Apriori Market Basket Lift-ranked cross-sell bundles (real co-purchase lift × ML High-Demand prob)
+  const liftRow: Record<string, number> =
+    report?.marketBasketAssociation?.categoryLiftMatrix?.[sku.category] || {};
   const crossPool = catalog
     .filter(
       (c) =>
@@ -550,7 +635,13 @@ export function predictSingleSku(params: {
         c.gender === sku.gender &&
         c.rating >= 4.3
     )
-    .sort((a, b) => Number(b.mlHighDemandProb ?? 0) - Number(a.mlHighDemandProb ?? 0));
+    .sort((a, b) => {
+      const liftA = Number(liftRow[a.category] ?? 1.0);
+      const liftB = Number(liftRow[b.category] ?? 1.0);
+      const scoreA = liftA * (0.4 + Number(a.mlHighDemandProb ?? 0.3));
+      const scoreB = liftB * (0.4 + Number(b.mlHighDemandProb ?? 0.3));
+      return scoreB - scoreA;
+    });
 
   const seenCats = new Set<string>();
   const crossSellBundles: B2BSkuPrediction["crossSellBundles"] = [];
@@ -570,6 +661,7 @@ export function predictSingleSku(params: {
       rating: cand.rating,
       reviewCount: cand.soldCount,
       imageUrl: cand.imageUrl,
+      associationLift: Number(liftRow[cand.category] ?? 1.0),
       combinedBundleUsd: combUsd,
       combinedBundleRp: Math.round((combUsd * USD_TO_IDR_BENCHMARK) / 1000) * 1000,
     });
@@ -599,6 +691,9 @@ export function predictSingleSku(params: {
       numImages,
       numFeatures,
       storeSkuCount,
+      abcClass,
+      xyzClass,
+      abcXyzCell,
       imageUrl: sku.imageUrl,
       productUrl: sku.productUrl || sku.shopeeUrl,
     },
@@ -609,6 +704,7 @@ export function predictSingleSku(params: {
       momentLabel: momentCfg.label,
       empiricalSeasonIndex,
       empiricalPriceBeta,
+      elasticitySource,
     },
     mlInference: {
       baselinePredictedReviews,
@@ -617,6 +713,10 @@ export function predictSingleSku(params: {
       projectedHorizonDemandIndex,
       lowerBoundIndex,
       upperBoundIndex,
+      cqrP10HorizonIndex,
+      cqrP50HorizonIndex,
+      cqrP90HorizonIndex,
+      skuUncertaintyCv: Math.round(skuUncertaintyCv * 1000) / 1000,
       priceLiftPct,
       seasonLiftPct,
       effectivePriceUsd,
@@ -643,6 +743,7 @@ export function predictSingleSku(params: {
       currentStockUnits: Number(params.currentStockUnits),
       leadTimeDays: params.leadTimeDays,
       reviewToUnitScale: params.reviewToUnitScale,
+      serviceLevelPct: params.serviceLevelPct,
     });
   }
 
@@ -716,6 +817,7 @@ export interface B2BBatchInventoryResult {
   moment: RetailMomentKey;
   reviewToUnitScale: number;
   defaultLeadTimeDays: number;
+  serviceLevelPct: ServiceLevelPct;
   summary: {
     totalEvaluated: number;
     understockCount: number;
@@ -739,6 +841,7 @@ export function evaluateBatchInventory(params: {
   moment: RetailMomentKey;
   defaultLeadTimeDays?: number;
   reviewToUnitScale?: number;
+  serviceLevelPct?: ServiceLevelPct;
 }): B2BBatchInventoryResult {
   const horizonDays: ForecastHorizonDays =
     params.horizonDays === 30 || params.horizonDays === 60 || params.horizonDays === 90
@@ -752,6 +855,8 @@ export function evaluateBatchInventory(params: {
   );
   const rawScale = Number(params.reviewToUnitScale);
   const reviewToUnitScale = rawScale === 5 || rawScale === 10 ? rawScale : 1;
+  const rawSvc = Number(params.serviceLevelPct);
+  const serviceLevelPct: ServiceLevelPct = rawSvc === 90 || rawSvc === 99 ? rawSvc : 95;
 
   const seen = new Set<string>();
   const rows: B2BBatchInventoryRow[] = [];
@@ -775,6 +880,7 @@ export function evaluateBatchInventory(params: {
       currentStockUnits: Math.max(0, Math.round(Number(item.currentStock) || 0)),
       leadTimeDays: lt,
       reviewToUnitScale,
+      serviceLevelPct,
     });
 
     if (!pred || !pred.inventoryAssessment) {
@@ -852,6 +958,7 @@ export function evaluateBatchInventory(params: {
     moment,
     reviewToUnitScale,
     defaultLeadTimeDays,
+    serviceLevelPct,
     summary,
     rows,
     unmatchedSkuIds,
