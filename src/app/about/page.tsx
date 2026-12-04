@@ -72,6 +72,8 @@ export default function AboutPage() {
   const v0 = sys.baseline_0_vanilla_gemini_no_rag;
   const bA = sys.baseline_naive_keyword;
   const bB = sys.baseline_bm25_hard_filter;
+  const bC = sys.baseline_dense_vector_only;
+  const bD = sys.baseline_linear_hybrid_knapsack;
   const prop = sys.looku_hybrid_rag_256d;
 
   const bestReg = b2bReport?.demandRegression?.modelComparison?.[0];
@@ -171,7 +173,7 @@ export default function AboutPage() {
                   </p>
                 </div>
                 <p className="text-xs text-[#66635E] leading-relaxed">
-                  Redesign UCD bergaya Indyx × COS × Alta (−758 baris kompleksitas), tipografi Inter + JetBrains Mono, kontras WCAG AAA (18,5:1), galeri /lookbook &amp; /studio, serta Evaluasi 10 Heuristik Jakob Nielsen (mean severity 0,20/4,00).
+                  Redesign UCD Dua Portal (−758 baris kompleksitas), audit KLM-GOMS (−68,7% klik · −64,8% waktu), verifikasi W3C WCAG 2.1 (8/8 pasangan · maks 18,42:1 AAA), 38 ARIA &amp; 70 landmark HTML5, serta 10 Heuristik Jakob Nielsen (mean severity 0,20/4,00).
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
@@ -194,14 +196,14 @@ export default function AboutPage() {
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
-                    3-Stage Hybrid RAG (256-d) &amp; Pengujian Black-Box
+                    3-Stage Hybrid RAG RRF (k=60) &amp; QA
                   </h3>
                   <p className="text-[11px] font-mono text-[#66635E]">
                     Fauzan Nur Hidayat · 41823010032
                   </p>
                 </div>
                 <p className="text-xs text-[#66635E] leading-relaxed">
-                  Pendalaman arsitektur 3-Stage Hybrid RAG (Dense 256-d + BM25 + Knapsack Budget + Grounding Sync) teruji pada 36 skenario (0,0% halusinasi, 100% kepatuhan budget, latensi 0,95 ms) serta pengujian Black-Box keamanan 2 portal (TC-01 s.d. TC-10).
+                  Ablation 6 arsitektur dengan 36/36 live 256-d vektor: RRF (k=60) + Knapsack meraih NDCG@5 {prop?.ndcgAt5 ?? 0.844}, MRR {prop?.mrr ?? 0.8415}, 0,0% halusinasi, 100% budget fit ({prop?.meanLatencyMs ?? 1.49} ms), 100% LLM Faithfulness, &amp; Black-Box 10/10 PASS.
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
@@ -214,15 +216,15 @@ export default function AboutPage() {
 
         {/* 3. Quantitative Benchmarks Side-by-Side (ML Sales + Hybrid RAG) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Hybrid RAG 4-Architecture Benchmark */}
+          {/* Hybrid RAG 6-Architecture Benchmark */}
           <div className="lg:col-span-7 rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-6 space-y-5">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
-                  Evaluasi Mesin Pencarian Katalog (n=36 · {ingest?.finalSkuCount ?? 1000} SKU Aktif)
+                  Evaluasi 36/36 Live 256-d Vektor · {ingest?.finalSkuCount ?? 1000} SKU Aktif · RRF k=60
                 </p>
                 <h2 className="font-semibold tracking-tight text-2xl text-[#141414]">
-                  Benchmark 4 Arsitektur Hybrid RAG (0% Halusinasi)
+                  Benchmark 6 Arsitektur Hybrid RAG (0% Halusinasi)
                 </h2>
               </div>
               <ShieldCheck className="w-5 h-5 text-[#1F5E3B] shrink-0" />
@@ -235,7 +237,7 @@ export default function AboutPage() {
                     <tr>
                       <th className="py-2.5 px-3">Arsitektur</th>
                       <th className="py-2.5 px-2 text-center">Halusinasi</th>
-                      <th className="py-2.5 px-2 text-center">Filter Gender</th>
+                      <th className="py-2.5 px-2 text-center">NDCG@5</th>
                       <th className="py-2.5 px-2 text-center">Budget Fit</th>
                       <th className="py-2.5 px-2 text-right">Latensi</th>
                     </tr>
@@ -247,7 +249,7 @@ export default function AboutPage() {
                         <td className="py-2.5 px-2 text-center text-[#9A4929] font-semibold">
                           {v0.hallucinationRatePct}%
                         </td>
-                        <td className="py-2.5 px-2 text-center">{v0.genderHijabAccuracyPct}%</td>
+                        <td className="py-2.5 px-2 text-center text-[#8E8A84]">—</td>
                         <td className="py-2.5 px-2 text-center">{v0.budgetCompliancePct}%*</td>
                         <td className="py-2.5 px-2 text-right">{v0.meanLatencyMs} ms</td>
                       </tr>
@@ -256,24 +258,42 @@ export default function AboutPage() {
                       <tr>
                         <td className="py-2.5 px-3 font-sans">Naive Keyword</td>
                         <td className="py-2.5 px-2 text-center">0.0%</td>
-                        <td className="py-2.5 px-2 text-center">{bA.genderHijabAccuracyPct}%</td>
+                        <td className="py-2.5 px-2 text-center">{bA.ndcgAt5 ?? "0.4908"}</td>
                         <td className="py-2.5 px-2 text-center">{bA.budgetCompliancePct}%</td>
                         <td className="py-2.5 px-2 text-right">{bA.meanLatencyMs} ms</td>
                       </tr>
                     )}
                     {bB && (
                       <tr>
-                        <td className="py-2.5 px-3 font-sans">BM25 + Hard Filter</td>
+                        <td className="py-2.5 px-3 font-sans">Sparse BM25 + Filter</td>
                         <td className="py-2.5 px-2 text-center">0.0%</td>
-                        <td className="py-2.5 px-2 text-center">{bB.genderHijabAccuracyPct}%</td>
+                        <td className="py-2.5 px-2 text-center">{bB.ndcgAt5 ?? "0.5897"}</td>
                         <td className="py-2.5 px-2 text-center">{bB.budgetCompliancePct}%</td>
                         <td className="py-2.5 px-2 text-right">{bB.meanLatencyMs} ms</td>
                       </tr>
                     )}
+                    {bC && (
+                      <tr>
+                        <td className="py-2.5 px-3 font-sans">Dense 256-d Only + Filter</td>
+                        <td className="py-2.5 px-2 text-center">0.0%</td>
+                        <td className="py-2.5 px-2 text-center">{bC.ndcgAt5 ?? "0.5769"}</td>
+                        <td className="py-2.5 px-2 text-center">{bC.budgetCompliancePct}%</td>
+                        <td className="py-2.5 px-2 text-right">{bC.meanLatencyMs} ms</td>
+                      </tr>
+                    )}
+                    {bD && (
+                      <tr>
+                        <td className="py-2.5 px-3 font-sans">Linear Hybrid + Knapsack</td>
+                        <td className="py-2.5 px-2 text-center">0.0%</td>
+                        <td className="py-2.5 px-2 text-center">{bD.ndcgAt5 ?? "0.7713"}</td>
+                        <td className="py-2.5 px-2 text-center">{bD.budgetCompliancePct}%</td>
+                        <td className="py-2.5 px-2 text-right">{bD.meanLatencyMs} ms</td>
+                      </tr>
+                    )}
                     <tr className="bg-[#EDF5F0] text-[#141414] font-semibold">
-                      <td className="py-2.5 px-3 font-sans">LookU 3-Stage Hybrid RAG</td>
+                      <td className="py-2.5 px-3 font-sans">LookU RRF (k=60) + Knapsack</td>
                       <td className="py-2.5 px-2 text-center text-[#1F5E3B]">0.0%</td>
-                      <td className="py-2.5 px-2 text-center text-[#1F5E3B]">{prop.genderHijabAccuracyPct}%</td>
+                      <td className="py-2.5 px-2 text-center text-[#1F5E3B]">{prop.ndcgAt5 ?? "0.8440"}</td>
                       <td className="py-2.5 px-2 text-center text-[#1F5E3B]">{prop.budgetCompliancePct}%</td>
                       <td className="py-2.5 px-2 text-right text-[#1F5E3B]">{prop.meanLatencyMs} ms</td>
                     </tr>

@@ -42,11 +42,15 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
 
   const rfmBarData = useMemo(() => {
     const segs = rfm?.segments || [];
+    const shortLabel = (name: string) => {
+      if (name.includes("Power")) return "Power Buyers";
+      if (name.includes("Active")) return "Active Loyal";
+      if (name.includes("Dormant")) return "Dormant";
+      if (name.includes("Critical")) return "Critical QC";
+      return name.slice(0, 14);
+    };
     return segs.map((s: any) => ({
-      name:
-        s.segmentName.length > 22
-          ? s.segmentName.replace(" & Champions", "").replace(" Buyers", "")
-          : s.segmentName,
+      name: shortLabel(s.segmentName || ""),
       fullName: s.segmentName,
       PorsiPembeli: s.buyerSharePct,
       PorsiTransaksi: s.txSharePct,
@@ -208,7 +212,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={rfmBarData} margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE5" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 10.5, fill: "#787570" }} axisLine={{ stroke: "#ECEAE5" }} tickLine={false} />
+                <XAxis dataKey="name" interval={0} tick={{ fontSize: 10.5, fill: "#787570" }} axisLine={{ stroke: "#ECEAE5" }} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "#787570" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
                 <Tooltip
                   formatter={(v: any) => `${v}%`}
@@ -441,7 +445,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={elastChartData} margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE5" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 10.5, fill: "#787570" }} axisLine={{ stroke: "#ECEAE5" }} tickLine={false} />
+                <XAxis dataKey="name" interval={0} tick={{ fontSize: 10.5, fill: "#787570" }} axisLine={{ stroke: "#ECEAE5" }} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "#787570" }} axisLine={false} tickLine={false} />
                 <Tooltip
                   formatter={(v: any, name: any, props: any) =>

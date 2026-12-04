@@ -371,7 +371,7 @@ export default function RagEvaluationHub() {
         <div className="xl:col-span-5 rounded-2xl bg-white border border-black/[0.08] p-5 space-y-3">
           <div>
             <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#1F5E3B]">
-              Evaluasi 4 Kohort Skenario (Zero Hijab · n = 36)
+              Evaluasi 4 Kohort Skenario (4 Kohort Bersih · n = 36)
             </p>
             <h3 className="font-semibold text-sm text-[#141414]">
               Konsistensi Groundedness &amp; Latensi RRF Lintas Kohort
