@@ -8,7 +8,7 @@ import { loadB2BAnalyticsReport } from "@/lib/b2b-analytics";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Analitik BI Eksekutif & ML (Internal) — look.u",
+  title: "Analitik BI Eksekutif & ML (Internal)",
   description:
     "Dashboard analitik internal look.u khusus manajemen: Prediksi Permintaan ML, Inventory Decision Engine, Time-Series 38 bulan, dan K-Means Portofolio.",
   robots: {

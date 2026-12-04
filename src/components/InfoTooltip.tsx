@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { HelpCircle } from "lucide-react";
 
 interface InfoTooltipProps {
@@ -11,8 +12,8 @@ interface InfoTooltipProps {
 }
 
 /**
- * Accessible hover + click + keyboard (Escape) tooltip for executive BI & IR metrics.
- * Improves Nielsen H2 (Match Between System & Real World) and H10 (Help & Documentation).
+ * Accessible hover + click + keyboard (Escape) tooltip rendered via React Portal
+ * so it NEVER clips inside overflow-x-auto tables or overflow-hidden cards.
  */
 export default function InfoTooltip({
   term,
@@ -21,10 +22,40 @@ export default function InfoTooltip({
   dark = false,
 }: InfoTooltipProps) {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number; placeBelow: boolean }>({
+    top: 0,
+    left: 0,
+    placeBelow: false,
+  });
   const wrapRef = useRef<HTMLSpanElement | null>(null);
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const updatePosition = useCallback(() => {
+    const el = btnRef.current;
+    if (!el || typeof window === "undefined") return;
+    const rect = el.getBoundingClientRect();
+    const tooltipW = Math.min(288, window.innerWidth - 24);
+    const placeBelow = rect.top < 130;
+
+    let left = rect.left + rect.width / 2 - tooltipW / 2;
+    if (align === "left") left = rect.left - 8;
+    if (align === "right") left = rect.right - tooltipW + 8;
+
+    const clampedLeft = Math.max(12, Math.min(window.innerWidth - tooltipW - 12, left));
+    const top = placeBelow ? rect.bottom + 8 : rect.top - 8;
+
+    setCoords({ top, left: clampedLeft, placeBelow });
+  }, [align]);
 
   useEffect(() => {
     if (!open) return;
+    updatePosition();
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
@@ -33,20 +64,19 @@ export default function InfoTooltip({
         setOpen(false);
       }
     };
+    const onReposition = () => updatePosition();
+
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onOutside);
+    window.addEventListener("scroll", onReposition, true);
+    window.addEventListener("resize", onReposition);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onOutside);
+      window.removeEventListener("scroll", onReposition, true);
+      window.removeEventListener("resize", onReposition);
     };
-  }, [open]);
-
-  const posCls =
-    align === "left"
-      ? "left-0"
-      : align === "right"
-      ? "right-0"
-      : "left-1/2 -translate-x-1/2";
+  }, [open, updatePosition]);
 
   return (
     <span
@@ -56,6 +86,7 @@ export default function InfoTooltip({
       onMouseLeave={() => setOpen(false)}
     >
       <button
+        ref={btnRef}
         type="button"
         onClick={(e) => {
           e.stopPropagation();
@@ -68,21 +99,32 @@ export default function InfoTooltip({
         className={`inline-flex items-center justify-center w-4 h-4 rounded-full transition-colors cursor-pointer ${
           dark
             ? "text-white/60 hover:text-white"
-            : "text-[#8E8A84] hover:text-[#141414]"
+            : "text-slate-400 hover:text-blue-600"
         }`}
       >
         <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
 
-      {open && (
-        <span
-          role="tooltip"
-          className={`absolute bottom-full mb-2 z-50 w-64 sm:w-72 p-2.5 rounded-lg bg-[#141414] text-white text-[11px] leading-relaxed font-normal normal-case tracking-normal shadow-lg border border-white/10 pointer-events-none ${posCls}`}
-        >
-          <span className="block font-semibold text-[#F0B499] mb-0.5">{term}</span>
-          <span className="block text-white/90">{explanation}</span>
-        </span>
-      )}
+      {open &&
+        mounted &&
+        createPortal(
+          <span
+            role="tooltip"
+            style={{
+              position: "fixed",
+              top: coords.top,
+              left: coords.left,
+              transform: coords.placeBelow ? "translateY(0)" : "translateY(-100%)",
+              width: "min(288px, calc(100vw - 24px))",
+              zIndex: 9999,
+            }}
+            className="p-3 rounded-xl bg-white text-slate-800 text-[11px] leading-relaxed font-normal normal-case tracking-normal shadow-xl border border-slate-200 pointer-events-none"
+          >
+            <span className="block font-semibold text-blue-700 mb-1">{term}</span>
+            <span className="block text-slate-600">{explanation}</span>
+          </span>,
+          document.body
+        )}
     </span>
   );
 }

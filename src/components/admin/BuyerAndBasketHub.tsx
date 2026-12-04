@@ -32,6 +32,19 @@ const LIGHT_TOOLTIP_STYLE = {
   boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.08)",
 };
 
+const TOOLTIP_WRAPPER_STYLE: React.CSSProperties = { zIndex: 40, pointerEvents: "none" };
+
+function fmtShortYm(ym: string) {
+  const parts = String(ym || "").split("-");
+  if (parts.length !== 2) return ym;
+  const names = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  return `${names[Number(parts[1]) - 1] || parts[1]} '${parts[0].slice(2)}`;
+}
+
+function truncLabel(s: string, max: number) {
+  return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
+}
+
 export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
   const [subView, setSubView] = useState<"segments" | "basket" | "elasticity">("segments");
   const [ruleTab, setRuleTab] = useState<"dept" | "category" | "brand">("dept");
@@ -60,7 +73,8 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
   const cohortAreaData = useMemo(() => {
     const rows = rfm?.monthlyBuyerCohort || [];
     return rows.map((r: any) => ({
-      ym: r.yearMonth,
+      ym: fmtShortYm(r.yearMonth),
+      rawYm: r.yearMonth,
       RepeatBuyer: r.repeatBuyerTx,
       NewBuyer: r.newBuyerTx,
     }));
@@ -78,21 +92,35 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
       const ant = (r.antecedentLabel || r.antecedent || "").split(" (")[0];
       const cons = (r.consequentLabel || r.consequent || "").split(" (")[0];
       return {
-        pair: `${ant.slice(0, 14)} → ${cons.slice(0, 14)}`,
+        pair: `${truncLabel(ant, 12)} → ${truncLabel(cons, 12)}`,
+        fullPair: `${ant} → ${cons}`,
         Lift: r.lift,
+        confidencePct: r.confidencePct,
+        buyers: r.coPurchaseBuyers,
       };
     });
   }, [activeRules]);
 
   const elastChartData = useMemo(() => {
     const rows = elast?.byCategory || [];
-    return rows.map((r: any) => ({
-      name: (r.label || r.category).split(" (")[0],
-      betaAbs: Number(Math.abs(r.betaLogPrice).toFixed(4)),
-      betaRaw: r.betaLogPrice,
-      lift10: r.simulated10PctDiscountLiftPct,
-      ci: `[${r.ci95Low}, ${r.ci95High}]`,
-    }));
+    const shortCat: Record<string, string> = {
+      Bawahan: "Bawahan",
+      "Sepatu & Footwear": "Sepatu",
+      "Tas & Aksesoris": "Tas & Akses.",
+      "Outerwear & Knitwear": "Outerwear",
+      "Atasan & Dress": "Atasan",
+    };
+    return rows.map((r: any) => {
+      const base = (r.label || r.category).split(" (")[0];
+      return {
+        name: shortCat[base] || truncLabel(base, 12),
+        fullName: r.label || base,
+        betaAbs: Number(Math.abs(r.betaLogPrice).toFixed(4)),
+        betaRaw: r.betaLogPrice,
+        lift10: r.simulated10PctDiscountLiftPct,
+        ci: `[${r.ci95Low}, ${r.ci95High}]`,
+      };
+    });
   }, [elast]);
 
   if (!rfm) {
@@ -189,7 +217,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
               onClick={() => setSubView(tab.id)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 subView === tab.id
-                  ? "bg-white text-slate-900 shadow-xs"
+                  ? "bg-white text-slate-900 shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -222,7 +250,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                     <XAxis dataKey="name" interval={0} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
-                    <Tooltip formatter={(v: any) => `${v}%`} contentStyle={LIGHT_TOOLTIP_STYLE} />
+                    <Tooltip formatter={(v: any) => `${v}%`} contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={TOOLTIP_WRAPPER_STYLE} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Bar dataKey="PorsiPembeli" name="Porsi Pembeli (%)" fill="#CBD5E1" radius={[5, 5, 0, 0]} maxBarSize={28} />
                     <Bar dataKey="PorsiTransaksi" name="Porsi Transaksi (%)" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={28} />
@@ -246,7 +274,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                     <XAxis dataKey="ym" tick={{ fontSize: 10.5, fill: "#64748B" }} interval={5} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={LIGHT_TOOLTIP_STYLE} />
+                    <Tooltip contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={TOOLTIP_WRAPPER_STYLE} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Area type="monotone" dataKey="RepeatBuyer" stackId="1" name="Repeat Buyer" stroke="#2563EB" fill="#2563EB" fillOpacity={0.22} />
                     <Area type="monotone" dataKey="NewBuyer" stackId="1" name="Pembeli Baru" stroke="#94A3B8" fill="#CBD5E1" fillOpacity={0.35} />
@@ -330,7 +358,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                   type="button"
                   onClick={() => setRuleTab(t.id)}
                   className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
-                    ruleTab === t.id ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+                    ruleTab === t.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {t.label}
@@ -343,7 +371,30 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                   <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
                   <XAxis type="number" tick={{ fontSize: 10.5, fill: "#64748B" }} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
                   <YAxis type="category" dataKey="pair" width={145} tick={{ fontSize: 10.5, fill: "#1E293B" }} axisLine={false} tickLine={false} />
-                  <Tooltip formatter={(v: any) => `${v}×`} contentStyle={LIGHT_TOOLTIP_STYLE} />
+                  <Tooltip
+                    wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                    content={({ active, payload }) => {
+                      if (!active || !payload || !payload.length) return null;
+                      const row = payload[0].payload;
+                      return (
+                        <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[260px]">
+                          <div className="font-semibold text-slate-900 mb-1">{row.fullPair}</div>
+                          <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Lift Apriori</span>
+                            <span className="font-mono font-semibold text-blue-700">{row.Lift}×</span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Confidence</span>
+                            <span className="font-mono">{row.confidencePct}%</span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Pembeli Bersama</span>
+                            <span className="font-mono">{row.buyers} pembeli</span>
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
                   <ReferenceLine x={1.0} stroke="#94A3B8" strokeDasharray="3 3" />
                   <Bar dataKey="Lift" name="Lift" fill="#2563EB" radius={[0, 5, 5, 0]} maxBarSize={18} />
                 </BarChart>
@@ -414,13 +465,30 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                   <XAxis dataKey="name" interval={0} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
                   <Tooltip
-                    formatter={(v: any, _name: any, props: any) => [
-                      `β = ${props.payload.betaRaw} (+${props.payload.lift10}% saat diskon 10%)`,
-                      "Elastisitas Harga",
-                    ]}
-                    contentStyle={LIGHT_TOOLTIP_STYLE}
+                    wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                    content={({ active, payload }) => {
+                      if (!active || !payload || !payload.length) return null;
+                      const row = payload[0].payload;
+                      return (
+                        <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[260px]">
+                          <div className="font-semibold text-slate-900 mb-1">{row.fullName}</div>
+                          <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Elastisitas β</span>
+                            <span className="font-mono font-semibold text-blue-700">{row.betaRaw}</span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Lift Diskon 10%</span>
+                            <span className="font-mono font-semibold text-slate-900">+{row.lift10}%</span>
+                          </div>
+                          <div className="flex justify-between gap-4 text-[11px] text-slate-500 mt-0.5">
+                            <span>95% CI</span>
+                            <span className="font-mono">{row.ci}</span>
+                          </div>
+                        </div>
+                      );
+                    }}
                   />
-                  <Bar dataKey="betaAbs" name="Elastisitas |β|" radius={[5, 5, 0, 0]} maxBarSize={36}>
+                  <Bar dataKey="betaAbs" name="Elastisitas |β|" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={36}>
                     {elastChartData.map((entry: any, idx: number) => (
                       <Cell key={entry.name} fill={idx < 2 ? "#2563EB" : "#CBD5E1"} />
                     ))}

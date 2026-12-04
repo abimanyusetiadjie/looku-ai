@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Portal Eksekutif BI & Admin | look.u",
+  title: "Portal Eksekutif BI & Admin",
   description:
     "Dashboard eksekutif Business Intelligence khusus manajemen look.u: multi-chart ML, stok vs permintaan, segmentasi K-Means, serta pusat laporan riset.",
   robots: {

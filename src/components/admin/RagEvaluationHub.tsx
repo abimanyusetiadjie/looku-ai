@@ -109,7 +109,13 @@ export default function RagEvaluationHub() {
   const alphaSweepData = useMemo(() => {
     const arr = evalData?.alphaSensitivitySweep || [];
     return arr.map((a: any) => ({
-      alphaLabel: a.alpha === 0 ? "0.0 (BM25)" : a.alpha === 1 ? "1.0 (Dense)" : `α=${a.alpha.toFixed(1)}`,
+      alphaLabel: a.alpha.toFixed(1),
+      fullLabel:
+        a.alpha === 0
+          ? "α = 0,0 (Pure BM25)"
+          : a.alpha === 1
+          ? "α = 1,0 (Pure Dense 256-d)"
+          : `α = ${a.alpha.toFixed(1)} (Hybrid Linear)`,
       NDCG5: Number((a.ndcgAt5 * 100).toFixed(2)),
       Precision5: Number((a.precisionAt5 * 100).toFixed(2)),
     }));
@@ -230,7 +236,7 @@ export default function RagEvaluationHub() {
               type="button"
               onClick={() => setSubView(t.id)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                subView === t.id ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+                subView === t.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
               }`}
             >
               {t.label}
@@ -266,7 +272,7 @@ export default function RagEvaluationHub() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
                   <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
-                  <Tooltip formatter={(val: any) => `${val}%`} contentStyle={LIGHT_TOOLTIP_STYLE} />
+                  <Tooltip formatter={(val: any) => `${val}%`} contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={{ zIndex: 40, pointerEvents: "none" }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar dataKey="NDCG5" name="NDCG@5 (%)" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={28} />
                   <Bar dataKey="MRR" name="MRR (%)" fill="#CBD5E1" radius={[5, 5, 0, 0]} maxBarSize={28} />
@@ -330,13 +336,37 @@ export default function RagEvaluationHub() {
             </div>
             <div style={{ width: "100%", height: 245 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={alphaSweepData} margin={{ top: 10, right: 16, left: -12, bottom: 4 }}>
+                <LineChart data={alphaSweepData} margin={{ top: 16, right: 18, left: -10, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                   <XAxis dataKey="alphaLabel" tick={{ fontSize: 10.5, fill: "#64748B" }} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
                   <YAxis domain={[50, 100]} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
-                  <Tooltip formatter={(v: any) => `${v}%`} contentStyle={LIGHT_TOOLTIP_STYLE} />
+                  <Tooltip
+                    wrapperStyle={{ zIndex: 40, pointerEvents: "none" }}
+                    content={({ active, payload }) => {
+                      if (!active || !payload || !payload.length) return null;
+                      const row = payload[0].payload;
+                      return (
+                        <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs">
+                          <div className="font-semibold text-slate-900 mb-1">{row.fullLabel}</div>
+                          <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">NDCG@5</span>
+                            <span className="font-mono font-semibold text-blue-700">{row.NDCG5}%</span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Precision@5</span>
+                            <span className="font-mono text-slate-700">{row.Precision5}%</span>
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <ReferenceLine y={84.4} stroke="#2563EB" strokeDasharray="4 4" label={{ value: "RRF 84,4%", position: "insideTopRight", fill: "#2563EB", fontSize: 10 }} />
+                  <ReferenceLine
+                    y={84.4}
+                    stroke="#2563EB"
+                    strokeDasharray="4 4"
+                    label={{ value: "Target RRF 84,4%", position: "insideBottomRight", fill: "#2563EB", fontSize: 10, fontWeight: 600 }}
+                  />
                   <Line type="monotone" dataKey="Precision5" name="Precision@5 (%)" stroke="#94A3B8" strokeWidth={2} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="NDCG5" name="NDCG@5 (%)" stroke="#2563EB" strokeWidth={2.4} dot={{ r: 3.5 }} />
                 </LineChart>

@@ -441,12 +441,17 @@ export default function AdminExecutiveShell({
     ]
   );
 
-  // Auto-run inventory audit when entering inventory section or changing controls
+  // Auto-run inventory audit when entering inventory audit sub-tab or changing controls
   useEffect(() => {
-    if (isAuthenticated && activeSection === "inventory" && catalogSummaries.length > 0) {
+    if (
+      isAuthenticated &&
+      activeSection === "inventory" &&
+      invSubTab === "audit" &&
+      catalogSummaries.length > 0
+    ) {
       void runInventoryAudit();
     }
-  }, [isAuthenticated, activeSection, catalogSummaries.length, runInventoryAudit]);
+  }, [isAuthenticated, activeSection, invSubTab, catalogSummaries.length, runInventoryAudit]);
 
   const handleCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -773,10 +778,10 @@ export default function AdminExecutiveShell({
       {/* Mobile Drawer Sidebar */}
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex print:hidden">
-          <div className="w-68 max-w-[82vw] h-full shadow-2xl">{SidebarContent}</div>
+          <div className="w-72 max-w-[82vw] h-full shadow-2xl">{SidebarContent}</div>
           <button
             type="button"
-            className="flex-1 bg-slate-900/35 backdrop-blur-xs"
+            className="flex-1 bg-slate-900/35 backdrop-blur-sm"
             onClick={() => setMobileSidebarOpen(false)}
             aria-label="Tutup Overlay"
           />
@@ -1057,7 +1062,7 @@ export default function AdminExecutiveShell({
                     onClick={() => setInvSubTab("audit")}
                     className={`px-4 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all inline-flex items-center gap-1.5 ${
                       invSubTab === "audit"
-                        ? "bg-white text-blue-700 font-semibold shadow-xs"
+                        ? "bg-white text-blue-700 font-semibold shadow-sm"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
@@ -1069,7 +1074,7 @@ export default function AdminExecutiveShell({
                     onClick={() => setInvSubTab("compare")}
                     className={`px-4 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all inline-flex items-center gap-1.5 ${
                       invSubTab === "compare"
-                        ? "bg-white text-blue-700 font-semibold shadow-xs"
+                        ? "bg-white text-blue-700 font-semibold shadow-sm"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
@@ -1344,7 +1349,7 @@ export default function AdminExecutiveShell({
                           onClick={() => setInvResultTab("table")}
                           className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
                             invResultTab === "table"
-                              ? "bg-white text-blue-700 font-semibold shadow-xs"
+                              ? "bg-white text-blue-700 font-semibold shadow-sm"
                               : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
@@ -1355,7 +1360,7 @@ export default function AdminExecutiveShell({
                           onClick={() => setInvResultTab("abcxyz")}
                           className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
                             invResultTab === "abcxyz"
-                              ? "bg-white text-blue-700 font-semibold shadow-xs"
+                              ? "bg-white text-blue-700 font-semibold shadow-sm"
                               : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
@@ -1756,6 +1761,14 @@ export default function AdminExecutiveShell({
                     )}
                   </section>
 
+                  {/* Loading indicator while simulator fetches initial comparison */}
+                  {loadingSim && !simPrimary && (
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-12 text-center space-y-2.5">
+                      <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
+                      <p className="text-xs text-slate-500">Menghitung simulasi permintaan &amp; stok SKU A vs SKU B...</p>
+                    </div>
+                  )}
+
                   {/* Calm Light-Blue Verdict Banner */}
                   {simVerdict && (
                     <section className="rounded-2xl bg-blue-50/70 border border-blue-200/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1908,7 +1921,7 @@ export default function AdminExecutiveShell({
                       onClick={() => setPerfSubTab(t.id)}
                       className={`px-4 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all ${
                         perfSubTab === t.id
-                          ? "bg-white text-blue-700 font-semibold shadow-xs"
+                          ? "bg-white text-blue-700 font-semibold shadow-sm"
                           : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
@@ -1924,7 +1937,7 @@ export default function AdminExecutiveShell({
                       onClick={() => setMlSubView("drivers")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
                         mlSubView === "drivers"
-                          ? "bg-white text-slate-900 font-semibold shadow-xs"
+                          ? "bg-white text-slate-900 font-semibold shadow-sm"
                           : "text-slate-500 hover:text-slate-900"
                       }`}
                     >
@@ -1935,7 +1948,7 @@ export default function AdminExecutiveShell({
                       onClick={() => setMlSubView("validation")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
                         mlSubView === "validation"
-                          ? "bg-white text-slate-900 font-semibold shadow-xs"
+                          ? "bg-white text-slate-900 font-semibold shadow-sm"
                           : "text-slate-500 hover:text-slate-900"
                       }`}
                     >
@@ -2200,7 +2213,7 @@ export default function AdminExecutiveShell({
               {/* SUB-TAB 4C: AUDIT UI/UX */}
               {perfSubTab === "ux" && (
                 <div className="rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                  <UxDesignSystemHub />
+                  <UxDesignSystemHub embeddedInBi />
                 </div>
               )}
             </div>

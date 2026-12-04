@@ -51,7 +51,7 @@ function downloadMarkdown(filename: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-export default function UxDesignSystemHub() {
+export default function UxDesignSystemHub({ embeddedInBi = false }: { embeddedInBi?: boolean } = {}) {
   const [activeTab, setActiveTab] = useState<UxTab>("before_after");
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const [demoTab, setDemoTab] = useState<"btn" | "card" | "status">("btn");
@@ -114,32 +114,34 @@ export default function UxDesignSystemHub() {
   }, [severities]);
 
   return (
-    <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-8 sm:py-10 space-y-8">
+    <div className={embeddedInBi ? "p-5 sm:p-6 space-y-6" : "max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-8 sm:py-10 space-y-8"}>
       {/* ================================================================ */}
       {/* 1. EDITORIAL HEADER & UCD METRICS STRIP                          */}
       {/* ================================================================ */}
       <header className="space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
-          <div className="space-y-2 max-w-2xl">
-            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
-              Divisi Perancangan UI/UX B2B — Anggota 2 (Rafly Yogtavia Ramadhan · 41823010057) · UCD &amp; 10 Heuristik Jakob Nielsen
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200/80 pb-5">
+          <div className="space-y-1.5 max-w-2xl">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-slate-400">
+              Divisi Perancangan UI/UX — Anggota 2 (Rafly Yogtavia Ramadhan · 41823010057) · UCD &amp; 10 Heuristik Jakob Nielsen
             </p>
-            <h1 className="font-semibold tracking-tight text-3xl sm:text-4xl text-[#141414] leading-tight">
+            <h1 className={`font-semibold tracking-tight text-slate-900 leading-tight ${embeddedInBi ? "text-xl sm:text-2xl" : "text-3xl sm:text-4xl"}`}>
               Hub Design System, Before–After Redesign &amp; Audit Heuristik
             </h1>
-            <p className="text-sm text-[#66635E] leading-relaxed">
-              Dokumentasi hidup rancangan antarmuka LookU bergaya <i>Indyx × COS × Alta</i>: studi transformasi Pra vs Pasca Redesign, token desain WCAG AAA, persona B2B, peta informasi situs, serta instrumen Evaluasi 10 Heuristik Nielsen.
+            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+              Dokumentasi hidup rancangan antarmuka LookU: studi transformasi Pra vs Pasca Redesign, token desain WCAG AAA, persona pengguna, peta informasi situs, serta instrumen Evaluasi 10 Heuristik Nielsen.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/admin"
-              className="h-9 px-3.5 rounded-lg border border-black/15 bg-white hover:border-black/40 text-xs font-medium text-[#141414] inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>Portal Eksekutif BI</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
+            {!embeddedInBi && (
+              <Link
+                href="/admin"
+                className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:border-slate-400 text-xs font-medium text-slate-800 inline-flex items-center gap-1.5 transition-colors"
+              >
+                <span>Portal Eksekutif BI</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
             <button
               type="button"
               onClick={() =>
@@ -148,7 +150,7 @@ export default function UxDesignSystemHub() {
                   generateUxHeuristicBab4Markdown(severities, notes)
                 )
               }
-              className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <FileText className="w-3.5 h-3.5" />
               <span>Ekspor Laporan Bab 4 (.md)</span>
@@ -220,7 +222,7 @@ export default function UxDesignSystemHub() {
           { id: "before_after" as const, label: "Studi Kasus Before vs After", icon: Layers },
           { id: "klm_wcag" as const, label: "KLM-GOMS & Audit WCAG 2.1", icon: ShieldCheck },
           { id: "design_system" as const, label: "Design System & UI Kit", icon: Palette },
-          { id: "ucd_sitemap" as const, label: "Persona B2B & Arsitektur Info", icon: Compass },
+          { id: "ucd_sitemap" as const, label: "Persona & Arsitektur Info", icon: Compass },
           { id: "heuristics" as const, label: "Evaluasi 10 Heuristik Nielsen", icon: SlidersHorizontal },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -675,40 +677,40 @@ export default function UxDesignSystemHub() {
       {activeTab === "klm_wcag" && (
         <section className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl bg-[#141414] text-white p-4">
-              <div className="text-[11px] font-mono text-white/65">Reduksi Klik KLM-GOMS</div>
-              <div className="font-mono font-bold text-2xl mt-1">
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
+              <div className="text-[11px] font-mono text-slate-500">Reduksi Klik KLM-GOMS</div>
+              <div className="font-mono font-bold text-2xl text-blue-700 mt-1">
                 −{UX_QUANTITATIVE_AUDIT.klmGomsAudit.avgClickReductionPct}%
               </div>
-              <div className="text-[11px] text-[#F0B499] mt-0.5">
+              <div className="text-[11px] text-slate-500 mt-0.5">
                 {UX_QUANTITATIVE_AUDIT.klmGomsAudit.totalClicksBefore} → {UX_QUANTITATIVE_AUDIT.klmGomsAudit.totalClicksAfter} klik pada 6 tugas inti
               </div>
             </div>
-            <div className="rounded-2xl bg-[#EDF5F0] border border-[#1F5E3B]/20 p-4">
-              <div className="text-[11px] font-mono text-[#1F5E3B]">Efisiensi Waktu KLM</div>
-              <div className="font-mono font-bold text-2xl text-[#141414] mt-1">
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
+              <div className="text-[11px] font-mono text-slate-500">Efisiensi Waktu KLM</div>
+              <div className="font-mono font-bold text-2xl text-slate-900 mt-1">
                 −{UX_QUANTITATIVE_AUDIT.klmGomsAudit.avgTimeReductionPct}%
               </div>
-              <div className="text-[11px] text-[#1F5E3B] mt-0.5">
+              <div className="text-[11px] text-slate-500 mt-0.5">
                 Card, Moran &amp; Newell (1983) · 6 tugas
               </div>
             </div>
-            <div className="rounded-2xl bg-white border border-black/[0.08] p-4">
-              <div className="text-[11px] font-mono text-[#66635E]">Audit W3C WCAG 2.1</div>
-              <div className="font-mono font-bold text-2xl text-[#1F5E3B] mt-1">
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
+              <div className="text-[11px] font-mono text-slate-500">Audit W3C WCAG 2.1</div>
+              <div className="font-mono font-bold text-2xl text-emerald-700 mt-1">
                 {UX_QUANTITATIVE_AUDIT.wcagContrastAudit.aaOrHigherCount}/{UX_QUANTITATIVE_AUDIT.wcagContrastAudit.pairsTested} Lulus
               </div>
-              <div className="text-[11px] text-[#66635E] mt-0.5">
+              <div className="text-[11px] text-slate-500 mt-0.5">
                 {UX_QUANTITATIVE_AUDIT.wcagContrastAudit.aaaCount} AAA · Maks {UX_QUANTITATIVE_AUDIT.wcagContrastAudit.maxContrastRatio}:1
               </div>
             </div>
-            <div className="rounded-2xl bg-white border border-black/[0.08] p-4">
-              <div className="text-[11px] font-mono text-[#66635E]">Audit Kode &amp; Isolasi Portal</div>
-              <div className="font-mono font-bold text-2xl text-[#141414] mt-1">
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
+              <div className="text-[11px] font-mono text-slate-500">Audit Kode &amp; Isolasi Portal</div>
+              <div className="font-mono font-bold text-2xl text-slate-900 mt-1">
                 {UX_QUANTITATIVE_AUDIT.codebaseAudit.ariaAttributesCount} ARIA / {UX_QUANTITATIVE_AUDIT.codebaseAudit.semanticLandmarksCount} HTML5
               </div>
-              <div className="text-[11px] text-[#1F5E3B] mt-0.5">
-                {UX_QUANTITATIVE_AUDIT.codebaseAudit.publicB2bApiLeakCount} kebocoran B2B di portal publik
+              <div className="text-[11px] text-emerald-700 mt-0.5">
+                {UX_QUANTITATIVE_AUDIT.codebaseAudit.publicB2bApiLeakCount} kebocoran API internal di portal publik
               </div>
             </div>
           </div>
