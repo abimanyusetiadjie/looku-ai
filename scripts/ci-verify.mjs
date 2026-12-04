@@ -117,7 +117,7 @@ async function runLiveHttpSuite(baseUrl) {
   console.log(`\n=== 3. Live HTTP & HTTP 401 Security Smoke Tests (${baseUrl}) ===`);
   const cleanBase = baseUrl.replace(/\/$/, "");
 
-  const publicRoutes = ["/", "/lookbook", "/studio", "/about", "/admin/login"];
+  const publicRoutes = ["/", "/lookbook", "/studio", "/about", "/admin"];
   for (const r of publicRoutes) {
     const res = await fetch(`${cleanBase}${r}`, { redirect: "follow" });
     check(`GET ${r} returns HTTP 200`, res.status === 200, `status=${res.status}`);
