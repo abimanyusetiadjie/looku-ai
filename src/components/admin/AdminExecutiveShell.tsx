@@ -2398,6 +2398,102 @@ export default function AdminExecutiveShell({
                 )}
               </div>
 
+              {/* SUB-TAB 4A: 6-TAHAPAN STANDAR ML (CRISP-DM ZERO-LEAKAGE) */}
+              {perfSubTab === "ml" && report && (
+                <section className="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="font-semibold text-[14px] text-slate-900">
+                        Alur 6 Tahapan Standar Machine Learning (CRISP-DM Zero-Leakage)
+                      </h2>
+                      <p className="text-[11px] text-slate-500">
+                        Siklus penuh standar industri dari perumusan masalah hingga serialisasi model &amp; integrasi Portal BI (transformasi di dalam Pipeline setelah split).
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-[11px] font-mono font-semibold text-teal-800">
+                      CRISP-DM 6-Fase · 0% Leakage
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-2.5">
+                    {[
+                      {
+                        step: "01",
+                        title: "Business Understanding",
+                        desc: "4 tugas ML pra-peluncuran (0 rating/usia), target velocity/thn, & stok CQR/EOQ.",
+                        metric: "4 Tugas ML + Stok",
+                        accent: "border-t-[#18181B]",
+                        badge: "bg-zinc-900 text-white",
+                      },
+                      {
+                        step: "02",
+                        title: "Data Understanding",
+                        desc: "Akuisisi Amazon 2023, EDA 5 kategori, audit leakage CLT & bias left-censoring.",
+                        metric: "30K SKU · 50K Ulasan",
+                        accent: "border-t-[#0F766E]",
+                        badge: "bg-teal-700 text-white",
+                      },
+                      {
+                        step: "03",
+                        title: "Data Preparation",
+                        desc: "Cleaning funnel, Split 80/20 + GroupKFold, Pipeline Scaler/OneHot/OOF TE/SVD.",
+                        metric: `${(report.dataset?.cleanProducts ?? 8156).toLocaleString("id-ID")} SKU · 0% Brand Leak`,
+                        accent: "border-t-[#4E79A7]",
+                        badge: "bg-[#4E79A7] text-white",
+                      },
+                      {
+                        step: "04",
+                        title: "Modeling & Tuning",
+                        desc: "15 model lintas keluarga, RandomizedSearchCV, Stacking, Quantile CQR & Apriori.",
+                        metric: "15 Model + Tuned CV",
+                        accent: "border-t-[#D97706]",
+                        badge: "bg-amber-600 text-white",
+                      },
+                      {
+                        step: "05",
+                        title: "Evaluation & XAI",
+                        desc: "10-Fold t-test (p<0,05), Cold-Brand Test, CQR Coverage, TreeSHAP & Error Audit.",
+                        metric: `R² ${report.demandRegression?.modelComparison?.[0]?.r2 ?? "0.359"} · AUC ${report.highDemandClassifier?.modelComparison?.[0]?.rocAuc ?? "0.7736"}`,
+                        accent: "border-t-[#C84B31]",
+                        badge: "bg-[#C84B31] text-white",
+                      },
+                      {
+                        step: "06",
+                        title: "Deployment & BI",
+                        desc: "Serialisasi 7 artefak .joblib SHA-256, skor OOF → /api/b2b/* (401) & BI /admin.",
+                        metric: "7 .joblib → looku.site",
+                        accent: "border-t-[#7A5195]",
+                        badge: "bg-[#7A5195] text-white",
+                      },
+                    ].map((s) => (
+                      <div
+                        key={s.step}
+                        className={`rounded-xl border border-slate-200/80 border-t-[3px] ${s.accent} bg-[#FAF9F7] p-3 flex flex-col justify-between gap-2`}
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${s.badge}`}>
+                              {s.step}
+                            </span>
+                            <h3 className="text-[12px] font-semibold text-slate-900 leading-tight">
+                              {s.title}
+                            </h3>
+                          </div>
+                          <p className="text-[11px] text-slate-600 leading-relaxed">
+                            {s.desc}
+                          </p>
+                        </div>
+                        <div className="pt-1.5 border-t border-slate-200/70">
+                          <span className="text-[10.5px] font-mono font-semibold text-slate-800">
+                            {s.metric}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
               {/* SUB-TAB 4A: 15 MODEL ML & SHAP */}
               {perfSubTab === "ml" && report && mlSubView === "drivers" && (
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
@@ -2407,7 +2503,7 @@ export default function AdminExecutiveShell({
                         Indeks Musiman 12 Bulan (Ulasan Terverifikasi Makro)
                       </h2>
                       <p className="text-xs text-slate-500">
-                        Pola siklis lintas tahun (2020–2023): biru tua menandai bulan puncak untuk persiapan restock.
+                        Pola siklis lintas tahun (2020–2023): teal tua menandai bulan puncak untuk persiapan restock.
                       </p>
                     </div>
                     <SeasonalityBarChart
@@ -2422,7 +2518,7 @@ export default function AdminExecutiveShell({
                         Faktor Pra-Peluncuran Penentu Kecepatan Ulasan (TreeSHAP)
                       </h2>
                       <p className="text-xs text-slate-500">
-                        100% fitur pra-peluncuran (0 fitur rating &amp; 0 usia katalog) · Biru = pendorong positif dominan.
+                        100% fitur pra-peluncuran (0 fitur rating &amp; 0 usia katalog) · Teal = pendorong positif dominan.
                       </p>
                     </div>
                     <ShapHorizontalBarChart

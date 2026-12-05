@@ -158,6 +158,118 @@ def make_horizontal_flowchart(
     plt.close(fig)
 
 
+def make_crisp_dm_6stage_flowchart(
+    out_name: str,
+    header: str,
+    subtitle: str,
+    steps: list[tuple[str, str, list[str], str, str]],
+    footer_badges: list[tuple[str, str, str]],
+) -> None:
+    """Crisp 2x3 serpentine 6-stage standard CRISP-DM ML flowchart for UMB Layout 8 (12.2 x 5.2 in)."""
+    assert len(steps) == 6
+    fig, ax = plt.subplots(figsize=(12.2, 5.2), dpi=240)
+    fig.patch.set_facecolor(C_BG)
+    ax.set_facecolor(C_BG)
+    ax.set_xlim(0, 12.2)
+    ax.set_ylim(0, 5.2)
+    ax.axis("off")
+
+    # Header & Subtitle
+    ax.text(0.35, 4.86, header, fontsize=14.0, fontweight="bold", color=C_INK, va="center")
+    ax.text(0.35, 4.54, subtitle, fontsize=9.4, color=C_MUTED, va="center")
+
+    margin_x = 0.35
+    total_w = 12.2 - 2 * margin_x
+    col_gap = 0.42
+    box_w = (total_w - 2 * col_gap) / 3.0
+    box_h = 1.48
+
+    row1_y = 2.78
+    row2_y = 0.96
+
+    coords: list[tuple[float, float]] = []
+    for col in range(3):
+        coords.append((margin_x + col * (box_w + col_gap), row1_y))
+    for col in range(3):
+        coords.append((margin_x + col * (box_w + col_gap), row2_y))
+
+    for i, ((num, title, bullets, accent, bg_tint), (bx, by)) in enumerate(zip(steps, coords)):
+        # Card container
+        draw_box(ax, bx, by, box_w, box_h, fc=bg_tint, ec=accent, lw=1.6, r=0.12)
+        # Colored header strip
+        hdr_h = 0.40
+        draw_box(ax, bx + 0.02, by + box_h - hdr_h - 0.02, box_w - 0.04, hdr_h, fc=accent, ec=accent, lw=0.4, r=0.09, zorder=3)
+        ax.text(
+            bx + 0.16,
+            by + box_h - hdr_h / 2 - 0.02,
+            f"{num}  ·  {title}",
+            fontsize=9.6,
+            fontweight="bold",
+            color="#FFFFFF",
+            ha="left",
+            va="center",
+            zorder=4,
+        )
+
+        # 3 concise bullets
+        ty = by + box_h - hdr_h - 0.17
+        for b in bullets:
+            ax.text(
+                bx + 0.15,
+                ty,
+                f"•  {b}",
+                fontsize=8.6,
+                color=C_INK,
+                ha="left",
+                va="top",
+                zorder=4,
+            )
+            ty -= 0.31
+
+    # Row 1 horizontal arrows: 01 -> 02 -> 03
+    for col in (0, 1):
+        x1 = coords[col][0] + box_w + 0.05
+        x2 = coords[col + 1][0] - 0.05
+        ym = row1_y + box_h / 2
+        draw_arrow(ax, x1, ym, x2, ym, color=C_SLATE, lw=2.0)
+
+    # Row 2 horizontal arrows: 04 -> 05 -> 06
+    for col in (3, 4):
+        x1 = coords[col][0] + box_w + 0.05
+        x2 = coords[col + 1][0] - 0.05
+        ym = row2_y + box_h / 2
+        draw_arrow(ax, x1, ym, x2, ym, color=C_SLATE, lw=2.0)
+
+    # Clean stepped lane connector from bottom of 03 -> middle lane -> top of 04
+    x_s3 = coords[2][0] + box_w / 2
+    x_s4 = coords[3][0] + box_w / 2
+    y_lane = (row1_y + (row2_y + box_h)) / 2.0
+    ax.plot(
+        [x_s3, x_s3, x_s4],
+        [row1_y - 0.02, y_lane, y_lane],
+        color=C_SLATE,
+        linewidth=1.9,
+        solid_capstyle="round",
+        zorder=3,
+    )
+    draw_arrow(ax, x_s4, y_lane + 0.01, x_s4, row2_y + box_h + 0.03, color=C_SLATE, lw=1.9)
+
+    # Bottom KPI strip
+    nb = len(footer_badges)
+    b_gap = 0.28
+    b_w = (total_w - b_gap * (nb - 1)) / nb
+    for j, (lbl, val, col) in enumerate(footer_badges):
+        fx = margin_x + j * (b_w + b_gap)
+        draw_box(ax, fx, 0.14, b_w, 0.64, fc=C_PAPER, ec=C_BORDER, lw=1.1, r=0.10)
+        draw_box(ax, fx + 0.02, 0.16, 0.08, 0.60, fc=col, ec=col, lw=0.2, r=0.04, zorder=3)
+        ax.text(fx + 0.22, 0.58, lbl.upper(), fontsize=7.4, fontweight="bold", color=C_MUTED, va="center")
+        ax.text(fx + 0.22, 0.31, val, fontsize=9.8, fontweight="bold", color=col, va="center")
+
+    plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
+    fig.savefig(OUT_DIR / out_name, dpi=240, facecolor=C_BG)
+    plt.close(fig)
+
+
 def make_use_case_diagram() -> None:
     """Clean 300-DPI UML Use Case Diagram tailored to UMB Layout 9 right panel (8.14 x 7.43 in)."""
     fig, ax = plt.subplots(figsize=(8.2, 7.2), dpi=240)
@@ -376,17 +488,42 @@ def main() -> None:
         ],
     )
 
-    # 2. Tahapan Penelitian TA 1 — Abimanyu (Slide 9)
-    make_horizontal_flowchart(
+    # 2. Tahapan Penelitian TA 1 — Abimanyu (Slide 9: 6-Stage Standard CRISP-DM ML Pipeline)
+    make_crisp_dm_6stage_flowchart(
         "PPT_Tahapan_TA1_Abimanyu.png",
-        "Tahapan Penelitian TA 1 — Prediksi ML Pra-Peluncuran & Optimasi Inventori",
-        "Abimanyu Setiadjie (41823010115) · CRISP-DM Zero-Leakage, Stacking Ensemble, Split CQR & Inventory Engine",
+        "Tahapan Penelitian TA 1 — Siklus 6 Tahap Standar ML (CRISP-DM Zero-Leakage)",
+        "Abimanyu Setiadjie (41823010115) · Business Understanding → Data → Preparation → Modeling & Tuning → Evaluation & XAI → Deployment",
         [
-            ("1", "Audit Data", ["Cleaning 30K→8.156 SKU", "Hapus rating CLT leakage", "Target: velocity/tahun"], C_NAVY, C_NAVY_BG),
-            ("2", "Leak-Free FE", ["Split 80/20 & GroupKFold", "Nested OOF Brand/NLP", "0 rating · 0 usia tayang"], C_TEAL, C_TEAL_BG),
-            ("3", "Modeling ML", ["Stacking (XGB+LGB+RF)", "Holt-Winters 38 Bln", "LightGBM Quantile CQR"], C_STEEL, C_NAVY_BG),
-            ("4", "Pembeli & Stok", ["Panel 2.738 RFE (−87pp)", "Apriori Fisher p<0,05", "ABC–XYZ, EOQ & ROP"], C_AMBER, C_AMBER_BG),
-            ("5", "Validasi & API", ["10-Fold p<0,05 & SHAP", "Cold-Brand R² 0,2197", "7 .joblib → /api/b2b/*"], C_TERRA, C_TERRA_BG),
+            ("01", "Business Understanding", [
+                "Rumusan 4 tugas ML pra-peluncuran",
+                "Target: kecepatan ulasan/tahun (0 rating)",
+                "Keputusan stok: CQR, ABC–XYZ, EOQ & ROP",
+            ], C_NAVY, C_NAVY_BG),
+            ("02", "Data Understanding (EDA)", [
+                "Akuisisi 30K SKU & 50K ulasan (Amazon '23)",
+                "EDA distribusi harga, kategori & musiman",
+                "Audit leakage rating CLT & left-censoring",
+            ], C_TEAL, C_TEAL_BG),
+            ("03", "Data Preparation & Split", [
+                "Cleaning funnel → 8.156 SKU & 16.326 ulasan",
+                "Split 80/20 Stratified & GroupKFold (0% brand)",
+                "Pipeline: Scaler, OneHot, OOF TE, TF-IDF+SVD",
+            ], C_STEEL, C_NAVY_BG),
+            ("04", "Modeling & Tuning", [
+                "15 model (Stacking, XGB, LGB, RF, HW, KM)",
+                "Hyperparameter Tuning (RandomizedSearchCV)",
+                "LightGBM Quantile CQR, RFE & Fisher Apriori",
+            ], C_AMBER, C_AMBER_BG),
+            ("05", "Evaluation & XAI", [
+                "10-Fold p<0,05 & Cold-Brand R² 0,2197",
+                "CQR 78,92% · MAPE 6,76% · MASE 0,235",
+                "TreeSHAP, Permutation & Error Analysis",
+            ], C_TERRA, C_TERRA_BG),
+            ("06", "Deployment & Portal BI", [
+                "Serialisasi 7 artefak .joblib (SHA-256)",
+                "Sinkronisasi skor OOF ke API /api/b2b/*",
+                "Portal BI /admin (9-Chart & Audit Stok CSV)",
+            ], C_PLUM, C_PLUM_BG),
         ],
         [
             ("Regresi Pre-Launch", "R² 0,3590 (Cold 0,2197)", C_TEAL),

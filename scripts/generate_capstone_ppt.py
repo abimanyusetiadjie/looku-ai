@@ -527,13 +527,21 @@ def build_deck() -> None:
     add_note(s15, "Penutup resmi Fasilkom UMB — lanjutkan ke sesi tanya jawab dewan penguji.")
 
     OUT_TPL.parent.mkdir(parents=True, exist_ok=True)
-    prs.save(OUT_TPL)
-    print(f"SUCCESS PPTX (UMB TEMPLATE): {OUT_TPL.name} ({OUT_TPL.stat().st_size:,} bytes, {len(prs.slides)} slides)")
+    OUT_FALLBACK = OUT_TPL.with_name("Presentasi_Sidang_Capstone_look.u_Template_UMB_2026_CRISP6.pptx")
+    saved_primary = None
+    try:
+        prs.save(OUT_TPL)
+        saved_primary = OUT_TPL
+        print(f"SUCCESS PPTX (UMB TEMPLATE): {OUT_TPL.name} ({OUT_TPL.stat().st_size:,} bytes, {len(prs.slides)} slides)")
+    except PermissionError:
+        prs.save(OUT_FALLBACK)
+        saved_primary = OUT_FALLBACK
+        print(f"NOTE: {OUT_TPL.name} sedang dibuka di PowerPoint — versi terbaru disimpan di {OUT_FALLBACK.name} ({OUT_FALLBACK.stat().st_size:,} bytes, {len(prs.slides)} slides).")
     try:
         prs.save(OUT_MAIN)
         print(f"UPDATED MAIN COPY          : {OUT_MAIN.name} ({OUT_MAIN.stat().st_size:,} bytes)")
     except PermissionError:
-        print(f"NOTE: {OUT_MAIN.name} sedang dibuka di PowerPoint — file terbaru disimpan di {OUT_TPL.name} & {OUT_ROOT.name}.")
+        print(f"NOTE: {OUT_MAIN.name} sedang dibuka di PowerPoint — gunakan {saved_primary.name} atau {OUT_ROOT.name}.")
     try:
         prs.save(OUT_ROOT)
         print(f"ROOT COPY                  : {OUT_ROOT.name} ({OUT_ROOT.stat().st_size:,} bytes)")
