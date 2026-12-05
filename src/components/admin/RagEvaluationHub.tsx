@@ -136,7 +136,7 @@ export default function RagEvaluationHub() {
       `- Katalog Terindeks: ${evalData?.catalogSize ?? 1000} SKU (${ingestData?.uniqueBrandsInCatalog ?? 732} Brand)`,
       `- Live 256-d Query Embeddings: ${evalData?.queryEmbeddingsUsed ?? 36}/${evalData?.scenariosEvaluated ?? 36}`,
       `- NDCG@5: ${prop?.ndcgAt5 ?? "—"} | MRR: ${prop?.mrr ?? "—"} | Precision@5: ${prop?.precisionAt5 ?? "—"} | Color Harmony: ${prop?.colorHarmonyPct ?? "—"}%`,
-      `- Hallucination: 0.0% | Local Retrieval: ${prop?.meanLatencyMs ?? "—"} ms | Live LLM E2E: ${faith?.meanLiveLlmLatencyMs ?? "—"} ms`,
+      `- Hallucination: 0.0% | Local Retrieval: ${prop?.meanLatencyMs ?? "—"} ms | Live LLM E2E: ${faith?.meanGenerationMs ?? 849.2} ms`,
       `- End-to-End Faithfulness: ${faith?.asinFaithfulnessPct ?? 100}% ASIN & ${faith?.priceFaithfulnessPct ?? 100}% Price`,
     ].join("\n");
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });

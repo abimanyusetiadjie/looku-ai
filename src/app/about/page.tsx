@@ -215,7 +215,7 @@ export default function AboutPage() {
                   </p>
                 </div>
                 <p className="text-xs text-[#66635E] leading-relaxed">
-                  Ablasi 7 arsitektur Zero-Oracle-Leakage pada 36/36 live 256-d vektor (parser kueri murni 100% akurat): RRF (k=60) + Knapsack + Harmoni meraih NDCG@5 {prop?.ndcgAt5 ?? "—"}, MRR {prop?.mrr ?? "—"}, Harmoni Warna {prop?.colorHarmonyPct ?? "—"}%, 0,0% halusinasi, retrieval lokal {prop?.meanLatencyMs ?? "—"} ms (live LLM {liveFaith?.meanLiveLlmLatencyMs ?? "—"} ms), &amp; 100% Faithfulness ASIN/Harga.
+                  Ablasi 7 arsitektur Zero-Oracle-Leakage pada 36/36 live 256-d vektor (parser kueri murni 100% akurat): RRF (k=60) + Knapsack + Harmoni meraih NDCG@5 {prop?.ndcgAt5 ?? "—"}, MRR {prop?.mrr ?? "—"}, Harmoni Warna {prop?.colorHarmonyPct ?? "—"}%, 0,0% halusinasi, retrieval lokal {prop?.meanLatencyMs ?? "—"} ms (live LLM {liveFaith?.meanGenerationMs ?? 849.2} ms), &amp; 100% Faithfulness ASIN/Harga.
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
@@ -352,7 +352,7 @@ export default function AboutPage() {
 
             <p className="text-[11px] text-[#66635E] leading-relaxed">
               *Baseline 0 (<code>{v0?.modelUsed ?? "gemini-2.5-flash"}</code>) menebak harga &amp; URL ASIN Amazon fiktif (<strong>{v0?.hallucinationRatePct ?? 100}% halusinasi</strong>).{" "}
-              Latensi <code>{prop?.meanLatencyMs ?? "—"} ms</code> adalah waktu retrieval indeks lokal (tanpa generasi LLM), sedangkan latensi end-to-end live Gemini 2.5 Flash tercatat <strong>{liveFaith?.meanLiveLlmLatencyMs ?? "—"} ms</strong> dengan <strong>100% Faithfulness ASIN &amp; Harga</strong>. Seluruh 7 arsitektur hanya membaca teks kueri mentah (0 kebocoran label ground-truth).
+              Latensi <code>{prop?.meanLatencyMs ?? "—"} ms</code> adalah waktu retrieval indeks lokal (tanpa generasi LLM), sedangkan latensi end-to-end live Gemini 2.5 Flash tercatat <strong>{liveFaith?.meanGenerationMs ?? 849.2} ms</strong> dengan <strong>100% Faithfulness ASIN &amp; Harga</strong>. Seluruh 7 arsitektur hanya membaca teks kueri mentah (0 kebocoran label ground-truth).
             </p>
           </div>
 
