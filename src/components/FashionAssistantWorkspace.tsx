@@ -263,8 +263,16 @@ export default function FashionAssistantWorkspace({
   const [sendingStage, setSendingStage] = useState(0);
   const promptInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Global '/' keyboard shortcut to focus AI prompt composer
+  // Global '/' keyboard shortcut to focus AI prompt composer + hydrate optional ?prompt= handoff from Catalog Compare
   useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const prefill = params.get("prompt");
+      if (prefill && prefill.trim()) {
+        setInput(prefill.trim());
+        setTimeout(() => promptInputRef.current?.focus(), 120);
+      }
+    } catch {}
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const tag = (e.target as HTMLElement | null)?.tagName;

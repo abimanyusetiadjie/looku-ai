@@ -16,10 +16,13 @@ import {
   Filter,
   Sparkles,
   AlertCircle,
+  MessageSquare,
+  Award,
 } from "lucide-react";
 import type { RagCatalogSku } from "@/lib/rag-types";
 import { trackAffiliateClick } from "@/lib/affiliate";
 import BackToTopButton from "@/components/BackToTopButton";
+import { analyzeCompareItems, SKIN_TONE_LABELS } from "@/lib/compare-insights";
 import {
   CATALOG_CATEGORIES,
   OCCASION_OPTIONS,
@@ -100,6 +103,7 @@ export default function CatalogExplorerPanel() {
   // Apple-to-Apple Compare State (max 3 items of the exact same product sub-category)
   const [compareList, setCompareList] = useState<RagCatalogSku[]>([]);
   const [compareModalOpen, setCompareModalOpen] = useState(false);
+  const [compareOnlyDiffs, setCompareOnlyDiffs] = useState(true);
   const [mismatchCandidate, setMismatchCandidate] = useState<RagCatalogSku | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -337,24 +341,8 @@ export default function CatalogExplorerPanel() {
     });
   }
 
-  // Computed winners for Apple-to-Apple comparison modal
-  const compareWinners = useMemo(() => {
-    if (compareList.length < 2) return null;
-    const minPriceRp = Math.min(...compareList.map((x) => x.priceRp));
-    const maxPriceRp = Math.max(...compareList.map((x) => x.priceRp));
-    const maxRating = Math.max(...compareList.map((x) => x.rating));
-    const minRatingVal = Math.min(...compareList.map((x) => x.rating));
-    const maxSold = Math.max(...compareList.map((x) => x.soldCount));
-    const minSold = Math.min(...compareList.map((x) => x.soldCount));
-    return {
-      minPriceRp,
-      hasPriceDiff: maxPriceRp > minPriceRp,
-      maxRating,
-      hasRatingDiff: maxRating > minRatingVal,
-      maxSold,
-      hasSoldDiff: maxSold > minSold,
-    };
-  }, [compareList]);
+  // Smart Fashion Decision & Diff Analysis for Apple-to-Apple comparison modal
+  const compareAnalysis = useMemo(() => analyzeCompareItems(compareList), [compareList]);
 
   const isFilteredToComparePeers = Boolean(
     compareAnchor &&
@@ -967,238 +955,572 @@ export default function CatalogExplorerPanel() {
       )}
 
       {/* Apple-to-Apple Side-by-Side Comparison Modal */}
-      {compareModalOpen && compareList.length >= 2 && compareWinners && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="compare-modal-title"
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
-          onClick={() => setCompareModalOpen(false)}
-        >
-          <div
-            className="w-full max-w-5xl max-h-[90vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 bg-slate-50/70">
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700">
-                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>PERBANDINGAN APPLE-TO-APPLE TERVERIFIKASI</span>
-                </div>
-                <h2 id="compare-modal-title" className="font-semibold text-base sm:text-lg text-slate-900 mt-0.5">
-                  {compareContextLabel} vs {compareContextLabel} ({compareList.length} Produk Sejenis)
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCompareModalOpen(false)}
-                aria-label="Tutup modal perbandingan"
-                className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-900 hover:text-white inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      {compareModalOpen && compareList.length >= 2 && compareAnalysis && (() => {
+        const hiddenSameCount = [
+          !compareAnalysis.diffs.price,
+          !compareAnalysis.diffs.rating,
+          !compareAnalysis.diffs.formality && !compareAnalysis.diffs.traits,
+          !compareAnalysis.diffs.occasions && !compareAnalysis.diffs.vibes,
+          !compareAnalysis.diffs.skinTones,
+          !compareAnalysis.diffs.material,
+          !compareAnalysis.diffs.color,
+        ].filter(Boolean).length;
 
-            {/* Side-by-Side Comparison Table */}
-            <div className="overflow-auto flex-1">
-              <table className="w-full text-xs text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 align-top">
-                    <th className="p-4 w-36 sm:w-44 bg-slate-50/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                      Atribut Produk
-                    </th>
-                    {compareList.map((item) => {
-                      const isCheapest = compareWinners.hasPriceDiff && item.priceRp === compareWinners.minPriceRp;
-                      const isTopRated = compareWinners.hasRatingDiff && item.rating === compareWinners.maxRating;
-                      const isMostPopular = compareWinners.hasSoldDiff && item.soldCount === compareWinners.maxSold;
-                      return (
-                        <th key={item.id} className="p-4 min-w-[210px] border-l border-slate-100 font-normal">
-                          <div className="space-y-2.5">
-                            <div className="relative h-36 rounded-xl bg-slate-50 border border-slate-100 p-2 flex items-center justify-center">
-                              <img
-                                src={item.imageUrl || "/fallback-garment.svg"}
-                                alt={item.name}
-                                className="max-h-full max-w-full object-contain"
-                                onError={(e) => {
-                                  e.currentTarget.onerror = null;
-                                  e.currentTarget.src = "/fallback-garment.svg";
-                                }}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const next = compareList.filter((c) => c.id !== item.id);
-                                  setCompareList(next);
-                                  if (next.length < 2) setCompareModalOpen(false);
-                                }}
-                                aria-label={`Hapus ${item.brand}`}
-                                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white border border-slate-200 text-slate-400 hover:text-red-600 inline-flex items-center justify-center cursor-pointer"
-                              >
-                                <X className="w-3 h-3" />
-                              </button>
-                            </div>
-                            <div className="flex flex-wrap gap-1">
-                              {isCheapest && (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
-                                  Harga Termurah
-                                </span>
-                              )}
-                              {isTopRated && (
-                                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-semibold">
-                                  Rating Tertinggi
-                                </span>
-                              )}
-                              {isMostPopular && (
-                                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">
-                                  Terpopuler
-                                </span>
-                              )}
-                            </div>
-                            <div>
-                              <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-700">
-                                {item.brand}
+        const genderBadge = getGenderLabel(compareList[0].gender);
+
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="compare-modal-title"
+            className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+            onClick={() => setCompareModalOpen(false)}
+          >
+            <div
+              className="w-full max-w-5xl max-h-[92vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-[#FAF9F7]">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-700 tracking-wide">
+                    <Scale className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>ASISTEN PUTUSAN APPLE-TO-APPLE</span>
+                  </div>
+                  <h2 id="compare-modal-title" className="font-semibold text-base sm:text-lg text-[#141414] mt-0.5">
+                    {compareContextLabel} · {genderBadge} ({compareList.length} Produk Sejenis)
+                  </h2>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCompareOnlyDiffs((prev) => !prev)}
+                    aria-pressed={compareOnlyDiffs}
+                    className={`h-8 px-3 rounded-full text-[11px] font-medium border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                      compareOnlyDiffs
+                        ? "bg-teal-700 text-white border-teal-700 shadow-sm"
+                        : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
+                    }`}
+                  >
+                    <Filter className="w-3 h-3" aria-hidden="true" />
+                    <span>
+                      {compareOnlyDiffs
+                        ? hiddenSameCount > 0
+                          ? `Fokus Perbedaan (${hiddenSameCount} sama disembunyikan)`
+                          : "Fokus Perbedaan"
+                        : "Tampilkan Semua Atribut"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCompareModalOpen(false)}
+                    aria-label="Tutup modal perbandingan"
+                    className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-[#141414] hover:text-white inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable Body */}
+              <div className="overflow-auto flex-1">
+                {/* Executive Decision Verdict Banner */}
+                <div className="px-5 py-3.5 bg-teal-50/55 border-b border-teal-200/70 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-semibold">
+                      <Award className="w-3 h-3" aria-hidden="true" />
+                      RINGKASAN PUTUSAN
+                    </span>
+                    <p className="text-xs font-semibold text-slate-900">
+                      {compareAnalysis.headlineVerdict}
+                    </p>
+                  </div>
+                  <div
+                    className={`grid grid-cols-1 ${
+                      compareAnalysis.items.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"
+                    } gap-2`}
+                  >
+                    {compareAnalysis.items.map((entry) => (
+                      <div
+                        key={entry.sku.id}
+                        className={`rounded-xl px-3 py-2 border text-[11px] leading-relaxed ${
+                          entry.isBestValue
+                            ? "bg-white border-teal-300 shadow-[0_1px_2px_rgba(15,118,110,0.08)]"
+                            : "bg-white/80 border-slate-200/80"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-0.5">
+                          <span className="font-semibold text-slate-900 truncate">
+                            Pilih {entry.sku.brand}
+                          </span>
+                          <span
+                            className={`font-mono text-[10.5px] font-bold shrink-0 ${
+                              entry.isBestValue ? "text-teal-700" : "text-slate-600"
+                            }`}
+                          >
+                            Nilai {entry.valueScore}/100
+                          </span>
+                        </div>
+                        <p className="text-slate-600">{entry.verdictLine}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Side-by-Side Decision Matrix */}
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 align-top">
+                      <th className="p-4 w-36 sm:w-44 bg-[#FAF9F7] text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                        Perbandingan
+                      </th>
+                      {compareAnalysis.items.map((entry) => {
+                        const item = entry.sku;
+                        return (
+                          <th
+                            key={item.id}
+                            className={`p-4 min-w-[220px] border-l border-slate-100 font-normal ${
+                              entry.isBestValue ? "bg-teal-50/20" : ""
+                            }`}
+                          >
+                            <div className="space-y-2.5">
+                              <div className="relative h-36 rounded-xl bg-white border border-slate-200/70 p-2 flex items-center justify-center">
+                                <img
+                                  src={item.imageUrl || "/fallback-garment.svg"}
+                                  alt={item.name}
+                                  className="max-h-full max-w-full object-contain"
+                                  onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.src = "/fallback-garment.svg";
+                                  }}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const next = compareList.filter((c) => c.id !== item.id);
+                                    setCompareList(next);
+                                    if (next.length < 2) setCompareModalOpen(false);
+                                  }}
+                                  aria-label={`Hapus ${item.brand}`}
+                                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white border border-slate-200 text-slate-400 hover:text-red-600 inline-flex items-center justify-center cursor-pointer"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
                               </div>
-                              <div className="font-semibold text-xs text-slate-900 line-clamp-2 leading-snug mt-0.5">
-                                {item.name}
+                              <div className="flex flex-wrap gap-1">
+                                {entry.isBestValue && (
+                                  <span className="px-2 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-semibold">
+                                    Nilai Terbaik
+                                  </span>
+                                )}
+                                {entry.isCheapest && (
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                                    Harga Termurah
+                                  </span>
+                                )}
+                                {entry.isTopRated && (
+                                  <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">
+                                    Rating Tertinggi
+                                  </span>
+                                )}
+                                {entry.isMostReviewed && (
+                                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">
+                                    Paling Teruji
+                                  </span>
+                                )}
+                              </div>
+                              <div>
+                                <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-700">
+                                  {item.brand}
+                                </div>
+                                <div className="font-semibold text-xs text-slate-900 line-clamp-2 leading-snug mt-0.5">
+                                  {item.name}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </th>
-                      );
-                    })}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  <tr>
-                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Harga</td>
-                    {compareList.map((item) => {
-                      const diffRp = item.priceRp - compareWinners.minPriceRp;
-                      return (
-                        <td key={item.id} className="p-3.5 border-l border-slate-100 font-mono">
-                          <div className="font-bold text-sm text-slate-900">
-                            {item.priceUsd ? `$${item.priceUsd.toFixed(2)}` : `Rp ${item.priceRp.toLocaleString("id-ID")}`}
-                          </div>
-                          <div className="text-[11px] text-slate-500">
-                            ≈ Rp {item.priceRp.toLocaleString("id-ID")}
-                          </div>
-                          {compareWinners.hasPriceDiff && (
-                            <div
-                              className={`text-[10.5px] mt-0.5 font-sans font-medium ${
-                                diffRp === 0 ? "text-emerald-700" : "text-slate-500"
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-100">
+                    {/* Row 1: Composite Buyer Value Index (0-100) */}
+                    <tr>
+                      <td className="p-3.5 bg-[#FAF9F7] font-medium text-slate-700 align-top">
+                        <div>Indeks Nilai</div>
+                        <div className="text-[10px] font-normal text-slate-500 mt-0.5">
+                          Gabungan harga, Bayesian ★ &amp; ulasan
+                        </div>
+                      </td>
+                      {compareAnalysis.items.map((entry) => (
+                        <td
+                          key={entry.sku.id}
+                          className={`p-3.5 border-l border-slate-100 align-top ${
+                            entry.isBestValue ? "bg-teal-50/20" : ""
+                          }`}
+                        >
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span
+                              className={`font-mono text-base font-bold tabular-nums ${
+                                entry.isBestValue ? "text-teal-700" : "text-slate-900"
                               }`}
                             >
-                              {diffRp === 0 ? "Paling hemat di perbandingan" : `+Rp ${diffRp.toLocaleString("id-ID")} lebih mahal`}
-                            </div>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                  <tr>
-                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Rating &amp; Ulasan</td>
-                    {compareList.map((item) => (
-                      <td key={item.id} className="p-3.5 border-l border-slate-100 font-mono">
-                        <div className="inline-flex items-center gap-1 font-semibold text-slate-900">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                          <span>{item.rating} / 5.0</span>
-                        </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
-                          {item.soldCount.toLocaleString("id-ID")} ulasan terverifikasi
-                        </div>
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Jenis &amp; Gender</td>
-                    {compareList.map((item) => (
-                      <td key={item.id} className="p-3.5 border-l border-slate-100 text-slate-800">
-                        <div className="font-medium">{getSubCategoryLabel(item.subCategory, item.category)}</div>
-                        <div className="text-[11px] text-slate-500">{getGenderLabel(item.gender)}</div>
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Material</td>
-                    {compareList.map((item) => (
-                      <td key={item.id} className="p-3.5 border-l border-slate-100 text-slate-800">
-                        {item.material || "Standard Textile"}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Warna Dominan</td>
-                    {compareList.map((item) => (
-                      <td key={item.id} className="p-3.5 border-l border-slate-100">
-                        <span className="inline-flex items-center gap-1.5 text-slate-800">
-                          {item.colorHex && (
-                            <span
-                              className="w-3 h-3 rounded-full border border-black/15 shrink-0"
-                              style={{ backgroundColor: item.colorHex }}
-                            />
-                          )}
-                          <span>{item.colorName || "Netral"}</span>
-                        </span>
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Cocok untuk Acara</td>
-                    {compareList.map((item) => (
-                      <td key={item.id} className="p-3.5 border-l border-slate-100">
-                        <div className="flex flex-wrap gap-1">
-                          {(item.occasions || []).slice(0, 4).map((o) => (
-                            <span
-                              key={o}
-                              className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10.5px] capitalize"
-                            >
-                              {o}
+                              {entry.valueScore}
+                              <span className="text-[11px] font-normal text-slate-400"> / 100</span>
                             </span>
-                          ))}
-                        </div>
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Aksi Cepat</td>
-                    {compareList.map((item) => (
-                      <td key={item.id} className="p-3.5 border-l border-slate-100">
-                        <div className="flex flex-wrap gap-2">
-                          <Link
-                            href={`/studio?sku=${encodeURIComponent(item.id)}`}
-                            className="h-8 px-3 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-[11px] font-medium inline-flex items-center gap-1 transition-colors"
-                          >
-                            <Layers className="w-3 h-3" aria-hidden="true" />
-                            <span>Pasang di Studio</span>
-                          </Link>
-                          {item.productUrl && (
-                            <a
-                              href={item.productUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() =>
-                                trackAffiliateClick(
-                                  "amazon",
-                                  item.shopeeQuery || `${item.brand} ${item.name}`,
-                                  "outfit_card"
-                                )
-                              }
-                              className="h-8 px-2.5 rounded-lg border border-slate-200 hover:border-slate-400 text-slate-700 text-[11px] font-medium inline-flex items-center gap-0.5 transition-colors"
+                            <span className="text-[10px] font-mono text-slate-500">
+                              Bayesian {entry.bayesianRating}★
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all ${
+                                entry.isBestValue ? "bg-teal-600" : "bg-slate-400"
+                              }`}
+                              style={{ width: `${entry.valueScore}%` }}
+                            />
+                          </div>
+                          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-500 font-mono">
+                            <span>Hemat {entry.priceScore}%</span>
+                            <span>Bukti {entry.trustScore}%</span>
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
+
+                    {/* Row 2: Price & Percentage Spread */}
+                    {(!compareOnlyDiffs || compareAnalysis.diffs.price) && (
+                      <tr>
+                        <td className="p-3.5 bg-[#FAF9F7] font-medium text-slate-700 align-top">
+                          Harga &amp; Selisih
+                        </td>
+                        {compareAnalysis.items.map((entry) => {
+                          const item = entry.sku;
+                          const priceBarPct =
+                            compareAnalysis.maxPriceRp > 0
+                              ? Math.max(15, Math.round((item.priceRp / compareAnalysis.maxPriceRp) * 100))
+                              : 100;
+                          return (
+                            <td
+                              key={item.id}
+                              className={`p-3.5 border-l border-slate-100 font-mono align-top ${
+                                entry.isBestValue ? "bg-teal-50/20" : ""
+                              }`}
                             >
-                              <span>Amazon</span>
-                              <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
-                            </a>
-                          )}
+                              <div className="font-bold text-sm text-slate-900">
+                                {item.priceUsd
+                                  ? `$${item.priceUsd.toFixed(2)}`
+                                  : `Rp ${item.priceRp.toLocaleString("id-ID")}`}
+                              </div>
+                              <div className="text-[11px] text-slate-500">
+                                ≈ Rp {item.priceRp.toLocaleString("id-ID")}
+                              </div>
+                              <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    entry.priceDiffRp === 0 ? "bg-emerald-600" : "bg-amber-500"
+                                  }`}
+                                  style={{ width: `${priceBarPct}%` }}
+                                />
+                              </div>
+                              {compareAnalysis.diffs.price && (
+                                <div
+                                  className={`text-[10.5px] mt-1 font-sans font-medium ${
+                                    entry.priceDiffRp === 0 ? "text-emerald-700" : "text-slate-600"
+                                  }`}
+                                >
+                                  {entry.priceDiffRp === 0
+                                    ? "Paling hemat di perbandingan"
+                                    : `+Rp ${entry.priceDiffRp.toLocaleString("id-ID")} (+${entry.priceDiffPct}% lebih mahal)`}
+                                </div>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    )}
+
+                    {/* Row 3: Rating & Review Proof Bar */}
+                    {(!compareOnlyDiffs || compareAnalysis.diffs.rating) && (
+                      <tr>
+                        <td className="p-3.5 bg-[#FAF9F7] font-medium text-slate-700 align-top">
+                          Rating &amp; Bukti Ulasan
+                        </td>
+                        {compareAnalysis.items.map((entry) => {
+                          const item = entry.sku;
+                          const soldPct =
+                            compareAnalysis.maxSold > 0
+                              ? Math.max(12, Math.round((item.soldCount / compareAnalysis.maxSold) * 100))
+                              : 100;
+                          return (
+                            <td
+                              key={item.id}
+                              className={`p-3.5 border-l border-slate-100 font-mono align-top ${
+                                entry.isBestValue ? "bg-teal-50/20" : ""
+                              }`}
+                            >
+                              <div className="inline-flex items-center gap-1 font-semibold text-slate-900">
+                                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                                <span>{item.rating.toFixed(1)} / 5.0</span>
+                              </div>
+                              <div className="text-[11px] text-slate-500 mt-0.5">
+                                {item.soldCount.toLocaleString("id-ID")} ulasan terverifikasi
+                              </div>
+                              <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    entry.isMostReviewed ? "bg-[#4E79A7]" : "bg-slate-300"
+                                  }`}
+                                  style={{ width: `${soldPct}%` }}
+                                />
+                              </div>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    )}
+
+                    {/* Row 4: Extracted Silhouette, Cut & Formality */}
+                    {(!compareOnlyDiffs || compareAnalysis.diffs.formality || compareAnalysis.diffs.traits) && (
+                      <tr>
+                        <td className="p-3.5 bg-[#FAF9F7] font-medium text-slate-700 align-top">
+                          <div>Gaya &amp; Potongan</div>
+                          <div className="text-[10px] font-normal text-slate-500 mt-0.5">
+                            Diekstrak dari detail produk
+                          </div>
+                        </td>
+                        {compareAnalysis.items.map((entry) => (
+                          <td
+                            key={entry.sku.id}
+                            className={`p-3.5 border-l border-slate-100 align-top ${
+                              entry.isBestValue ? "bg-teal-50/20" : ""
+                            }`}
+                          >
+                            <div className="mb-1.5">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded-md text-[10.5px] font-semibold border ${
+                                  entry.traits.formality === "Formal / Kantor"
+                                    ? "bg-slate-900 text-white border-slate-900"
+                                    : entry.traits.formality === "Smart-Casual"
+                                    ? "bg-teal-50 text-teal-800 border-teal-200"
+                                    : entry.traits.formality === "Sporty / Aktif"
+                                    ? "bg-amber-50 text-amber-800 border-amber-200"
+                                    : "bg-slate-100 text-slate-700 border-slate-200"
+                                }`}
+                              >
+                                {entry.traits.formality}
+                              </span>
+                            </div>
+                            {entry.traits.summaryTags.length > 0 ? (
+                              <div className="flex flex-wrap gap-1">
+                                {entry.traits.summaryTags.map((tag) => (
+                                  <span
+                                    key={tag}
+                                    className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 text-[10.5px]"
+                                  >
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="text-[11px] text-slate-500">Potongan standar harian</span>
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    )}
+
+                    {/* Row 5: Occasions & Vibes (Highlighting Differentiating Tags) */}
+                    {(!compareOnlyDiffs || compareAnalysis.diffs.occasions || compareAnalysis.diffs.vibes) && (
+                      <tr>
+                        <td className="p-3.5 bg-[#FAF9F7] font-medium text-slate-700 align-top">
+                          <div>Acara &amp; Vibe</div>
+                          <div className="text-[10px] font-normal text-slate-500 mt-0.5">
+                            Teal = pembeda unik
+                          </div>
+                        </td>
+                        {compareAnalysis.items.map((entry) => {
+                          const uniqueOccSet = new Set(entry.uniqueOccasions);
+                          const uniqueVibeSet = new Set(entry.uniqueVibes);
+                          return (
+                            <td
+                              key={entry.sku.id}
+                              className={`p-3.5 border-l border-slate-100 align-top ${
+                                entry.isBestValue ? "bg-teal-50/20" : ""
+                              }`}
+                            >
+                              <div className="flex flex-wrap gap-1">
+                                {(entry.sku.occasions || []).slice(0, 4).map((o) => (
+                                  <span
+                                    key={`occ-${o}`}
+                                    className={`px-2 py-0.5 rounded text-[10.5px] capitalize border ${
+                                      uniqueOccSet.has(o)
+                                        ? "bg-teal-50 text-teal-800 border-teal-200 font-semibold"
+                                        : "bg-slate-100 text-slate-600 border-transparent"
+                                    }`}
+                                  >
+                                    {o}
+                                  </span>
+                                ))}
+                                {(entry.sku.vibes || []).slice(0, 3).map((vb) => (
+                                  <span
+                                    key={`vibe-${vb}`}
+                                    className={`px-2 py-0.5 rounded text-[10.5px] capitalize border ${
+                                      uniqueVibeSet.has(vb)
+                                        ? "bg-amber-50 text-amber-800 border-amber-200 font-semibold"
+                                        : "bg-white text-slate-500 border-slate-200"
+                                    }`}
+                                  >
+                                    {vb}
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    )}
+
+                    {/* Row 6: Skin Tone Suitability (New Real Field from Catalog) */}
+                    {(!compareOnlyDiffs || compareAnalysis.diffs.skinTones) && (
+                      <tr>
+                        <td className="p-3.5 bg-[#FAF9F7] font-medium text-slate-700 align-top">
+                          Cocok Tone Kulit
+                        </td>
+                        {compareAnalysis.items.map((entry) => (
+                          <td
+                            key={entry.sku.id}
+                            className={`p-3.5 border-l border-slate-100 align-top ${
+                              entry.isBestValue ? "bg-teal-50/20" : ""
+                            }`}
+                          >
+                            <div className="flex flex-wrap gap-1">
+                              {(entry.sku.skinTones || []).length > 0 ? (
+                                (entry.sku.skinTones || []).map((st) => (
+                                  <span
+                                    key={st}
+                                    className="px-2 py-0.5 rounded bg-[#FAF9F7] border border-slate-200 text-slate-700 text-[10.5px]"
+                                  >
+                                    {SKIN_TONE_LABELS[st] || st}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="text-[11px] text-slate-500">Universal (semua tone)</span>
+                              )}
+                            </div>
+                          </td>
+                        ))}
+                      </tr>
+                    )}
+
+                    {/* Row 7: Material (Hidden automatically if identical under Fokus Perbedaan) */}
+                    {(!compareOnlyDiffs || compareAnalysis.diffs.material) && (
+                      <tr>
+                        <td className="p-3.5 bg-[#FAF9F7] font-medium text-slate-700 align-top">Material</td>
+                        {compareAnalysis.items.map((entry) => (
+                          <td
+                            key={entry.sku.id}
+                            className={`p-3.5 border-l border-slate-100 text-slate-800 align-top ${
+                              entry.isBestValue ? "bg-teal-50/20" : ""
+                            }`}
+                          >
+                            {entry.sku.material || "Standard Textile"}
+                          </td>
+                        ))}
+                      </tr>
+                    )}
+
+                    {/* Row 8: Honest Color (Never forces brown Neutral Stone dot on blue/black shirts) */}
+                    {(!compareOnlyDiffs || compareAnalysis.diffs.color) && (
+                      <tr>
+                        <td className="p-3.5 bg-[#FAF9F7] font-medium text-slate-700 align-top">Warna / Motif</td>
+                        {compareAnalysis.items.map((entry) => (
+                          <td
+                            key={entry.sku.id}
+                            className={`p-3.5 border-l border-slate-100 align-top ${
+                              entry.isBestValue ? "bg-teal-50/20" : ""
+                            }`}
+                          >
+                            <span className="inline-flex items-center gap-1.5 text-slate-800">
+                              {entry.honestColor.hex && (
+                                <span
+                                  className="w-3 h-3 rounded-full border border-black/15 shrink-0"
+                                  style={{ backgroundColor: entry.honestColor.hex }}
+                                />
+                              )}
+                              <span className={entry.honestColor.isFallback ? "text-slate-500 italic" : ""}>
+                                {entry.honestColor.label}
+                              </span>
+                            </span>
+                          </td>
+                        ))}
+                      </tr>
+                    )}
+
+                    {/* Row 9: Ecosystem Action Buttons (Studio + AI Stylist + Amazon) */}
+                    <tr>
+                      <td className="p-3.5 bg-[#FAF9F7] font-medium text-slate-700 align-top">
+                        <div>Lanjutkan Aksi</div>
+                        <div className="text-[10px] font-normal text-slate-500 mt-0.5">
+                          Uji padu-padan langsung
                         </div>
                       </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
+                      {compareAnalysis.items.map((entry) => {
+                        const item = entry.sku;
+                        return (
+                          <td
+                            key={item.id}
+                            className={`p-3.5 border-l border-slate-100 align-top ${
+                              entry.isBestValue ? "bg-teal-50/20" : ""
+                            }`}
+                          >
+                            <div className="flex flex-wrap gap-1.5">
+                              <Link
+                                href={`/studio?sku=${encodeURIComponent(item.id)}`}
+                                className="h-8 px-3 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-[11px] font-medium inline-flex items-center gap-1 transition-colors"
+                              >
+                                <Layers className="w-3 h-3" aria-hidden="true" />
+                                <span>Pasang di Studio</span>
+                              </Link>
+                              <Link
+                                href={`/?prompt=${encodeURIComponent(entry.stylistPrompt)}`}
+                                className="h-8 px-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-[11px] font-medium inline-flex items-center gap-1 transition-colors"
+                              >
+                                <MessageSquare className="w-3 h-3" aria-hidden="true" />
+                                <span>Tanya AI Stylist</span>
+                              </Link>
+                              {item.productUrl && (
+                                <a
+                                  href={item.productUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() =>
+                                    trackAffiliateClick(
+                                      "amazon",
+                                      item.shopeeQuery || `${item.brand} ${item.name}`,
+                                      "outfit_card"
+                                    )
+                                  }
+                                  className="h-8 px-2.5 rounded-lg border border-slate-200 hover:border-slate-400 text-slate-700 text-[11px] font-medium inline-flex items-center gap-0.5 transition-colors"
+                                >
+                                  <span>Amazon</span>
+                                  <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                                </a>
+                              )}
+                            </div>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Quick View SKU Modal (Escape / Backdrop Closable) */}
       {quickViewSku && (
