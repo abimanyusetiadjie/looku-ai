@@ -172,10 +172,10 @@ export function SalesForecastAreaChart({
             <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 11, fill: BI_COLORS.axis }}
+              tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
               axisLine={{ stroke: BI_COLORS.grid }}
               tickLine={false}
-              interval={4}
+              interval={data.length <= 16 ? 1 : 4}
             />
             <YAxis
               tick={{ fontSize: 11, fill: BI_COLORS.axis }}
@@ -386,11 +386,14 @@ export function SeasonalityBarChart({
 }
 
 /* ============================================================================
- * 3. K-MEANS 4-CLUSTER PORTFOLIO DONUT CHART (FIXED Z-INDEX TOOLTIP LAYER)
+ * 3. K-MEANS 4-CLUSTER PORTFOLIO DONUT CHART (INTERACTIVE POWER BI CROSS-FILTER)
  * ==========================================================================*/
 export function PortfolioDonutChart({
   segments,
   totalSkus = 8156,
+  selectedSegment = null,
+  onSelectSegment,
+  compact = false,
 }: {
   segments: Array<{
     clusterId: number;
@@ -399,10 +402,14 @@ export function PortfolioDonutChart({
     sharePct: number;
     medianPriceUsd: number;
     medianReviews: number;
+    medianVelocityPerYear?: number;
     avgRating: number;
     highDemandSharePct: number;
   }>;
   totalSkus?: number;
+  selectedSegment?: string | null;
+  onSelectSegment?: (segmentName: string | null) => void;
+  compact?: boolean;
 }) {
   const data = useMemo(
     () =>
@@ -416,16 +423,140 @@ export function PortfolioDonutChart({
     [segments]
   );
 
+  const activeSeg = useMemo(
+    () => (selectedSegment ? data.find((d) => d.segmentName === selectedSegment) || null : null),
+    [data, selectedSegment]
+  );
+
+  const handleToggle = (segName: string) => {
+    if (!onSelectSegment) return;
+    onSelectSegment(selectedSegment === segName ? null : segName);
+  };
+
+  if (compact) {
+    return (
+      <div className="space-y-2.5">
+        <div className="relative h-[176px]">
+          <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center px-2">
+            <div className="font-mono font-bold text-lg text-slate-900 tabular-nums leading-tight">
+              {activeSeg ? `${activeSeg.sharePct}%` : totalSkus.toLocaleString("id-ID")}
+            </div>
+            <div className="text-[10px] uppercase tracking-[0.06em] text-slate-500 font-medium truncate max-w-[96px]">
+              {activeSeg ? activeSeg.shortName : "SKU Bersih"}
+            </div>
+          </div>
+          <div className="relative z-10 w-full h-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={data}
+                  dataKey="skuCount"
+                  nameKey="shortName"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={50}
+                  outerRadius={76}
+                  paddingAngle={2.5}
+                  stroke="none"
+                  onClick={(entry: any) => {
+                    if (entry?.segmentName) handleToggle(entry.segmentName);
+                  }}
+                >
+                  {data.map((entry) => {
+                    const dimmed = Boolean(selectedSegment && selectedSegment !== entry.segmentName);
+                    return (
+                      <Cell
+                        key={entry.segmentName}
+                        fill={entry.fill}
+                        fillOpacity={dimmed ? 0.25 : 1}
+                        className={onSelectSegment ? "cursor-pointer transition-opacity" : undefined}
+                      />
+                    );
+                  })}
+                </Pie>
+                <Tooltip
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  wrapperStyle={{ zIndex: 50, pointerEvents: "none" }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload || !payload.length) return null;
+                    const row = payload[0].payload;
+                    return (
+                      <div className="rounded-xl bg-white text-slate-900 px-3 py-2 shadow-xl border border-slate-200 text-xs min-w-[215px]">
+                        <div className="font-semibold text-slate-900 mb-1 leading-snug">{row.segmentName}</div>
+                        <div className="space-y-0.5">
+                          <div className="flex items-center justify-between gap-4 whitespace-nowrap">
+                            <span className="text-slate-500">Volume SKU</span>
+                            <span className="font-mono font-semibold text-blue-700 tabular-nums">
+                              {row.skuCount.toLocaleString("id-ID")} ({row.sharePct}%)
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-4 whitespace-nowrap">
+                            <span className="text-slate-500">Median Harga</span>
+                            <span className="font-mono tabular-nums">${row.medianPriceUsd}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-4 whitespace-nowrap">
+                            <span className="text-slate-500">Kecepatan Med.</span>
+                            <span className="font-mono tabular-nums">
+                              {(row.medianVelocityPerYear ?? row.medianReviews).toLocaleString("id-ID")}/thn
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-4 whitespace-nowrap">
+                            <span className="text-slate-500">Avg Rating</span>
+                            <span className="font-mono tabular-nums">★ {row.avgRating}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          {data.map((seg) => {
+            const isActive = selectedSegment === seg.segmentName;
+            const dimmed = Boolean(selectedSegment && !isActive);
+            return (
+              <button
+                key={seg.segmentName}
+                type="button"
+                onClick={() => handleToggle(seg.segmentName)}
+                className={`w-full rounded-lg border px-2.5 py-1.5 flex items-center justify-between gap-2 text-left transition-all ${
+                  onSelectSegment ? "cursor-pointer" : "cursor-default"
+                } ${
+                  isActive
+                    ? "bg-blue-50/90 border-blue-300"
+                    : "bg-slate-50/70 border-slate-200/60 hover:border-slate-300"
+                } ${dimmed ? "opacity-50" : "opacity-100"}`}
+              >
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: seg.fill }} />
+                  <span className="text-[11px] font-medium text-slate-800 truncate">{seg.shortName}</span>
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-slate-900 tabular-nums shrink-0">
+                  {seg.sharePct}%{" "}
+                  <span className="font-normal text-slate-400">({seg.skuCount.toLocaleString("id-ID")})</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
       <div className="sm:col-span-5 relative h-[220px]">
         {/* Center Donut KPI placed BELOW chart layer (z-0) so hover tooltip ALWAYS renders cleanly on top */}
         <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center">
           <div className="font-mono font-bold text-xl text-slate-900 tabular-nums">
-            {totalSkus.toLocaleString("id-ID")}
+            {activeSeg ? `${activeSeg.sharePct}%` : totalSkus.toLocaleString("id-ID")}
           </div>
           <div className="text-[10px] uppercase tracking-[0.08em] text-slate-500 font-medium">
-            SKU Bersih
+            {activeSeg ? activeSeg.shortName : "SKU Bersih"}
           </div>
         </div>
         <div className="relative z-10 w-full h-full">
@@ -441,10 +572,21 @@ export function PortfolioDonutChart({
                 outerRadius={88}
                 paddingAngle={3}
                 stroke="none"
+                onClick={(entry: any) => {
+                  if (entry?.segmentName) handleToggle(entry.segmentName);
+                }}
               >
-                {data.map((entry) => (
-                  <Cell key={entry.segmentName} fill={entry.fill} />
-                ))}
+                {data.map((entry) => {
+                  const dimmed = Boolean(selectedSegment && selectedSegment !== entry.segmentName);
+                  return (
+                    <Cell
+                      key={entry.segmentName}
+                      fill={entry.fill}
+                      fillOpacity={dimmed ? 0.25 : 1}
+                      className={onSelectSegment ? "cursor-pointer" : undefined}
+                    />
+                  );
+                })}
               </Pie>
               <Tooltip
                 allowEscapeViewBox={{ x: true, y: true }}
@@ -485,33 +627,44 @@ export function PortfolioDonutChart({
       </div>
 
       <div className="sm:col-span-7 space-y-2">
-        {data.map((seg) => (
-          <div
-            key={seg.segmentName}
-            className="rounded-xl bg-slate-50/80 border border-slate-200/70 px-3.5 py-2.5 flex items-center justify-between gap-3"
-          >
-            <div className="flex items-start gap-2.5 min-w-0">
-              <span
-                className="w-2.5 h-2.5 rounded-full shrink-0 mt-1"
-                style={{ backgroundColor: seg.fill }}
-              />
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-slate-900 truncate">{seg.shortName}</div>
-                <div className="text-[11px] text-slate-500 font-mono tabular-nums">
-                  Med ${seg.medianPriceUsd} · ★ {seg.avgRating} · {seg.highDemandSharePct}% High-Demand
+        {data.map((seg) => {
+          const isActive = selectedSegment === seg.segmentName;
+          return (
+            <button
+              key={seg.segmentName}
+              type="button"
+              onClick={() => handleToggle(seg.segmentName)}
+              className={`w-full rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-3 text-left transition-all ${
+                onSelectSegment ? "cursor-pointer" : "cursor-default"
+              } ${
+                isActive
+                  ? "bg-blue-50/90 border-blue-300"
+                  : "bg-slate-50/80 border-slate-200/70 hover:border-slate-300"
+              }`}
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0 mt-1"
+                  style={{ backgroundColor: seg.fill }}
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-slate-900 truncate">{seg.shortName}</div>
+                  <div className="text-[11px] text-slate-500 font-mono tabular-nums">
+                    Med ${seg.medianPriceUsd} · ★ {seg.avgRating} · {seg.highDemandSharePct}% High-Demand
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="text-right shrink-0">
-              <div className="font-mono font-semibold text-xs text-slate-900 tabular-nums">
-                {seg.sharePct}%
+              <div className="text-right shrink-0">
+                <div className="font-mono font-semibold text-xs text-slate-900 tabular-nums">
+                  {seg.sharePct}%
+                </div>
+                <div className="text-[10px] font-mono text-slate-400 tabular-nums">
+                  {seg.skuCount.toLocaleString("id-ID")} SKU
+                </div>
               </div>
-              <div className="text-[10px] font-mono text-slate-400 tabular-nums">
-                {seg.skuCount.toLocaleString("id-ID")} SKU
-              </div>
-            </div>
-          </div>
-        ))}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -645,7 +798,7 @@ export function PriceBandComposedChart({
           <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} vertical={false} />
           <XAxis
             dataKey="band"
-            tick={{ fontSize: 11, fill: BI_COLORS.axis }}
+            tick={{ fontSize: 10, fill: BI_COLORS.axis }}
             axisLine={{ stroke: BI_COLORS.grid }}
             tickLine={false}
           />
@@ -714,27 +867,38 @@ export function PriceBandComposedChart({
 export function PortfolioScatterChart({
   catalogSummaries,
   height = 310,
+  selectedCategory = null,
+  selectedSegment = null,
 }: {
   catalogSummaries: Array<{
     id: string;
     name: string;
     brand: string;
+    category?: string;
     priceUsd: number;
     reviewCount: number;
     rating: number;
     mlSegmentName: string;
   }>;
   height?: number;
+  selectedCategory?: string | null;
+  selectedSegment?: string | null;
 }) {
   const clusterSeries = useMemo(() => {
     const groups: Record<string, Array<{ x: number; y: number; name: string; brand: string; rating: number; rawReviews: number; seg: string }>> = {};
     const names = Object.keys(CLUSTER_COLORS);
     for (const n of names) groups[n] = [];
 
-    // Deterministic stratified sampling (up to 60 SKUs per cluster) so chart stays silky smooth
+    const filtered = catalogSummaries.filter((s) => {
+      if (selectedCategory && s.category !== selectedCategory) return false;
+      if (selectedSegment && s.mlSegmentName !== selectedSegment) return false;
+      return true;
+    });
+
+    // Deterministic stratified sampling (up to 65 SKUs per cluster) so chart stays silky smooth
     const counts: Record<string, number> = {};
-    for (let i = 0; i < catalogSummaries.length; i++) {
-      const s = catalogSummaries[i];
+    for (let i = 0; i < filtered.length; i++) {
+      const s = filtered[i];
       const seg = s.mlSegmentName;
       if (!groups[seg]) continue;
       counts[seg] = (counts[seg] || 0) + 1;
@@ -750,13 +914,15 @@ export function PortfolioScatterChart({
         });
       }
     }
-    return names.map((seg) => ({
-      seg,
-      shortName: CLUSTER_SHORT[seg] || seg,
-      color: CLUSTER_COLORS[seg],
-      points: groups[seg] || [],
-    }));
-  }, [catalogSummaries]);
+    return names
+      .filter((seg) => !selectedSegment || seg === selectedSegment)
+      .map((seg) => ({
+        seg,
+        shortName: CLUSTER_SHORT[seg] || seg,
+        color: CLUSTER_COLORS[seg],
+        points: groups[seg] || [],
+      }));
+  }, [catalogSummaries, selectedCategory, selectedSegment]);
 
   return (
     <div style={{ width: "100%", height }}>
@@ -1122,7 +1288,8 @@ export function QuintileCalibrationChart({
 export function TopBrandsAndSubgroupsChart({
   topBrands,
   subgroups,
-  height = 265,
+  selectedCategory = null,
+  height = 240,
 }: {
   topBrands: Array<{
     brand: string;
@@ -1134,22 +1301,27 @@ export function TopBrandsAndSubgroupsChart({
   }>;
   subgroups: Array<{
     subgroup: string;
+    category?: string;
     skuCount: number;
     medianPriceUsd: number;
     medianVelocityPerYear: number;
     highDemandSharePct: number;
   }>;
+  selectedCategory?: string | null;
   height?: number;
 }) {
   const [view, setView] = useState<"subgroups" | "brands">("subgroups");
 
   const data = useMemo(() => {
     if (view === "subgroups") {
-      return [...subgroups]
+      const pool = selectedCategory
+        ? subgroups.filter((s) => s.category === selectedCategory)
+        : subgroups;
+      return [...pool]
         .sort((a, b) => b.medianVelocityPerYear - a.medianVelocityPerYear)
         .slice(0, 8)
         .map((s) => ({
-          label: s.subgroup.length > 22 ? s.subgroup.slice(0, 21) + "…" : s.subgroup,
+          label: s.subgroup.length > 20 ? s.subgroup.slice(0, 19) + "…" : s.subgroup,
           fullLabel: s.subgroup,
           value: s.medianVelocityPerYear,
           secondary: `${s.skuCount} SKU · Med $${s.medianPriceUsd} · ${s.highDemandSharePct}% High-Demand`,
@@ -1160,13 +1332,13 @@ export function TopBrandsAndSubgroupsChart({
       .sort((a, b) => b.highDemandSharePct - a.highDemandSharePct)
       .slice(0, 8)
       .map((b) => ({
-        label: b.brand.length > 20 ? b.brand.slice(0, 19) + "…" : b.brand,
+        label: b.brand.length > 18 ? b.brand.slice(0, 17) + "…" : b.brand,
         fullLabel: b.brand,
         value: b.highDemandSharePct,
         secondary: `${b.skuCount} SKU · Med $${b.medianPriceUsd} · ★ ${b.avgRating}`,
         unit: "% High-Demand",
       }));
-  }, [view, topBrands, subgroups]);
+  }, [view, topBrands, subgroups, selectedCategory]);
 
   return (
     <div className="space-y-3">
@@ -1209,8 +1381,8 @@ export function TopBrandsAndSubgroupsChart({
             <YAxis
               type="category"
               dataKey="label"
-              width={145}
-              tick={{ fontSize: 11, fill: BI_COLORS.ink }}
+              width={128}
+              tick={{ fontSize: 10.5, fill: BI_COLORS.ink }}
               axisLine={false}
               tickLine={false}
             />
@@ -1449,6 +1621,641 @@ export function CrispDmFunnelVisual({
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 13. 5-CATEGORY FASHION MIX DONUT CHART (INTERACTIVE POWER BI CROSS-FILTER)
+ * ==========================================================================*/
+const CATEGORY_COLORS: Record<string, string> = {
+  atasan: "#1D4ED8",
+  sepatu: "#2563EB",
+  outer_hijab: "#60A5FA",
+  aksesoris: "#94A3B8",
+  bawahan: "#CBD5E1",
+};
+
+const CATEGORY_SHORT: Record<string, string> = {
+  atasan: "Atasan & Dress",
+  sepatu: "Sepatu",
+  outer_hijab: "Outer & Knit",
+  aksesoris: "Tas & Akses.",
+  bawahan: "Bawahan",
+};
+
+export function CategoryMixDonutChart({
+  categories,
+  selectedCategory = null,
+  onSelectCategory,
+}: {
+  categories: Array<{
+    category: string;
+    label: string;
+    skuCount: number;
+    sharePct: number;
+    medianPriceUsd: number;
+    medianVelocityPerYear: number;
+    avgRating: number;
+    highDemandSharePct: number;
+  }>;
+  selectedCategory?: string | null;
+  onSelectCategory?: (category: string | null) => void;
+}) {
+  const data = useMemo(
+    () =>
+      [...categories]
+        .sort((a, b) => b.skuCount - a.skuCount)
+        .map((c) => ({
+          ...c,
+          shortName: CATEGORY_SHORT[c.category] || c.label.split(" (")[0],
+          fill: CATEGORY_COLORS[c.category] || "#94A3B8",
+        })),
+    [categories]
+  );
+
+  const activeCat = useMemo(
+    () => (selectedCategory ? data.find((d) => d.category === selectedCategory) || null : null),
+    [data, selectedCategory]
+  );
+
+  const handleToggle = (cat: string) => {
+    if (!onSelectCategory) return;
+    onSelectCategory(selectedCategory === cat ? null : cat);
+  };
+
+  return (
+    <div className="space-y-2.5">
+      <div className="relative h-[176px]">
+        <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center px-2">
+          <div className="font-mono font-bold text-lg text-slate-900 tabular-nums leading-tight">
+            {activeCat ? `${activeCat.sharePct}%` : "5 Kategori"}
+          </div>
+          <div className="text-[10px] uppercase tracking-[0.06em] text-slate-500 font-medium truncate max-w-[96px]">
+            {activeCat ? activeCat.shortName : "Proporsi SKU"}
+          </div>
+        </div>
+        <div className="relative z-10 w-full h-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={data}
+                dataKey="skuCount"
+                nameKey="shortName"
+                cx="50%"
+                cy="50%"
+                innerRadius={50}
+                outerRadius={76}
+                paddingAngle={2.5}
+                stroke="none"
+                onClick={(entry: any) => {
+                  if (entry?.category) handleToggle(entry.category);
+                }}
+              >
+                {data.map((entry) => {
+                  const dimmed = Boolean(selectedCategory && selectedCategory !== entry.category);
+                  return (
+                    <Cell
+                      key={entry.category}
+                      fill={entry.fill}
+                      fillOpacity={dimmed ? 0.25 : 1}
+                      className={onSelectCategory ? "cursor-pointer transition-opacity" : undefined}
+                    />
+                  );
+                })}
+              </Pie>
+              <Tooltip
+                allowEscapeViewBox={{ x: true, y: true }}
+                wrapperStyle={{ zIndex: 50, pointerEvents: "none" }}
+                content={({ active, payload }) => {
+                  if (!active || !payload || !payload.length) return null;
+                  const r = payload[0].payload;
+                  return (
+                    <div className="rounded-xl bg-white text-slate-900 px-3 py-2 shadow-xl border border-slate-200 text-xs min-w-[215px]">
+                      <div className="font-semibold text-slate-900 mb-1 leading-snug">{r.label.split(" (")[0]}</div>
+                      <div className="space-y-0.5">
+                        <div className="flex justify-between gap-4 whitespace-nowrap">
+                          <span className="text-slate-500">Volume SKU</span>
+                          <span className="font-mono font-semibold text-blue-700">
+                            {r.skuCount.toLocaleString("id-ID")} ({r.sharePct}%)
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 whitespace-nowrap">
+                          <span className="text-slate-500">Kecepatan Med.</span>
+                          <span className="font-mono">{r.medianVelocityPerYear}/thn</span>
+                        </div>
+                        <div className="flex justify-between gap-4 whitespace-nowrap">
+                          <span className="text-slate-500">Median Harga</span>
+                          <span className="font-mono">${r.medianPriceUsd}</span>
+                        </div>
+                        <div className="flex justify-between gap-4 whitespace-nowrap">
+                          <span className="text-slate-500">High-Demand</span>
+                          <span className="font-mono">{r.highDemandSharePct}%</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        {data.map((c) => {
+          const isActive = selectedCategory === c.category;
+          const dimmed = Boolean(selectedCategory && !isActive);
+          return (
+            <button
+              key={c.category}
+              type="button"
+              onClick={() => handleToggle(c.category)}
+              className={`w-full rounded-lg border px-2.5 py-1.5 flex items-center justify-between gap-2 text-left transition-all ${
+                onSelectCategory ? "cursor-pointer" : "cursor-default"
+              } ${
+                isActive
+                  ? "bg-blue-50/90 border-blue-300"
+                  : "bg-slate-50/70 border-slate-200/60 hover:border-slate-300"
+              } ${dimmed ? "opacity-50" : "opacity-100"}`}
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: c.fill }} />
+                <span className="text-[11px] font-medium text-slate-800 truncate">{c.shortName}</span>
+              </span>
+              <span className="font-mono text-[11px] font-semibold text-slate-900 tabular-nums shrink-0">
+                {c.sharePct}%{" "}
+                <span className="text-[10px] font-normal text-slate-400">({Math.round(c.medianVelocityPerYear)}/thn)</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 14. ABC-XYZ VISUAL MATRIX HEATMAP + PARETO STACKED BAR (POWER BI TILE)
+ * ==========================================================================*/
+export function AbcXyzMiniHeatmapChart({
+  abcSummary,
+  matrixCells,
+}: {
+  abcSummary: Array<{ abcClass: string; skuCount: number; skuSharePct: number; revenueSharePct: number }>;
+  matrixCells: Array<{
+    cell: string;
+    abcClass: string;
+    xyzClass: string;
+    skuCount: number;
+    skuSharePct: number;
+    revenueSharePct: number;
+    recommendedServiceLevel: string;
+    policyTitle: string;
+  }>;
+}) {
+  const byCell = useMemo(() => {
+    const map: Record<string, (typeof matrixCells)[number]> = {};
+    for (const c of matrixCells || []) map[c.cell] = c;
+    return map;
+  }, [matrixCells]);
+
+  const rows = ["A", "B", "C"] as const;
+  const cols = ["X", "Y", "Z"] as const;
+
+  const cellStyle = (cellName: string, revPct: number) => {
+    if (cellName === "AX") return "bg-blue-600 text-white border-blue-700";
+    if (revPct >= 10) return "bg-blue-100/90 text-slate-900 border-blue-200";
+    if (revPct >= 4) return "bg-blue-50 text-slate-900 border-blue-100";
+    if (cellName === "CZ") return "bg-red-50/70 text-slate-900 border-red-200/80";
+    return "bg-slate-50 text-slate-800 border-slate-200/70";
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* Pareto ABC Value Proportion Stacked Bar */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-[11px] text-slate-500">
+          <span>Proporsi Pareto Indeks Nilai</span>
+          <span className="font-mono text-slate-700">80% · 15% · 5%</span>
+        </div>
+        <div className="h-3 w-full rounded-full overflow-hidden flex bg-slate-100">
+          {(abcSummary || []).map((a) => (
+            <div
+              key={a.abcClass}
+              style={{
+                width: `${a.revenueSharePct}%`,
+                backgroundColor:
+                  a.abcClass === "A" ? "#2563EB" : a.abcClass === "B" ? "#93C5FD" : "#CBD5E1",
+              }}
+              title={`Kelas ${a.abcClass}: ${a.skuSharePct}% SKU → ${a.revenueSharePct}% Indeks Nilai`}
+              className="h-full transition-all"
+            />
+          ))}
+        </div>
+        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-500">
+          {(abcSummary || []).map((a) => (
+            <span key={a.abcClass} className="inline-flex items-center gap-1">
+              <span
+                className="w-2 h-2 rounded-full"
+                style={{
+                  backgroundColor:
+                    a.abcClass === "A" ? "#2563EB" : a.abcClass === "B" ? "#93C5FD" : "#CBD5E1",
+                }}
+              />
+              {a.abcClass}: {a.skuSharePct}% SKU
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* 3x3 Matrix Visual Heatmap */}
+      <div className="space-y-1.5">
+        <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-mono font-semibold text-slate-400">
+          <div className="text-left pl-1">ABC\XYZ</div>
+          <div>X (Stabil)</div>
+          <div>Y (Musiman)</div>
+          <div>Z (Volatil)</div>
+        </div>
+        {rows.map((r) => (
+          <div key={r} className="grid grid-cols-4 gap-1.5 items-stretch">
+            <div className="flex items-center pl-1 text-[11px] font-mono font-semibold text-slate-600">
+              Kelas {r}
+            </div>
+            {cols.map((col) => {
+              const key = `${r}${col}`;
+              const c = byCell[key];
+              const isAx = key === "AX";
+              return (
+                <div
+                  key={key}
+                  title={
+                    c
+                      ? `${key} (${c.policyTitle}): ${c.skuCount.toLocaleString("id-ID")} SKU (${c.skuSharePct}%), ${c.revenueSharePct}% Indeks Nilai, SL ${c.recommendedServiceLevel}`
+                      : key
+                  }
+                  className={`rounded-lg border p-2 text-center flex flex-col justify-center ${cellStyle(
+                    key,
+                    c?.revenueSharePct ?? 0
+                  )}`}
+                >
+                  <div className={`font-mono font-bold text-xs tabular-nums leading-tight ${isAx ? "text-white" : key === "CZ" ? "text-red-700" : "text-slate-900"}`}>
+                    {c ? `${c.revenueSharePct}%` : "—"}
+                  </div>
+                  <div className={`text-[9.5px] font-mono tabular-nums mt-0.5 ${isAx ? "text-blue-100" : "text-slate-500"}`}>
+                    {c ? `${c.skuCount.toLocaleString("id-ID")} SKU` : ""}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 15. BUYER PANEL DONUT + 5-STAR RATING QUALITY BAR (POWER BI DUAL TILE)
+ * ==========================================================================*/
+const BUYER_COLORS = ["#2563EB", "#60A5FA", "#94A3B8", "#CBD5E1"];
+
+export function BuyerAndRatingMiniPanel({
+  segments,
+  ratingDistribution,
+  totalReviews = 16326,
+}: {
+  segments: Array<{
+    clusterId: number;
+    segmentName: string;
+    buyerCount: number;
+    buyerSharePct: number;
+    txCount: number;
+    txSharePct: number;
+  }>;
+  ratingDistribution: Array<{
+    star: number;
+    txCount: number;
+    sharePct: number;
+  }>;
+  totalReviews?: number;
+}) {
+  const segData = useMemo(
+    () =>
+      (segments || []).map((s, i) => ({
+        ...s,
+        shortName: s.segmentName
+          .replace("Power Buyers & Champions", "Power Reviewers")
+          .replace("Active Loyal Repeaters", "Loyal Repeaters")
+          .replace("Dormant & Occasional Buyers", "Dormant / Jarang")
+          .replace("Critical / Quality-Sensitive Buyers", "Kritis (1–2★)"),
+        fill: BUYER_COLORS[i % BUYER_COLORS.length],
+      })),
+    [segments]
+  );
+
+  const topShare = segData[0]?.txSharePct ?? 52.2;
+
+  return (
+    <div className="space-y-3.5">
+      {/* Top Half: Mini Donut of 4 Buyer RFE Segments */}
+      <div className="grid grid-cols-12 gap-2.5 items-center">
+        <div className="col-span-5 relative h-[132px]">
+          <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center">
+            <div className="font-mono font-bold text-base text-blue-700 tabular-nums leading-tight">
+              {topShare}%
+            </div>
+            <div className="text-[9px] uppercase tracking-wider text-slate-500 font-medium">
+              Top 13% User
+            </div>
+          </div>
+          <div className="relative z-10 w-full h-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={segData}
+                  dataKey="txCount"
+                  nameKey="shortName"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={36}
+                  outerRadius={54}
+                  paddingAngle={2.5}
+                  stroke="none"
+                >
+                  {segData.map((entry) => (
+                    <Cell key={entry.segmentName} fill={entry.fill} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  wrapperStyle={{ zIndex: 50, pointerEvents: "none" }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload || !payload.length) return null;
+                    const r = payload[0].payload;
+                    return (
+                      <div className="rounded-xl bg-white text-slate-900 px-3 py-2 shadow-xl border border-slate-200 text-xs min-w-[205px]">
+                        <div className="font-semibold text-slate-900 mb-1">{r.segmentName}</div>
+                        <div className="flex justify-between gap-4 whitespace-nowrap">
+                          <span className="text-slate-500">Porsi Ulasan</span>
+                          <span className="font-mono font-semibold text-blue-700">
+                            {r.txSharePct}% ({r.txCount.toLocaleString("id-ID")})
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 whitespace-nowrap">
+                          <span className="text-slate-500">Porsi Panel</span>
+                          <span className="font-mono">
+                            {r.buyerSharePct}% ({r.buyerCount.toLocaleString("id-ID")} user)
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="col-span-7 space-y-1">
+          {segData.map((s) => (
+            <div key={s.segmentName} className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="inline-flex items-center gap-1.5 min-w-0">
+                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: s.fill }} />
+                <span className="text-slate-700 truncate">{s.shortName}</span>
+              </span>
+              <span className="font-mono font-semibold text-slate-900 tabular-nums shrink-0">
+                {s.txSharePct}%
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Bottom Half: 5-Star to 1-Star Rating Quality Distribution */}
+      <div className="pt-2.5 border-t border-slate-100 space-y-1.5">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="font-medium text-slate-700">Sebaran Rating Ulasan ({totalReviews.toLocaleString("id-ID")})</span>
+          <span className="font-mono text-[10px] text-red-700">1–2★ Defect: 13,1%</span>
+        </div>
+        {(ratingDistribution || []).map((r) => {
+          const isLow = r.star <= 2;
+          return (
+            <div key={r.star} className="flex items-center gap-2 text-[11px]">
+              <span className="font-mono text-slate-600 w-7 shrink-0">{r.star}★</span>
+              <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${Math.max(3, r.sharePct)}%`,
+                    backgroundColor: isLow ? "#DC2626" : r.star === 5 ? "#2563EB" : "#93C5FD",
+                  }}
+                />
+              </div>
+              <span className="font-mono text-[10.5px] text-slate-700 tabular-nums w-11 text-right shrink-0">
+                {r.sharePct.toFixed(1)}%
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 16. INVENTORY STATUS DONUT CHART (UNDERSTOCK / OPTIMAL / OVERSTOCK)
+ * ==========================================================================*/
+export function InventoryStatusDonutChart({
+  understockCount,
+  optimalCount,
+  overstockCount,
+  coveragePct,
+}: {
+  understockCount: number;
+  optimalCount: number;
+  overstockCount: number;
+  coveragePct: number;
+}) {
+  const data = useMemo(
+    () =>
+      [
+        { name: "Understock (Restock)", value: understockCount, fill: BI_COLORS.crimson },
+        { name: "Optimal (Aman)", value: optimalCount, fill: BI_COLORS.statusGreen },
+        { name: "Overstock (Surplus)", value: overstockCount, fill: BI_COLORS.amber },
+      ].filter((d) => d.value > 0),
+    [understockCount, optimalCount, overstockCount]
+  );
+
+  const total = understockCount + optimalCount + overstockCount;
+
+  return (
+    <div className="grid grid-cols-12 gap-3 items-center">
+      <div className="col-span-5 relative h-[185px]">
+        <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center">
+          <div className="font-mono font-bold text-xl text-slate-900 tabular-nums leading-tight">
+            {coveragePct}%
+          </div>
+          <div className="text-[10px] uppercase tracking-wider text-slate-500 font-medium">
+            Cakupan Stok
+          </div>
+        </div>
+        <div className="relative z-10 w-full h-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={data.length > 0 ? data : [{ name: "Kosong", value: 1, fill: "#E2E8F0" }]}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                innerRadius={52}
+                outerRadius={78}
+                paddingAngle={data.length > 1 ? 3 : 0}
+                stroke="none"
+              >
+                {(data.length > 0 ? data : [{ name: "Kosong", value: 1, fill: "#E2E8F0" }]).map((entry) => (
+                  <Cell key={entry.name} fill={entry.fill} />
+                ))}
+              </Pie>
+              <Tooltip
+                allowEscapeViewBox={{ x: true, y: true }}
+                wrapperStyle={{ zIndex: 50, pointerEvents: "none" }}
+                content={({ active, payload }) => {
+                  if (!active || !payload || !payload.length) return null;
+                  const r = payload[0].payload;
+                  const pct = total > 0 ? Math.round((r.value / total) * 100) : 0;
+                  return (
+                    <div className="rounded-xl bg-white text-slate-900 px-3 py-2 shadow-xl border border-slate-200 text-xs">
+                      <div className="font-semibold text-slate-900">{r.name}</div>
+                      <div className="font-mono font-semibold text-slate-800 mt-0.5">
+                        {r.value} SKU ({pct}%)
+                      </div>
+                    </div>
+                  );
+                }}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="col-span-7 space-y-2">
+        {[
+          { label: "Understock (Perlu Restock)", count: understockCount, color: BI_COLORS.crimson, tone: "text-red-700" },
+          { label: "Optimal (Aman)", count: optimalCount, color: BI_COLORS.statusGreen, tone: "text-emerald-700" },
+          { label: "Overstock (Surplus / Promo)", count: overstockCount, color: BI_COLORS.amber, tone: "text-amber-700" },
+        ].map((item) => {
+          const pct = total > 0 ? Math.round((item.count / total) * 100) : 0;
+          return (
+            <div
+              key={item.label}
+              className="rounded-xl bg-slate-50/80 border border-slate-200/70 px-3 py-2 flex items-center justify-between gap-2"
+            >
+              <span className="inline-flex items-center gap-2 text-xs text-slate-700 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                <span className="truncate">{item.label}</span>
+              </span>
+              <span className={`font-mono font-semibold text-xs tabular-nums shrink-0 ${item.tone}`}>
+                {item.count} SKU <span className="text-slate-400 font-normal">({pct}%)</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 17. INVENTORY FINANCIAL EXPOSURE HORIZONTAL BAR CHART (AT-RISK VS OVERSTOCK)
+ * ==========================================================================*/
+export function InventoryFinancialExposureChart({
+  rows,
+  height = 210,
+}: {
+  rows: Array<{
+    skuId: string;
+    brand: string;
+    revenueAtRiskUsd: number;
+    overstockValueUsd: number;
+    status: "UNDERSTOCK" | "OPTIMAL" | "OVERSTOCK";
+  }>;
+  height?: number;
+}) {
+  const data = useMemo(
+    () =>
+      [...rows]
+        .map((r) => ({
+          ...r,
+          exposureUsd: Math.round(Math.max(r.revenueAtRiskUsd, r.overstockValueUsd)),
+          exposureType: r.revenueAtRiskUsd >= r.overstockValueUsd ? "Revenue at Risk" : "Overstock Lock-up",
+          shortLabel: `${r.brand.length > 14 ? r.brand.slice(0, 13) + "…" : r.brand} (${r.skuId.slice(-4)})`,
+        }))
+        .filter((r) => r.exposureUsd > 0)
+        .sort((a, b) => b.exposureUsd - a.exposureUsd)
+        .slice(0, 8),
+    [rows]
+  );
+
+  if (data.length === 0) {
+    return (
+      <div className="h-[185px] flex items-center justify-center rounded-xl bg-emerald-50/60 border border-emerald-200/70 text-xs text-emerald-800">
+        Seluruh SKU berada pada status Optimal — tidak ada eksposur stok kritis.
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ width: "100%", height }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 18, left: 4, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} horizontal={false} />
+          <XAxis
+            type="number"
+            tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={(v) => (v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`)}
+          />
+          <YAxis
+            type="category"
+            dataKey="shortLabel"
+            width={132}
+            tick={{ fontSize: 10.5, fill: BI_COLORS.ink }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+            content={({ active, payload }) => {
+              if (!active || !payload || !payload.length) return null;
+              const r = payload[0].payload;
+              return (
+                <div className="rounded-xl bg-white text-slate-900 px-3 py-2 shadow-xl border border-slate-200 text-xs">
+                  <div className="font-semibold text-slate-900">
+                    {r.brand} <span className="font-mono text-slate-400">({r.skuId})</span>
+                  </div>
+                  <div className="flex justify-between gap-4 mt-1">
+                    <span className="text-slate-500">{r.exposureType}</span>
+                    <span className="font-mono font-semibold text-slate-900">
+                      ${Number(r.exposureUsd).toLocaleString("en-US")}
+                    </span>
+                  </div>
+                </div>
+              );
+            }}
+          />
+          <Bar dataKey="exposureUsd" name="Eksposur (USD)" radius={[0, 6, 6, 0]} barSize={16}>
+            {data.map((entry) => (
+              <Cell
+                key={entry.skuId}
+                fill={entry.status === "OVERSTOCK" ? BI_COLORS.amber : BI_COLORS.crimson}
+              />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   );
 }

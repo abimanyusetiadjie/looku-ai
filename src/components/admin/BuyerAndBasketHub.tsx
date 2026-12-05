@@ -14,6 +14,8 @@ import {
   Area,
   Cell,
   ReferenceLine,
+  PieChart,
+  Pie,
 } from "recharts";
 import InfoTooltip from "@/components/InfoTooltip";
 
@@ -57,16 +59,32 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
   const rfmBarData = useMemo(() => {
     const segs = rfm?.segments || [];
     const shortMap: Record<string, string> = {
+      "Power Buyers & Champions": "Power Buyers",
       "Champions & Power Buyers": "Power Buyers",
+      "Active Loyal Repeaters": "Loyal Active",
       "Loyal Active Repeaters": "Loyal Active",
-      "Occasional & Warm Buyers": "Warm Buyers",
-      "At-Risk / One-Time Buyers": "At-Risk / 1×",
+      "Dormant & Occasional Buyers": "Dormant",
+      "Occasional & Warm Buyers": "Warm",
+      "Critical / Quality-Sensitive Buyers": "Kritis",
+      "At-Risk / One-Time Buyers": "At-Risk",
     };
-    return segs.map((s: any) => ({
+    return segs.map((s: any, idx: number) => ({
       name: shortMap[s.segmentName] || s.segmentName.split(" ")[0],
       fullName: s.segmentName,
       PorsiPembeli: s.buyerSharePct,
       PorsiTransaksi: s.txSharePct,
+      txCount: s.txCount,
+      buyerCount: s.buyerCount,
+      fill: SEG_COLORS[idx % SEG_COLORS.length],
+    }));
+  }, [rfm]);
+
+  const ratingBars = useMemo(() => {
+    return (rfm?.reviewQualitySignals?.ratingDistribution || []).map((r: any) => ({
+      starLabel: `${r.star}★`,
+      star: r.star,
+      sharePct: r.sharePct,
+      txCount: r.txCount,
     }));
   }, [rfm]);
 
@@ -143,78 +161,13 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
   const leastElastRow = (elast?.byCategory || [])[(elast?.byCategory || []).length - 1];
 
   return (
-    <div className="space-y-6">
-      {/* 4 Uniform Clean White KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="rounded-xl bg-white border border-slate-200/80 p-4">
-          <div className="text-xs text-slate-500">
-            Panel Pengulas Terverifikasi
-            <InfoTooltip
-              term="Panel RFE-Tenure (Zero PII)"
-              explanation="Panel 2.738 user_id pengulas aktif terurut kontigu di Amazon-2023 (bukan sampel acak populasi umum); mencerminkan intensitas ulasan berulang dalam panel."
-              align="left"
-            />
-          </div>
-          <div className="font-mono font-semibold text-2xl text-slate-900 mt-1 tabular-nums">
-            {Number(scope.uniqueVerifiedBuyers || 0).toLocaleString("id-ID")}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            <span className="font-medium text-blue-600">{scope.repeatBuyersPct}%</span> multi-ulasan di panel
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-white border border-slate-200/80 p-4">
-          <div className="text-xs text-slate-500">Konsentrasi Power Reviewers</div>
-          <div className="font-mono font-semibold text-2xl text-slate-900 mt-1 tabular-nums">
-            {rfm.segments?.[0]?.txSharePct ?? 0}%
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            Dari <span className="font-medium text-slate-800">{rfm.segments?.[0]?.buyerSharePct ?? 0}%</span> pengulas teratas
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-white border border-slate-200/80 p-4">
-          <div className="text-xs text-slate-500">
-            Afinitas Signifikan (Fisher p&lt;0,05)
-            <InfoTooltip
-              term="Apriori Lift + Fisher Exact Test"
-              explanation="Hanya pasangan lintas-ulasan dengan asosiasi positif (Lift > 1,0) dan uji Fisher Exact signifikan (p < 0,05) yang ditampilkan."
-            />
-          </div>
-          <div className="font-mono font-semibold text-2xl text-slate-900 mt-1 tabular-nums">
-            {topRule ? `${topRule.lift}×` : "—"}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1 truncate">
-            {topRule
-              ? `${topRule.antecedent} → ${topRule.consequent} (n=${topRule.coPurchaseBuyers})`
-              : "Belum ada aturan signifikan"}
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-white border border-slate-200/80 p-4">
-          <div className="text-xs text-slate-500">
-            Cakupan CQR Pre-Launch (Target 80%)
-            <InfoTooltip
-              term="Split Conformal CQR (P10–P90)"
-              explanation="Kalibrasi interval ketidakpastian kecepatan ulasan pra-peluncuran (0 fitur rating) agar ~80% observasi uji tercakup dalam P10–P90."
-              align="right"
-            />
-          </div>
-          <div className="font-mono font-semibold text-2xl text-slate-900 mt-1 tabular-nums">
-            {cqrTm.cqrCoveragePct ?? "—"}%
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            Naik dari {cqrTm.rawQuantileCoveragePct ?? "—"}% mentah
-          </div>
-        </div>
-      </div>
-
-      {/* Focused 3-Pill Switcher (1 Screen = 1 Analytical Focus) */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+    <div className="space-y-4">
+      {/* Compact Power BI Ticker Strip + 3-Pill Focus Switcher (Zero Giant Metric Boxes) */}
+      <div className="rounded-xl bg-white border border-slate-200/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="inline-flex items-center p-1 rounded-lg bg-slate-100 border border-slate-200/80">
           {(
             [
-              { id: "segments", label: "Segmen Pengulas" },
+              { id: "segments", label: "Segmen & Kohort" },
               { id: "basket", label: "Afinitas Co-Review" },
               { id: "elasticity", label: "Sensitivitas Harga & CQR" },
             ] as const
@@ -223,9 +176,9 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
               key={tab.id}
               type="button"
               onClick={() => setSubView(tab.id)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
                 subView === tab.id
-                  ? "bg-white text-slate-900 shadow-sm"
+                  ? "bg-white text-blue-700 font-semibold shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -234,70 +187,228 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
           ))}
         </div>
 
-        <span className="text-[11px] font-mono text-slate-500">
-          Silhouette k=4: {rfm.silhouetteScore} · Zero PII
-        </span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
+          <span>
+            Panel:{" "}
+            <b className="font-mono text-slate-900">
+              {Number(scope.uniqueVerifiedBuyers || 0).toLocaleString("id-ID")} user_id
+            </b>{" "}
+            <span className="text-blue-600 font-mono">({scope.repeatBuyersPct}% multi)</span>
+            <InfoTooltip
+              term="Panel RFE-Tenure (Zero PII)"
+              explanation="Panel 2.738 user_id pengulas aktif terurut kontigu di Amazon-2023 (bukan sampel acak populasi umum); mencerminkan intensitas ulasan berulang dalam panel."
+            />
+          </span>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <span>
+            Power Reviewers: <b className="font-mono text-blue-700">{rfm.segments?.[0]?.txSharePct ?? 0}%</b>
+          </span>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <span>
+            Lift Fisher: <b className="font-mono text-slate-900">{topRule ? `${topRule.lift}×` : "—"}</b>
+          </span>
+          <span className="text-slate-300 hidden sm:inline">|</span>
+          <span>
+            CQR Pre-Launch: <b className="font-mono text-slate-900">{cqrTm.cqrCoveragePct ?? "—"}%</b>{" "}
+            <span className="text-slate-400 font-mono">(Sil {rfm.silhouetteScore})</span>
+          </span>
+        </div>
       </div>
 
-      {/* VIEW 1: SEGMEN PENGULAS */}
+      {/* VIEW 1: SEGMEN PENGULAS — 4-CHART POWER BI VISUAL GRID */}
       {subView === "segments" && (
-        <div className="space-y-5">
-          {rfm.samplingBiasDisclosure && (
-            <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3 text-xs text-slate-600 leading-relaxed">
-              <strong className="text-slate-900">Keterbukaan Sampling Panel &amp; Koreksi Left-Censoring:</strong>{" "}
-              {rfm.samplingBiasDisclosure}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-            <div className="rounded-xl bg-white border border-slate-200/80 p-5 space-y-3">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+            {/* Chart 1: Donut Distribusi Ulasan 4 Segmen RFE */}
+            <div className="xl:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div>
-                <h3 className="font-semibold text-sm text-slate-900">
-                  Porsi Pengulas vs Volume Ulasan Terverifikasi (%)
+                <h3 className="font-semibold text-[13.5px] text-slate-900">
+                  Donut Kontribusi Ulasan 4 Segmen RFE
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Perbandingan jumlah user_id dengan kontribusi total aktivitas ulasan per segmen panel.
+                <p className="text-[11px] text-slate-500">
+                  13% Power Reviewers menyumbang 52,2% dari total 16.326 ulasan.
                 </p>
               </div>
-              <div style={{ width: "100%", height: 255 }}>
+              <div className="relative h-[185px]">
+                <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center">
+                  <div className="font-mono font-bold text-xl text-blue-700 tabular-nums leading-tight">
+                    {rfm.segments?.[0]?.txSharePct ?? 52.2}%
+                  </div>
+                  <div className="text-[10px] uppercase tracking-wider text-slate-500 font-medium">
+                    Power Share
+                  </div>
+                </div>
+                <div className="relative z-10 w-full h-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={rfmBarData}
+                        dataKey="txCount"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={52}
+                        outerRadius={78}
+                        paddingAngle={2.5}
+                        stroke="none"
+                      >
+                        {rfmBarData.map((entry: any) => (
+                          <Cell key={entry.fullName} fill={entry.fill} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        allowEscapeViewBox={{ x: true, y: true }}
+                        wrapperStyle={{ zIndex: 50, pointerEvents: "none" }}
+                        content={({ active, payload }) => {
+                          if (!active || !payload || !payload.length) return null;
+                          const r = payload[0].payload;
+                          return (
+                            <div className="rounded-xl bg-white text-slate-900 px-3 py-2 shadow-xl border border-slate-200 text-xs min-w-[205px]">
+                              <div className="font-semibold text-slate-900 mb-1">{r.fullName}</div>
+                              <div className="flex justify-between gap-4">
+                                <span className="text-slate-500">Ulasan</span>
+                                <span className="font-mono font-semibold text-blue-700">
+                                  {Number(r.txCount).toLocaleString("id-ID")} ({r.PorsiTransaksi}%)
+                                </span>
+                              </div>
+                              <div className="flex justify-between gap-4">
+                                <span className="text-slate-500">Pengulas</span>
+                                <span className="font-mono">
+                                  {Number(r.buyerCount).toLocaleString("id-ID")} ({r.PorsiPembeli}%)
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                {rfmBarData.map((s: any) => (
+                  <div key={s.fullName} className="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md bg-slate-50 border border-slate-200/60">
+                    <span className="inline-flex items-center gap-1.5 min-w-0">
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: s.fill }} />
+                      <span className="truncate text-slate-700">{s.name}</span>
+                    </span>
+                    <span className="font-mono font-semibold text-slate-900 shrink-0">{s.PorsiTransaksi}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Chart 2: Grouped Bar Porsi Pengulas vs Volume Ulasan */}
+            <div className="xl:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <div>
+                <h3 className="font-semibold text-[13.5px] text-slate-900">
+                  Porsi Pengulas vs Volume Ulasan (%)
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Ketimpangan Pareto antara jumlah user_id vs kontribusi ulasan.
+                </p>
+              </div>
+              <div style={{ width: "100%", height: 245 }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={rfmBarData} margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
+                  <BarChart data={rfmBarData} margin={{ top: 10, right: 8, left: -16, bottom: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                    <XAxis dataKey="name" interval={0} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
-                    <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
+                    <XAxis dataKey="name" interval={0} tick={{ fontSize: 10, fill: "#64748B" }} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
+                    <YAxis tick={{ fontSize: 10.5, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
                     <Tooltip formatter={(v: any) => `${v}%`} contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={TOOLTIP_WRAPPER_STYLE} />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="PorsiPembeli" name="Porsi Pengulas (%)" fill="#CBD5E1" radius={[5, 5, 0, 0]} maxBarSize={28} />
-                    <Bar dataKey="PorsiTransaksi" name="Porsi Ulasan (%)" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={28} />
+                    <Legend wrapperStyle={{ fontSize: 10.5 }} />
+                    <Bar dataKey="PorsiPembeli" name="Porsi Pengulas (%)" fill="#CBD5E1" radius={[5, 5, 0, 0]} maxBarSize={24} />
+                    <Bar dataKey="PorsiTransaksi" name="Porsi Ulasan (%)" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={24} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-slate-200/80 p-5 space-y-3">
-              <div>
-                <h3 className="font-semibold text-sm text-slate-900">
-                  Aktivitas Pengulas Berulang vs Pertama Tercatat (38 Bulan)
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Menggunakan riwayat penuh pra-2020 (bebas distorsi left-censoring Januari 2020) pada 16.326 ulasan terverifikasi.
-                </p>
+            {/* Chart 3: Bar Distribusi Rating 5★–1★ */}
+            <div className="xl:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="font-semibold text-[13.5px] text-slate-900">
+                    Distribusi Bintang Ulasan (5★ – 1★)
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Sinyal kualitas katalog &amp; proporsi keluhan cacat mutu (1–2★).
+                  </p>
+                </div>
+                <span className="px-2 py-0.5 rounded-md bg-red-50 text-red-700 font-mono text-[10px] font-semibold shrink-0">
+                  Defect 13,1%
+                </span>
               </div>
-              <div style={{ width: "100%", height: 255 }}>
+              <div style={{ width: "100%", height: 245 }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={cohortAreaData} margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                    <XAxis dataKey="ym" tick={{ fontSize: 10.5, fill: "#64748B" }} interval={5} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
-                    <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={TOOLTIP_WRAPPER_STYLE} />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Area type="monotone" dataKey="RepeatBuyer" stackId="1" name="Pengulas Berulang (Riwayat Penuh)" stroke="#2563EB" fill="#2563EB" fillOpacity={0.22} />
-                    <Area type="monotone" dataKey="NewBuyer" stackId="1" name="Pertama Tercatat" stroke="#94A3B8" fill="#CBD5E1" fillOpacity={0.35} />
-                  </AreaChart>
+                  <BarChart data={ratingBars} layout="vertical" margin={{ top: 8, right: 16, left: -12, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
+                    <XAxis type="number" domain={[0, 75]} tick={{ fontSize: 10.5, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
+                    <YAxis type="category" dataKey="starLabel" width={42} tick={{ fontSize: 11, fill: "#1E293B" }} axisLine={false} tickLine={false} />
+                    <Tooltip
+                      wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                      content={({ active, payload }) => {
+                        if (!active || !payload || !payload.length) return null;
+                        const r = payload[0].payload;
+                        return (
+                          <div className="rounded-xl bg-white text-slate-900 px-3 py-2 shadow-lg border border-slate-200 text-xs">
+                            <div className="font-semibold text-slate-900">Rating {r.starLabel}</div>
+                            <div className="font-mono text-blue-700 font-semibold">
+                              {r.sharePct}% ({Number(r.txCount).toLocaleString("id-ID")} ulasan)
+                            </div>
+                          </div>
+                        );
+                      }}
+                    />
+                    <Bar dataKey="sharePct" name="Porsi Ulasan (%)" radius={[0, 6, 6, 0]} barSize={20}>
+                      {ratingBars.map((entry: any) => (
+                        <Cell
+                          key={entry.star}
+                          fill={entry.star <= 2 ? "#DC2626" : entry.star === 5 ? "#2563EB" : "#93C5FD"}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
           </div>
+
+          {/* Chart 4: Stacked Area Kohort 38 Bulan (Full Width) */}
+          <div className="rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="font-semibold text-[13.5px] text-slate-900">
+                  Aktivitas Pengulas Berulang vs Pertama Tercatat (38 Bulan · Pasca-Koreksi Left-Censoring)
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Riwayat pra-2020 mengoreksi distorsi Januari 2020 dari 0,0% artifisial menjadi 87,2% aktual (−87,2 pp) pada 16.326 ulasan.
+                </p>
+              </div>
+              <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-mono text-[10px] font-semibold">
+                Left-Censoring Fixed
+              </span>
+            </div>
+            <div style={{ width: "100%", height: 220 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={cohortAreaData} margin={{ top: 8, right: 12, left: -12, bottom: 2 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
+                  <XAxis dataKey="ym" tick={{ fontSize: 10.5, fill: "#64748B" }} interval={4} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
+                  <YAxis tick={{ fontSize: 10.5, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={TOOLTIP_WRAPPER_STYLE} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  <Area type="monotone" dataKey="RepeatBuyer" stackId="1" name="Pengulas Berulang (Riwayat Penuh)" stroke="#2563EB" fill="#2563EB" fillOpacity={0.22} />
+                  <Area type="monotone" dataKey="NewBuyer" stackId="1" name="Pertama Tercatat" stroke="#94A3B8" fill="#CBD5E1" fillOpacity={0.35} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {rfm.samplingBiasDisclosure && (
+            <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-2.5 text-[11.5px] text-slate-600 leading-relaxed">
+              <strong className="text-slate-900">Keterbukaan Sampling Panel &amp; Koreksi Left-Censoring:</strong>{" "}
+              {rfm.samplingBiasDisclosure}
+            </div>
+          )}
 
           <div className="rounded-xl bg-white border border-slate-200/80 overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-100">
@@ -570,25 +681,51 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
             </p>
           </div>
 
-          <div className="xl:col-span-5 rounded-xl bg-white border border-slate-200/80 p-5 space-y-4">
+          <div className="xl:col-span-5 rounded-xl bg-white border border-slate-200/80 p-5 space-y-3">
             <div>
               <h3 className="font-semibold text-sm text-slate-900">
                 Kalibrasi Ketidakpastian CQR Pre-Launch (P10–P90)
               </h3>
               <p className="text-xs text-slate-500">
-                Cakupan uji bebas rating naik dari {cqrTm.rawQuantileCoveragePct}% menjadi <b>{cqrTm.cqrCoveragePct}%</b> (target 80%).
+                Cakupan uji bebas rating naik dari {cqrTm.rawQuantileCoveragePct}% menjadi <b>{cqrTm.cqrCoveragePct}%</b> (garis target 80%).
               </p>
             </div>
-            <div className="space-y-2">
-              {(cqr?.byCategory || []).map((c: any) => (
-                <div
-                  key={c.category}
-                  className="rounded-lg bg-slate-50 border border-slate-200/60 px-3.5 py-2.5 flex items-center justify-between text-xs"
+            <div style={{ width: "100%", height: 245 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={(cqr?.byCategory || []).map((c: any) => ({
+                    name: (c.label || c.category).split(" (")[0].replace(" & Footwear", "").replace(" & Knitwear", "").replace(" & Dress", "").replace(" & Aksesoris", ""),
+                    fullName: (c.label || c.category).split(" (")[0],
+                    coverage: c.cqrCoveragePct,
+                  }))}
+                  layout="vertical"
+                  margin={{ top: 10, right: 20, left: 4, bottom: 4 }}
                 >
-                  <span className="font-medium text-slate-800">{c.label.split(" (")[0]}</span>
-                  <span className="font-mono text-xs font-semibold text-blue-700">{c.cqrCoveragePct}%</span>
-                </div>
-              ))}
+                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
+                  <XAxis type="number" domain={[60, 90]} tick={{ fontSize: 10.5, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
+                  <YAxis type="category" dataKey="name" width={88} tick={{ fontSize: 11, fill: "#1E293B" }} axisLine={false} tickLine={false} />
+                  <ReferenceLine
+                    x={80}
+                    stroke="#1D4ED8"
+                    strokeDasharray="4 4"
+                    label={{ value: "Target 80%", position: "top", fill: "#1D4ED8", fontSize: 10 }}
+                  />
+                  <Tooltip
+                    wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                    content={({ active, payload }) => {
+                      if (!active || !payload || !payload.length) return null;
+                      const r = payload[0].payload;
+                      return (
+                        <div className="rounded-xl bg-white text-slate-900 px-3 py-2 shadow-lg border border-slate-200 text-xs">
+                          <div className="font-semibold text-slate-900">{r.fullName}</div>
+                          <div className="font-mono text-blue-700 font-semibold">CQR Coverage: {r.coverage}%</div>
+                        </div>
+                      );
+                    }}
+                  />
+                  <Bar dataKey="coverage" name="CQR Coverage (%)" fill="#2563EB" radius={[0, 6, 6, 0]} barSize={20} />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
         </div>

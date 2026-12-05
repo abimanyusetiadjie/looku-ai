@@ -27,6 +27,8 @@ import {
   Users,
   Printer,
   ChevronDown,
+  Filter,
+  RotateCcw,
 } from "lucide-react";
 import AdminLoginView from "@/components/admin/AdminLoginView";
 import Toast, { ToastMessage } from "@/components/Toast";
@@ -82,6 +84,11 @@ import {
   DemandVsStockGroupedChart,
   ConfusionMatrixHeatmap,
   CrispDmFunnelVisual,
+  CategoryMixDonutChart,
+  AbcXyzMiniHeatmapChart,
+  BuyerAndRatingMiniPanel,
+  InventoryStatusDonutChart,
+  InventoryFinancialExposureChart,
 } from "@/components/admin/ExecutiveBiCharts";
 import type {
   B2BSkuSummary,
@@ -180,9 +187,12 @@ export default function AdminExecutiveShell({
   const [authChecked, setAuthChecked] = useState(initialAuthenticated !== undefined);
   const [isAuthenticated, setIsAuthenticated] = useState(Boolean(initialAuthenticated));
 
-  // Navigation & UI state (5 Clean Business Menus + Progressive Disclosure)
+  // Navigation & UI state (5 Clean Business Menus + Power BI Cross-Filter Slicers)
   const [activeSection, setActiveSection] = useState<ExecutiveSection>(initialSection);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [overviewCategory, setOverviewCategory] = useState<string | null>(null);
+  const [overviewSegment, setOverviewSegment] = useState<string | null>(null);
+  const [overviewPeriod, setOverviewPeriod] = useState<"all" | "2020" | "2021" | "2022_2023">("all");
   const [invSubTab, setInvSubTab] = useState<"audit" | "compare">("audit");
   const [invResultTab, setInvResultTab] = useState<"table" | "abcxyz">("table");
   const [showAdvancedInv, setShowAdvancedInv] = useState(false);
@@ -809,6 +819,43 @@ export default function AdminExecutiveShell({
     return rows;
   }, [simPrimary, simComparison, simScale]);
 
+  // Power BI Overview Slicer derived series (strictly unconditional hooks before early returns)
+  const { filteredHistorical, filteredForecast } = useMemo(() => {
+    const rawHist: Array<{ month: string; orders: number; uniqueProducts?: number; avgRating?: number }> =
+      report?.timeSeriesForecast?.historicalMonthly || [];
+    const rawFut: Array<{ month: string; predictedOrders: number; lowerBound: number; upperBound: number }> =
+      report?.timeSeriesForecast?.futureForecast6m || [];
+
+    if (overviewPeriod === "2020") {
+      return {
+        filteredHistorical: rawHist.filter((h) => h.month.startsWith("2020-")),
+        filteredForecast: [],
+      };
+    }
+    if (overviewPeriod === "2021") {
+      return {
+        filteredHistorical: rawHist.filter((h) => h.month.startsWith("2021-")),
+        filteredForecast: [],
+      };
+    }
+    if (overviewPeriod === "2022_2023") {
+      return {
+        filteredHistorical: rawHist.filter((h) => h.month.startsWith("2022-") || h.month.startsWith("2023-")),
+        filteredForecast: rawFut,
+      };
+    }
+    return { filteredHistorical: rawHist, filteredForecast: rawFut };
+  }, [report, overviewPeriod]);
+
+  const filteredCatalogCount = useMemo(() => {
+    if (!overviewCategory && !overviewSegment) return catalogSummaries.length;
+    return catalogSummaries.filter((s) => {
+      if (overviewCategory && s.category !== overviewCategory) return false;
+      if (overviewSegment && s.mlSegmentName !== overviewSegment) return false;
+      return true;
+    }).length;
+  }, [catalogSummaries, overviewCategory, overviewSegment]);
+
   if (!authChecked) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-3 text-slate-900">
@@ -995,7 +1042,7 @@ export default function AdminExecutiveShell({
         </header>
 
         {/* Content Body */}
-        <main className="flex-1 p-4 sm:p-8 max-w-[1380px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-4">
           {biError && (
             <div className="rounded-2xl bg-red-50 border border-red-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-red-800">
               <div className="flex items-center gap-2">
@@ -1020,189 +1067,334 @@ export default function AdminExecutiveShell({
           ) : null}
 
           {/* ============================================================== */}
-          {/* MENU 1: RINGKASAN (CLEAN C-LEVEL OVERVIEW — 4 KPI + 2 CHARTS)  */}
+          {/* MENU 1: RINGKASAN — POWER BI EXECUTIVE CANVAS (9 VISUAL CHARTS)*/}
           {/* ============================================================== */}
-          {report && activeSection === "overview" && (
-            <div className="space-y-6">
-              {/* 4 Uniform Calm White KPI Cards (100% Dynamic & Scientifically Honest) */}
-              <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                  <span className="text-xs font-medium text-slate-500">Portofolio Katalog (Cross-Section)</span>
-                  <div className="font-mono font-bold text-2xl sm:text-3xl text-slate-900 tabular-nums">
-                    {(report.dataSources?.cleanProductsCount ?? 8156).toLocaleString("id-ID")} SKU
-                  </div>
-                  <div className="text-[11px] text-slate-500">
-                    <span className="font-mono font-medium text-slate-700">
-                      {(report.dataSources?.uniqueBrandsCount ?? report.dataSources?.uniqueBrands ?? 4093).toLocaleString("id-ID")}
-                    </span>{" "}
-                    brand · 16.326 ulasan makro
-                  </div>
-                </div>
+          {report && activeSection === "overview" && (() => {
+            const catBenchmarks = report.timeSeriesForecast?.categoryBenchmarks || [];
+            const axCell = (report.abcXyzInventoryMatrix?.matrixCells || []).find((c: any) => c.cell === "AX");
+            const powerBuyerSeg = report.buyerRfmSegmentation?.segments?.[0];
+            const hasActiveSlicer = Boolean(overviewCategory || overviewSegment || overviewPeriod !== "all");
+            const activeCatLabel = overviewCategory
+              ? (catBenchmarks.find((c: any) => c.category === overviewCategory)?.label || overviewCategory).split(" (")[0]
+              : null;
 
-                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500">
-                      Regresi Pre-Launch (0 Rating)
-                      <InfoTooltip
-                        term="Cold-Start Bebas Leakage"
-                        explanation="Memprediksi kecepatan ulasan/tahun murni dari atribut pra-peluncuran (0 rating pasca-jual, 0 usia tayang) agar bebas kebocoran ukuran sampel CLT."
-                      />
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[10px] font-mono font-semibold text-blue-700">
-                      Cold-Start
-                    </span>
-                  </div>
-                  <div className="font-mono font-bold text-2xl sm:text-3xl text-blue-700 tabular-nums">
-                    R² {bestReg?.r2 ?? "—"}
-                  </div>
-                  <div className="text-[11px] text-slate-500">
-                    CV <span className="font-mono text-slate-700">{bestReg?.cvR2Mean ?? "—"}</span> · Brand-Grp{" "}
-                    <span className="font-mono text-slate-700">{report.demandRegression?.brandGroupedAudit?.groupCvR2Mean ?? "—"}</span>
-                  </div>
-                </div>
+            return (
+              <div className="space-y-3.5">
+                {/* POWER BI GLOBAL SLICER BAR + COMPACT EXECUTIVE TICKER (ZERO BIG TEXT BOXES) */}
+                <section className="rounded-xl bg-white border border-slate-200/80 px-4 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 mr-1">
+                        <Filter className="w-3.5 h-3.5 text-blue-600" />
+                        <span>Slicer BI:</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setOverviewCategory(null)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                          overviewCategory === null
+                            ? "bg-blue-600 text-white shadow-sm"
+                            : "bg-slate-100 text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        Semua Kategori
+                      </button>
+                      {[
+                        { id: "atasan", label: "Atasan" },
+                        { id: "sepatu", label: "Sepatu" },
+                        { id: "outer_hijab", label: "Outer & Knit" },
+                        { id: "aksesoris", label: "Tas & Akses." },
+                        { id: "bawahan", label: "Bawahan" },
+                      ].map((cat) => (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setOverviewCategory(overviewCategory === cat.id ? null : cat.id)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                            overviewCategory === cat.id
+                              ? "bg-blue-600 text-white shadow-sm"
+                              : "bg-slate-100 text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          {cat.label}
+                        </button>
+                      ))}
+                    </div>
 
-                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500">Deteksi Top-25% Velocity</span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-mono font-medium text-slate-600">
-                      PR-AUC {bestClf?.prAuc ?? "—"}
-                    </span>
-                  </div>
-                  <div className="font-mono font-bold text-2xl sm:text-3xl text-slate-900 tabular-nums">
-                    AUC {bestClf?.rocAuc ?? "—"}
-                  </div>
-                  <div className="text-[11px] text-slate-500">
-                    F1 <span className="font-mono text-slate-700">{thresholdOpt?.optimalTestF1 ?? "—"}</span> · Brier{" "}
-                    <span className="font-mono text-slate-700">{bestClf?.brierScore ?? "—"}</span>
-                  </div>
-                </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        aria-label="Filter Periode Tren"
+                        value={overviewPeriod}
+                        onChange={(e) => setOverviewPeriod(e.target.value as "all" | "2020" | "2021" | "2022_2023")}
+                        className="h-7 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer"
+                      >
+                        <option value="all">Periode: 38 Bln + Forecast (+6 Bln)</option>
+                        <option value="2020">Tahun 2020 (12 Bln)</option>
+                        <option value="2021">Tahun 2021 (12 Bln)</option>
+                        <option value="2022_2023">2022–2023 + Forecast</option>
+                      </select>
 
-                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500">Tren Makro Holt-Winters</span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-mono font-medium text-slate-600">
-                      MASE {bestTs?.mase ?? "—"}
-                    </span>
+                      {hasActiveSlicer && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOverviewCategory(null);
+                            setOverviewSegment(null);
+                            setOverviewPeriod("all");
+                          }}
+                          className="h-7 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          <span>Reset Filter</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="font-mono font-bold text-2xl sm:text-3xl text-slate-900 tabular-nums">
-                    MAPE {bestTs?.mapePct ?? "—"}%
-                  </div>
-                  <div className="text-[11px] text-slate-500">
-                    Rolling CV <span className="font-mono text-slate-700">{bestTs?.rollingCvMapePct ?? "—"}%</span> · ADF p={report.timeSeriesForecast?.stationarityTest?.exactPValue ?? "0.0061"}
-                  </div>
-                </div>
-              </section>
 
-              {/* ONLY 2 Hero Charts for Maximum Clarity */}
-              <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-                <div className="xl:col-span-7 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                  <div>
-                    <h2 className="font-semibold text-[15px] text-slate-900">
-                      Aktivitas Ulasan Makro 38 Bulan &amp; Proyeksi +6 Bulan
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Proksi musiman makro kategori (16.326 ulasan terverifikasi; 6,09% overlap ASIN katalog) dengan 95% Prediction Interval empiris.
-                    </p>
-                  </div>
-                  <SalesForecastAreaChart
-                    historical={report.timeSeriesForecast?.historicalMonthly || []}
-                    forecast={report.timeSeriesForecast?.futureForecast6m || []}
-                    height={285}
-                  />
-                </div>
+                  {/* Single Slim Telemetry Ticker Ribbon */}
+                  <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-slate-600">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <span>
+                        Katalog: <b className="font-mono text-slate-900">{(report.dataSources?.cleanProductsCount ?? 8156).toLocaleString("id-ID")} SKU</b>{" "}
+                        <span className="text-slate-400">({(report.dataSources?.uniqueBrandsCount ?? 4093).toLocaleString("id-ID")} brand)</span>
+                      </span>
+                      <span className="text-slate-300 hidden sm:inline">|</span>
+                      <span>
+                        Ulasan Makro: <b className="font-mono text-slate-900">16.326</b>
+                      </span>
+                      <span className="text-slate-300 hidden sm:inline">|</span>
+                      <span>
+                        Prioritas AX: <b className="font-mono text-blue-700">{axCell?.revenueSharePct ?? 66}% Nilai</b>{" "}
+                        <span className="text-slate-400">({axCell?.skuSharePct ?? 25.7}% SKU)</span>
+                      </span>
+                      <span className="text-slate-300 hidden sm:inline">|</span>
+                      <span>
+                        Power Reviewers: <b className="font-mono text-slate-900">{powerBuyerSeg?.txSharePct ?? 52.2}%</b>{" "}
+                        <span className="text-slate-400">(13% user)</span>
+                      </span>
+                      {overviewSegment && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium border border-blue-200/70">
+                          Klaster: {overviewSegment.split(" ")[0]}
+                        </span>
+                      )}
+                    </div>
 
-                <div className="xl:col-span-5 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                  <div>
-                    <h2 className="font-semibold text-[15px] text-slate-900">
-                      Komposisi 4 Klaster Portofolio SKU
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      K-Means k=4 berbasis kecepatan ulasan/thn (Silhouette {report.portfolioSegmentation?.silhouetteScore ?? "—"}, struktur moderat alami · Kaufman &amp; Rousseeuw).
-                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveSection("performance");
+                        setPerfSubTab("ml");
+                      }}
+                      className="font-mono text-[10.5px] text-slate-500 hover:text-blue-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      title="Buka Validasi Ilmiah Pre-Launch Zero-Leakage"
+                    >
+                      <span>
+                        ML Pre-Launch: R² <b className="text-slate-800">{bestReg?.r2 ?? "0.359"}</b> · AUC <b className="text-slate-800">{bestClf?.rocAuc ?? "0.7736"}</b> · MAPE <b className="text-slate-800">{bestTs?.mapePct ?? "6.76"}%</b>
+                      </span>
+                      <ArrowRight className="w-3 h-3 text-blue-600" />
+                    </button>
                   </div>
-                  <PortfolioDonutChart
-                    segments={segments}
-                    totalSkus={report.dataSources?.cleanProductsCount ?? 8156}
-                  />
-                </div>
-              </section>
+                </section>
 
-              {/* 3 Calm White Quick-Action Cards */}
-              <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveSection("inventory");
-                    setInvSubTab("audit");
-                  }}
-                  className="group rounded-2xl bg-white border border-slate-200/80 hover:border-blue-300 p-5 text-left flex flex-col justify-between gap-4 transition-all cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
-                >
-                  <div className="space-y-1.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-semibold">
-                      Operasional Stok
-                    </span>
-                    <h3 className="font-semibold text-sm text-slate-900 group-hover:text-blue-700 transition-colors">
-                      Audit Stok Gudang &amp; Simulasi 2 SKU
-                    </h3>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Upload CSV stok gudang untuk simulasi CQR Pre-Launch, EOQ parametrik, ROP, dan bandingkan 2 kandidat SKU sejenis.
-                    </p>
+                {/* ROW 1 (ABOVE-THE-FOLD HERO VISUALS): LINE FORECAST + DONUT KLASTER + DONUT KATEGORI */}
+                <section className="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+                  <div className="xl:col-span-6 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-semibold text-[13.5px] text-slate-900 leading-snug">
+                          Tren Ulasan Makro 38 Bulan &amp; Proyeksi Holt-Winters (+6 Bln)
+                        </h2>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Proksi aktivitas musiman kategori (16.326 ulasan; 95% Empirical PI · MAPE {bestTs?.mapePct ?? "6.76"}% · MASE {bestTs?.mase ?? "0.235"}).
+                        </p>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-mono text-[10px] font-semibold shrink-0">
+                        Line + Area
+                      </span>
+                    </div>
+                    <SalesForecastAreaChart
+                      historical={filteredHistorical}
+                      forecast={filteredForecast}
+                      height={275}
+                    />
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600">
-                    <span>Buka Stok &amp; Simulasi</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </button>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveSection("buyers")}
-                  className="group rounded-2xl bg-white border border-slate-200/80 hover:border-blue-300 p-5 text-left flex flex-col justify-between gap-4 transition-all cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
-                >
-                  <div className="space-y-1.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
-                      Panel Pengulas &amp; Afinitas
-                    </span>
-                    <h3 className="font-semibold text-sm text-slate-900 group-hover:text-blue-700 transition-colors">
-                      Panel 2.738 Pengulas &amp; Co-Review
-                    </h3>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Eksplorasi panel pengulas terverifikasi (koreksi left-censoring), afinitas Apriori + Fisher p&lt;0,05, dan sensitivitas harga observasional.
-                    </p>
+                  <div className="xl:col-span-3 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-semibold text-[13.5px] text-slate-900 leading-snug">
+                          Donut 4 Klaster Portofolio
+                        </h2>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          K-Means k=4 (Sil {report.portfolioSegmentation?.silhouetteScore ?? "0.2824"}) · Klik untuk filter
+                        </p>
+                      </div>
+                    </div>
+                    <PortfolioDonutChart
+                      segments={segments}
+                      totalSkus={report.dataSources?.cleanProductsCount ?? 8156}
+                      selectedSegment={overviewSegment}
+                      onSelectSegment={setOverviewSegment}
+                      compact
+                    />
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600">
-                    <span>Buka Pengulas &amp; Afinitas</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveSection("performance");
-                    setPerfSubTab("ml");
-                  }}
-                  className="group rounded-2xl bg-white border border-slate-200/80 hover:border-blue-300 p-5 text-left flex flex-col justify-between gap-4 transition-all cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
-                >
-                  <div className="space-y-1.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
-                      Validasi Ilmiah
-                    </span>
-                    <h3 className="font-semibold text-sm text-slate-900 group-hover:text-blue-700 transition-colors">
-                      Audit Leakage ML, 7 Arsitektur RAG &amp; UX
-                    </h3>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Tinjau bukti audit CLT leakage, stress test Brand-Grouped (0% overlap), SHAP pra-peluncuran, dan benchmark Hybrid RAG bebas oracle.
-                    </p>
+                  <div className="xl:col-span-3 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-semibold text-[13.5px] text-slate-900 leading-snug">
+                          Donut 5 Kategori Fesyen
+                        </h2>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Proporsi SKU &amp; kecepatan ulasan/thn · Klik untuk filter
+                        </p>
+                      </div>
+                    </div>
+                    <CategoryMixDonutChart
+                      categories={catBenchmarks}
+                      selectedCategory={overviewCategory}
+                      onSelectCategory={setOverviewCategory}
+                    />
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600">
-                    <span>Buka Performa AI &amp; ML</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </button>
-              </section>
-            </div>
-          )}
+                </section>
+
+                {/* ROW 2 (COMMERCIAL & ASSORTMENT INTELLIGENCE): SEASONALITY + PRICE BAND + TOP SUBGROUPS/BRANDS */}
+                <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                  <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div>
+                      <h2 className="font-semibold text-[13.5px] text-slate-900">
+                        Indeks Musiman 12 Bulan
+                      </h2>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Puncak belanja Januari (1,26×), Desember (1,19×), &amp; Juli (1,08×) vs baseline 1,00×.
+                      </p>
+                    </div>
+                    <SeasonalityBarChart
+                      seasonality={report.timeSeriesForecast?.monthlySeasonality || []}
+                      height={240}
+                    />
+                  </div>
+
+                  <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div>
+                      <h2 className="font-semibold text-[13.5px] text-slate-900">
+                        Rentang Harga ($5–$250) vs High-Demand
+                      </h2>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Volume SKU (batang) disandingkan dengan porsi SKU High-Demand (garis biru).
+                      </p>
+                    </div>
+                    <PriceBandComposedChart
+                      priceBands={report.demandRegression?.priceBandAnalysis || []}
+                      height={240}
+                    />
+                  </div>
+
+                  <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-semibold text-[13.5px] text-slate-900">
+                          Top Sub-Kategori &amp; Brand Pendorong
+                        </h2>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {activeCatLabel
+                            ? `Tersaring khusus kategori: ${activeCatLabel}`
+                            : "Peringkat kecepatan ulasan/thn & % High-Demand."}
+                        </p>
+                      </div>
+                    </div>
+                    <TopBrandsAndSubgroupsChart
+                      topBrands={report.topBrands || []}
+                      subgroups={report.timeSeriesForecast?.subgroupBenchmarks || []}
+                      selectedCategory={overviewCategory}
+                      height={200}
+                    />
+                  </div>
+                </section>
+
+                {/* ROW 3 (OWNER ACTION INTELLIGENCE): ABC-XYZ HEATMAP + 2D SCATTER + BUYER/RATING DUAL TILE */}
+                <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                  <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-semibold text-[13.5px] text-slate-900">
+                          Matriks Heatmap ABC × XYZ (8.156 SKU)
+                        </h2>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Indeks potensi nilai (proksi) × stabilitas CQR pra-peluncuran.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveSection("inventory");
+                          setInvSubTab("audit");
+                          setInvResultTab("abcxyz");
+                        }}
+                        className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
+                      >
+                        <span>Stok</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <AbcXyzMiniHeatmapChart
+                      abcSummary={report.abcXyzInventoryMatrix?.abcSummary || []}
+                      matrixCells={report.abcXyzInventoryMatrix?.matrixCells || []}
+                    />
+                  </div>
+
+                  <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-semibold text-[13.5px] text-slate-900">
+                          Peta Kuadran 2D: Harga vs Volume Ulasan
+                        </h2>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Menampilkan {filteredCatalogCount.toLocaleString("id-ID")} SKU aktif
+                          {activeCatLabel ? ` · ${activeCatLabel}` : ""}
+                          {overviewSegment ? ` · ${overviewSegment.split(" ")[0]}` : ""}.
+                        </p>
+                      </div>
+                    </div>
+                    <PortfolioScatterChart
+                      catalogSummaries={catalogSummaries}
+                      selectedCategory={overviewCategory}
+                      selectedSegment={overviewSegment}
+                      height={240}
+                    />
+                  </div>
+
+                  <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-semibold text-[13.5px] text-slate-900">
+                          Panel Pengulas RFE &amp; Distribusi Rating
+                        </h2>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Konsentrasi 2.738 panel user_id &amp; sinyal defect 1–2★.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveSection("buyers")}
+                        className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
+                      >
+                        <span>Detail</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <BuyerAndRatingMiniPanel
+                      segments={report.buyerRfmSegmentation?.segments || []}
+                      ratingDistribution={
+                        report.buyerRfmSegmentation?.reviewQualitySignals?.ratingDistribution || []
+                      }
+                      totalReviews={report.buyerRfmSegmentation?.datasetScope?.totalVerifiedTx ?? 16326}
+                    />
+                  </div>
+                </section>
+              </div>
+            );
+          })()}
 
           {/* ============================================================== */}
           {/* MENU 2: STOK & SIMULASI (PROGRESSIVE DISCLOSURE + 2 SUB-TABS)  */}
@@ -1439,61 +1631,83 @@ export default function AdminExecutiveShell({
                     </div>
                   ) : invResult ? (
                     <>
-                      {/* 4 Uniform Calm White KPI Cards (Semantic Accents ONLY on Status Pills) */}
-                      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-slate-500">Risiko Understock</span>
-                            <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200/70 text-[10px] font-semibold">
-                              Restock
+                      {/* Compact Inventory Ticker Strip + 2 Visual Power BI Hero Charts (Status Donut & Financial Risk Bar) */}
+                      <section className="rounded-xl bg-white border border-slate-200/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 text-xs shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-red-600" />
+                            Understock: <b className="font-mono text-red-700">{invResult.summary.understockCount} SKU</b>{" "}
+                            <span className="text-slate-400 font-mono text-[11px]">
+                              (+{invResult.summary.totalRecommendedRestock.toLocaleString("id-ID")} unit)
                             </span>
+                          </span>
+                          <span className="text-slate-300 hidden sm:inline">|</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                            Optimal: <b className="font-mono text-emerald-700">{invResult.summary.optimalCount} SKU</b>
+                          </span>
+                          <span className="text-slate-300 hidden sm:inline">|</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-amber-500" />
+                            Overstock: <b className="font-mono text-amber-700">{invResult.summary.overstockCount} SKU</b>{" "}
+                            <span className="text-slate-400 font-mono text-[11px]">
+                              ({invResult.summary.totalExcessStock.toLocaleString("id-ID")} unit)
+                            </span>
+                          </span>
+                        </div>
+                        <div className="font-mono text-[11px] text-slate-600">
+                          At-Risk: <b className="text-red-700">{fmtUsd(invResult.summary.totalRevenueAtRiskUsd)}</b> · Overstock:{" "}
+                          <b className="text-amber-700">{fmtUsd(invResult.summary.totalOverstockValueUsd)}</b>{" "}
+                          <span className="text-slate-400">({fmtIdrFromUsd(invResult.summary.totalRevenueAtRiskUsd)})</span>
+                        </div>
+                      </section>
+
+                      <section className="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+                        <div className="xl:col-span-5 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                          <div>
+                            <h3 className="font-semibold text-[13.5px] text-slate-900">
+                              Donut Distribusi Status Stok &amp; Cakupan
+                            </h3>
+                            <p className="text-[11px] text-slate-500">
+                              Proporsi SKU Understock, Optimal, dan Overstock pada horizon {invResult.horizonDays} hari.
+                            </p>
                           </div>
-                          <div className="font-mono font-bold text-2xl text-slate-900 mt-1.5 tabular-nums">
-                            {invResult.summary.understockCount} SKU
-                          </div>
-                          <div className="text-[11px] text-slate-500 mt-1">
-                            Tambah <b className="text-red-700 font-mono">+{invResult.summary.totalRecommendedRestock.toLocaleString("id-ID")} unit</b>
-                          </div>
+                          <InventoryStatusDonutChart
+                            understockCount={invResult.summary.understockCount}
+                            optimalCount={invResult.summary.optimalCount}
+                            overstockCount={invResult.summary.overstockCount}
+                            coveragePct={Math.round(
+                              (invResult.summary.totalCurrentStock /
+                                Math.max(1, invResult.summary.totalProjectedDemand)) *
+                                100
+                            )}
+                          />
                         </div>
 
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-slate-500">Status Optimal</span>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold">
-                              Aman
+                        <div className="xl:col-span-7 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <h3 className="font-semibold text-[13.5px] text-slate-900">
+                                Peringkat Eksposur Finansial per SKU (At-Risk vs Overstock)
+                              </h3>
+                              <p className="text-[11px] text-slate-500">
+                                Merah = potensi kehilangan penjualan (Understock) · Kuning = modal tertahan (Overstock).
+                              </p>
+                            </div>
+                            <span className="font-mono text-[10.5px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">
+                              USD Proksi
                             </span>
                           </div>
-                          <div className="font-mono font-bold text-2xl text-slate-900 mt-1.5 tabular-nums">
-                            {invResult.summary.optimalCount} SKU
-                          </div>
-                          <div className="text-[11px] text-slate-500 mt-1">
-                            Selaras target siklus {invResult.horizonDays} hari
-                          </div>
-                        </div>
-
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-slate-500">Surplus Overstock</span>
-                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 text-[10px] font-semibold">
-                              Promo
-                            </span>
-                          </div>
-                          <div className="font-mono font-bold text-2xl text-slate-900 mt-1.5 tabular-nums">
-                            {invResult.summary.overstockCount} SKU
-                          </div>
-                          <div className="text-[11px] text-slate-500 mt-1">
-                            Kelebihan <b className="text-amber-700 font-mono">{invResult.summary.totalExcessStock.toLocaleString("id-ID")} unit</b>
-                          </div>
-                        </div>
-
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                          <div className="text-xs font-medium text-slate-500">Eksposur Risiko &amp; Modal</div>
-                          <div className="font-mono font-bold text-2xl text-slate-900 mt-1.5 tabular-nums">
-                            {fmtUsd(invResult.summary.totalRevenueAtRiskUsd)}
-                          </div>
-                          <div className="text-[11px] text-slate-500 mt-1 font-mono truncate">
-                            Overstock: {fmtUsd(invResult.summary.totalOverstockValueUsd)} ({fmtIdrFromUsd(invResult.summary.totalOverstockValueUsd)})
-                          </div>
+                          <InventoryFinancialExposureChart
+                            rows={(invResult.rows || []).map((it) => ({
+                              skuId: it.skuId,
+                              brand: it.brand,
+                              revenueAtRiskUsd: it.assessment.revenueAtRiskUsd,
+                              overstockValueUsd: it.assessment.overstockValueUsd,
+                              status: it.assessment.status,
+                            }))}
+                            height={195}
+                          />
                         </div>
                       </section>
 
