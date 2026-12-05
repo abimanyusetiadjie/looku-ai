@@ -24,28 +24,30 @@ import {
 } from "recharts";
 
 export const BI_COLORS = {
-  ink: "#1E293B",          // Calm Slate-800 for crisp primary text & axes
-  emerald: "#2563EB",      // Primary Calm Royal Blue (Stripe/Vercel data accent)
-  emeraldSoft: "#EFF6FF",  // Ice Blue tint
-  terracotta: "#60A5FA",   // Secondary Sky Blue (forecast / comparison accent)
-  terracottaSoft: "#DBEAFE",
-  amber: "#D97706",        // Semantic Watch / Overstock ONLY
+  ink: "#18181B",          // Crisp Editorial Charcoal Ink
+  emerald: "#0F766E",      // Primary Deep Petrol Teal (Actuals / Flagship / Peak)
+  emeraldSoft: "#F0FDFA",  // Soft Mint-Teal tint
+  terracotta: "#D97706",   // Warm Amber/Ochre (Forecast / High-Demand / Premium)
+  terracottaSoft: "#FEF3C7",
+  steel: "#4E79A7",        // Tableau Muted Steel Blue (Value / Secondary)
+  plum: "#7A5195",         // Muted Plum (5th Category Accent)
+  amber: "#D97706",        // Semantic Overstock / Watch / Premium
   amberSoft: "#FEF3C7",
-  slate: "#64748B",        // Neutral Slate-500
-  slateMuted: "#CBD5E1",   // Soft Slate-300 for baseline / muted bars
-  crimson: "#DC2626",      // Semantic Understock / Risk ONLY
-  crimsonSoft: "#FEE2E2",
-  statusGreen: "#15803D",  // Semantic Healthy Stock ONLY
-  grid: "#F1F5F9",         // Hairline near-invisible grid
-  axis: "#64748B",         // Clean Slate-500 tick labels
+  slate: "#57534E",        // Warm Stone-600 neutral
+  slateMuted: "#D6D3D1",   // Warm Stone-300 for baseline / muted bars
+  crimson: "#C84B31",      // Editorial Terracotta Crimson (Quality-Risk / Understock)
+  crimsonSoft: "#FEF2F2",
+  statusGreen: "#15803D",  // Semantic Healthy Stock
+  grid: "#F1F0EE",         // Subtle warm hairline grid
+  axis: "#57534E",         // Warm neutral axis ticks
 };
 
-// Monochromatic Blue -> Slate 4-step ramp (Zero rainbow clash)
+// Semantic 4-Cluster Palette (Each color carries business meaning — zero monotonous blue)
 const CLUSTER_COLORS: Record<string, string> = {
-  "Flagship High-Volume Best-Sellers": "#2563EB",
-  "Value & Emerging Everyday Basics": "#60A5FA",
-  "Premium Mid-High Ticket Brands": "#94A3B8",
-  "Quality-Risk & Low-Rating Assortment": "#CBD5E1",
+  "Flagship High-Volume Best-Sellers": "#0F766E", // Deep Petrol Teal = Core Engine
+  "Value & Emerging Everyday Basics": "#4E79A7",  // Tableau Steel = Steady Volume
+  "Premium Mid-High Ticket Brands": "#D97706",    // Warm Ochre/Gold = High Margin
+  "Quality-Risk & Low-Rating Assortment": "#C84B31", // Terracotta Red = Alert / Risk
 };
 
 const CLUSTER_SHORT: Record<string, string> = {
@@ -92,7 +94,7 @@ function CustomDarkTooltip({
               <span className="inline-flex items-center gap-1.5 text-slate-600 truncate">
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: entry.color || entry.fill || "#2563EB" }}
+                  style={{ backgroundColor: entry.color || entry.fill || "#0F766E" }}
                 />
                 <span className="truncate">{entry.name}</span>
               </span>
@@ -161,12 +163,12 @@ export function SalesForecastAreaChart({
           <ComposedChart data={data} margin={{ top: 20, right: 16, left: -12, bottom: 4 }}>
             <defs>
               <linearGradient id="histAreaFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#2563EB" stopOpacity={0.14} />
-                <stop offset="95%" stopColor="#2563EB" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="#0F766E" stopOpacity={0.14} />
+                <stop offset="95%" stopColor="#0F766E" stopOpacity={0.01} />
               </linearGradient>
               <linearGradient id="forecastBandFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#60A5FA" stopOpacity={0.24} />
-                <stop offset="100%" stopColor="#60A5FA" stopOpacity={0.06} />
+                <stop offset="0%" stopColor="#D97706" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="#D97706" stopOpacity={0.05} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} vertical={false} />
@@ -188,24 +190,24 @@ export function SalesForecastAreaChart({
                 if (!active || !payload || payload.length === 0) return null;
                 const row = payload[0]?.payload;
                 return (
-                  <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs min-w-[205px]">
-                    <div className="font-semibold text-slate-900 mb-1">
-                      {shortMonth(row.month)} <span className="font-mono font-normal text-slate-400">({row.month})</span>
+                  <div className="rounded-xl bg-white text-zinc-900 px-3.5 py-2.5 shadow-lg border border-stone-200 text-xs min-w-[205px]">
+                    <div className="font-semibold text-zinc-900 mb-1">
+                      {shortMonth(row.month)} <span className="font-mono font-normal text-stone-400">({row.month})</span>
                     </div>
                     {row.actual !== null && (
                       <div className="flex items-center justify-between gap-4">
-                        <span className="text-slate-500">Ulasan Terverifikasi</span>
-                        <span className="font-mono font-semibold text-blue-700">{row.actual.toLocaleString("id-ID")}</span>
+                        <span className="text-stone-500">Ulasan Terverifikasi</span>
+                        <span className="font-mono font-semibold text-teal-700">{row.actual.toLocaleString("id-ID")}</span>
                       </div>
                     )}
                     {row.forecast !== null && row.actual === null && (
                       <>
                         <div className="flex items-center justify-between gap-4">
-                          <span className="text-slate-500">Proyeksi Holt-Winters</span>
-                          <span className="font-mono font-semibold text-blue-700">{row.forecast.toLocaleString("id-ID")}</span>
+                          <span className="text-stone-500">Proyeksi Holt-Winters</span>
+                          <span className="font-mono font-semibold text-amber-700">{row.forecast.toLocaleString("id-ID")}</span>
                         </div>
                         {row.lower !== null && row.upper !== null && (
-                          <div className="flex items-center justify-between gap-4 text-[11px] text-slate-500 mt-0.5">
+                          <div className="flex items-center justify-between gap-4 text-[11px] text-stone-500 mt-0.5">
                             <span>95% Prediction Interval</span>
                             <span className="font-mono">
                               {row.lower} – {row.upper}
@@ -215,7 +217,7 @@ export function SalesForecastAreaChart({
                       </>
                     )}
                     {row.avgRating && (
-                      <div className="flex items-center justify-between gap-4 text-[11px] text-slate-500 mt-0.5">
+                      <div className="flex items-center justify-between gap-4 text-[11px] text-stone-500 mt-0.5">
                         <span>Rating Rata-Rata</span>
                         <span className="font-mono">★ {row.avgRating}</span>
                       </div>
@@ -227,13 +229,13 @@ export function SalesForecastAreaChart({
             {splitLabel && (
               <ReferenceLine
                 x={splitLabel}
-                stroke="#94A3B8"
+                stroke="#A8A29E"
                 strokeDasharray="4 4"
                 strokeWidth={1.25}
                 label={{
                   value: "Forecast +6 Bln",
                   position: "top",
-                  fill: "#475569",
+                  fill: "#57534E",
                   fontSize: 10,
                   fontWeight: 600,
                 }}
@@ -251,36 +253,36 @@ export function SalesForecastAreaChart({
               type="monotone"
               dataKey="actual"
               name="Historis Aktual"
-              stroke="#2563EB"
+              stroke="#0F766E"
               strokeWidth={2.2}
               fill="url(#histAreaFill)"
               dot={false}
-              activeDot={{ r: 4, fill: "#2563EB" }}
+              activeDot={{ r: 4, fill: "#0F766E" }}
             />
             <Line
               type="monotone"
               dataKey="forecast"
               name="Proyeksi Holt-Winters"
-              stroke="#60A5FA"
+              stroke="#D97706"
               strokeWidth={2.2}
               strokeDasharray="5 4"
-              dot={{ r: 3, fill: "#2563EB", strokeWidth: 0 }}
-              activeDot={{ r: 5, fill: "#2563EB" }}
+              dot={{ r: 3, fill: "#D97706", strokeWidth: 0 }}
+              activeDot={{ r: 5, fill: "#D97706" }}
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] text-slate-500">
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] text-stone-500">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-0.5 rounded-full bg-blue-600" />
+          <span className="w-3 h-0.5 rounded-full bg-teal-700" />
           Ulasan Terverifikasi (38 bln)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-0.5 border-t-2 border-dashed border-blue-400" />
+          <span className="w-3 h-0.5 border-t-2 border-dashed border-amber-600" />
           Proyeksi Holt-Winters (+6 bln)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-2.5 rounded-sm bg-blue-200/70 border border-blue-300/60" />
+          <span className="w-3 h-2.5 rounded-sm bg-amber-200/70 border border-amber-400/60" />
           95% Prediction Interval (PI)
         </span>
       </div>
@@ -320,26 +322,28 @@ export function SeasonalityBarChart({
           <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} vertical={false} />
           <XAxis
             dataKey="short"
-            tick={{ fontSize: 11, fill: BI_COLORS.axis }}
+            interval={0}
+            tick={{ fontSize: 10, fill: BI_COLORS.axis }}
             axisLine={{ stroke: BI_COLORS.grid }}
             tickLine={false}
           />
           <YAxis
             domain={[0.7, 1.38]}
-            tick={{ fontSize: 11, fill: BI_COLORS.axis }}
+            tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => `${Number(v).toFixed(1)}×`}
           />
           <ReferenceLine
             y={1.0}
-            stroke={BI_COLORS.axis}
+            stroke="#78716C"
             strokeDasharray="4 4"
             label={{
-              value: "Baseline 1,00×",
-              position: "insideTopRight",
-              fill: BI_COLORS.axis,
-              fontSize: 10,
+              value: "1,00×",
+              position: "insideTopLeft",
+              fill: "#78716C",
+              fontSize: 9.5,
+              fontWeight: 600,
             }}
           />
           <Tooltip
@@ -348,33 +352,33 @@ export function SeasonalityBarChart({
               if (!active || !payload || !payload.length) return null;
               const row = payload[0].payload;
               return (
-                <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs">
-                  <div className="font-semibold text-slate-900 mb-1">{row.monthLabel}</div>
+                <div className="rounded-xl bg-white text-zinc-900 px-3.5 py-2.5 shadow-lg border border-stone-200 text-xs">
+                  <div className="font-semibold text-zinc-900 mb-1">{row.monthLabel}</div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-slate-500">Indeks Musiman</span>
-                    <span className="font-mono font-semibold text-blue-700">{Number(row.seasonalityIndex).toFixed(3)}×</span>
+                    <span className="text-stone-500">Indeks Musiman</span>
+                    <span className="font-mono font-semibold text-teal-700">{Number(row.seasonalityIndex).toFixed(3)}×</span>
                   </div>
                   <div className="flex justify-between gap-4 mt-0.5">
-                    <span className="text-slate-500">Rata-Rata / Bln</span>
-                    <span className="font-mono text-slate-800">{Number(row.avgOrders).toFixed(1)} ulasan</span>
+                    <span className="text-stone-500">Rata-Rata / Bln</span>
+                    <span className="font-mono text-zinc-800">{Number(row.avgOrders).toFixed(1)} ulasan</span>
                   </div>
-                  <div className="text-[11px] text-slate-600 mt-1 pt-1 border-t border-slate-100">
+                  <div className="text-[11px] text-stone-600 mt-1 pt-1 border-t border-stone-100">
                     {row.tier}
                   </div>
                 </div>
               );
             }}
           />
-          <Bar dataKey="seasonalityIndex" name="Indeks Musiman" fill="#2563EB" radius={[6, 6, 0, 0]} maxBarSize={32}>
+          <Bar dataKey="seasonalityIndex" name="Indeks Musiman" fill="#0F766E" radius={[5, 5, 0, 0]} maxBarSize={28}>
             {data.map((entry) => (
               <Cell
                 key={entry.monthNum}
                 fill={
                   entry.seasonalityIndex >= 1.1
-                    ? "#2563EB"
+                    ? "#0F766E"
                     : entry.seasonalityIndex >= 0.98
-                    ? "#93C5FD"
-                    : "#CBD5E1"
+                    ? "#5FA8A0"
+                    : "#D6D3D1"
                 }
               />
             ))}
@@ -486,7 +490,7 @@ export function PortfolioDonutChart({
                         <div className="space-y-0.5">
                           <div className="flex items-center justify-between gap-4 whitespace-nowrap">
                             <span className="text-slate-500">Volume SKU</span>
-                            <span className="font-mono font-semibold text-blue-700 tabular-nums">
+                            <span className="font-mono font-semibold text-teal-700 tabular-nums">
                               {row.skuCount.toLocaleString("id-ID")} ({row.sharePct}%)
                             </span>
                           </div>
@@ -527,7 +531,7 @@ export function PortfolioDonutChart({
                   onSelectSegment ? "cursor-pointer" : "cursor-default"
                 } ${
                   isActive
-                    ? "bg-blue-50/90 border-blue-300"
+                    ? "bg-teal-50/90 border-teal-400"
                     : "bg-slate-50/70 border-slate-200/60 hover:border-slate-300"
                 } ${dimmed ? "opacity-50" : "opacity-100"}`}
               >
@@ -600,7 +604,7 @@ export function PortfolioDonutChart({
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-4 whitespace-nowrap">
                           <span className="text-slate-500">Volume SKU</span>
-                          <span className="font-mono font-semibold text-blue-700 tabular-nums">
+                          <span className="font-mono font-semibold text-teal-700 tabular-nums">
                             {row.skuCount.toLocaleString("id-ID")} ({row.sharePct}%)
                           </span>
                         </div>
@@ -638,7 +642,7 @@ export function PortfolioDonutChart({
                 onSelectSegment ? "cursor-pointer" : "cursor-default"
               } ${
                 isActive
-                  ? "bg-blue-50/90 border-blue-300"
+                  ? "bg-teal-50/90 border-teal-400"
                   : "bg-slate-50/80 border-slate-200/70 hover:border-slate-300"
               }`}
             >
@@ -706,8 +710,8 @@ export function ShapHorizontalBarChart({
             shortVar,
             color:
               s.directionSpearman !== null && s.directionSpearman >= 0.2
-                ? "#2563EB"
-                : "#94A3B8",
+                ? "#0F766E"
+                : "#A8A29E",
           };
         }),
     [shapItems]
@@ -744,7 +748,7 @@ export function ShapHorizontalBarChart({
                   <div className="font-semibold text-slate-900 mb-1">{row.variable}</div>
                   <div className="flex justify-between gap-4">
                     <span className="text-slate-500">Kontribusi SHAP</span>
-                    <span className="font-mono font-semibold text-blue-700">{row.importancePct}%</span>
+                    <span className="font-mono font-semibold text-teal-700">{row.importancePct}%</span>
                   </div>
                   <div className="flex justify-between gap-4">
                     <span className="text-slate-500">Mean |SHAP|</span>
@@ -763,7 +767,7 @@ export function ShapHorizontalBarChart({
               );
             }}
           />
-          <Bar dataKey="importancePct" name="Kontribusi SHAP" fill="#2563EB" radius={[0, 6, 6, 0]} barSize={18}>
+          <Bar dataKey="importancePct" name="Kontribusi SHAP" fill="#0F766E" radius={[0, 6, 6, 0]} barSize={18}>
             {data.map((entry) => (
               <Cell key={entry.variable} fill={entry.color} />
             ))}
@@ -794,17 +798,18 @@ export function PriceBandComposedChart({
   return (
     <div style={{ width: "100%", height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={priceBands} margin={{ top: 12, right: 12, left: -12, bottom: 4 }}>
+        <ComposedChart data={priceBands} margin={{ top: 12, right: 8, left: -14, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} vertical={false} />
           <XAxis
             dataKey="band"
-            tick={{ fontSize: 10, fill: BI_COLORS.axis }}
+            interval={0}
+            tick={{ fontSize: 9.5, fill: BI_COLORS.axis }}
             axisLine={{ stroke: BI_COLORS.grid }}
             tickLine={false}
           />
           <YAxis
             yAxisId="left"
-            tick={{ fontSize: 11, fill: BI_COLORS.axis }}
+            tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
             axisLine={false}
             tickLine={false}
           />
@@ -812,7 +817,7 @@ export function PriceBandComposedChart({
             yAxisId="right"
             orientation="right"
             domain={[0, 36]}
-            tick={{ fontSize: 11, fill: "#2563EB" }}
+            tick={{ fontSize: 10.5, fill: "#D97706" }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => `${v}%`}
@@ -835,14 +840,14 @@ export function PriceBandComposedChart({
             yAxisId="left"
             dataKey="skuCount"
             name="Jumlah SKU"
-            fill="#CBD5E1"
-            radius={[6, 6, 0, 0]}
-            maxBarSize={42}
+            fill="#D6D3D1"
+            radius={[5, 5, 0, 0]}
+            maxBarSize={36}
           >
             {priceBands.map((b) => (
               <Cell
                 key={b.band}
-                fill={b.band === "$25–$40" ? "#93C5FD" : "#CBD5E1"}
+                fill={b.band === "$25–$40" ? "#4E79A7" : "#D6D3D1"}
               />
             ))}
           </Bar>
@@ -851,9 +856,9 @@ export function PriceBandComposedChart({
             type="monotone"
             dataKey="highDemandSharePct"
             name="Porsi High-Demand (%)"
-            stroke="#2563EB"
+            stroke="#D97706"
             strokeWidth={2.4}
-            dot={{ r: 4, fill: "#2563EB", strokeWidth: 2, stroke: "#fff" }}
+            dot={{ r: 3.5, fill: "#D97706", strokeWidth: 2, stroke: "#fff" }}
           />
         </ComposedChart>
       </ResponsiveContainer>
@@ -953,8 +958,8 @@ export function PortfolioScatterChart({
             tickLine={false}
           />
           <ZAxis range={[34, 34]} />
-          <ReferenceLine x={45} stroke="#CBD5E1" strokeDasharray="4 4" />
-          <ReferenceLine y={2.7} stroke="#CBD5E1" strokeDasharray="4 4" />
+          <ReferenceLine x={45} stroke="#D6D3D1" strokeDasharray="4 4" />
+          <ReferenceLine y={2.7} stroke="#D6D3D1" strokeDasharray="4 4" />
           <Tooltip
             wrapperStyle={TOOLTIP_WRAPPER_STYLE}
             cursor={{ strokeDasharray: "3 3" }}
@@ -971,7 +976,7 @@ export function PortfolioScatterChart({
                   </div>
                   <div className="flex justify-between gap-4">
                     <span className="text-slate-500">Ulasan Aktual</span>
-                    <span className="font-mono font-semibold text-blue-700">{p.rawReviews.toLocaleString("id-ID")}</span>
+                    <span className="font-mono font-semibold text-teal-700">{p.rawReviews.toLocaleString("id-ID")}</span>
                   </div>
                   <div className="flex justify-between gap-4">
                     <span className="text-slate-500">Rating</span>
@@ -1053,10 +1058,10 @@ export function ModelBenchmarkGroupedBarChart({
 
   const labels =
     mode === "reg"
-      ? { a: "5-Fold CV R²", b: "Hold-Out Test R²", colA: "#CBD5E1", colB: "#2563EB", suffix: "", domain: [0.15, 0.45] as [number, number] }
+      ? { a: "5-Fold CV R²", b: "Hold-Out Test R²", colA: "#D6D3D1", colB: "#0F766E", suffix: "", domain: [0.15, 0.45] as [number, number] }
       : mode === "clf"
-      ? { a: "5-Fold CV AUC", b: "Hold-Out Test AUC", colA: "#CBD5E1", colB: "#2563EB", suffix: "", domain: [0.65, 0.8] as [number, number] }
-      : { a: "Hold-Out MAPE (%)", b: "Rolling CV MAPE (%)", colA: "#2563EB", colB: "#94A3B8", suffix: "%", domain: [0, 30] as [number, number] };
+      ? { a: "5-Fold CV AUC", b: "Hold-Out Test AUC", colA: "#D6D3D1", colB: "#0F766E", suffix: "", domain: [0.65, 0.8] as [number, number] }
+      : { a: "Hold-Out MAPE (%)", b: "Rolling CV MAPE (%)", colA: "#0F766E", colB: "#94A3B8", suffix: "%", domain: [0, 30] as [number, number] };
 
   return (
     <div className="space-y-3">
@@ -1074,7 +1079,7 @@ export function ModelBenchmarkGroupedBarChart({
             onClick={() => setMode(tab.id)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               mode === tab.id
-                ? "bg-white text-blue-700 font-semibold shadow-sm"
+                ? "bg-white text-teal-700 font-semibold shadow-sm"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -1178,7 +1183,7 @@ export function CategorySubR2BarChart({
                   <div className="font-semibold text-slate-900 mb-1">{r.label}</div>
                   <div className="flex justify-between gap-4">
                     <span className="text-slate-500">Test Sub-R²</span>
-                    <span className="font-mono font-semibold text-blue-700">{r.r2}</span>
+                    <span className="font-mono font-semibold text-teal-700">{r.r2}</span>
                   </div>
                   <div className="flex justify-between gap-4">
                     <span className="text-slate-500">MAE (Log)</span>
@@ -1192,11 +1197,11 @@ export function CategorySubR2BarChart({
               );
             }}
           />
-          <Bar dataKey="r2" name="Test Sub-R²" fill="#2563EB" radius={[0, 6, 6, 0]} barSize={20}>
+          <Bar dataKey="r2" name="Test Sub-R²" fill="#0F766E" radius={[0, 6, 6, 0]} barSize={20}>
             {data.map((entry) => (
               <Cell
                 key={entry.category}
-                fill={entry.r2 >= overallR2 ? "#2563EB" : "#CBD5E1"}
+                fill={entry.r2 >= overallR2 ? "#0F766E" : "#D6D3D1"}
               />
             ))}
           </Bar>
@@ -1271,10 +1276,10 @@ export function QuintileCalibrationChart({
             type="monotone"
             dataKey="meanPredictedLog"
             name="Prediksi ML Log-Demand"
-            stroke="#2563EB"
+            stroke="#0F766E"
             strokeWidth={2.4}
             strokeDasharray="5 4"
-            dot={{ r: 4, fill: "#2563EB" }}
+            dot={{ r: 4, fill: "#0F766E" }}
           />
         </LineChart>
       </ResponsiveContainer>
@@ -1312,6 +1317,27 @@ export function TopBrandsAndSubgroupsChart({
 }) {
   const [view, setView] = useState<"subgroups" | "brands">("subgroups");
 
+  const shortSubgroup = (name: string) => {
+    const map: Record<string, string> = {
+      "T-Shirt, Tops & Blouses": "T-Shirt & Blouses",
+      "Dresses & Jumpsuits": "Dresses & Jumpsuits",
+      "Activewear & Athleisure": "Activewear",
+      "Shirts & Polo": "Shirts & Polo",
+      "Sneakers & Athletic Shoes": "Sneakers & Athletic",
+      "Sandals, Flats & Mules": "Sandals & Flats",
+      "Formal Shoes, Loafers & Heels": "Loafers & Heels",
+      "Jackets, Coats & Blazers": "Jackets & Coats",
+      "Sweaters & Hoodies": "Sweaters & Hoodies",
+      "Scarves & Wraps": "Scarves & Wraps",
+      "Jeans & Denim": "Jeans & Denim",
+      "Pants & Trousers": "Pants & Trousers",
+      "Fashion Accessories": "Accessories",
+      "Bags & Wallets": "Bags & Wallets",
+    };
+    if (map[name]) return map[name];
+    return name.length > 18 ? name.slice(0, 17).trimEnd() + "…" : name;
+  };
+
   const data = useMemo(() => {
     if (view === "subgroups") {
       const pool = selectedCategory
@@ -1321,7 +1347,7 @@ export function TopBrandsAndSubgroupsChart({
         .sort((a, b) => b.medianVelocityPerYear - a.medianVelocityPerYear)
         .slice(0, 8)
         .map((s) => ({
-          label: s.subgroup.length > 20 ? s.subgroup.slice(0, 19) + "…" : s.subgroup,
+          label: shortSubgroup(s.subgroup),
           fullLabel: s.subgroup,
           value: s.medianVelocityPerYear,
           secondary: `${s.skuCount} SKU · Med $${s.medianPriceUsd} · ${s.highDemandSharePct}% High-Demand`,
@@ -1332,7 +1358,7 @@ export function TopBrandsAndSubgroupsChart({
       .sort((a, b) => b.highDemandSharePct - a.highDemandSharePct)
       .slice(0, 8)
       .map((b) => ({
-        label: b.brand.length > 18 ? b.brand.slice(0, 17) + "…" : b.brand,
+        label: b.brand.length > 16 ? b.brand.slice(0, 15).trimEnd() + "…" : b.brand,
         fullLabel: b.brand,
         value: b.highDemandSharePct,
         secondary: `${b.skuCount} SKU · Med $${b.medianPriceUsd} · ★ ${b.avgRating}`,
@@ -1342,14 +1368,14 @@ export function TopBrandsAndSubgroupsChart({
 
   return (
     <div className="space-y-3">
-      <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+      <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-stone-100 border border-stone-200/80">
         <button
           type="button"
           onClick={() => setView("subgroups")}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+          className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             view === "subgroups"
-              ? "bg-white text-blue-700 font-semibold shadow-sm"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-white text-zinc-900 font-semibold shadow-sm"
+              : "text-stone-600 hover:text-zinc-900"
           }`}
         >
           Top 8 Sub-Kategori
@@ -1357,10 +1383,10 @@ export function TopBrandsAndSubgroupsChart({
         <button
           type="button"
           onClick={() => setView("brands")}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+          className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             view === "brands"
-              ? "bg-white text-blue-700 font-semibold shadow-sm"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-white text-zinc-900 font-semibold shadow-sm"
+              : "text-stone-600 hover:text-zinc-900"
           }`}
         >
           Top 8 Brand
@@ -1369,7 +1395,7 @@ export function TopBrandsAndSubgroupsChart({
 
       <div style={{ width: "100%", height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} layout="vertical" margin={{ top: 4, right: 20, left: 6, bottom: 4 }}>
+          <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 4, bottom: 4 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} horizontal={false} />
             <XAxis
               type="number"
@@ -1381,7 +1407,7 @@ export function TopBrandsAndSubgroupsChart({
             <YAxis
               type="category"
               dataKey="label"
-              width={128}
+              width={126}
               tick={{ fontSize: 10.5, fill: BI_COLORS.ink }}
               axisLine={false}
               tickLine={false}
@@ -1392,21 +1418,21 @@ export function TopBrandsAndSubgroupsChart({
                 if (!active || !payload || !payload.length) return null;
                 const r = payload[0].payload;
                 return (
-                  <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[250px]">
-                    <div className="font-semibold text-slate-900 mb-1">{r.fullLabel}</div>
-                    <div className="font-mono font-semibold text-blue-700">
+                  <div className="rounded-xl bg-white text-zinc-900 px-3.5 py-2.5 shadow-lg border border-stone-200 text-xs max-w-[250px]">
+                    <div className="font-semibold text-zinc-900 mb-1">{r.fullLabel}</div>
+                    <div className="font-mono font-semibold text-teal-700">
                       {r.value} {r.unit}
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-1">{r.secondary}</div>
+                    <div className="text-[11px] text-stone-500 mt-1">{r.secondary}</div>
                   </div>
                 );
               }}
             />
             <Bar
               dataKey="value"
-              fill={view === "subgroups" ? "#2563EB" : "#60A5FA"}
-              radius={[0, 6, 6, 0]}
-              barSize={18}
+              fill={view === "subgroups" ? "#0F766E" : "#D97706"}
+              radius={[0, 5, 5, 0]}
+              barSize={16}
             />
           </BarChart>
         </ResponsiveContainer>
@@ -1470,14 +1496,14 @@ export function DemandVsStockGroupedChart({
           <Bar
             dataKey="projectedDemand"
             name="Proyeksi Permintaan ML"
-            fill="#2563EB"
+            fill="#0F766E"
             radius={[5, 5, 0, 0]}
             maxBarSize={24}
           />
           <Bar
             dataKey="currentStock"
             name="Stok Gudang Saat Ini"
-            fill="#93C5FD"
+            fill="#4E79A7"
             radius={[5, 5, 0, 0]}
             maxBarSize={24}
           >
@@ -1489,7 +1515,7 @@ export function DemandVsStockGroupedChart({
                     ? BI_COLORS.crimson
                     : entry.status === "OVERSTOCK"
                     ? BI_COLORS.amber
-                    : "#93C5FD"
+                    : "#4E79A7"
                 }
               />
             ))}
@@ -1497,7 +1523,7 @@ export function DemandVsStockGroupedChart({
           <Bar
             dataKey="reorderPoint"
             name="Reorder Point (ROP)"
-            fill="#CBD5E1"
+            fill="#D6D3D1"
             radius={[5, 5, 0, 0]}
             maxBarSize={24}
           />
@@ -1529,8 +1555,8 @@ export function ConfusionMatrixHeatmap({
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2.5 text-center">
-        <div className="rounded-xl bg-blue-50/70 border border-blue-200/70 p-3.5">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-700">
+        <div className="rounded-xl bg-teal-50/70 border border-teal-200/70 p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-700">
             True Negative (TN)
           </div>
           <div className="font-mono font-bold text-2xl text-slate-900 mt-1 tabular-nums">{cm.tn}</div>
@@ -1550,12 +1576,12 @@ export function ConfusionMatrixHeatmap({
           <div className="font-mono font-bold text-2xl text-slate-900 mt-1 tabular-nums">{cm.fn}</div>
           <div className="text-[11px] font-mono text-slate-500">{pct(cm.fn)} · Terlewat</div>
         </div>
-        <div className="rounded-xl bg-blue-600 text-white p-3.5">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-100">
+        <div className="rounded-xl bg-teal-700 text-white p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-100">
             True Positive (TP)
           </div>
           <div className="font-mono font-bold text-2xl text-white mt-1 tabular-nums">{cm.tp}</div>
-          <div className="text-[11px] font-mono text-blue-100">{pct(cm.tp)} · High-Demand Tepat</div>
+          <div className="text-[11px] font-mono text-teal-100">{pct(cm.tp)} · High-Demand Tepat</div>
         </div>
       </div>
 
@@ -1566,7 +1592,7 @@ export function ConfusionMatrixHeatmap({
         </div>
         <div className="rounded-lg bg-slate-50 border border-slate-200/70 py-2 px-1">
           <div className="text-[10px] text-slate-500">F1-Score</div>
-          <div className="font-mono font-semibold text-xs text-blue-700">{thresholdOpt.optimalTestF1}</div>
+          <div className="font-mono font-semibold text-xs text-teal-700">{thresholdOpt.optimalTestF1}</div>
         </div>
         <div className="rounded-lg bg-slate-50 border border-slate-200/70 py-2 px-1">
           <div className="text-[10px] text-slate-500">Recall</div>
@@ -1612,7 +1638,7 @@ export function CrispDmFunnelVisual({
                 className="h-full rounded-full transition-all duration-300"
                 style={{
                   width: `${pct}%`,
-                  backgroundColor: idx === stages.length - 1 ? "#2563EB" : accent,
+                  backgroundColor: idx === stages.length - 1 ? "#0F766E" : accent,
                   opacity: idx === stages.length - 1 ? 1 : Math.max(0.45, 0.9 - idx * 0.1),
                 }}
               />
@@ -1629,11 +1655,11 @@ export function CrispDmFunnelVisual({
  * 13. 5-CATEGORY FASHION MIX DONUT CHART (INTERACTIVE POWER BI CROSS-FILTER)
  * ==========================================================================*/
 const CATEGORY_COLORS: Record<string, string> = {
-  atasan: "#1D4ED8",
-  sepatu: "#2563EB",
-  outer_hijab: "#60A5FA",
-  aksesoris: "#94A3B8",
-  bawahan: "#CBD5E1",
+  atasan: "#2B4C7E",      // Editorial Navy-Slate
+  sepatu: "#C85A32",      // Warm Terracotta
+  outer_hijab: "#2A9D8F", // Sage Teal
+  aksesoris: "#E09F3E",   // Warm Ochre Gold
+  bawahan: "#7A5195",     // Muted Plum
 };
 
 const CATEGORY_SHORT: Record<string, string> = {
@@ -1736,7 +1762,7 @@ export function CategoryMixDonutChart({
                       <div className="space-y-0.5">
                         <div className="flex justify-between gap-4 whitespace-nowrap">
                           <span className="text-slate-500">Volume SKU</span>
-                          <span className="font-mono font-semibold text-blue-700">
+                          <span className="font-mono font-semibold text-teal-700">
                             {r.skuCount.toLocaleString("id-ID")} ({r.sharePct}%)
                           </span>
                         </div>
@@ -1775,7 +1801,7 @@ export function CategoryMixDonutChart({
                 onSelectCategory ? "cursor-pointer" : "cursor-default"
               } ${
                 isActive
-                  ? "bg-blue-50/90 border-blue-300"
+                  ? "bg-teal-50/90 border-teal-400"
                   : "bg-slate-50/70 border-slate-200/60 hover:border-slate-300"
               } ${dimmed ? "opacity-50" : "opacity-100"}`}
             >
@@ -1824,43 +1850,43 @@ export function AbcXyzMiniHeatmapChart({
   const cols = ["X", "Y", "Z"] as const;
 
   const cellStyle = (cellName: string, revPct: number) => {
-    if (cellName === "AX") return "bg-blue-600 text-white border-blue-700";
-    if (revPct >= 10) return "bg-blue-100/90 text-slate-900 border-blue-200";
-    if (revPct >= 4) return "bg-blue-50 text-slate-900 border-blue-100";
-    if (cellName === "CZ") return "bg-red-50/70 text-slate-900 border-red-200/80";
-    return "bg-slate-50 text-slate-800 border-slate-200/70";
+    if (cellName === "AX") return "bg-teal-700 text-white border-teal-800";
+    if (revPct >= 10) return "bg-teal-100/90 text-zinc-900 border-teal-200";
+    if (revPct >= 4) return "bg-amber-50/90 text-zinc-900 border-amber-200/80";
+    if (cellName === "CZ") return "bg-red-50/80 text-zinc-900 border-red-200";
+    return "bg-stone-50 text-zinc-800 border-stone-200/80";
   };
 
   return (
     <div className="space-y-3">
       {/* Pareto ABC Value Proportion Stacked Bar */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] text-slate-500">
+        <div className="flex items-center justify-between text-[11px] text-stone-500">
           <span>Proporsi Pareto Indeks Nilai</span>
-          <span className="font-mono text-slate-700">80% · 15% · 5%</span>
+          <span className="font-mono text-zinc-700">80% · 15% · 5%</span>
         </div>
-        <div className="h-3 w-full rounded-full overflow-hidden flex bg-slate-100">
+        <div className="h-3 w-full rounded-full overflow-hidden flex bg-stone-100">
           {(abcSummary || []).map((a) => (
             <div
               key={a.abcClass}
               style={{
                 width: `${a.revenueSharePct}%`,
                 backgroundColor:
-                  a.abcClass === "A" ? "#2563EB" : a.abcClass === "B" ? "#93C5FD" : "#CBD5E1",
+                  a.abcClass === "A" ? "#0F766E" : a.abcClass === "B" ? "#E09F3E" : "#D6D3D1",
               }}
               title={`Kelas ${a.abcClass}: ${a.skuSharePct}% SKU → ${a.revenueSharePct}% Indeks Nilai`}
               className="h-full transition-all"
             />
           ))}
         </div>
-        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-500">
+        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-stone-500">
           {(abcSummary || []).map((a) => (
             <span key={a.abcClass} className="inline-flex items-center gap-1">
               <span
                 className="w-2 h-2 rounded-full"
                 style={{
                   backgroundColor:
-                    a.abcClass === "A" ? "#2563EB" : a.abcClass === "B" ? "#93C5FD" : "#CBD5E1",
+                    a.abcClass === "A" ? "#0F766E" : a.abcClass === "B" ? "#E09F3E" : "#D6D3D1",
                 }}
               />
               {a.abcClass}: {a.skuSharePct}% SKU
@@ -1871,7 +1897,7 @@ export function AbcXyzMiniHeatmapChart({
 
       {/* 3x3 Matrix Visual Heatmap */}
       <div className="space-y-1.5">
-        <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-mono font-semibold text-slate-400">
+        <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-mono font-semibold text-stone-400">
           <div className="text-left pl-1">ABC\XYZ</div>
           <div>X (Stabil)</div>
           <div>Y (Musiman)</div>
@@ -1879,7 +1905,7 @@ export function AbcXyzMiniHeatmapChart({
         </div>
         {rows.map((r) => (
           <div key={r} className="grid grid-cols-4 gap-1.5 items-stretch">
-            <div className="flex items-center pl-1 text-[11px] font-mono font-semibold text-slate-600">
+            <div className="flex items-center pl-1 text-[11px] font-mono font-semibold text-stone-600">
               Kelas {r}
             </div>
             {cols.map((col) => {
@@ -1899,10 +1925,10 @@ export function AbcXyzMiniHeatmapChart({
                     c?.revenueSharePct ?? 0
                   )}`}
                 >
-                  <div className={`font-mono font-bold text-xs tabular-nums leading-tight ${isAx ? "text-white" : key === "CZ" ? "text-red-700" : "text-slate-900"}`}>
+                  <div className={`font-mono font-bold text-xs tabular-nums leading-tight ${isAx ? "text-white" : key === "CZ" ? "text-red-700" : "text-zinc-900"}`}>
                     {c ? `${c.revenueSharePct}%` : "—"}
                   </div>
-                  <div className={`text-[9.5px] font-mono tabular-nums mt-0.5 ${isAx ? "text-blue-100" : "text-slate-500"}`}>
+                  <div className={`text-[9.5px] font-mono tabular-nums mt-0.5 ${isAx ? "text-teal-100" : "text-stone-500"}`}>
                     {c ? `${c.skuCount.toLocaleString("id-ID")} SKU` : ""}
                   </div>
                 </div>
@@ -1918,7 +1944,7 @@ export function AbcXyzMiniHeatmapChart({
 /* ============================================================================
  * 15. BUYER PANEL DONUT + 5-STAR RATING QUALITY BAR (POWER BI DUAL TILE)
  * ==========================================================================*/
-const BUYER_COLORS = ["#2563EB", "#60A5FA", "#94A3B8", "#CBD5E1"];
+const BUYER_COLORS = ["#0F766E", "#4E79A7", "#A8A29E", "#C84B31"];
 
 export function BuyerAndRatingMiniPanel({
   segments,
@@ -1962,7 +1988,7 @@ export function BuyerAndRatingMiniPanel({
       <div className="grid grid-cols-12 gap-2.5 items-center">
         <div className="col-span-5 relative h-[132px]">
           <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center">
-            <div className="font-mono font-bold text-base text-blue-700 tabular-nums leading-tight">
+            <div className="font-mono font-bold text-base text-teal-700 tabular-nums leading-tight">
               {topShare}%
             </div>
             <div className="text-[9px] uppercase tracking-wider text-slate-500 font-medium">
@@ -1998,7 +2024,7 @@ export function BuyerAndRatingMiniPanel({
                         <div className="font-semibold text-slate-900 mb-1">{r.segmentName}</div>
                         <div className="flex justify-between gap-4 whitespace-nowrap">
                           <span className="text-slate-500">Porsi Ulasan</span>
-                          <span className="font-mono font-semibold text-blue-700">
+                          <span className="font-mono font-semibold text-teal-700">
                             {r.txSharePct}% ({r.txCount.toLocaleString("id-ID")})
                           </span>
                         </div>
@@ -2048,7 +2074,13 @@ export function BuyerAndRatingMiniPanel({
                   className="h-full rounded-full"
                   style={{
                     width: `${Math.max(3, r.sharePct)}%`,
-                    backgroundColor: isLow ? "#DC2626" : r.star === 5 ? "#2563EB" : "#93C5FD",
+                    backgroundColor: isLow
+                      ? "#C84B31"
+                      : r.star === 5
+                      ? "#0F766E"
+                      : r.star === 4
+                      ? "#5FA8A0"
+                      : "#E09F3E",
                   }}
                 />
               </div>
@@ -2142,9 +2174,9 @@ export function InventoryStatusDonutChart({
 
       <div className="col-span-7 space-y-2">
         {[
-          { label: "Understock (Perlu Restock)", count: understockCount, color: BI_COLORS.crimson, tone: "text-red-700" },
-          { label: "Optimal (Aman)", count: optimalCount, color: BI_COLORS.statusGreen, tone: "text-emerald-700" },
-          { label: "Overstock (Surplus / Promo)", count: overstockCount, color: BI_COLORS.amber, tone: "text-amber-700" },
+          { label: "Understock · Restock", count: understockCount, color: BI_COLORS.crimson, tone: "text-red-700" },
+          { label: "Optimal · Aman", count: optimalCount, color: BI_COLORS.statusGreen, tone: "text-emerald-700" },
+          { label: "Overstock · Surplus", count: overstockCount, color: BI_COLORS.amber, tone: "text-amber-700" },
         ].map((item) => {
           const pct = total > 0 ? Math.round((item.count / total) * 100) : 0;
           return (

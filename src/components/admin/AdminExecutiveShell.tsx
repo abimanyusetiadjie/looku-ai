@@ -858,8 +858,8 @@ export default function AdminExecutiveShell({
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-3 text-slate-900">
-        <div className="w-7 h-7 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#F7F7F5] flex flex-col items-center justify-center gap-3 text-slate-900">
+        <div className="w-7 h-7 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin" />
         <p className="text-xs text-slate-500">Memverifikasi sesi portal eksekutif...</p>
       </div>
     );
@@ -893,9 +893,9 @@ export default function AdminExecutiveShell({
       <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200/80 shrink-0">
         <div className="flex items-center gap-2.5">
           <span className="font-sans font-semibold text-xl tracking-[-0.04em] text-slate-900">
-            look<span className="text-blue-600">.</span>u
+            look<span className="text-teal-700">.</span>u
           </span>
-          <span className="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/70 text-[10px] font-mono font-semibold uppercase tracking-wider text-blue-700">
+          <span className="px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200/80 text-[10px] font-mono font-semibold uppercase tracking-wider text-teal-700">
             Exec BI
           </span>
         </div>
@@ -929,11 +929,11 @@ export default function AdminExecutiveShell({
                 aria-current={active ? "page" : undefined}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition-colors cursor-pointer text-left ${
                   active
-                    ? "bg-blue-50 text-blue-700 font-semibold"
+                    ? "bg-zinc-900 text-white font-semibold"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? "text-blue-600" : "text-slate-400"}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${active ? "text-white" : "text-slate-400"}`} />
                 <span className="truncate">{item.title}</span>
               </button>
             );
@@ -965,7 +965,7 @@ export default function AdminExecutiveShell({
   const meta = SECTION_META[activeSection];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex">
+    <div className="min-h-screen bg-[#F7F7F5] text-slate-900 flex">
       {/* Desktop Fixed Light Sidebar */}
       <aside className="hidden lg:block w-60 shrink-0 sticky top-0 h-screen z-30 print:hidden">
         {SidebarContent}
@@ -1032,7 +1032,7 @@ export default function AdminExecutiveShell({
                 type="button"
                 onClick={handleDownloadExecutiveReportMd}
                 disabled={!report}
-                className="h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="h-9 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Laporan (.md)</span>
@@ -1061,7 +1061,7 @@ export default function AdminExecutiveShell({
 
           {loadingBi && !report ? (
             <div className="rounded-2xl bg-white border border-slate-200/80 p-16 text-center space-y-3">
-              <div className="w-7 h-7 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="w-7 h-7 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin mx-auto" />
               <p className="text-xs text-slate-500">Memuat data analitik &amp; 15 Model ML...</p>
             </div>
           ) : null}
@@ -1085,7 +1085,7 @@ export default function AdminExecutiveShell({
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 mr-1">
-                        <Filter className="w-3.5 h-3.5 text-blue-600" />
+                        <Filter className="w-3.5 h-3.5 text-teal-700" />
                         <span>Slicer BI:</span>
                       </span>
                       <button
@@ -1093,7 +1093,7 @@ export default function AdminExecutiveShell({
                         onClick={() => setOverviewCategory(null)}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                           overviewCategory === null
-                            ? "bg-blue-600 text-white shadow-sm"
+                            ? "bg-zinc-900 text-white shadow-sm"
                             : "bg-slate-100 text-slate-600 hover:text-slate-900"
                         }`}
                       >
@@ -1112,7 +1112,7 @@ export default function AdminExecutiveShell({
                           onClick={() => setOverviewCategory(overviewCategory === cat.id ? null : cat.id)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                             overviewCategory === cat.id
-                              ? "bg-blue-600 text-white shadow-sm"
+                              ? "bg-zinc-900 text-white shadow-sm"
                               : "bg-slate-100 text-slate-600 hover:text-slate-900"
                           }`}
                         >
@@ -1142,7 +1142,7 @@ export default function AdminExecutiveShell({
                             setOverviewSegment(null);
                             setOverviewPeriod("all");
                           }}
-                          className="h-7 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className="h-7 px-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           <RotateCcw className="w-3 h-3" />
                           <span>Reset Filter</span>
@@ -1164,7 +1164,7 @@ export default function AdminExecutiveShell({
                       </span>
                       <span className="text-slate-300 hidden sm:inline">|</span>
                       <span>
-                        Prioritas AX: <b className="font-mono text-blue-700">{axCell?.revenueSharePct ?? 66}% Nilai</b>{" "}
+                        Prioritas AX: <b className="font-mono text-teal-700">{axCell?.revenueSharePct ?? 66}% Nilai</b>{" "}
                         <span className="text-slate-400">({axCell?.skuSharePct ?? 25.7}% SKU)</span>
                       </span>
                       <span className="text-slate-300 hidden sm:inline">|</span>
@@ -1173,7 +1173,7 @@ export default function AdminExecutiveShell({
                         <span className="text-slate-400">(13% user)</span>
                       </span>
                       {overviewSegment && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium border border-blue-200/70">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-medium border border-teal-200/80">
                           Klaster: {overviewSegment.split(" ")[0]}
                         </span>
                       )}
@@ -1185,13 +1185,13 @@ export default function AdminExecutiveShell({
                         setActiveSection("performance");
                         setPerfSubTab("ml");
                       }}
-                      className="font-mono text-[10.5px] text-slate-500 hover:text-blue-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="font-mono text-[10.5px] text-slate-500 hover:text-teal-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                       title="Buka Validasi Ilmiah Pre-Launch Zero-Leakage"
                     >
                       <span>
                         ML Pre-Launch: R² <b className="text-slate-800">{bestReg?.r2 ?? "0.359"}</b> · AUC <b className="text-slate-800">{bestClf?.rocAuc ?? "0.7736"}</b> · MAPE <b className="text-slate-800">{bestTs?.mapePct ?? "6.76"}%</b>
                       </span>
-                      <ArrowRight className="w-3 h-3 text-blue-600" />
+                      <ArrowRight className="w-3 h-3 text-teal-700" />
                     </button>
                   </div>
                 </section>
@@ -1208,7 +1208,7 @@ export default function AdminExecutiveShell({
                           Proksi aktivitas musiman kategori (16.326 ulasan; 95% Empirical PI · MAPE {bestTs?.mapePct ?? "6.76"}% · MASE {bestTs?.mase ?? "0.235"}).
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-mono text-[10px] font-semibold shrink-0">
+                      <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 font-mono text-[10px] font-semibold shrink-0">
                         Line + Area
                       </span>
                     </div>
@@ -1281,7 +1281,7 @@ export default function AdminExecutiveShell({
                         Rentang Harga ($5–$250) vs High-Demand
                       </h2>
                       <p className="text-[11px] text-slate-500 mt-0.5">
-                        Volume SKU (batang) disandingkan dengan porsi SKU High-Demand (garis biru).
+                        Volume SKU (batang) disandingkan dengan porsi SKU High-Demand (garis amber).
                       </p>
                     </div>
                     <PriceBandComposedChart
@@ -1331,7 +1331,7 @@ export default function AdminExecutiveShell({
                           setInvSubTab("audit");
                           setInvResultTab("abcxyz");
                         }}
-                        className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
+                        className="text-[11px] font-semibold text-teal-700 hover:text-teal-700 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
                       >
                         <span>Stok</span>
                         <ArrowRight className="w-3 h-3" />
@@ -1377,7 +1377,7 @@ export default function AdminExecutiveShell({
                       <button
                         type="button"
                         onClick={() => setActiveSection("buyers")}
-                        className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
+                        className="text-[11px] font-semibold text-teal-700 hover:text-teal-700 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
                       >
                         <span>Detail</span>
                         <ArrowRight className="w-3 h-3" />
@@ -1409,7 +1409,7 @@ export default function AdminExecutiveShell({
                     onClick={() => setInvSubTab("audit")}
                     className={`px-4 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all inline-flex items-center gap-1.5 ${
                       invSubTab === "audit"
-                        ? "bg-white text-blue-700 font-semibold shadow-sm"
+                        ? "bg-white text-teal-700 font-semibold shadow-sm"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
@@ -1421,7 +1421,7 @@ export default function AdminExecutiveShell({
                     onClick={() => setInvSubTab("compare")}
                     className={`px-4 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all inline-flex items-center gap-1.5 ${
                       invSubTab === "compare"
-                        ? "bg-white text-blue-700 font-semibold shadow-sm"
+                        ? "bg-white text-teal-700 font-semibold shadow-sm"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
@@ -1461,7 +1461,7 @@ export default function AdminExecutiveShell({
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
                               invSourceMode === "uploaded"
-                                ? "bg-blue-50 text-blue-700 border border-blue-200/70"
+                                ? "bg-teal-50 text-teal-700 border border-teal-200/80"
                                 : "bg-slate-100 text-slate-600"
                             }`}
                           >
@@ -1484,7 +1484,7 @@ export default function AdminExecutiveShell({
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="h-9 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Upload className="w-3.5 h-3.5" />
                           <span>Upload CSV Stok</span>
@@ -1523,7 +1523,7 @@ export default function AdminExecutiveShell({
                           aria-expanded={showAdvancedInv}
                           className={`h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                             showAdvancedInv
-                              ? "border-blue-200 bg-blue-50 text-blue-700"
+                              ? "border-teal-300 bg-teal-50 text-teal-700"
                               : "border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900"
                           }`}
                         >
@@ -1563,7 +1563,7 @@ export default function AdminExecutiveShell({
                             step={5}
                             value={invDiscount}
                             onChange={(e) => setInvDiscount(Number(e.target.value))}
-                            className="w-full accent-blue-600 mt-2"
+                            className="w-full accent-teal-700 mt-2"
                           />
                         </div>
                         <div className="space-y-1">
@@ -1718,7 +1718,7 @@ export default function AdminExecutiveShell({
                           onClick={() => setInvResultTab("table")}
                           className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
                             invResultTab === "table"
-                              ? "bg-white text-blue-700 font-semibold shadow-sm"
+                              ? "bg-white text-teal-700 font-semibold shadow-sm"
                               : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
@@ -1729,7 +1729,7 @@ export default function AdminExecutiveShell({
                           onClick={() => setInvResultTab("abcxyz")}
                           className={`px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
                             invResultTab === "abcxyz"
-                              ? "bg-white text-blue-700 font-semibold shadow-sm"
+                              ? "bg-white text-teal-700 font-semibold shadow-sm"
                               : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
@@ -1746,7 +1746,7 @@ export default function AdminExecutiveShell({
                                   Proyeksi Permintaan vs Stok Aktual &amp; Reorder Point (ROP)
                                 </h3>
                                 <p className="text-xs text-slate-500">
-                                  Biru = proyeksi permintaan ML · Merah/Kuning = stok understock/overstock · Abu = batas ROP.
+                                  Teal = proyeksi permintaan ML · Merah/Kuning = stok understock/overstock · Abu = batas ROP.
                                 </p>
                               </div>
                               <span className="text-[11px] font-mono text-slate-500">
@@ -1861,7 +1861,7 @@ export default function AdminExecutiveShell({
                                           <div>
                                             {a.safetyStock} / <b className="text-slate-900">{a.reorderPoint}</b>
                                           </div>
-                                          <div className="text-[10px] text-blue-700">EOQ {a.eoqUnits ?? "—"}</div>
+                                          <div className="text-[10px] text-teal-700">EOQ {a.eoqUnits ?? "—"}</div>
                                         </td>
                                         <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-700">
                                           {a.daysOfInventory !== null ? `${a.daysOfInventory} hr` : "—"}
@@ -1905,16 +1905,16 @@ export default function AdminExecutiveShell({
                               {(report.abcXyzInventoryMatrix.matrixCells || []).map((c: any) => {
                                 const tone =
                                   c.cell === "AX"
-                                    ? "bg-blue-50/70 border-blue-200"
+                                    ? "bg-teal-50/70 border-teal-200"
                                     : c.abcClass === "A"
-                                    ? "bg-white border-blue-100"
+                                    ? "bg-white border-teal-200/70"
                                     : c.cell === "CZ"
                                     ? "bg-white border-red-200"
                                     : "bg-slate-50/60 border-slate-200/80";
                                 return (
                                   <div key={c.cell} className={`rounded-xl border p-4 space-y-1.5 ${tone}`}>
                                     <div className="flex items-center justify-between">
-                                      <span className={`font-mono font-bold text-sm ${c.cell === "AX" ? "text-blue-700" : c.cell === "CZ" ? "text-red-700" : "text-slate-900"}`}>
+                                      <span className={`font-mono font-bold text-sm ${c.cell === "AX" ? "text-teal-700" : c.cell === "CZ" ? "text-red-700" : "text-slate-900"}`}>
                                         {c.cell}
                                       </span>
                                       <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
@@ -1936,7 +1936,7 @@ export default function AdminExecutiveShell({
 
                       {/* Concise Supply Chain Method Footer */}
                       <section className="rounded-xl bg-white border border-slate-200/70 px-4 py-3 text-[11px] text-slate-500 flex items-start gap-2.5">
-                        <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <Info className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
                         <p className="leading-relaxed">
                           <strong className="text-slate-800">Rumus Supply Chain (CQR Pra-Peluncuran {report?.quantileConformalForecast?.testMetrics?.cqrCoveragePct ?? 80}%):</strong>{" "}
                           <code className="font-mono text-slate-700">SS = z(SL)·σᵢ·√L</code> ·{" "}
@@ -1961,7 +1961,7 @@ export default function AdminExecutiveShell({
                             Bandingkan 2 Kandidat SKU (Apple-to-Apple)
                           </h2>
                           {selectedSkuAObj && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[10.5px] font-semibold text-blue-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-300/80 text-[10.5px] font-semibold text-teal-700">
                               <CheckCircle2 className="w-3 h-3" />
                               <span>
                                 Konteks Terkunci: {getSubCategoryLabel(selectedSkuAObj.subCategory, selectedSkuAObj.category)} ({filteredSkuBOptions.length} pembanding sejenis)
@@ -1980,7 +1980,7 @@ export default function AdminExecutiveShell({
                           aria-expanded={showAdvancedSim}
                           className={`h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                             showAdvancedSim
-                              ? "border-blue-200 bg-blue-50 text-blue-700"
+                              ? "border-teal-300 bg-teal-50 text-teal-700"
                               : "border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900"
                           }`}
                         >
@@ -1993,7 +1993,7 @@ export default function AdminExecutiveShell({
                           type="button"
                           onClick={handleDownloadSimBrief}
                           disabled={!simPrimary}
-                          className="h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                          className="h-9 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <FileText className="w-3.5 h-3.5" />
                           <span>Brief (.md)</span>
@@ -2071,7 +2071,7 @@ export default function AdminExecutiveShell({
                             value={skuSearch}
                             onChange={(e) => setSkuSearch(e.target.value)}
                             placeholder="Ketik mis. Skechers, Levi's, B07..."
-                            className="w-full h-9 pl-9 pr-3 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-none focus:border-blue-500 focus:bg-white"
+                            className="w-full h-9 pl-9 pr-3 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-none focus:border-teal-600 focus:bg-white"
                           />
                         </div>
                       </div>
@@ -2092,7 +2092,7 @@ export default function AdminExecutiveShell({
                         </select>
                       </div>
                       <div className="lg:col-span-4 space-y-1">
-                        <label className="text-[11px] font-semibold text-blue-700 block">
+                        <label className="text-[11px] font-semibold text-teal-700 block">
                           Kandidat SKU B (Sejenis ·{" "}
                           {selectedSkuAObj
                             ? getSubCategoryLabel(selectedSkuAObj.subCategory, selectedSkuAObj.category)
@@ -2102,7 +2102,7 @@ export default function AdminExecutiveShell({
                         <select
                           value={skuIdB}
                           onChange={(e) => setSkuIdB(e.target.value)}
-                          className="w-full h-9 px-3 rounded-lg bg-white border border-blue-200 text-xs font-medium text-slate-800 focus:border-blue-500"
+                          className="w-full h-9 px-3 rounded-lg bg-white border border-teal-300 text-xs font-medium text-slate-800 focus:border-teal-600"
                         >
                           {filteredSkuBOptions.map((s) => (
                             <option key={s.id} value={s.id}>
@@ -2151,7 +2151,7 @@ export default function AdminExecutiveShell({
                             step={5}
                             value={simDiscount}
                             onChange={(e) => setSimDiscount(Number(e.target.value))}
-                            className="w-full accent-blue-600 mt-2"
+                            className="w-full accent-teal-700 mt-2"
                           />
                         </div>
                         <div className="space-y-1">
@@ -2204,16 +2204,16 @@ export default function AdminExecutiveShell({
                   {/* Loading indicator while simulator fetches initial comparison */}
                   {loadingSim && !simPrimary && (
                     <div className="rounded-2xl bg-white border border-slate-200/80 p-12 text-center space-y-2.5">
-                      <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
+                      <div className="w-6 h-6 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin mx-auto" />
                       <p className="text-xs text-slate-500">Menghitung simulasi permintaan &amp; stok SKU A vs SKU B...</p>
                     </div>
                   )}
 
                   {/* Calm Light-Blue Verdict Banner */}
                   {simVerdict && (
-                    <section className="rounded-2xl bg-blue-50/70 border border-blue-200/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <section className="rounded-2xl bg-teal-50/70 border border-teal-300/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="space-y-1">
-                        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700">
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-700">
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Rekomendasi Alokasi ({loadingSim ? "Menghitung..." : "Live ML"})</span>
                         </div>
@@ -2221,11 +2221,11 @@ export default function AdminExecutiveShell({
                         <p className="text-xs text-slate-600 leading-relaxed">{simVerdict.allocationRecommendation}</p>
                       </div>
                       <div className="flex items-center gap-2.5 shrink-0">
-                        <div className="rounded-xl bg-white border border-blue-200/70 px-3.5 py-2 text-center">
+                        <div className="rounded-xl bg-white border border-teal-200/80 px-3.5 py-2 text-center">
                           <div className="text-[10px] text-slate-500">Unggul Permintaan</div>
-                          <div className="font-mono font-bold text-sm text-blue-700">SKU {simVerdict.winnerDemand}</div>
+                          <div className="font-mono font-bold text-sm text-teal-700">SKU {simVerdict.winnerDemand}</div>
                         </div>
-                        <div className="rounded-xl bg-white border border-blue-200/70 px-3.5 py-2 text-center">
+                        <div className="rounded-xl bg-white border border-teal-200/80 px-3.5 py-2 text-center">
                           <div className="text-[10px] text-slate-500">Unggul Gross Index</div>
                           <div className="font-mono font-bold text-sm text-slate-900">SKU {simVerdict.winnerGrossIndex}</div>
                         </div>
@@ -2248,7 +2248,7 @@ export default function AdminExecutiveShell({
                           >
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0">
-                                <span className="text-[10px] font-mono uppercase tracking-wider text-blue-700 font-semibold">
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-teal-700 font-semibold">
                                   {tag} · {pred.sku.id} · {pred.sku.categoryLabel}
                                 </span>
                                 <h3 className="font-semibold text-sm text-slate-900 mt-0.5 line-clamp-2">
@@ -2272,7 +2272,7 @@ export default function AdminExecutiveShell({
                               </div>
                               <div className="rounded-xl bg-slate-50 p-3">
                                 <div className="text-[10px] text-slate-500">Prob. Laris</div>
-                                <div className="font-mono font-bold text-lg text-blue-700">
+                                <div className="font-mono font-bold text-lg text-teal-700">
                                   {pred.mlInference.highDemandProbPct}%
                                 </div>
                               </div>
@@ -2361,7 +2361,7 @@ export default function AdminExecutiveShell({
                       onClick={() => setPerfSubTab(t.id)}
                       className={`px-4 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all ${
                         perfSubTab === t.id
-                          ? "bg-white text-blue-700 font-semibold shadow-sm"
+                          ? "bg-white text-teal-700 font-semibold shadow-sm"
                           : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
@@ -2469,8 +2469,8 @@ export default function AdminExecutiveShell({
                   {/* FORENSIC ANTI-LEAKAGE & BRAND-GROUPED GENERALIZATION AUDIT */}
                   {Array.isArray(report.demandRegression?.leakageAuditComparison) &&
                     report.demandRegression.leakageAuditComparison.length > 0 && (
-                      <section className="rounded-2xl bg-white border border-blue-200/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                        <div className="px-5 py-4 bg-blue-50/50 border-b border-blue-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <section className="rounded-2xl bg-white border border-teal-300/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <div className="px-5 py-4 bg-teal-50/50 border-b border-teal-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div>
                             <h2 className="font-semibold text-[15px] text-slate-900">
                               Audit Forensik Anti-Leakage &amp; Stress Test Brand-Grouped (0% Brand Overlap)
@@ -2480,7 +2480,7 @@ export default function AdminExecutiveShell({
                             </p>
                           </div>
                           {report.demandRegression?.brandGroupedAudit && (
-                            <span className="px-2.5 py-1 rounded-full bg-white border border-blue-200 text-[11px] font-mono font-semibold text-blue-700 shrink-0">
+                            <span className="px-2.5 py-1 rounded-full bg-white border border-teal-300 text-[11px] font-mono font-semibold text-teal-700 shrink-0">
                               Cold-Brand Test R² = {report.demandRegression.brandGroupedAudit.groupHoldoutTestR2}
                             </span>
                           )}
@@ -2505,7 +2505,7 @@ export default function AdminExecutiveShell({
                                     key={idx}
                                     className={
                                       isPrimary
-                                        ? "bg-blue-50/40 font-medium"
+                                        ? "bg-teal-50/40 font-medium"
                                         : isRejected
                                         ? "bg-red-50/30 text-slate-500"
                                         : ""
@@ -2523,7 +2523,7 @@ export default function AdminExecutiveShell({
                                           isRejected
                                             ? "bg-red-50 text-red-700 border border-red-200"
                                             : isPrimary
-                                            ? "bg-blue-600 text-white"
+                                            ? "bg-teal-700 text-white"
                                             : "bg-slate-100 text-slate-700 border border-slate-200"
                                         }`}
                                       >
@@ -2662,7 +2662,7 @@ export default function AdminExecutiveShell({
                             {(report.demandRegression?.statisticalSignificance?.comparisons || []).map((c: any) => (
                               <tr key={c.comparator}>
                                 <td className="py-2.5 px-4 font-medium text-slate-900">{c.comparator}</td>
-                                <td className="py-2.5 px-3 text-right font-mono text-blue-700">+{c.meanDelta}</td>
+                                <td className="py-2.5 px-3 text-right font-mono text-teal-700">+{c.meanDelta}</td>
                                 <td className="py-2.5 px-3 text-right font-mono text-slate-700">
                                   {Number(c.pairedTPValue).toExponential(2)}
                                 </td>
@@ -2670,7 +2670,7 @@ export default function AdminExecutiveShell({
                                   <span
                                     className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                                       c.significantAt5Pct
-                                        ? "bg-blue-50 text-blue-700"
+                                        ? "bg-teal-50 text-teal-700"
                                         : "bg-slate-100 text-slate-600"
                                     }`}
                                   >
@@ -2705,11 +2705,11 @@ export default function AdminExecutiveShell({
                           </thead>
                           <tbody className="divide-y divide-slate-100">
                             {(report.portfolioSegmentation?.kSelectionDiagnostics || []).map((row: any) => (
-                              <tr key={row.k} className={row.selected ? "bg-blue-50/60 font-semibold" : ""}>
+                              <tr key={row.k} className={row.selected ? "bg-teal-50/60 font-semibold" : ""}>
                                 <td className="py-2.5 px-4 font-mono text-slate-900">
                                   k = {row.k}{" "}
                                   {row.selected && (
-                                    <span className="ml-1.5 text-[10px] text-blue-700">(TERPILIH)</span>
+                                    <span className="ml-1.5 text-[10px] text-teal-700">(TERPILIH)</span>
                                   )}
                                 </td>
                                 <td className="py-2.5 px-3 text-right font-mono text-slate-700">
@@ -2747,7 +2747,7 @@ export default function AdminExecutiveShell({
               <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div className="space-y-1.5">
-                    <FileText className="w-5 h-5 text-blue-600" />
+                    <FileText className="w-5 h-5 text-teal-700" />
                     <h3 className="font-semibold text-sm text-slate-900">Ringkasan Eksekutif BI</h3>
                     <p className="text-xs text-slate-500">
                       Laporan Markdown siap baca berisi KPI 15 Model ML, 4 Klaster, Hybrid RAG &amp; UI/UX.
@@ -2756,7 +2756,7 @@ export default function AdminExecutiveShell({
                   <button
                     type="button"
                     onClick={handleDownloadExecutiveReportMd}
-                    className="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Unduh (.md)</span>
@@ -2854,7 +2854,7 @@ export default function AdminExecutiveShell({
                             <td className="py-2.5 px-4 font-semibold text-slate-900">{key}</td>
                             <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500">{val.file}</td>
                             <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">{val.sizeKb} KB</td>
-                            <td className="py-2.5 px-4 font-mono text-[11px] text-blue-700">{val.sha256}</td>
+                            <td className="py-2.5 px-4 font-mono text-[11px] text-teal-700">{val.sha256}</td>
                           </tr>
                         ))}
                       </tbody>

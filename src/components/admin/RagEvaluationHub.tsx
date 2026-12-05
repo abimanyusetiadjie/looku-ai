@@ -153,7 +153,7 @@ export default function RagEvaluationHub() {
   if (loading) {
     return (
       <div className="rounded-xl bg-white border border-slate-200 p-12 text-center space-y-2">
-        <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
+        <div className="w-6 h-6 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin mx-auto" />
         <p className="text-xs text-slate-500">Memuat data evaluasi Hybrid RAG...</p>
       </div>
     );
@@ -196,7 +196,7 @@ export default function RagEvaluationHub() {
               explanation="Seluruh arsitektur hanya membaca teks mentah kueri via NLP parser; rubrik Grade 3 mewajibkan kecocokan kata kunci busana spesifik."
             />
           </div>
-          <div className="font-mono font-semibold text-2xl text-blue-600 mt-1 tabular-nums">
+          <div className="font-mono font-semibold text-2xl text-teal-700 mt-1 tabular-nums">
             {prop?.ndcgAt5 ?? "—"}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
@@ -291,8 +291,8 @@ export default function RagEvaluationHub() {
                   <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
                   <Tooltip formatter={(val: any) => `${val}%`} contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={{ zIndex: 40, pointerEvents: "none" }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="NDCG5" name="NDCG@5 (%)" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={28} />
-                  <Bar dataKey="MRR" name="MRR (%)" fill="#CBD5E1" radius={[5, 5, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="NDCG5" name="NDCG@5 (%)" fill="#0F766E" radius={[5, 5, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="MRR" name="MRR (%)" fill="#D6D3D1" radius={[5, 5, 0, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -320,7 +320,7 @@ export default function RagEvaluationHub() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {archTableRows.map((row) => (
-                    <tr key={row.name} className={row.highlight ? "bg-blue-50/50 font-semibold" : "hover:bg-slate-50/60"}>
+                    <tr key={row.name} className={row.highlight ? "bg-teal-50/50 font-semibold" : "hover:bg-slate-50/60"}>
                       <td className="py-2.5 px-4 text-slate-900">{row.name}</td>
                       <td className={`py-2.5 px-3 text-right font-mono ${row.danger ? "text-red-600 font-semibold" : "text-emerald-700"}`}>
                         {row.hall}
@@ -329,8 +329,8 @@ export default function RagEvaluationHub() {
                         {row.budget}
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono text-slate-700">{row.harmony}</td>
-                      <td className={`py-2.5 px-3 text-right font-mono ${row.highlight ? "text-blue-700" : "text-slate-700"}`}>{row.ndcg}</td>
-                      <td className={`py-2.5 px-3 text-right font-mono ${row.highlight ? "text-blue-700" : "text-slate-700"}`}>{row.mrr}</td>
+                      <td className={`py-2.5 px-3 text-right font-mono ${row.highlight ? "text-teal-700" : "text-slate-700"}`}>{row.ndcg}</td>
+                      <td className={`py-2.5 px-3 text-right font-mono ${row.highlight ? "text-teal-700" : "text-slate-700"}`}>{row.mrr}</td>
                       <td className="py-2.5 px-4 text-right font-mono text-slate-600">{row.lat}</td>
                     </tr>
                   ))}
@@ -367,7 +367,7 @@ export default function RagEvaluationHub() {
                           <div className="font-semibold text-slate-900 mb-1">{row.fullLabel}</div>
                           <div className="flex justify-between gap-4">
                             <span className="text-slate-500">NDCG@5</span>
-                            <span className="font-mono font-semibold text-blue-700">{row.NDCG5}%</span>
+                            <span className="font-mono font-semibold text-teal-700">{row.NDCG5}%</span>
                           </div>
                           <div className="flex justify-between gap-4">
                             <span className="text-slate-500">Precision@5</span>
@@ -380,18 +380,18 @@ export default function RagEvaluationHub() {
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <ReferenceLine
                     y={Number(((prop?.ndcgAt5 ?? 0.8984) * 100).toFixed(1))}
-                    stroke="#2563EB"
+                    stroke="#0F766E"
                     strokeDasharray="4 4"
                     label={{
                       value: `LookU RRF ${((prop?.ndcgAt5 ?? 0.8984) * 100).toFixed(1)}%`,
                       position: "insideBottomRight",
-                      fill: "#2563EB",
+                      fill: "#0F766E",
                       fontSize: 10,
                       fontWeight: 600,
                     }}
                   />
                   <Line type="monotone" dataKey="Precision5" name="Precision@5 (%)" stroke="#94A3B8" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="NDCG5" name="NDCG@5 (%)" stroke="#2563EB" strokeWidth={2.4} dot={{ r: 3.5 }} />
+                  <Line type="monotone" dataKey="NDCG5" name="NDCG@5 (%)" stroke="#0F766E" strokeWidth={2.4} dot={{ r: 3.5 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

@@ -23,7 +23,7 @@ interface BuyerAndBasketHubProps {
   report: any;
 }
 
-const SEG_COLORS = ["#2563EB", "#60A5FA", "#94A3B8", "#CBD5E1"];
+const SEG_COLORS = ["#0F766E", "#4E79A7", "#A8A29E", "#C84B31"];
 
 const LIGHT_TOOLTIP_STYLE = {
   backgroundColor: "#FFFFFF",
@@ -178,7 +178,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
               onClick={() => setSubView(tab.id)}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
                 subView === tab.id
-                  ? "bg-white text-blue-700 font-semibold shadow-sm"
+                  ? "bg-zinc-900 text-white font-semibold shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -193,7 +193,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
             <b className="font-mono text-slate-900">
               {Number(scope.uniqueVerifiedBuyers || 0).toLocaleString("id-ID")} user_id
             </b>{" "}
-            <span className="text-blue-600 font-mono">({scope.repeatBuyersPct}% multi)</span>
+            <span className="text-teal-700 font-mono">({scope.repeatBuyersPct}% multi)</span>
             <InfoTooltip
               term="Panel RFE-Tenure (Zero PII)"
               explanation="Panel 2.738 user_id pengulas aktif terurut kontigu di Amazon-2023 (bukan sampel acak populasi umum); mencerminkan intensitas ulasan berulang dalam panel."
@@ -201,7 +201,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
           </span>
           <span className="text-slate-300 hidden sm:inline">|</span>
           <span>
-            Power Reviewers: <b className="font-mono text-blue-700">{rfm.segments?.[0]?.txSharePct ?? 0}%</b>
+            Power Reviewers: <b className="font-mono text-teal-700">{rfm.segments?.[0]?.txSharePct ?? 0}%</b>
           </span>
           <span className="text-slate-300 hidden sm:inline">|</span>
           <span>
@@ -231,7 +231,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
               </div>
               <div className="relative h-[185px]">
                 <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center">
-                  <div className="font-mono font-bold text-xl text-blue-700 tabular-nums leading-tight">
+                  <div className="font-mono font-bold text-xl text-teal-700 tabular-nums leading-tight">
                     {rfm.segments?.[0]?.txSharePct ?? 52.2}%
                   </div>
                   <div className="text-[10px] uppercase tracking-wider text-slate-500 font-medium">
@@ -267,7 +267,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                               <div className="font-semibold text-slate-900 mb-1">{r.fullName}</div>
                               <div className="flex justify-between gap-4">
                                 <span className="text-slate-500">Ulasan</span>
-                                <span className="font-mono font-semibold text-blue-700">
+                                <span className="font-mono font-semibold text-teal-700">
                                   {Number(r.txCount).toLocaleString("id-ID")} ({r.PorsiTransaksi}%)
                                 </span>
                               </div>
@@ -316,8 +316,8 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                     <YAxis tick={{ fontSize: 10.5, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
                     <Tooltip formatter={(v: any) => `${v}%`} contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={TOOLTIP_WRAPPER_STYLE} />
                     <Legend wrapperStyle={{ fontSize: 10.5 }} />
-                    <Bar dataKey="PorsiPembeli" name="Porsi Pengulas (%)" fill="#CBD5E1" radius={[5, 5, 0, 0]} maxBarSize={24} />
-                    <Bar dataKey="PorsiTransaksi" name="Porsi Ulasan (%)" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={24} />
+                    <Bar dataKey="PorsiPembeli" name="Porsi Pengulas (%)" fill="#D6D3D1" radius={[5, 5, 0, 0]} maxBarSize={24} />
+                    <Bar dataKey="PorsiTransaksi" name="Porsi Ulasan (%)" fill="#0F766E" radius={[5, 5, 0, 0]} maxBarSize={24} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -352,7 +352,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                         return (
                           <div className="rounded-xl bg-white text-slate-900 px-3 py-2 shadow-lg border border-slate-200 text-xs">
                             <div className="font-semibold text-slate-900">Rating {r.starLabel}</div>
-                            <div className="font-mono text-blue-700 font-semibold">
+                            <div className="font-mono text-teal-700 font-semibold">
                               {r.sharePct}% ({Number(r.txCount).toLocaleString("id-ID")} ulasan)
                             </div>
                           </div>
@@ -363,7 +363,15 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                       {ratingBars.map((entry: any) => (
                         <Cell
                           key={entry.star}
-                          fill={entry.star <= 2 ? "#DC2626" : entry.star === 5 ? "#2563EB" : "#93C5FD"}
+                          fill={
+                            entry.star <= 2
+                              ? "#C84B31"
+                              : entry.star === 5
+                              ? "#0F766E"
+                              : entry.star === 4
+                              ? "#5FA8A0"
+                              : "#E09F3E"
+                          }
                         />
                       ))}
                     </Bar>
@@ -384,7 +392,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                   Riwayat pra-2020 mengoreksi distorsi Januari 2020 dari 0,0% artifisial menjadi 87,2% aktual (−87,2 pp) pada 16.326 ulasan.
                 </p>
               </div>
-              <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-mono text-[10px] font-semibold">
+              <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 font-mono text-[10px] font-semibold">
                 Left-Censoring Fixed
               </span>
             </div>
@@ -396,8 +404,8 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                   <YAxis tick={{ fontSize: 10.5, fill: "#64748B" }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={TOOLTIP_WRAPPER_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Area type="monotone" dataKey="RepeatBuyer" stackId="1" name="Pengulas Berulang (Riwayat Penuh)" stroke="#2563EB" fill="#2563EB" fillOpacity={0.22} />
-                  <Area type="monotone" dataKey="NewBuyer" stackId="1" name="Pertama Tercatat" stroke="#94A3B8" fill="#CBD5E1" fillOpacity={0.35} />
+                  <Area type="monotone" dataKey="RepeatBuyer" stackId="1" name="Pengulas Berulang (Riwayat Penuh)" stroke="#0F766E" fill="#0F766E" fillOpacity={0.22} />
+                  <Area type="monotone" dataKey="NewBuyer" stackId="1" name="Pertama Tercatat" stroke="#94A3B8" fill="#D6D3D1" fillOpacity={0.35} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -442,7 +450,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                         {s.buyerCount.toLocaleString("id-ID")} <span className="text-slate-400">({s.buyerSharePct}%)</span>
                       </td>
                       <td className="py-3 px-3 text-right font-mono font-semibold text-slate-900">
-                        {s.txCount.toLocaleString("id-ID")} <span className="text-blue-600">({s.txSharePct}%)</span>
+                        {s.txCount.toLocaleString("id-ID")} <span className="text-teal-700">({s.txSharePct}%)</span>
                       </td>
                       <td className="py-3 px-3 text-right font-mono text-slate-700">{s.medianFrequency}×</td>
                       <td className="py-3 px-3 text-right font-mono text-slate-700">★ {s.meanRating}</td>
@@ -519,7 +527,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                               <div className="font-semibold text-slate-900 mb-1">{row.fullPair}</div>
                               <div className="flex justify-between gap-4">
                                 <span className="text-slate-500">Lift Apriori</span>
-                                <span className="font-mono font-semibold text-blue-700">{row.Lift}×</span>
+                                <span className="font-mono font-semibold text-teal-700">{row.Lift}×</span>
                               </div>
                               <div className="flex justify-between gap-4">
                                 <span className="text-slate-500">Confidence</span>
@@ -534,7 +542,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                         }}
                       />
                       <ReferenceLine x={1.0} stroke="#94A3B8" strokeDasharray="3 3" />
-                      <Bar dataKey="Lift" name="Lift" fill="#2563EB" radius={[0, 5, 5, 0]} maxBarSize={18} />
+                      <Bar dataKey="Lift" name="Lift" fill="#0F766E" radius={[0, 5, 5, 0]} maxBarSize={18} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -574,7 +582,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                           <td className="py-2.5 px-4 font-medium text-slate-900">
                             {(r.antecedentLabel || r.antecedent).split(" (")[0]}
                           </td>
-                          <td className="py-2.5 px-3 text-blue-700 font-medium">
+                          <td className="py-2.5 px-3 text-teal-700 font-medium">
                             {(r.consequentLabel || r.consequent).split(" (")[0]}
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono text-slate-600">{r.coPurchaseBuyers}</td>
@@ -598,7 +606,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                             )}
                           </td>
                           <td className="py-2.5 px-4 text-right font-mono">
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700">
                               {r.lift}×
                             </span>
                           </td>
@@ -641,7 +649,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                           <div className="font-semibold text-slate-900 mb-1">{row.fullName}</div>
                           <div className="flex justify-between gap-4">
                             <span className="text-slate-500">Slope Observasional β</span>
-                            <span className="font-mono font-semibold text-blue-700">{row.betaRaw}</span>
+                            <span className="font-mono font-semibold text-teal-700">{row.betaRaw}</span>
                           </div>
                           <div className="flex justify-between gap-4">
                             <span className="text-slate-500">Proksi Diskon −10%</span>
@@ -663,9 +671,9 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                       );
                     }}
                   />
-                  <Bar dataKey="betaAbs" name="Sensitivitas |β|" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={36}>
+                  <Bar dataKey="betaAbs" name="Sensitivitas |β|" fill="#0F766E" radius={[5, 5, 0, 0]} maxBarSize={36}>
                     {elastChartData.map((entry: any) => (
-                      <Cell key={entry.name} fill={entry.significant ? "#2563EB" : "#CBD5E1"} />
+                      <Cell key={entry.name} fill={entry.significant ? "#0F766E" : "#D6D3D1"} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -706,9 +714,9 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                   <YAxis type="category" dataKey="name" width={88} tick={{ fontSize: 11, fill: "#1E293B" }} axisLine={false} tickLine={false} />
                   <ReferenceLine
                     x={80}
-                    stroke="#1D4ED8"
+                    stroke="#D97706"
                     strokeDasharray="4 4"
-                    label={{ value: "Target 80%", position: "top", fill: "#1D4ED8", fontSize: 10 }}
+                    label={{ value: "Target 80%", position: "top", fill: "#D97706", fontSize: 10 }}
                   />
                   <Tooltip
                     wrapperStyle={TOOLTIP_WRAPPER_STYLE}
@@ -718,12 +726,12 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                       return (
                         <div className="rounded-xl bg-white text-slate-900 px-3 py-2 shadow-lg border border-slate-200 text-xs">
                           <div className="font-semibold text-slate-900">{r.fullName}</div>
-                          <div className="font-mono text-blue-700 font-semibold">CQR Coverage: {r.coverage}%</div>
+                          <div className="font-mono text-teal-700 font-semibold">CQR Coverage: {r.coverage}%</div>
                         </div>
                       );
                     }}
                   />
-                  <Bar dataKey="coverage" name="CQR Coverage (%)" fill="#2563EB" radius={[0, 6, 6, 0]} barSize={20} />
+                  <Bar dataKey="coverage" name="CQR Coverage (%)" fill="#0F766E" radius={[0, 6, 6, 0]} barSize={20} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
