@@ -799,8 +799,8 @@ export default function FashionAssistantWorkspace({
       {messages.length === 0 ? (
         <div className="flex-1 flex flex-col">
           {/* 1. EDITORIAL SPLIT HERO 2-KOLOM */}
-          <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 sm:pt-12 lg:pt-14 pb-12 sm:pb-16">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-6 sm:pt-9 lg:pt-10 pb-10 sm:pb-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-11 items-center">
               {/* LEFT COLUMN: Editorial Headline + AI Stylist Composer Directly Above the Fold */}
               <div className="lg:col-span-7 space-y-5">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200/90 text-xs font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
@@ -905,13 +905,13 @@ export default function FashionAssistantWorkspace({
                       <Link
                         key={tile.id}
                         href={`/studio?sku=${encodeURIComponent(tile.id)}`}
-                        className="group flex flex-col space-y-2"
+                        className="group flex flex-col space-y-1.5"
                       >
-                        <div className="relative aspect-[4/5] w-full rounded-xl bg-white border border-slate-200/75 group-hover:border-blue-400 overflow-hidden transition-colors">
+                        <div className="relative aspect-square w-full rounded-xl bg-white border border-slate-200/75 group-hover:border-blue-400 overflow-hidden transition-colors">
                           <img
                             src={tile.img}
                             alt={tile.name}
-                            className="absolute inset-0 w-full h-full object-contain p-3 bg-white group-hover:scale-[1.04] transition-transform duration-500"
+                            className="absolute inset-0 w-full h-full object-contain p-2.5 bg-white group-hover:scale-[1.04] transition-transform duration-500"
                             onError={(e) => {
                               e.currentTarget.onerror = null;
                               e.currentTarget.src = "/fallback-garment.svg";
