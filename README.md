@@ -6,10 +6,10 @@
 </p>
 
 <p align="center">
-  <a href="https://looku.site"><img src="https://img.shields.io/badge/Live%20Production-looku.site-1F5E3B?style=for-the-badge" alt="Live Production" /></a>
-  <img src="https://img.shields.io/badge/Dataset-Amazon%20Reviews%202023%20(UCSD)-141414?style=for-the-badge" alt="Amazon Reviews 2023" />
-  <img src="https://img.shields.io/badge/Hybrid%20RAG-NDCG@5%200.8440%20%7C%200%25%20Hallucination-B85D3B?style=for-the-badge" alt="Hybrid RAG" />
-  <img src="https://img.shields.io/badge/Accessibility-WCAG%202.1%208%2F8%20(18.42:1%20AAA)-1F5E3B?style=for-the-badge" alt="WCAG 2.1" />
+  <a href="https://looku.site"><img src="https://img.shields.io/badge/Live%20Production-looku.site-15803D?style=for-the-badge" alt="Live Production" /></a>
+  <img src="https://img.shields.io/badge/Dataset-Amazon%20Reviews%202023%20(UCSD)-0F172A?style=for-the-badge" alt="Amazon Reviews 2023" />
+  <img src="https://img.shields.io/badge/Hybrid%20RAG-NDCG@5%200.8984%20%7C%200%25%20Hallucination-2563EB?style=for-the-badge" alt="Hybrid RAG" />
+  <img src="https://img.shields.io/badge/Accessibility-WCAG%202.1%208%2F8%20(17.85:1%20AAA)-15803D?style=for-the-badge" alt="WCAG 2.1" />
   <img src="https://img.shields.io/badge/Stack-Next.js%2014%20%7C%20TypeScript%20%7C%20Python%20ML-000000?style=for-the-badge" alt="Tech Stack" />
 </p>
 
@@ -24,9 +24,9 @@ Proyek ini dikembangkan sebagai **Capstone Project** sekaligus fondasi tiga **Tu
 
 | Anggota | NIM | Fokus Pilar Riset & Tugas Akhir | Ruang Lingkup Utama |
 | :--- | :---: | :--- | :--- |
-| **Abimanyu Setiadjie** | `41823010115` | **Prediksi Machine Learning, Segmentasi Pembeli & Inventori Enterprise** | CRISP-DM *zero-leakage*, 15 model ML (*Stacking Ensemble*, *Holt-Winters*, *SARIMA*, *K-Means*), *Exact SHAP*, *LightGBM Quantile + Split Conformal CQR*, Elastisitas per Kategori, Pembeli *RFE-Tenure* (`2.738 user_id`), *Apriori Market Basket*, & *ABC–XYZ / EOQ / CSV Inventory Engine* (`/api/b2b/*`) |
-| **Rafly Yogtavia Ramadhan** | `41823010057` | **UI/UX Terapan Dua Portal & Dashboard Executive BI** | Arsitektur Dua Portal terpisah (Portal Publik vs Portal Eksekutif BI `/admin`), *Master Design System* & *Zero-Overlay Packshot*, 12+ grafik *Recharts*, Audit Matematis **W3C WCAG 2.1**, **KLM-GOMS & Click-Depth**, **10 Heuristik Jakob Nielsen**, & *Static Isolation Scan* |
-| **Fauzan Nur Hidayat** | `41823010032` | **Pendalaman 3-Stage Hybrid RAG (RRF k=60) & Pengujian Black-Box** | *Stage 1 Hard Filter*, *Stage 2 RRF (`k=60`: 0,35 Dense 256-d + 0,25 BM25 + 0,40 Meta)*, *Stage 3 Budget Knapsack + Color Harmony + Grounding Sync*, *Ablation 6 Arsitektur* (`n=36`, `36/36` *live query vectors*), *Alpha Sweep*, *End-to-End LLM Faithfulness*, & *Black-Box Testing* (`TC-01`–`TC-10`) |
+| **Abimanyu Setiadjie** | `41823010115` | **Prediksi ML Pra-Peluncuran, Panel Pengulas & Inventori** | CRISP-DM ketat bebas *leakage* (0 fitur *rating*, 0 usia katalog, *Nested OOF TF-IDF*), 15 model ML (*Stacking Ensemble*, *Holt-Winters*, *SARIMA*, *K-Means*), *Brand-Grouped 0% Overlap Stress Test*, *Exact TreeSHAP*, *LightGBM Quantile + Split Conformal CQR*, Sensitivitas Harga *Cross-Sectional* per Kategori, Panel Pengulas *RFE-Tenure* (`2.738 user_id`, bebas *left-censoring*), *Apriori + Fisher Exact*, & *ABC–XYZ / EOQ / CSV Inventory Engine* (`/api/b2b/*`) |
+| **Rafly Yogtavia Ramadhan** | `41823010057` | **UI/UX Terapan Dua Portal & Dashboard Executive BI** | Arsitektur Dua Portal terpisah (Portal Publik vs Portal Eksekutif BI `/admin`), *Master Design System* (Calm Royal Blue + Slate) & *Zero-Overlay Packshot*, 12+ grafik *Recharts*, Audit Matematis **W3C WCAG 2.1** pada token aktif, Estimasi Analitis **KLM-GOMS**, *Self-Audit* **10 Heuristik Jakob Nielsen**, & *Static Isolation Scan* |
+| **Fauzan Nur Hidayat** | `41823010032` | **Pendalaman 3-Stage Hybrid RAG (RRF k=60) & Pengujian Black-Box** | *Stage 1 Query-Only NLP Parser + Hard Filter*, *Stage 2 RRF (`k=60`: 0,35 Dense 256-d + 0,25 BM25 + 0,40 Meta)*, *Stage 3 Budget Knapsack + Color Harmony + Grounding Sync*, *Ablation 7 Arsitektur Zero-Oracle-Leakage* (`n=36`, `36/36` *live query vectors*), *Paired Permutation Test*, *End-to-End LLM Faithfulness*, & *Black-Box Testing* (`TC-01`–`TC-10`) |
 
 ---
 
@@ -34,41 +34,46 @@ Proyek ini dikembangkan sebagai **Capstone Project** sekaligus fondasi tiga **Tu
 
 Seluruh pelatihan *Machine Learning*, katalog etalase, dan evaluasi *Hybrid RAG* bersumber dari satu dataset terbuka internasional bereputasi:
 - **Sumber:** `McAuley-Lab/Amazon-Reviews-2023` — Kategori `Clothing_Shoes_and_Jewelry` (Hou et al., 2024, *arXiv:2403.03952*, McAuley Lab, UC San Diego).
-- **CRISP-DM Cleaning Funnel:** `30.000` baris metadata mentah + `50.000` baris ulasan mentah → **`8.156` SKU bersih** (`4.093` merek, 5 kategori) dan **`16.326` transaksi *verified purchase*** dari **`2.738` pembeli unik teranonimisasi (`user_id`)** lintas `38` bulan (`2020-01` s.d. `2023-02`), dengan **`1.000` SKU terkurasi stratifikasi** (`732` merek) untuk katalog web dan indeks *Hybrid RAG*.
-- **Kepatuhan Privasi & Non-Sintetis:** Tidak memuat data pribadi sensitif (*zero PII*) dan tidak memfabrikasi kolom stok sintetis pada dataset pelatihan; analisis pembelian/permintaan terhadap stok menerima input stok gudang aktual atau unggah CSV pengguna.
+- **CRISP-DM Cleaning Funnel & Keterbukaan Ruang Lingkup:** `30.000` baris metadata mentah + `50.000` baris ulasan mentah → **`8.156` SKU bersih** (`4.093` merek, 5 kategori) dan **`16.326` ulasan terverifikasi (*verified purchase*)** dari **`2.738` panel pengulas unik teranonimisasi (`user_id`)** lintas `38` bulan (`2020-01` s.d. `2023-02`), dengan **`1.000` SKU terkurasi stratifikasi** (`732` merek) untuk katalog web dan indeks *Hybrid RAG*. Irisan ASIN langsung antara himpunan ulasan makro dan katalog produk sebesar `6,09%` (`692` ASIN) serta sifat *panel clustering* `user_id` diungkap secara transparan pada antarmuka analitik.
+- **Kepatuhan Privasi & Non-Sintetis:** Tidak memuat data pribadi sensitif (*zero PII*) dan tidak memfabrikasi kolom stok/omzet kasir ERP sintetis; analisis permintaan terhadap stok menerima input stok gudang aktual atau unggah CSV pengguna.
 
 ---
 
-## 3. Ringkasan Capaian Empiris Terverifikasi (Waves 1–3)
+## 3. Ringkasan Capaian Empiris Terverifikasi (Audit Anti-Leakage Penuh)
 
-### Pilar 1 — Analitik Prediktif Machine Learning, Pembeli & Inventori Enterprise
-- **Regresi Permintaan SKU (*Zero-Leakage*):** Dimenangkan oleh **Stacking Ensemble (`XGBoost + LightGBM + Random Forest → RidgeCV`)** dengan `5-Fold CV R² = 0,5205 ± 0,0138`, `Test R² = 0,5456`, `MAE = 1,1766`, unggul signifikan (`p < 0,05` pada *10-Fold Paired t-test & Wilcoxon*) vs XGBoost, Random Forest, dan Ridge.
-- **Ketidakpastian Per-SKU (Split Conformal CQR):** *LightGBM Quantile* (`P10/P50/P90`) + *Split Conformalized Quantile Regression* mengkalibrasi cakupan uji dari `71,69%` → **`79,78%`** (target nominal `80,0%`, $\hat{q} = 0{,}3139$).
-- **Elastisitas Harga per Kategori (5/5 Signifikan 95% CI):** Bawahan (`β = -0,7693`) dan Sepatu (`-0,7250`) paling elastis terhadap diskon dibanding Atasan (`-0,2708`).
-- **Klasifikasi High-Demand & Time-Series:** *Stacking Classifier* (`Test ROC-AUC = 0,7821`, `F1 = 0,5493`); **Holt-Winters Damped Seasonal** (`Rolling-Origin CV MAPE = 6,93%`, `Hold-Out MAPE = 6,76%`, *ADF* `p = 0,0061`).
-- **Segmentasi Pembeli RFE-Tenure & Market Basket Apriori:** `2.738` `user_id` terverifikasi (`Silhouette = 0,3445`, `DBI = 0,9476`; `71,1%` *repeat rate*; `13,0%` *Power Buyers* menyumbang `52,2%` transaksi) + `1.468` keranjang ter-join (`Carhartt → Levi's Lift = 3,661×`, `Men Accessories → Men Shoes Lift = 1,914×`).
-- **Enterprise Inventory Engine:** Matriks **ABC–XYZ** (`AX = 22,8%` SKU → `57,1%` omzet; `CZ = 25,7%` SKU → `2,3%` omzet), **EOQ**, *Safety Stock* berbasis volatilitas CQR ($\sigma_i$), *Service Level* dinamis `90%/95%/99%`, *ROP*, *DOI*, dan **Upload CSV stok gudang** (`≤ 250` SKU/batch).
+### Pilar 1 — Analitik Prediktif Machine Learning Pra-Peluncuran, Panel Pengulas & Inventori
+- **Regresi Kecepatan Ulasan Pra-Peluncuran (`log1p(demand_velocity_per_year)` — 0 Rating, 0 Usia):**
+  - *Audit Forensik Leakage:* Pendekatan lama dengan fitur *rating rounding* (efek *Central Limit Theorem* $1/\sqrt{n}$) menghasilkan `Test R² = 0,5389` semu dan **ditolak secara resmi**.
+  - **Model Utama Produksi (Within-Brand Pre-Launch):** Dimenangkan oleh **Stacking Ensemble (`XGBoost + LightGBM + Random Forest → RidgeCV`)** dengan `5-Fold CV R² = 0,3604`, **`Test R² = 0,3590`**, `MAE = 1,3635` (selisih CV–Test hanya `0,0014`).
+  - **Stress Test Brand-Grouped (0% Brand Overlap):** Pada uji ekstrem merek baru yang belum pernah dilihat (`GroupShuffleSplit` & `5-Fold GroupKFold` pada `store`), `Test R² = 0,2197` (`GroupKFold CV = 0,1822 ± 0,0438`), mengungkap proporsi riil kontribusi ekuitas merek (`62,5%` *overlap* pada *split* standar) vs atribut katalog murni.
+  - **Exact TreeSHAP Pra-Peluncuran:** Sinyal Teks NLP `31,72%`, Reputasi & Skala Brand `21,68%`, Kelengkapan Deskripsi `16,15%`, Musiman Bulan Rilis `9,65%`, dan Harga Relatif `7,43%`.
+- **Ketidakpastian Per-SKU (Pre-Launch Split Conformal CQR):** *LightGBM Quantile* (`P10/P50/P90`, 0 *rating*/usia) + *Split Conformalized Quantile Regression* mengkalibrasi cakupan uji dari `71,14%` → **`78,92%`** (target nominal `80,0%`, $\hat{q} = 0{,}3478$).
+- **Sensitivitas Harga Cross-Sectional per Kategori (Observasional, 200× Bootstrap 95% CI):** 3 dari 5 kategori signifikan negatif pada kecepatan ulasan tahunan — **Sepatu** (`β = -0,6446`), **Tas & Aksesoris** (`-0,4025`), dan **Outerwear** (`-0,3091`) — sedangkan **Bawahan** (`-0,4205`, CI melintasi 0) dan **Atasan & Dress** (`-0,1560`, CI melintasi 0) tidak signifikan secara statistik (asosiasi katalog *hedonic*, bukan elastisitas kausal A/B).
+- **Klasifikasi High-Velocity (Top 25% Train-P75) & Time-Series Makro:** *Stacking Classifier* (`5-Fold CV ROC-AUC = 0,7698`, **`Test ROC-AUC = 0,7736`**, **`PR-AUC = 0,5814`** vs *baseline* `0,2500`, `Brier = 0,1563`, `Test F1 = 0,5325` pada *threshold* Train-OOF `0,26`; *Brand-Grouped 0% Overlap* `ROC-AUC = 0,7058`, `PR-AUC = 0,4281`). Deret waktu ulasan makro 38 bulan: **Holt-Winters Damped Seasonal** (`Rolling-Origin CV MAPE = 6,93%` vs Seasonal Naive `23,90%`, `6-mo Holdout MAPE = 6,76%`, **`MASE = 0,235`**, *95% Empirical Residual Prediction Interval*).
+- **Segmentasi Portofolio K-Means (`k=4`), Panel Pengulas RFE-Tenure & Afinitas Co-Review:** Portofolio 8.156 SKU (`Silhouette = 0,2824`, `DBI = 1,1314`, struktur moderat alami katalog kontinu per Kaufman & Rousseeuw 1990). Panel pengulas `2.738` `user_id` (`Silhouette = 0,3445`, `DBI = 0,9476`; koreksi *left-censoring* pra-2020 mengeliminasi bias **−87,2 pp** pada kohort Jan 2020). *Apriori + Fisher's Exact Test* (`p < 0,05`, menyingkirkan *negative-lift* `0,898` & merek *spam*): `Men · Accessories → Men · Shoes` (`Lift = 1,654×`, `p = 0,0334`, `n = 14`) dan `Reebok → Amazon Essentials` (`Lift = 3,149×`, `p = 0,0135`, `n = 5`).
+- **Inventory Decision Engine (Indeks Potensi Nilai):** Matriks **ABC–XYZ** (`AX = 25,7%` SKU → `66,0%` indeks nilai; `CZ = 27,5%` SKU → `3,2%` indeks nilai), **EOQ** (asumsi biaya parametrik eksplisit), *Safety Stock* berbasis volatilitas CQR ($\sigma_i$), *ROP*, *DOI*, dan **Upload CSV stok gudang** (`≤ 250` SKU/batch).
 
-### Pilar 2 — Pendalaman 3-Stage Hybrid RAG (`RRF k=60`) & Mitigasi Halusinasi
-Hasil eksperimen *ablation* **6 arsitektur** (`n = 36` skenario lintas 4 kohort: `Pria`, `Outer & Layering`, `Wanita`, `Mix & Match`, menggunakan **`36/36` vektor kueri live 256-d** `gemini-embedding-001`):
+### Pilar 2 — Pendalaman 3-Stage Hybrid RAG (`RRF k=60`, Zero-Oracle-Leakage)
+Hasil eksperimen *ablation* **7 arsitektur** (`n = 36` skenario lintas 4 kohort, **`36/36` vektor kueri live 256-d** `gemini-embedding-001`, parser kueri murni `100%` akurat tanpa menyontek label *ground-truth*):
 
-| Arsitektur | Hallucination | Gender Fit | Budget Fit | Color Harmony | NDCG@5 | Precision@5 | MRR | Mean Latency |
+| Arsitektur | Hallucination | Gender Fit | Budget Fit | Color Harmony | NDCG@5 | Precision@5 | MRR | Latensi |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Baseline 0: Vanilla Gemini (No-RAG) | **`100,0%`** | `91,7%` | `90,9%`* | `100,0%`* | N/A | N/A | N/A | `1.319,7 ms` |
-| Baseline A: Naive Keyword | `0,0%` | `55,6%` | `3,8%` | `41,7%` | `0,4908` | `74,57%` | `0,4128` | `1,83 ms` |
-| Baseline B: Sparse BM25 + Filter | `0,0%` | `100,0%` | `11,5%` | `50,0%` | `0,5897` | `89,92%` | `0,4877` | `1,23 ms` |
-| Baseline C: Pure Dense 256-d Only | `0,0%` | `100,0%` | **`0,0%`** | `55,6%` | `0,5769` | `87,60%` | `0,4500` | `1,37 ms` |
-| Baseline D: Linear Hybrid + Knapsack | `0,0%` | `100,0%` | `100,0%` | `50,0%` | `0,7713` | `98,29%` | `0,7457` | `1,35 ms` |
-| **LookU Proposed: RRF (`k=60`) + Knapsack + Harmony** | **`0,0%`** | **`100,0%`** | **`100,0%`** | **`88,9%`** | **`0,8440`** | **`99,69%`** | **`0,8415`** | **`1,49 ms`** |
+| Baseline 0: Vanilla Gemini (No-RAG) | **`100,0%`** | `91,7%` | `90,9%`* | `100,0%`* | N/A | N/A | N/A | `1.319,7 ms` (LLM) |
+| Baseline A: Naive Keyword | `0,0%` | `55,6%` | `3,8%` | `47,2%` | `0,6289` | `78,61%` | `0,5458` | `1,65 ms` (lokal) |
+| Baseline B: Sparse BM25 + Parsed Filter | `0,0%` | `100,0%` | `11,5%` | `50,0%` | `0,7502` | `96,74%` | `0,6748` | `1,35 ms` (lokal) |
+| Baseline C: Pure Dense 256-d + Parsed Filter | `0,0%` | `100,0%` | **`0,0%`** | `58,3%` | `0,6813` | `94,11%` | `0,5468` | `1,30 ms` (lokal) |
+| Baseline D1: 2-Signal RRF (Dense + BM25, No Meta) | `0,0%` | `100,0%` | `7,7%` | `58,3%` | `0,7561` | `97,05%` | `0,6712` | `1,40 ms` (lokal) |
+| Baseline D2: Linear Hybrid + Knapsack | `0,0%` | `100,0%` | `100,0%` | `50,0%` | `0,8959` | `98,45%` | `0,8875` | `1,60 ms` (lokal) |
+| **LookU Proposed: RRF (`k=60`) + Knapsack + Harmony** | **`0,0%`** | **`100,0%`** | **`100,0%`** | **`94,4%`** | **`0,8984`** | **`98,45%`** | **`0,8668`** | **`1,63 ms` (lokal)** |
 
-*\*Catatan: Vanilla LLM menghasilkan 100% produk dan tautan fiktif.*  
-**Audit End-to-End LLM Faithfulness (`gemini-2.5-flash`, `n = 8`, `18` item tersitasi):** **`100%` ASIN Faithfulness**, **`100%` Price Faithfulness**, **`0` halusinasi ASIN**.
+*\*Catatan: Vanilla LLM menghasilkan 100% produk dan tautan fiktif. Uji Paired Permutation Test (n=36): LookU RRF unggul signifikan (`p = 0,0005`) atas Naive, BM25, Pure Dense (+0,2181, menang 36/36), dan 2-Signal RRF; setara secara statistik dengan Linear Hybrid pada single-slot NDCG@5 (`p = 0,7056`), namun mendominasi pada Harmoni Warna lintas-slot (**`94,4%` vs `50,0%`**, +44,4 pp).*  
+**Audit End-to-End Live LLM Faithfulness (`gemini-2.5-flash`, `n = 8`, `18` item tersitasi):** **`100%` ASIN Faithfulness**, **`100%` Price Faithfulness**, **`0` halusinasi ASIN**, **Latensi End-to-End Live LLM = `849,2 ms`**.
 
 ### Pilar 3 — UI/UX Terapan Dua Portal & Audit HCI Objektif (Tanpa Kuesioner Subjektif)
-- **Role-Segregated Two-Portal Architecture:** Pemisahan penuh antara **Portal Publik** (`/`, `/lookbook`, `/studio`, `/about`) dan **Portal Eksekutif BI Admin** (`/admin` 7 tab analitik multi-chart terproteksi sesi `HMAC-SHA256 HttpOnly` + `HTTP 401 Unauthorized` pada seluruh `/api/b2b/*`).
-- **Verifikasi W3C WCAG 2.1:** **`8/8` pasangan warna** lulus minimal AA ($\ge 4{,}5:1$), **`4/8` lulus AAA** ($\ge 7{,}0:1$, rasio tertinggi **`18,42:1`**).
-- **KLM-GOMS & Click-Depth (`T1–T6`):** Reduksi jumlah klik **`−68,7%`** (`43 → 13` klik) dan reduksi waktu tempuh tugas **`−64,8%`**.
-- **10 Prinsip Heuristik Jakob Nielsen & Static Codebase Audit:** Rata-rata *severity* `0,20 / 4,00` (`0` isu mayor/katastrofik), `38` atribut WAI-ARIA, `70` marka semantik HTML5, dan `0` kebocoran API internal pada komponen publik (`72` berkas dipindai).
+- **Role-Segregated Two-Portal Architecture:** Pemisahan penuh antara **Portal Publik** (`/`, `/lookbook`, `/studio`, `/about`) dan **Portal Eksekutif BI Admin** (`/admin` 5 menu terfokus dengan palet Calm Royal Blue `#2563EB` + Slate `#0F172A`, terproteksi sesi `HMAC-SHA256 HttpOnly` + `HTTP 401 Unauthorized` pada seluruh `/api/b2b/*`).
+- **Verifikasi Otomatis W3C WCAG 2.1 (Token Produksi Aktif):** **`8/8` pasangan warna aktif** lulus minimal AA ($\ge 4{,}5:1$), **`3/8` lulus AAA** ($\ge 7{,}0:1$, rasio tertinggi **`17,85:1`** pada `#0F172A` di atas `#F8FAFC`).
+- **Estimasi Analitis KLM-GOMS (`T1–T6`, Card et al. 1980):** Reduksi teoritis jumlah klik **`−68,7%`** (`43 → 13` klik) dan waktu tempuh **`−64,8%`** (estimasi model analitis, bukan *stopwatch lab*).
+- **Self-Audit Internal 10 Prinsip Heuristik Jakob Nielsen & Static Codebase Audit:** Rata-rata *severity* `0,20 / 4,00`, `121` atribut WAI-ARIA, `68` marka semantik HTML5, dan `0` kebocoran API internal pada komponen publik.
 
 ---
 

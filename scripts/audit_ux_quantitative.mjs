@@ -52,14 +52,14 @@ function wcagGrade(cr) {
 }
 
 const TOKEN_PAIRS = [
-  { pair: "Obsidian Ink pada Pure White", fg: "#141414", bg: "#FFFFFF", usage: "Teks utama & tombol CTA Portal Publik" },
-  { pair: "Obsidian Ink pada Warm Paper", fg: "#141414", bg: "#FAF9F7", usage: "Kartu KPI Eksekutif & kanvas Studio" },
-  { pair: "Pure White pada Obsidian Sidebar", fg: "#FFFFFF", bg: "#141414", usage: "Navigasi aktif Portal Eksekutif BI Admin" },
-  { pair: "Botanical Sage pada Pure White", fg: "#1F5E3B", bg: "#FFFFFF", usage: "Indikator positif, Optimal & 0% Halusinasi" },
-  { pair: "Botanical Sage pada Sage Tint", fg: "#1F5E3B", bg: "#EDF5F0", usage: "Badge status CQR, Anti-Leakage & PASS" },
-  { pair: "Crimson Alert pada Rose Tint", fg: "#B91C1C", bg: "#FEF2F2", usage: "Peringatan Understock & Bukti Halusinasi" },
-  { pair: "Muted Stone pada Pure White", fg: "#66635E", bg: "#FFFFFF", usage: "Teks deskriptif sekunder & metadata SKU" },
-  { pair: "Atelier Terracotta pada Pure White", fg: "#B85D3B", bg: "#FFFFFF", usage: "Aksen judul data & metrik latensi (Bold/Large)" },
+  { pair: "Slate-900 Ink pada Pure White", fg: "#0F172A", bg: "#FFFFFF", usage: "Teks utama & judul Portal Publik serta Portal Eksekutif BI" },
+  { pair: "Slate-900 Ink pada Slate-50 Canvas", fg: "#0F172A", bg: "#F8FAFC", usage: "Kartu KPI Eksekutif BI & latar workspace" },
+  { pair: "Pure White pada Calm Royal Blue CTA", fg: "#FFFFFF", bg: "#2563EB", usage: "Tombol CTA primer, tab aktif & batang utama grafik BI" },
+  { pair: "Royal Blue 700 pada Ice Blue Tint", fg: "#1D4ED8", bg: "#EFF6FF", usage: "Navigasi sidebar aktif & badge metrik utama" },
+  { pair: "Emerald-700 pada Emerald Tint", fg: "#15803D", bg: "#ECFDF5", usage: "Status Stok Optimal, CQR terkalibrasi & 0% Halusinasi" },
+  { pair: "Red-700 Alert pada Rose Tint", fg: "#B91C1C", bg: "#FEF2F2", usage: "Peringatan Understock & Bukti Halusinasi Vanilla LLM" },
+  { pair: "Amber-700 Watch pada Amber Tint", fg: "#B45309", bg: "#FFFBEB", usage: "Status Surplus Overstock & peringatan promo" },
+  { pair: "Slate-600 Secondary pada Pure White", fg: "#475569", bg: "#FFFFFF", usage: "Teks deskriptif sekunder, sub-label & sumbu grafik" },
 ];
 
 const wcagAudit = TOKEN_PAIRS.map((p) => {
@@ -211,7 +211,15 @@ for (const rel of publicComponents) {
 
 const report = {
   generatedAt: new Date().toISOString(),
-  methodology: "Automated W3C WCAG 2.1 Luminance Audit + KLM-GOMS Task Efficiency (Card, Moran & Newell, 1983) + Static Codebase Portal-Separation Scan",
+  methodology:
+    "Automated W3C WCAG 2.1 Luminance Audit (Active Calm Royal Blue + Slate Tokens) + Analytical KLM-GOMS Estimate (Card, Moran & Newell, 1983) + Automated Static Codebase Portal-Separation Scan",
+  methodologicalTransparency: {
+    wcagContrast: "Pengukuran matematis eksak rumus luminansi W3C WCAG 2.1 pada 8 pasangan warna produksi aktif.",
+    klmGoms:
+      "Model analitis prediktif (Card, Moran & Newell, 1983) yang membandingkan alur arsitektur monolitik awal (sebelum commit c69aad6) dengan arsitektur Dua Portal saat ini — bukan pengukuran stopwatch pengujian pengguna langsung.",
+    codebaseScan: "Pemindaian statis otomatis seluruh berkas produksi .ts/.tsx pada direktori src/.",
+    heuristicsNote: "Evaluasi 10 Heuristik Jakob Nielsen bersifat inspeksi internal (self-audit tim UI/UX), bukan evaluasi panel independen eksternal.",
+  },
   wcagContrastAudit: {
     pairsTested: wcagAudit.length,
     aaaCount: wcagAudit.filter((x) => x.grade === "WCAG AAA").length,

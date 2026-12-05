@@ -455,17 +455,17 @@ export function predictSingleSku(params: {
   const effectivePriceUsd = Math.round(priceUsd * (1 - discountPct / 100) * 100) / 100;
   const effectivePriceRp = Math.round((effectivePriceUsd * USD_TO_IDR_BENCHMARK) / 1000) * 1000;
 
-  // 1. Real ML baseline from Stacking Ensemble OOF & Split Conformal Quantile (P10/P50/P90)
-  const baselinePredictedReviews = Math.max(
-    1,
-    Math.round(Number(sku.mlPredictedReviews ?? sku.soldCount) * 10) / 10
-  );
+  // 1. Real ML Pre-Launch Annualized Velocity (reviews/year) from 5-Fold OOF Stacking Ensemble & Split CQR
   const productAgeDays = Math.max(30, Number(sku.productAgeDays ?? 730));
   const productAgeYears = Math.round((productAgeDays / 365.25) * 100) / 100;
-  const baselineAnnualVelocity =
-    Math.round((baselinePredictedReviews / Math.max(0.25, productAgeYears)) * 10) / 10;
+  const fallbackAnnualVel = Number(sku.soldCount) / Math.max(0.25, productAgeYears);
+  const baselineAnnualVelocity = Math.max(
+    1,
+    Math.round(Number(sku.mlPredictedVelocityPerYear ?? sku.mlPredictedReviews ?? fallbackAnnualVel) * 10) / 10
+  );
+  const baselinePredictedReviews = baselineAnnualVelocity;
 
-  // 2. Per-Category Empirical Log-Price Elasticity beta_c (Train-Only 200x Bootstrap Ridge)
+  // 2. Per-Category Observational Cross-Sectional Log-Price Sensitivity beta_c (Train-Only 200x Bootstrap Ridge)
   const catBetaMap: Record<string, number> =
     report?.categoryPriceElasticity?.betaMap ||
     report?.inferenceModel?.categoryPriceElasticityMap ||
@@ -473,15 +473,15 @@ export function predictSingleSku(params: {
   const globalBeta = Number(
     report?.inferenceModel?.logPriceElasticityBeta ??
       report?.demandRegression?.logPriceElasticityBeta ??
-      -0.5874
+      -0.25
   );
   const hasCatBeta = typeof catBetaMap[sku.category] === "number" && Number.isFinite(catBetaMap[sku.category]);
   const empiricalPriceBeta = hasCatBeta
     ? Number(catBetaMap[sku.category])
     : Number(sku.mlCategoryElasticity ?? globalBeta);
   const elasticitySource = hasCatBeta
-    ? `Elastisitas Kategori ${CAT_LABELS[sku.category] || sku.category} (β = ${empiricalPriceBeta})`
-    : `Elastisitas Global Ridge (β = ${empiricalPriceBeta})`;
+    ? `Sensitivitas Harga Cross-Sectional ${CAT_LABELS[sku.category] || sku.category} (β = ${empiricalPriceBeta}, Proksi Observasional)`
+    : `Sensitivitas Harga Global Ridge (β = ${empiricalPriceBeta}, Proksi Observasional)`;
 
   const deltaLogPrice = Math.log1p(effectivePriceUsd) - Math.log1p(priceUsd);
   const priceMult = Math.exp(empiricalPriceBeta * deltaLogPrice);
@@ -491,7 +491,7 @@ export function predictSingleSku(params: {
   const empiricalSeasonIndex = getEmpiricalMomentIndex(report, moment);
   const seasonLiftPct = Math.round((empiricalSeasonIndex - 1) * 1000) / 10;
 
-  // 4. Horizon projection (30 / 60 / 90 days) scaled from ML baseline velocity × category elasticity × seasonality
+  // 4. Horizon projection (30 / 60 / 90 days) scaled from ML Pre-Launch annual velocity × price sensitivity × seasonality
   const monthsCount = horizonDays / 30;
   const monthlyBase = baselineAnnualVelocity / 12;
   const projectedHorizonDemandIndex = Math.max(
@@ -499,13 +499,13 @@ export function predictSingleSku(params: {
     Math.round(monthlyBase * monthsCount * priceMult * empiricalSeasonIndex * 10) / 10
   );
 
-  // 5. Split Conformal Quantile (P10/P50/P90) uncertainty intervals per SKU + Time-Series Hold-Out MAPE
+  // 5. Split Conformal Quantile (P10/P50/P90 annualized velocity/year) scaled directly to horizon
   const holdoutMapePct = Number(report?.timeSeriesForecast?.modelComparison?.[0]?.mapePct ?? 6.76);
   const skuUncertaintyCv = Math.max(0.1, Number(sku.mlUncertaintyCv ?? 0.25));
-  const rawP10 = Math.max(1, Number(sku.mlPredP10 ?? baselinePredictedReviews * 0.55));
-  const rawP50 = Math.max(1, Number(sku.mlPredP50 ?? baselinePredictedReviews));
-  const rawP90 = Math.max(rawP50, Number(sku.mlPredP90 ?? baselinePredictedReviews * 1.65));
-  const velFactor = (monthsCount / (12 * Math.max(0.25, productAgeYears))) * priceMult * empiricalSeasonIndex;
+  const rawP10 = Math.max(1, Number(sku.mlPredP10 ?? baselineAnnualVelocity * 0.45));
+  const rawP50 = Math.max(1, Number(sku.mlPredP50 ?? baselineAnnualVelocity));
+  const rawP90 = Math.max(rawP50, Number(sku.mlPredP90 ?? baselineAnnualVelocity * 2.1));
+  const velFactor = (monthsCount / 12) * priceMult * empiricalSeasonIndex;
   const cqrP10HorizonIndex = Math.max(0.5, Math.round(rawP10 * velFactor * 10) / 10);
   const cqrP50HorizonIndex = Math.max(1, Math.round(rawP50 * velFactor * 10) / 10);
   const cqrP90HorizonIndex = Math.max(projectedHorizonDemandIndex, Math.round(rawP90 * velFactor * 10) / 10);
@@ -546,28 +546,27 @@ export function predictSingleSku(params: {
     });
   }
 
-  // 6. Transparent feature explanation grounded in actual SKU values vs category medians
+  // 6. Transparent Pre-Launch feature explanation grounded in actual SKU values vs category medians
   const catMedians = getCategoryMedianPricesUsd();
   const catMedianUsd = catMedians[sku.category] || 29.99;
   const numImages = Number(sku.numImages ?? 4);
   const numFeatures = Number(sku.numFeatures ?? 4);
   const storeSkuCount = Number(sku.storeSkuCount ?? 1);
 
-  const topDriverPct = Number(report?.demandRegression?.purchaseDrivers?.[0]?.importancePct ?? 40.4);
+  const topShap = report?.demandRegression?.shapExplainability?.globalImportance?.[0];
+  const topDriverPct = Number(topShap?.importancePct ?? 25.0);
   const featureBreakdown: B2BSkuPrediction["featureBreakdown"] = [
     {
-      variable: `Rating Kualitas Produk (Driver #1 · ${topDriverPct.toFixed(1)}%)`,
-      observedValue: `${sku.rating} / 5.0 (${sku.soldCount.toLocaleString("id-ID")} ulasan aktual)`,
-      modelDirection: sku.rating >= 4.3 ? "positive" : sku.rating <= 3.8 ? "negative" : "neutral",
+      variable: `Skala & Ekuitas Brand Katalog (Driver Pra-Peluncuran #1 · ~${topDriverPct.toFixed(1)}% SHAP)`,
+      observedValue: `${sku.brand} (${storeSkuCount} SKU di katalog · historis ${sku.soldCount.toLocaleString("id-ID")} ulasan)`,
+      modelDirection: storeSkuCount >= 5 ? "positive" : storeSkuCount <= 1 ? "negative" : "neutral",
       detail:
-        sku.rating >= 4.3
-          ? "Di atas rata-rata pasar, mendukung probabilitas kelas High-Demand pada Gradient Boosting."
-          : sku.rating <= 3.8
-          ? "Di bawah ambang sehat (<= 3.8); pada klaster K-Means produk dengan rating rendah memiliki median ulasan jauh lebih kecil."
-          : "Berada pada rentang rating menengah katalog.",
+        storeSkuCount >= 5
+          ? "Brand memiliki rekam jejak portofolio kuat pada data latih pra-peluncuran (tanpa memakai rating pasca-jual)."
+          : "Brand berskala niche/tunggal; prediksi bertumpu pada teks produk, kategori, dan posisi harga.",
     },
     {
-      variable: "Harga & Elastisitas Empiris (Driver #4 · β = " + empiricalPriceBeta.toFixed(2) + ")",
+      variable: "Posisi Harga & Sensitivitas Cross-Sectional (β = " + empiricalPriceBeta.toFixed(2) + ")",
       observedValue:
         discountPct > 0
           ? `$${effectivePriceUsd.toFixed(2)} USD (diskon ${discountPct}% dari $${priceUsd.toFixed(2)})`
@@ -580,47 +579,47 @@ export function predictSingleSku(params: {
           : "neutral",
       detail:
         discountPct > 0
-          ? `Sesuai koefisien elastisitas log-harga model Ridge (β = ${empiricalPriceBeta}), diskon ${discountPct}% menggeser ekspektasi permintaan sebesar ${priceLiftPct >= 0 ? "+" : ""}${priceLiftPct}%.`
+          ? `Simulasi parametrik berbasis sensitivitas cross-sectional observasional (β = ${empiricalPriceBeta}, bukan A/B test kausal) menggeser proyeksi ${priceLiftPct >= 0 ? "+" : ""}${priceLiftPct}%.`
           : `Posisi harga ${Math.round((priceUsd / catMedianUsd) * 100)}% terhadap median kategori ${CAT_LABELS[sku.category] || sku.category}.`,
     },
     {
-      variable: "Indeks Musiman Kalender 38 Bulan (2020–2023)",
+      variable: "Indeks Musiman Makro 38 Bulan (2020–2023)",
       observedValue: `${empiricalSeasonIndex.toFixed(3)}× (${seasonLiftPct >= 0 ? "+" : ""}${seasonLiftPct}%)`,
       modelDirection: empiricalSeasonIndex > 1.03 ? "positive" : empiricalSeasonIndex < 0.97 ? "negative" : "neutral",
-      detail: `Dihitung langsung dari 16.326 transaksi verified_purchase periode ${momentCfg.label}.`,
+      detail: `Proksi musiman makro dari 16.326 ulasan terverifikasi kategori Clothing_Shoes_and_Jewelry pada periode ${momentCfg.label}.`,
     },
     {
-      variable: "Kelengkapan Konten & Skala Brand (Foto & Katalog)",
-      observedValue: `${numImages} foto · ${numFeatures} poin fitur · ${storeSkuCount} SKU brand`,
-      modelDirection: numImages >= 5 || storeSkuCount >= 5 ? "positive" : numImages <= 2 ? "negative" : "neutral",
-      detail: "Kelengkapan foto katalog, deskripsi, dan skala brand berkontribusi kumulatif >22% pada Feature Importance model.",
+      variable: "Kelengkapan Konten Pra-Peluncuran (Foto, Fitur & Teks)",
+      observedValue: `${numImages} foto · ${numFeatures} poin fitur · ★ ${sku.rating} (observasi pasca-jual, tidak masuk model)`,
+      modelDirection: numImages >= 5 || numFeatures >= 5 ? "positive" : numImages <= 2 ? "negative" : "neutral",
+      detail: "Kelengkapan foto katalog, poin fitur, dan informasi teks NLP menjadi tuas pra-peluncuran yang dapat dikendalikan tim merchandising.",
     },
   ];
 
-  // 7. Data-driven B2B recommendations
+  // 7. Data-driven operational recommendations
   const b2bRecommendations: string[] = [];
   if (sku.rating < 3.9) {
     b2bRecommendations.push(
-      `Waspada Risiko Kualitas (Rating ${sku.rating}): Prioritaskan audit keluhan bahan/ukuran sebelum menambah stok; segmen Quality-Risk memiliki median permintaan jauh di bawah rata-rata.`
+      `Catatan Kualitas Historis (Rating observasi ★ ${sku.rating}): Lakukan audit keluhan bahan/sizing sebelum menambah stok, meski fitur rating dieksklusi dari model prediksi pra-peluncuran.`
     );
   } else if (highDemandProbPct >= 65) {
     b2bRecommendations.push(
-      `SKU Berpotensi Tinggi (Probabilitas High-Demand ${highDemandProbPct}%): Prioritaskan ketersediaan stok penuh menjelang puncak musiman Desember–Januari.`
+      `SKU Berkecepatan Tinggi (Probabilitas Top-25% Velocity ${highDemandProbPct}%): Prioritaskan ketersediaan stok menjelang puncak musiman Desember–Januari.`
     );
   } else {
     b2bRecommendations.push(
-      `Klaster ${portfolioSegment}: Dorong visibilitas melalui paket bundling lintas kategori dan optimasi kelengkapan konten (foto & deskripsi produk).`
+      `Klaster ${portfolioSegment}: Optimalkan kelengkapan konten (foto, judul, poin fitur) dan uji bundling lintas kategori berbasis afinitas pengulas.`
     );
   }
 
   if (discountPct > 0) {
     b2bRecommendations.push(
-      `Dampak Diskon ${discountPct}% (Elastisitas β = ${empiricalPriceBeta}): Proyeksi indeks permintaan naik ${priceLiftPct >= 0 ? "+" : ""}${priceLiftPct}%, namun pastikan margin bersih tetap aman terhadap potongan harga efektif ($${effectivePriceUsd.toFixed(2)} USD).`
+      `Skenario Parametrik Diskon ${discountPct}% (β observasional = ${empiricalPriceBeta}): Proyeksi indeks naik ${priceLiftPct >= 0 ? "+" : ""}${priceLiftPct}%; validasikan lewat uji promo A/B terbatas agar margin bersih ($${effectivePriceUsd.toFixed(2)} USD) tetap terjaga.`
     );
   }
   if (numImages < 4) {
     b2bRecommendations.push(
-      `Optimasi Katalog Visual: Produk baru memiliki ${numImages} foto — menambah variasi sudut & detail bahan terbukti menjadi salah satu driver permintaan pada model Gradient Boosting.`
+      `Optimasi Katalog Visual: Produk baru memiliki ${numImages} foto — menambah variasi sudut & detail bahan merupakan tuas pra-peluncuran langsung pada model ML.`
     );
   }
 
@@ -776,7 +775,7 @@ export function buildComparisonVerdict(a: B2BSkuPrediction, b: B2BSkuPrediction)
   const shareA = Math.min(75, Math.max(25, Math.round((a.mlInference.projectedHorizonDemandIndex / totalScore) * 100)));
   const shareB = 100 - shareA;
 
-  const allocationRecommendation = `Rekomendasi proporsi alokasi pengadaan B2B berbasis output model ML: ${shareA}% untuk Produk A (${a.sku.brand}) dan ${shareB}% untuk Produk B (${b.sku.brand}).`;
+  const allocationRecommendation = `Heuristik pembobotan proporsional indeks kecepatan permintaan (dibatasi 25%–75% untuk diversifikasi risiko): ${shareA}% untuk Produk A (${a.sku.brand}) dan ${shareB}% untuk Produk B (${b.sku.brand}).`;
 
   return {
     winnerDemand,

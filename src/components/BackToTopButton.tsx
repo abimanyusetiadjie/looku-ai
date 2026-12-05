@@ -9,7 +9,7 @@ interface BackToTopButtonProps {
 
 /**
  * Non-intrusive floating Back-to-Top control appearing only after deep scrolling.
- * WCAG 2.1 AAA contrast (#FFFFFF on #141414 = 18.42:1), hidden on print.
+ * WCAG 2.1 AAA contrast (#FFFFFF on #0F172A = 17.85:1), hidden on print.
  */
 export default function BackToTopButton({ threshold = 480 }: BackToTopButtonProps) {
   const [visible, setVisible] = useState(false);

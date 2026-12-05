@@ -36,15 +36,15 @@ const LIGHT_TOOLTIP_STYLE = {
 
 const BLACKBOX_QA_CASES = [
   { id: "TC-01", module: "Portal Publik (/)", scenario: "Kueri AI Stylist budget Rp 1,5 jt + gender Pria", expected: "100% SKU nyata, total ≤ Rp 1,5 jt, 0% ASIN fiktif", status: "PASS" },
-  { id: "TC-02", module: "Katalog (/lookbook)", scenario: "Filter kategori, warna, Quick View & Shortlist", expected: "1.000 SKU terfilter < 100 ms tanpa tautan internal", status: "PASS" },
+  { id: "TC-02", module: "Katalog (/lookbook)", scenario: "Filter kategori, sub-jenis, Quick View & Compare Apple-to-Apple", expected: "1.000 SKU terfilter < 100 ms + guard mismatch kategori aktif", status: "PASS" },
   { id: "TC-03", module: "Studio (/studio)", scenario: "Padu-padan 4 slot, multi-SKU ?skus= & acak serasi", expected: "Kombinasi lintas kategori valid + total harga real-time", status: "PASS" },
   { id: "TC-04", module: "Keamanan (/api/b2b/*)", scenario: "Akses API analitik/stok/RAG tanpa cookie sesi", expected: "Server menolak keras dengan HTTP 401 Unauthorized", status: "PASS" },
   { id: "TC-05", module: "Autentikasi (/admin)", scenario: "Login PIN salah vs PIN valid (HMAC-SHA256)", expected: "PIN salah → 401; PIN benar → cookie HttpOnly", status: "PASS" },
-  { id: "TC-06", module: "Inventori & CSV", scenario: "Unggah CSV stok gudang + Service Level 90/95/99%", expected: "Hitung Safety Stock CQR, EOQ, ROP, DOI & ABC–XYZ", status: "PASS" },
-  { id: "TC-07", module: "Pembeli & Bundling", scenario: "Segmentasi 2.738 user_id & Apriori Co-Purchase", expected: "4 segmen (Sil 0,3445), Lift 3,66×, zero PII", status: "PASS" },
-  { id: "TC-08", module: "Hybrid RAG RRF", scenario: "Ablation 6 arsitektur & 36/36 live 256-d vektor", expected: "NDCG@5 0,8440, MRR 0,8415, 0% halusinasi (1,49 ms)", status: "PASS" },
-  { id: "TC-09", module: "LLM Faithfulness", scenario: "Audit sitasi langsung gemini-2.5-flash (18 item)", expected: "100% ASIN & harga cocok katalog, 0 fabrikasi", status: "PASS" },
-  { id: "TC-10", module: "Hygiene & CI/CD", scenario: "Akses rute lama /sus + verifikasi npm run test:ci", expected: "/sus → HTTP 404; 32/32 tes otomatis lulus", status: "PASS" },
+  { id: "TC-06", module: "Inventori & CSV", scenario: "Unggah CSV stok gudang + Service Level 90/95/99%", expected: "Hitung Safety Stock CQR Pre-Launch, EOQ, ROP, DOI & ABC–XYZ", status: "PASS" },
+  { id: "TC-07", module: "Panel Pengulas & Afinitas", scenario: "Segmentasi 2.738 user_id (koreksi left-censoring) & Apriori + Fisher p<0,05", expected: "Hanya aturan positif signifikan (Lift > 1, p < 0,05), zero PII", status: "PASS" },
+  { id: "TC-08", module: "Hybrid RAG RRF (Zero Oracle)", scenario: "Ablation 7 arsitektur (query-only parser, 36/36 256-d) + Paired Permutation", expected: "NDCG@5 0,8984, Harmony 94,4%, 0% halusinasi (1,63 ms retrieval)", status: "PASS" },
+  { id: "TC-09", module: "LLM Faithfulness", scenario: "Audit sitasi langsung gemini-2.5-flash (18 item, 849 ms LLM)", expected: "100% ASIN & harga cocok katalog, 0 fabrikasi", status: "PASS" },
+  { id: "TC-10", module: "Hygiene & CI/CD", scenario: "Akses rute lama /sus + verifikasi npm run test:ci", expected: "/sus → HTTP 404; seluruh tes otomatis lulus", status: "PASS" },
 ];
 
 export default function RagEvaluationHub() {
@@ -79,31 +79,40 @@ export default function RagEvaluationHub() {
   const bA = sys.baseline_naive_keyword;
   const bB = sys.baseline_bm25_hard_filter;
   const bC = sys.baseline_dense_vector_only;
+  const bR2 = sys.baseline_rrf_2signal_no_meta;
   const bD = sys.baseline_linear_hybrid_knapsack;
   const prop = sys.looku_hybrid_rag_256d;
   const faith = evalData?.endToEndFaithfulnessAudit;
+  const latNote = evalData?.latencyScopeNote;
+  const sigComps = evalData?.statisticalSignificance?.comparisons || [];
+  const vsDensePct =
+    prop?.ndcgAt5 && bC?.ndcgAt5
+      ? Number((((prop.ndcgAt5 - bC.ndcgAt5) / bC.ndcgAt5) * 100).toFixed(1))
+      : 31.9;
 
   const irComparisonData = useMemo(
     () => [
-      { name: "Naive Keyword", NDCG5: Number(((bA?.ndcgAt5 ?? 0.4908) * 100).toFixed(1)), MRR: Number(((bA?.mrr ?? 0.4128) * 100).toFixed(1)) },
-      { name: "BM25 + Filter", NDCG5: Number(((bB?.ndcgAt5 ?? 0.5897) * 100).toFixed(1)), MRR: Number(((bB?.mrr ?? 0.4877) * 100).toFixed(1)) },
-      { name: "Pure Dense", NDCG5: Number(((bC?.ndcgAt5 ?? 0.5769) * 100).toFixed(1)), MRR: Number(((bC?.mrr ?? 0.45) * 100).toFixed(1)) },
-      { name: "Linear Hybrid", NDCG5: Number(((bD?.ndcgAt5 ?? 0.7713) * 100).toFixed(1)), MRR: Number(((bD?.mrr ?? 0.7457) * 100).toFixed(1)) },
-      { name: "LookU RRF", NDCG5: Number(((prop?.ndcgAt5 ?? 0.844) * 100).toFixed(1)), MRR: Number(((prop?.mrr ?? 0.8415) * 100).toFixed(1)) },
+      { name: "Naive Keyword", NDCG5: Number(((bA?.ndcgAt5 ?? 0) * 100).toFixed(1)), MRR: Number(((bA?.mrr ?? 0) * 100).toFixed(1)) },
+      { name: "BM25 + Filter", NDCG5: Number(((bB?.ndcgAt5 ?? 0) * 100).toFixed(1)), MRR: Number(((bB?.mrr ?? 0) * 100).toFixed(1)) },
+      { name: "Pure Dense", NDCG5: Number(((bC?.ndcgAt5 ?? 0) * 100).toFixed(1)), MRR: Number(((bC?.mrr ?? 0) * 100).toFixed(1)) },
+      ...(bR2 ? [{ name: "2-Sig RRF", NDCG5: Number(((bR2.ndcgAt5 ?? 0) * 100).toFixed(1)), MRR: Number(((bR2.mrr ?? 0) * 100).toFixed(1)) }] : []),
+      { name: "Linear Hybrid", NDCG5: Number(((bD?.ndcgAt5 ?? 0) * 100).toFixed(1)), MRR: Number(((bD?.mrr ?? 0) * 100).toFixed(1)) },
+      { name: "LookU RRF", NDCG5: Number(((prop?.ndcgAt5 ?? 0) * 100).toFixed(1)), MRR: Number(((prop?.mrr ?? 0) * 100).toFixed(1)) },
     ],
-    [bA, bB, bC, bD, prop]
+    [bA, bB, bC, bR2, bD, prop]
   );
 
   const archTableRows = useMemo(
     () => [
-      { name: "Vanilla Gemini (No-RAG)", hall: `${v0?.hallucinationRatePct ?? 100}%`, budget: "Fiktif", harmony: "Fiktif", ndcg: "—", mrr: "—", lat: `${v0?.meanLatencyMs ?? 1319.7} ms`, highlight: false, danger: true },
-      { name: "Naive Keyword", hall: "0%", budget: `${bA?.budgetCompliancePct ?? 3.8}%`, harmony: `${bA?.colorHarmonyPct ?? 41.7}%`, ndcg: String(bA?.ndcgAt5 ?? 0.4908), mrr: String(bA?.mrr ?? 0.4128), lat: `${bA?.meanLatencyMs ?? 1.83} ms`, highlight: false, danger: false },
-      { name: "Sparse BM25 + Filter", hall: "0%", budget: `${bB?.budgetCompliancePct ?? 11.5}%`, harmony: `${bB?.colorHarmonyPct ?? 50}%`, ndcg: String(bB?.ndcgAt5 ?? 0.5897), mrr: String(bB?.mrr ?? 0.4877), lat: `${bB?.meanLatencyMs ?? 1.23} ms`, highlight: false, danger: false },
-      { name: "Pure Dense RAG (256-d)", hall: "0%", budget: `${bC?.budgetCompliancePct ?? 0}%`, harmony: `${bC?.colorHarmonyPct ?? 55.6}%`, ndcg: String(bC?.ndcgAt5 ?? 0.5769), mrr: String(bC?.mrr ?? 0.45), lat: `${bC?.meanLatencyMs ?? 1.37} ms`, highlight: false, danger: false },
-      { name: "Linear Hybrid + Knapsack", hall: "0%", budget: `${bD?.budgetCompliancePct ?? 100}%`, harmony: `${bD?.colorHarmonyPct ?? 50}%`, ndcg: String(bD?.ndcgAt5 ?? 0.7713), mrr: String(bD?.mrr ?? 0.7457), lat: `${bD?.meanLatencyMs ?? 1.35} ms`, highlight: false, danger: false },
-      { name: "LookU 3-Stage RRF (k=60)", hall: "0%", budget: `${prop?.budgetCompliancePct ?? 100}%`, harmony: `${prop?.colorHarmonyPct ?? 88.9}%`, ndcg: String(prop?.ndcgAt5 ?? 0.844), mrr: String(prop?.mrr ?? 0.8415), lat: `${prop?.meanLatencyMs ?? 1.49} ms`, highlight: true, danger: false },
+      { name: "Vanilla Gemini (No-RAG)", hall: `${v0?.hallucinationRatePct ?? 100}%`, budget: "Fiktif", harmony: "Fiktif", ndcg: "—", mrr: "—", lat: `${v0?.meanLatencyMs ?? 1319.7} ms (LLM)`, highlight: false, danger: true },
+      { name: "Naive Keyword", hall: "0%", budget: `${bA?.budgetCompliancePct ?? 0}%`, harmony: `${bA?.colorHarmonyPct ?? 0}%`, ndcg: String(bA?.ndcgAt5 ?? "—"), mrr: String(bA?.mrr ?? "—"), lat: `${bA?.meanLatencyMs ?? 0} ms`, highlight: false, danger: false },
+      { name: "Sparse BM25 + Parsed Filter", hall: "0%", budget: `${bB?.budgetCompliancePct ?? 0}%`, harmony: `${bB?.colorHarmonyPct ?? 0}%`, ndcg: String(bB?.ndcgAt5 ?? "—"), mrr: String(bB?.mrr ?? "—"), lat: `${bB?.meanLatencyMs ?? 0} ms`, highlight: false, danger: false },
+      { name: "Pure Dense (256-d) + Parsed Filter", hall: "0%", budget: `${bC?.budgetCompliancePct ?? 0}%`, harmony: `${bC?.colorHarmonyPct ?? 0}%`, ndcg: String(bC?.ndcgAt5 ?? "—"), mrr: String(bC?.mrr ?? "—"), lat: `${bC?.meanLatencyMs ?? 0} ms`, highlight: false, danger: false },
+      ...(bR2 ? [{ name: "2-Signal RRF (Dense + BM25, No Meta)", hall: "0%", budget: `${bR2.budgetCompliancePct}%`, harmony: `${bR2.colorHarmonyPct}%`, ndcg: String(bR2.ndcgAt5), mrr: String(bR2.mrr), lat: `${bR2.meanLatencyMs} ms`, highlight: false, danger: false }] : []),
+      { name: "Linear Hybrid + Knapsack", hall: "0%", budget: `${bD?.budgetCompliancePct ?? 0}%`, harmony: `${bD?.colorHarmonyPct ?? 0}%`, ndcg: String(bD?.ndcgAt5 ?? "—"), mrr: String(bD?.mrr ?? "—"), lat: `${bD?.meanLatencyMs ?? 0} ms`, highlight: false, danger: false },
+      { name: "LookU 3-Stage RRF (k=60) + Harmony", hall: "0%", budget: `${prop?.budgetCompliancePct ?? 100}%`, harmony: `${prop?.colorHarmonyPct ?? 0}%`, ndcg: String(prop?.ndcgAt5 ?? "—"), mrr: String(prop?.mrr ?? "—"), lat: `${prop?.meanLatencyMs ?? 0} ms`, highlight: true, danger: false },
     ],
-    [v0, bA, bB, bC, bD, prop]
+    [v0, bA, bB, bC, bR2, bD, prop]
   );
 
   const alphaSweepData = useMemo(() => {
@@ -126,8 +135,9 @@ export default function RagEvaluationHub() {
       `# Laporan Evaluasi 3-Stage Hybrid RAG (RRF k=60) — look.u`,
       `- Katalog Terindeks: ${evalData?.catalogSize ?? 1000} SKU (${ingestData?.uniqueBrandsInCatalog ?? 732} Brand)`,
       `- Live 256-d Query Embeddings: ${evalData?.queryEmbeddingsUsed ?? 36}/${evalData?.scenariosEvaluated ?? 36}`,
-      `- NDCG@5: ${prop?.ndcgAt5 ?? 0.844} | MRR: ${prop?.mrr ?? 0.8415} | Precision@5: ${prop?.precisionAt5 ?? 0.9969}`,
-      `- Hallucination: 0.0% | End-to-End Faithfulness: ${faith?.asinFaithfulnessPct ?? 100}% ASIN & Price`,
+      `- NDCG@5: ${prop?.ndcgAt5 ?? "—"} | MRR: ${prop?.mrr ?? "—"} | Precision@5: ${prop?.precisionAt5 ?? "—"} | Color Harmony: ${prop?.colorHarmonyPct ?? "—"}%`,
+      `- Hallucination: 0.0% | Local Retrieval: ${prop?.meanLatencyMs ?? "—"} ms | Live LLM E2E: ${faith?.meanLiveLlmLatencyMs ?? "—"} ms`,
+      `- End-to-End Faithfulness: ${faith?.asinFaithfulnessPct ?? 100}% ASIN & ${faith?.priceFaithfulnessPct ?? 100}% Price`,
     ].join("\n");
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -180,43 +190,50 @@ export default function RagEvaluationHub() {
 
         <div className="rounded-xl bg-white border border-slate-200/80 p-4">
           <div className="text-xs text-slate-500">
-            NDCG@5 (RRF k=60)
+            NDCG@5 (Zero Oracle Leakage)
             <InfoTooltip
-              term="NDCG@5 & MRR"
-              explanation="NDCG@5 menilai kualitas urutan top-5 (maks 1,0); RRF menggabungkan Dense 256-d + BM25 + Metadata bebas skala."
+              term="NDCG@5 & MRR (Bebas Oracle)"
+              explanation="Seluruh arsitektur hanya membaca teks mentah kueri via NLP parser; rubrik Grade 3 mewajibkan kecocokan kata kunci busana spesifik."
             />
           </div>
           <div className="font-mono font-semibold text-2xl text-blue-600 mt-1 tabular-nums">
-            {prop?.ndcgAt5 ?? 0.844}
+            {prop?.ndcgAt5 ?? "—"}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            MRR <b className="text-slate-800">{prop?.mrr ?? 0.8415}</b> · +46,3% vs Pure Dense
+            MRR <b className="text-slate-800">{prop?.mrr ?? "—"}</b> · +{vsDensePct}% vs Pure Dense (p=0,0005)
           </div>
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200/80 p-4">
           <div className="text-xs text-slate-500">
-            Budget &amp; Gender Fit
+            Budget &amp; Color Harmony
             <InfoTooltip
-              term="Budget Knapsack"
-              explanation="Optimasi kombinasi multi-slot agar total harga 100% mematuhi batas anggaran pengguna."
+              term="Budget Knapsack & Harmony"
+              explanation="Optimasi kombinasi multi-slot agar total harga 100% patuh budget sekaligus menaikkan harmoni warna dari 50,0% (Linear) → 94,4%."
             />
           </div>
           <div className="font-mono font-semibold text-2xl text-slate-900 mt-1 tabular-nums">
             {prop?.budgetCompliancePct ?? 100}%
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            Precision@5 {((prop?.precisionAt5 ?? 0.9969) * 100).toFixed(1)}% · Harmony {prop?.colorHarmonyPct ?? 88.9}%
+            Precision@5 {((prop?.precisionAt5 ?? 0) * 100).toFixed(1)}% · Harmony {prop?.colorHarmonyPct ?? 0}%
           </div>
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200/80 p-4">
-          <div className="text-xs text-slate-500">Latensi Retrieval</div>
+          <div className="text-xs text-slate-500">
+            Latensi Retrieval vs LLM
+            <InfoTooltip
+              term="Transparansi Latensi End-to-End"
+              explanation="Latensi lokal in-memory hanya ~1–2 ms; latensi penuh pengguna mencakup panggilan jaringan Gemini Embedding + LLM (~0,85 detik)."
+              align="right"
+            />
+          </div>
           <div className="font-mono font-semibold text-2xl text-slate-900 mt-1 tabular-nums">
-            {prop?.meanLatencyMs ?? 1.49} ms
+            {prop?.meanLatencyMs ?? 1.63} ms
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            P95 {prop?.p95LatencyMs ?? 2.54} ms · {evalData.queryEmbeddingsUsed ?? 36}/36 vektor live
+            Retrieval lokal · Live LLM <b className="text-slate-800">{latNote?.liveEndToEndLlmGenerationMs ?? faith?.meanGenerationMs ?? 849.2} ms</b>
           </div>
         </div>
       </div>
@@ -226,8 +243,8 @@ export default function RagEvaluationHub() {
         <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
           {(
             [
-              { id: "ablation", label: "Benchmark 6 Arsitektur" },
-              { id: "alpha", label: "Kurva α & Faithfulness" },
+              { id: "ablation", label: "Benchmark 7 Arsitektur" },
+              { id: "alpha", label: "Kurva α & Signifikansi" },
               { id: "qa", label: "Black-Box QA (10/10)" },
             ] as const
           ).map((t) => (
@@ -254,16 +271,16 @@ export default function RagEvaluationHub() {
         </button>
       </div>
 
-      {/* VIEW 1: 6-ARCHITECTURE ABLATION (2-COLOR CHART + CLEAN TABLE) */}
+      {/* VIEW 1: 7-ARCHITECTURE ABLATION (2-COLOR CHART + CLEAN TABLE) */}
       {subView === "ablation" && (
         <div className="space-y-5">
           <div className="rounded-xl bg-white border border-slate-200/80 p-5 space-y-3">
             <div>
               <h3 className="font-semibold text-sm text-slate-900">
-                Perbandingan Kualitas Peringkat (NDCG@5 vs MRR)
+                Perbandingan Kualitas Peringkat Bebas Oracle Leakage (NDCG@5 vs MRR)
               </h3>
               <p className="text-xs text-slate-500">
-                LookU RRF (k=60) mengungguli Pure Dense RAG (+46,3%) maupun fusi linear (+9,4%) pada 36 skenario uji.
+                LookU RRF unggul signifikan atas Pure Dense (+{vsDensePct}%, p=0,0005) dan 2-Signal RRF (+14,5 pp, p=0,0005). Secara peringkat tunggal setara statistik dengan Linear Hybrid (p=0,7056), namun unggul telak pada harmoni warna lintas-slot ({prop?.colorHarmonyPct ?? 94.4}% vs {bD?.colorHarmonyPct ?? 50}%).
               </p>
             </div>
             <div style={{ width: "100%", height: 260 }}>
@@ -283,7 +300,7 @@ export default function RagEvaluationHub() {
 
           <div className="rounded-xl bg-white border border-slate-200/80 overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-100">
-              <h3 className="font-semibold text-sm text-slate-900">Matriks Lengkap 6 Arsitektur (Pure RAG vs Hybrid RAG)</h3>
+              <h3 className="font-semibold text-sm text-slate-900">Matriks Lengkap 7 Arsitektur (Zero Oracle Leakage)</h3>
             </div>
             <div className="sm:hidden px-4 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-mono text-slate-500 print:hidden">
               ← Geser tabel ke kanan →
@@ -331,7 +348,7 @@ export default function RagEvaluationHub() {
             <div>
               <h3 className="font-semibold text-sm text-slate-900">Kurva Sensitivitas Bobot α (BM25 vs Dense 256-d)</h3>
               <p className="text-xs text-slate-500">
-                Puncak kombinasi 2-sinyal berada di α = 0,6 (60,81%), lalu melonjak ke 84,40% dengan RRF (k=60).
+                Uji 2-sinyal (tanpa metadata) vs target 3-Stage RRF ({((prop?.ndcgAt5 ?? 0.8984) * 100).toFixed(2)}% NDCG@5).
               </p>
             </div>
             <div style={{ width: "100%", height: 245 }}>
@@ -362,10 +379,16 @@ export default function RagEvaluationHub() {
                   />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <ReferenceLine
-                    y={84.4}
+                    y={Number(((prop?.ndcgAt5 ?? 0.8984) * 100).toFixed(1))}
                     stroke="#2563EB"
                     strokeDasharray="4 4"
-                    label={{ value: "Target RRF 84,4%", position: "insideBottomRight", fill: "#2563EB", fontSize: 10, fontWeight: 600 }}
+                    label={{
+                      value: `LookU RRF ${((prop?.ndcgAt5 ?? 0.8984) * 100).toFixed(1)}%`,
+                      position: "insideBottomRight",
+                      fill: "#2563EB",
+                      fontSize: 10,
+                      fontWeight: 600,
+                    }}
                   />
                   <Line type="monotone" dataKey="Precision5" name="Precision@5 (%)" stroke="#94A3B8" strokeWidth={2} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="NDCG5" name="NDCG@5 (%)" stroke="#2563EB" strokeWidth={2.4} dot={{ r: 3.5 }} />

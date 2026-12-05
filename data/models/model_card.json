@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T02:30:45.184486+00:00",
+  "generatedAt": "2026-12-05T08:28:19.090162+00:00",
   "randomSeed": 42,
   "dataset": "McAuley-Lab/Amazon-Reviews-2023 (Clothing_Shoes_and_Jewelry, n=8,156 clean SKUs, 16,326 verified reviews)",
   "libraries": {
@@ -14,18 +14,18 @@
   "winningModels": {
     "regression": {
       "model": "Stacking Ensemble (XGB+LGB+RF)",
-      "featureSet": "Rich Leak-Free FE + OOF Brand & Word/Char NLP",
-      "cvR2Mean": 0.5205,
-      "testR2": 0.5456,
-      "testMae": 1.1766
+      "featureSet": "Pre-Launch Rich FE + Nested OOF Brand & Word/Char NLP (0 Rating, 0 Usia)",
+      "cvR2Mean": 0.3604,
+      "testR2": 0.359,
+      "testMae": 1.3635
     },
     "classification": {
       "model": "Stacking Ensemble (XGB+LGB+RF)",
-      "featureSet": "Rich Age-Free Leak-Free FE + OOF Brand & NLP",
-      "cvAucMean": 0.7831,
-      "testRocAuc": 0.7821,
+      "featureSet": "Pre-Launch Rich Leak-Free FE + Nested OOF Brand & NLP (0 Rating, 0 Usia)",
+      "cvAucMean": 0.7698,
+      "testRocAuc": 0.7736,
       "optimalThreshold": 0.26,
-      "optimalTestF1": 0.5493
+      "optimalTestF1": 0.5325
     },
     "timeSeries": {
       "model": "Holt-Winters Damped Seasonal (Add, s=12)",
@@ -34,35 +34,35 @@
     },
     "clustering": {
       "model": "K-Means (k=4, 3 Core B2B Axes)",
-      "silhouetteScore": 0.2849,
-      "daviesBouldinIndex": 1.1204
+      "silhouetteScore": 0.2824,
+      "daviesBouldinIndex": 1.1314
     }
   },
   "artifacts": {
     "demandRegressor": {
       "file": "data/models/demand_regressor_best.joblib",
-      "sizeKb": 21668.5,
-      "sha256": "652d6261c65df396"
+      "sizeKb": 9786.7,
+      "sha256": "cbe2f31e90018644"
     },
     "demandTreeForShap": {
       "file": "data/models/demand_tree_shap.joblib",
-      "sizeKb": 2562.9,
-      "sha256": "5d6bb1f31c20e891"
+      "sizeKb": 2126.8,
+      "sha256": "e0e1999f5d91b9c6"
     },
     "ridgeElasticity": {
       "file": "data/models/ridge_elasticity.joblib",
-      "sizeKb": 29.1,
-      "sha256": "26427be59e567e95"
+      "sizeKb": 29.0,
+      "sha256": "d691932b55f5414f"
     },
     "highDemandClassifier": {
       "file": "data/models/high_demand_classifier_best.joblib",
-      "sizeKb": 3976.8,
-      "sha256": "89e82805c7c6d46f"
+      "sizeKb": 3574.9,
+      "sha256": "b0b7fcaea5a7270e"
     },
     "kmeansPortfolio": {
       "file": "data/models/kmeans_portfolio_k4.joblib",
-      "sizeKb": 5.0,
-      "sha256": "b6c0c45c8b5bcfe7"
+      "sizeKb": 5.1,
+      "sha256": "cea746da5cbcced1"
     }
   }
 }

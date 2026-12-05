@@ -59,19 +59,27 @@ export const UX_REDUCTION_METRICS = {
 
 export const DESIGN_TOKENS: ColorTokenSpec[] = [
   {
-    name: "Obsidian Ink",
+    name: "Slate-900 Ink",
     token: "--looku-ink",
-    hex: "#141414",
-    contrastOnWhite: "18.5:1 (WCAG AAA)",
-    role: "Teks utama, tombol CTA primer, sidebar Portal Eksekutif BI",
+    hex: "#0F172A",
+    contrastOnWhite: "17.85:1 (WCAG AAA)",
+    role: "Teks utama, judul editorial, & angka KPI di Portal Publik dan Portal Eksekutif BI",
     textLight: true,
   },
   {
-    name: "Warm Editorial Paper",
-    token: "--looku-paper",
-    hex: "#FAF9F7",
-    contrastOnWhite: "Surface Accent",
-    role: "Kanvas papan Flat-Lay, kartu KPI eksekutif, panel kontrol sekunder",
+    name: "Calm Royal Blue",
+    token: "--looku-accent",
+    hex: "#2563EB",
+    contrastOnWhite: "5.17:1 (WCAG AA+)",
+    role: "Aksen primer terpadu: tombol CTA utama, menu aktif, & batang utama grafik BI",
+    textLight: true,
+  },
+  {
+    name: "Slate-50 Surface",
+    token: "--looku-canvas",
+    hex: "#F8FAFC",
+    contrastOnWhite: "Surface Canvas",
+    role: "Latar tenang workspace Portal Eksekutif BI & kanvas kartu sekunder",
     textLight: false,
   },
   {
@@ -79,31 +87,23 @@ export const DESIGN_TOKENS: ColorTokenSpec[] = [
     token: "--looku-white",
     hex: "#FFFFFF",
     contrastOnWhite: "Base Canvas",
-    role: "Latar utama beranda/katalog & bingkai foto packshot 0-manusia tanpa distorsi warna",
+    role: "Latar utama beranda/katalog, kartu KPI seragam, & bingkai foto packshot 0-overlay",
     textLight: false,
   },
   {
-    name: "Atelier Terracotta",
-    token: "--looku-accent",
-    hex: "#B85D3B",
-    contrastOnWhite: "4.6:1 (WCAG AA Large/Bold)",
-    role: "Aksen fokus analitik (Produk A, puncak tren forecast, indikator segmen dominan)",
-    textLight: true,
-  },
-  {
-    name: "Botanical Sage",
+    name: "Emerald-700 Semantic",
     token: "--looku-success",
-    hex: "#1F5E3B",
-    contrastOnWhite: "7.8:1 (WCAG AAA)",
-    role: "Indikator pertumbuhan positif, stok optimal, & 0% halusinasi Hybrid RAG",
+    hex: "#15803D",
+    contrastOnWhite: "5.02:1 (WCAG AA+)",
+    role: "Khusus status semantik: Stok Optimal, CQR terkalibrasi, & 0% Halusinasi RAG",
     textLight: true,
   },
   {
-    name: "Muted Stone",
+    name: "Slate-600 Secondary",
     token: "--looku-muted",
-    hex: "#66635E",
-    contrastOnWhite: "6.0:1 (WCAG AA+)",
-    role: "Teks deskriptif sekunder, sub-label produk & metadata harga/brand",
+    hex: "#475569",
+    contrastOnWhite: "7.58:1 (WCAG AAA)",
+    role: "Teks deskriptif sekunder, sub-label sumbu grafik & metadata SKU",
     textLight: true,
   },
 ];
@@ -142,17 +142,17 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     beforeProblem:
       "Navigasi publik dan dashboard analitik manajemen masih bercampur sehingga pengunjung umum bisa membuka analitik internal dan petinggi malah melihat grid katalog mentah.",
     afterSolution:
-      "Pemisahan ketat 2 portal: Navbar & BottomNav publik hanya memuat Beranda, Katalog, Studio, Shortlist; Portal Eksekutif BI (/admin) terproteksi PIN HMAC-SHA256 dengan sidebar gelap & 12 visualisasi multi-chart Recharts tanpa grid katalog mentah.",
+      "Pemisahan ketat 2 portal: Navbar & BottomNav publik hanya memuat Beranda, Katalog (dropdown 5 kategori), Studio, Shortlist; Portal Eksekutif BI (/admin) terproteksi PIN HMAC-SHA256 dengan sidebar terang 5 menu bersih & visualisasi palet Calm Royal Blue + Slate.",
     measurableGain: "0 kebocoran dashboard internal · 401 API guard",
   },
   {
     area: "Ekosistem 3 Divisi Terpadu (ML, RAG & UI/UX)",
     route: "/admin & /about",
     beforeProblem:
-      "Visualisasi analitik sebelumnya hanya mengandalkan 1 grafik garis tunggal tanpa modul perbandingan pembelian/permintaan vs stok barang.",
+      "Visualisasi analitik sebelumnya hanya mengandalkan 1 grafik garis tunggal tanpa modul perbandingan permintaan vs stok barang.",
     afterSolution:
-      "Pusat Komando BI Eksekutif (/admin) menyatukan 12 grafik Recharts, modul Pembelian & Permintaan vs Stok (CSV), Pendalaman 3-Stage Hybrid RAG, serta Audit 10 Heuristik Nielsen.",
-    measurableGain: "12 visualisasi multi-chart · 6 modul eksekutif terpadu",
+      "Pusat Komando BI Eksekutif (/admin) menyatukan grafik Recharts dengan Progressive Disclosure, modul Audit Stok CSV & Bandingkan 2 SKU sejenis (Apple-to-Apple), Benchmark 7 Arsitektur Hybrid RAG bebas oracle leakage, serta Audit 10 Heuristik Nielsen.",
+    measurableGain: "5 menu bisnis bersih · Progressive Disclosure",
   },
 ];
 
@@ -256,7 +256,7 @@ export const NIELSEN_HEURISTICS: NielsenHeuristicItem[] = [
     principle: "Consistency and Standards",
     principleEn: "Konsistensi & Standar Desain",
     evidenceInLooku:
-      "Menyeragamkan palet #FFFFFF / #FAF9F7 / #141414 / #B85D3B dan tipografi Inter + JetBrains Mono di seluruh Portal Publik dan Portal Eksekutif BI.",
+      "Menyeragamkan palet Calm Royal Blue + Slate (#FFFFFF / #F8FAFC / #0F172A / #2563EB) dan tipografi Inter + JetBrains Mono di seluruh Portal Publik dan Portal Eksekutif BI.",
     routesVerified: ["/", "/studio", "/lookbook", "/admin", "/about", "/ux"],
     defaultSeverity: 1,
     status: "Perbaikan Selesai",
@@ -359,9 +359,10 @@ export function generateUxHeuristicBab4Markdown(
     "## 1. Dampak Kuantitatif Redesign Minimalis & Arsitektur Dua Portal",
     `- **Efisiensi Antarmuka:** Menghapus \`${UX_REDUCTION_METRICS.linesRemoved}\` baris kompleksitas visual lama dan menggantinya dengan \`${UX_REDUCTION_METRICS.linesAdded}\` baris struktur editorial bersih (**netto −${UX_REDUCTION_METRICS.netLinesReduced} baris**).`,
     `- **Pemisahan Ketat 2 Portal:** Portal Publik (\`/\`, \`/lookbook\`, \`/studio\`, \`/profile\`, \`/about\`) terpisah penuh dari Portal Eksekutif BI Admin (\`/admin\`, \`/analytics\`, \`/ux\`) dengan \`0\` kebocoran dashboard internal.`,
-    `- **Standar Kontras WCAG 2.1:** Teks primer Obsidian Ink (\`#141414\`) di atas putih (\`#FFFFFF\`) mencapai rasio kontras \`18.5:1\` (memenuhi WCAG AAA).`,
+    `- **Standar Kontras WCAG 2.1 (Aktif):** Teks primer Slate-900 Ink (\`#0F172A\`) di atas putih (\`#FFFFFF\`) mencapai rasio kontras \`${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.maxContrastRatio}:1\` (WCAG AAA); \`${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.aaOrHigherCount}/${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.pairsTested}\` pasangan warna lulus ≥ AA.`,
     "",
-    "## 2. Hasil Evaluasi 10 Prinsip Heuristik Jakob Nielsen",
+    "## 2. Hasil Inspeksi Internal 10 Prinsip Heuristik Jakob Nielsen (Self-Audit Tim UI/UX)",
+    "> *Catatan Metodologis:* Skor di bawah merupakan hasil inspeksi heuristik internal (walkthrough tim UI/UX), bukan evaluasi panel eksternal independen.",
     `- **Rata-rata Severity Rating (Skala 0–4):** \`${meanSev}\` (\`${zeroIssues} / 10\` prinsip bebas temuan severity 0).`,
     "",
     "| Kode | Prinsip Heuristik | Severity (0–4) | Status | Bukti Implementasi & Catatan |",
@@ -376,7 +377,8 @@ export function generateUxHeuristicBab4Markdown(
 
   lines.push(
     "",
-    "## 3. Audit Efisiensi KLM-GOMS & Click-Depth (Before vs After — Card, Moran & Newell, 1983)",
+    "## 3. Estimasi Analitis Efisiensi KLM-GOMS & Audit Kode Otomatis (Card, Moran & Newell, 1983)",
+    "> *Catatan Metodologis:* KLM-GOMS adalah model analitis HCI prediktif (bukan pengukuran stopwatch uji pengguna langsung); rasio kontras WCAG 2.1 & pemindaian kode ARIA/isolasi portal bersifat otomatis deterministik.",
     `- **Reduksi Klik (6 Tugas Inti):** \`${UX_QUANTITATIVE_AUDIT.klmGomsAudit.totalClicksBefore}\` → \`${UX_QUANTITATIVE_AUDIT.klmGomsAudit.totalClicksAfter}\` klik (**−${UX_QUANTITATIVE_AUDIT.klmGomsAudit.avgClickReductionPct}%** rata-rata) | **Reduksi Waktu KLM:** **−${UX_QUANTITATIVE_AUDIT.klmGomsAudit.avgTimeReductionPct}%**.`,
     `- **Audit Kontras W3C WCAG 2.1:** \`${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.aaOrHigherCount}/${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.pairsTested}\` pasangan lulus ≥ AA (\`${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.aaaCount}\` AAA, maks \`${UX_QUANTITATIVE_AUDIT.wcagContrastAudit.maxContrastRatio}:1\`).`,
     `- **Audit Kode & Isolasi 2 Portal (${UX_QUANTITATIVE_AUDIT.codebaseAudit.totalSourceFilesScanned} berkas TSX/TS):** \`${UX_QUANTITATIVE_AUDIT.codebaseAudit.ariaAttributesCount}\` atribut ARIA · \`${UX_QUANTITATIVE_AUDIT.codebaseAudit.semanticLandmarksCount}\` landmark semantik · \`${UX_QUANTITATIVE_AUDIT.codebaseAudit.publicB2bApiLeakCount}\` kebocoran API B2B di portal publik.`,

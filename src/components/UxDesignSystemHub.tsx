@@ -205,7 +205,7 @@ export default function UxDesignSystemHub({ embeddedInBi = false }: { embeddedIn
               <Palette className="w-4 h-4 text-[#B85D3B]" />
             </div>
             <p className="font-semibold tracking-tight text-2xl sm:text-[26px] text-[#141414]">
-              18.5:1 WCAG AAA
+              {UX_QUANTITATIVE_AUDIT.wcagContrastAudit.maxContrastRatio}:1 WCAG AAA
             </p>
             <p className="text-xs text-[#66635E]">
               First-Load JS ringan (≤ {UX_REDUCTION_METRICS.primaryRouteMaxBundleKb} kB di rute utama)
@@ -381,7 +381,7 @@ export default function UxDesignSystemHub({ embeddedInBi = false }: { embeddedIn
                 <div className="pt-3 space-y-1">
                   <span className="text-[11px] font-medium text-[#B85D3B]">Tabular Monospace · JetBrains Mono (Angka &amp; SKU)</span>
                   <p className="font-mono tabular-nums text-xs text-[#141414]">
-                    1.000 SKU · $29.99 · R² 0.5456 · AUC 0.7821 · MAPE 6.76%
+                    1.000 SKU · $29.99 · Pre-Launch Zero-Leakage · WCAG {UX_QUANTITATIVE_AUDIT.wcagContrastAudit.maxContrastRatio}:1
                   </p>
                 </div>
               </div>
@@ -718,10 +718,10 @@ export default function UxDesignSystemHub({ embeddedInBi = false }: { embeddedIn
           <div className="rounded-2xl bg-white border border-black/[0.08] overflow-hidden">
             <div className="px-5 py-4 border-b border-black/[0.06]">
               <h3 className="font-semibold text-sm text-[#141414]">
-                Pengukuran Efisiensi Tugas KLM-GOMS &amp; Click-Depth (Sebelum vs Sesudah Redesign 2 Portal)
+                Estimasi Analitis Efisiensi Tugas KLM-GOMS &amp; Click-Depth (Pra vs Pasca Redesign 2 Portal)
               </h3>
               <p className="text-[11px] text-[#66635E]">
-                Operator standar HCI: Point (P = 1,1s), Click (B = 0,2s), Mental Prep (M = 1,2s), Homing (H = 0,4s), Keystroke (K = 0,28s).
+                Model prediktif HCI (bukan uji stopwatch pengguna): Point (P = 1,1s), Click (B = 0,2s), Mental Prep (M = 1,2s), Homing (H = 0,4s), Keystroke (K = 0,28s).
               </p>
             </div>
             <div className="overflow-x-auto">

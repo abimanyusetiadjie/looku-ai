@@ -72,7 +72,7 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p>
               Seluruh katalog aktif 1.000 SKU, pelatihan 15 model Machine Learning (8.156 SKU bersih
-              dan 16.326 transaksi <em>verified purchase</em>), serta evaluasi Hybrid RAG bersumber
+              dan 16.326 ulasan terverifikasi <em>verified purchase</em>), serta evaluasi Hybrid RAG bersumber
               tunggal dari dataset riset publik resmi{" "}
               <strong className="text-[#141414]">McAuley-Lab/Amazon-Reviews-2023</strong> kategori{" "}
               <code className="font-mono text-xs text-[#141414]">Clothing_Shoes_and_Jewelry</code>{" "}
@@ -81,9 +81,8 @@ export default function PrivacyPolicyPage() {
             <p className="text-xs text-[#66635E]">
               Sesuai Undang-Undang Pelindungan Data Pribadi (UU PDP) dan kebijakan privasi data
               global, dataset tersebut tidak memuat kolom usia atau identitas pribadi pembeli.
-              Segmentasi ML pada <code>/analytics</code> murni menganalisis portofolio produk B2B,
-              sedangkan demografi rentang usia responden Indonesia hanya dihimpun secara sukarela
-              dan anonim melalui survei primer <code>/kuesioner</code>.
+              Analitik pada Portal Eksekutif BI (<code>/admin</code>) murni mengolah metadata katalog publik dan
+              aktivitas ulasan teranonimisasi tanpa mengumpulkan data identitas pengguna akhir.
             </p>
           </section>
 

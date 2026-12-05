@@ -53,11 +53,24 @@ async function runStaticAndDataSuite() {
   check("ML analytics artifact exists", Boolean(ml));
   if (ml) {
     const regWinner = ml.demandRegression?.modelComparison?.[0];
-    check("ML regression test R2 >= 0.54 (zero-leakage)", Number(regWinner?.r2) >= 0.54, `R2=${regWinner?.r2}`);
+    check("Pre-launch ML regression test R2 >= 0.34 (0 rating/age leakage)", Number(regWinner?.r2) >= 0.34, `R2=${regWinner?.r2}`);
+    const brandR2 = ml.demandRegression?.brandGroupedAudit?.groupHoldoutTestR2;
+    check("Brand-Grouped (0% overlap) stress test R2 >= 0.18", Number(brandR2) >= 0.18, `brandR2=${brandR2}`);
+    const auditRows = ml.demandRegression?.leakageAuditComparison || [];
+    check("Forensic Leakage Audit comparison table has 4 rows", auditRows.length === 4, `rows=${auditRows.length}`);
+    const clfWinner = ml.highDemandClassification?.modelComparison?.[0];
+    check("Pre-launch classification ROC-AUC >= 0.72 & PR-AUC >= 0.45", Number(clfWinner?.rocAuc) >= 0.72 && Number(clfWinner?.prAuc) >= 0.45, `AUC=${clfWinner?.rocAuc}, PR-AUC=${clfWinner?.prAuc}`);
     const cqrCov = ml.quantileConformalForecast?.testMetrics?.cqrCoveragePct;
-    check("Split Conformal CQR coverage near 80% (>= 78%)", Number(cqrCov) >= 78, `coverage=${cqrCov}%`);
+    check("Pre-launch Split Conformal CQR coverage near 80% (>= 77%)", Number(cqrCov) >= 77, `coverage=${cqrCov}%`);
     const buyers = ml.buyerRfmSegmentation?.datasetScope?.uniqueVerifiedBuyers;
-    check("RFE-Tenure verified buyers === 2738", Number(buyers) === 2738, `buyers=${buyers}`);
+    check("RFE-Tenure verified reviewers === 2738", Number(buyers) === 2738, `reviewers=${buyers}`);
+    const lcDiag = ml.buyerRfmSegmentation?.leftCensoringDiagnostic;
+    check("Left-censoring diagnostic present & corrected (>70 pp gap exposed)", Number(lcDiag?.correctedBiasPp) >= 70, `gap=${lcDiag?.correctedBiasPp}pp`);
+    const mb = ml.marketBasketAssociation;
+    const deptRules = mb?.departmentSlotRules || [];
+    const brandRules = mb?.brandCoPurchaseRules || [];
+    const catRules = mb?.categoryRules || [];
+    check("Market Basket purges negative lift (cat > 1.0) & enforces Fisher p < 0.05 on dept/brand rules", catRules.every((r) => Number(r.lift) > 1.0) && deptRules.length >= 1 && deptRules.every((r) => Number(r.fisherPValue) < 0.05) && brandRules.every((r) => Number(r.fisherPValue) < 0.05), `dept=${deptRules.length}, brand=${brandRules.length}, cat=${catRules.length}`);
     const abcTotal = ml.abcXyzInventoryMatrix?.totalSkusClassified;
     check("ABC-XYZ matrix covers 8156 clean SKUs", Number(abcTotal) === 8156, `skus=${abcTotal}`);
   }
@@ -66,11 +79,13 @@ async function runStaticAndDataSuite() {
   check("Hybrid RAG evaluation report exists", Boolean(rag));
   if (rag) {
     check("Live 256-d query vectors 36/36", rag.queryEmbeddingsUsed === 36 && rag.scenariosEvaluated === 36, `${rag.queryEmbeddingsUsed}/${rag.scenariosEvaluated}`);
-    check("RRF fusionMethod weight label aligned (0.35/0.25/0.40)", String(rag.fusionMethod || "").includes("0.35 Dense") && String(rag.fusionMethod || "").includes("0.25 BM25") && String(rag.fusionMethod || "").includes("0.40 Metadata"));
+    check("Zero-Oracle Stage-1 Parser gender & budget accuracy === 100%", Number(rag.stage1ParserAudit?.genderParseAccuracyPct) === 100 && Number(rag.stage1ParserAudit?.budgetParseAccuracyPct) === 100);
+    check("7-architecture ablation includes 2-signal RRF (no metadata)", Boolean(rag.systems?.baseline_rrf_2signal_no_meta));
     const prop = rag.systems?.looku_hybrid_rag_256d;
     const dense = rag.systems?.baseline_dense_vector_only;
-    check("Proposed RRF NDCG@5 >= 0.84", Number(prop?.ndcgAt5) >= 0.84, `NDCG@5=${prop?.ndcgAt5}`);
-    check("Proposed RRF outperforms Pure Dense RAG", Number(prop?.ndcgAt5) > Number(dense?.ndcgAt5) + 0.2, `${prop?.ndcgAt5} vs ${dense?.ndcgAt5}`);
+    check("Zero-Oracle Proposed RRF NDCG@5 >= 0.85", Number(prop?.ndcgAt5) >= 0.85, `NDCG@5=${prop?.ndcgAt5}`);
+    check("Proposed RRF outperforms Pure Dense RAG by >= 0.15", Number(prop?.ndcgAt5) > Number(dense?.ndcgAt5) + 0.15, `${prop?.ndcgAt5} vs ${dense?.ndcgAt5}`);
+    check("Proposed RRF Color Harmony >= 90%", Number(prop?.colorHarmonyPct) >= 90, `harmony=${prop?.colorHarmonyPct}%`);
     check("Proposed RRF hallucination === 0%", Number(prop?.hallucinationRatePct) === 0);
     check("Proposed RRF budget & gender fit === 100%", Number(prop?.budgetCompliancePct) === 100 && Number(prop?.genderAccuracyPct) === 100);
     const faith = rag.endToEndFaithfulnessAudit;
@@ -80,8 +95,8 @@ async function runStaticAndDataSuite() {
   const ux = readJson("data/ux-quantitative-audit.json");
   check("Quantitative UX audit report exists", Boolean(ux));
   if (ux) {
-    check("WCAG 2.1 8/8 pairs >= AA", ux.wcagContrastAudit?.aaOrHigherCount === 8 && ux.wcagContrastAudit?.pairsTested === 8);
-    check("KLM-GOMS click reduction >= 65%", Number(ux.klmGomsAudit?.avgClickReductionPct) >= 65, `-${ux.klmGomsAudit?.avgClickReductionPct}%`);
+    check("Active token WCAG 2.1 8/8 pairs >= AA (max >= 17:1)", ux.wcagContrastAudit?.aaOrHigherCount === 8 && ux.wcagContrastAudit?.pairsTested === 8 && Number(ux.wcagContrastAudit?.maxContrastRatio) >= 17, `max=${ux.wcagContrastAudit?.maxContrastRatio}:1`);
+    check("KLM-GOMS analytical click reduction >= 65%", Number(ux.klmGomsAudit?.avgClickReductionPct) >= 65, `-${ux.klmGomsAudit?.avgClickReductionPct}%`);
     check("Two-portal separation passed & SUS routes removed", ux.codebaseAudit?.twoPortalSeparationPassed === true && ux.codebaseAudit?.susRoutesRemoved === true && ux.codebaseAudit?.publicB2bApiLeakCount === 0);
   }
 

@@ -194,7 +194,7 @@ export function SalesForecastAreaChart({
                     </div>
                     {row.actual !== null && (
                       <div className="flex items-center justify-between gap-4">
-                        <span className="text-slate-500">Transaksi Aktual</span>
+                        <span className="text-slate-500">Ulasan Terverifikasi</span>
                         <span className="font-mono font-semibold text-blue-700">{row.actual.toLocaleString("id-ID")}</span>
                       </div>
                     )}
@@ -206,7 +206,7 @@ export function SalesForecastAreaChart({
                         </div>
                         {row.lower !== null && row.upper !== null && (
                           <div className="flex items-center justify-between gap-4 text-[11px] text-slate-500 mt-0.5">
-                            <span>Rentang 95% CI</span>
+                            <span>95% Prediction Interval</span>
                             <span className="font-mono">
                               {row.lower} – {row.upper}
                             </span>
@@ -242,7 +242,7 @@ export function SalesForecastAreaChart({
             <Area
               type="monotone"
               dataKey="ciRange"
-              name="Rentang 95% CI"
+              name="95% Prediction Interval"
               stroke="none"
               fill="url(#forecastBandFill)"
               isAnimationActive={false}
@@ -273,7 +273,7 @@ export function SalesForecastAreaChart({
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] text-slate-500">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-0.5 rounded-full bg-blue-600" />
-          Historis Aktual (38 bln)
+          Ulasan Terverifikasi (38 bln)
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-0.5 border-t-2 border-dashed border-blue-400" />
@@ -281,7 +281,7 @@ export function SalesForecastAreaChart({
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-2.5 rounded-sm bg-blue-200/70 border border-blue-300/60" />
-          Rentang 95% CI
+          95% Prediction Interval (PI)
         </span>
       </div>
     </div>
@@ -356,7 +356,7 @@ export function SeasonalityBarChart({
                   </div>
                   <div className="flex justify-between gap-4 mt-0.5">
                     <span className="text-slate-500">Rata-Rata / Bln</span>
-                    <span className="font-mono text-slate-800">{Number(row.avgOrders).toFixed(1)} transaksi</span>
+                    <span className="font-mono text-slate-800">{Number(row.avgOrders).toFixed(1)} ulasan</span>
                   </div>
                   <div className="text-[11px] text-slate-600 mt-1 pt-1 border-t border-slate-100">
                     {row.tier}
@@ -541,9 +541,11 @@ export function ShapHorizontalBarChart({
         .map((s) => {
           const cleaned = s.variable
             .replace(" & Non-Linearitas (1–5)", "")
+            .replace(" (Nested OOF Word/Char TF-IDF & SVD)", "")
             .replace(" (Word/Char TF-IDF OOF & SVD)", "")
             .replace(" (Store OOF & Stats)", "")
             .replace(" (cat_l4 / Subgroup)", "")
+            .replace(" (Sin/Cos)", "")
             .replace(" & Posisi Relatif (USD)", " (USD)");
           const shortVar = cleaned.length > 22 ? `${cleaned.slice(0, 21).trimEnd()}…` : cleaned;
           return {
@@ -885,9 +887,9 @@ export function ModelBenchmarkGroupedBarChart({
 
   const labels =
     mode === "reg"
-      ? { a: "5-Fold CV R²", b: "Hold-Out Test R²", colA: "#CBD5E1", colB: "#2563EB", suffix: "", domain: [0.35, 0.6] as [number, number] }
+      ? { a: "5-Fold CV R²", b: "Hold-Out Test R²", colA: "#CBD5E1", colB: "#2563EB", suffix: "", domain: [0.15, 0.45] as [number, number] }
       : mode === "clf"
-      ? { a: "5-Fold CV AUC", b: "Hold-Out Test AUC", colA: "#CBD5E1", colB: "#2563EB", suffix: "", domain: [0.72, 0.81] as [number, number] }
+      ? { a: "5-Fold CV AUC", b: "Hold-Out Test AUC", colA: "#CBD5E1", colB: "#2563EB", suffix: "", domain: [0.65, 0.8] as [number, number] }
       : { a: "Hold-Out MAPE (%)", b: "Rolling CV MAPE (%)", colA: "#2563EB", colB: "#94A3B8", suffix: "%", domain: [0, 30] as [number, number] };
 
   return (
@@ -956,7 +958,7 @@ export function ModelBenchmarkGroupedBarChart({
  * ==========================================================================*/
 export function CategorySubR2BarChart({
   byCategory,
-  overallR2 = 0.5456,
+  overallR2 = 0.36,
   height = 230,
 }: {
   byCategory: Array<{ category: string; label: string; testCount: number; maeLog: number; r2: number }>;
@@ -981,7 +983,7 @@ export function CategorySubR2BarChart({
           <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} horizontal={false} />
           <XAxis
             type="number"
-            domain={[0.3, 0.7]}
+            domain={[0.1, 0.55]}
             tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
             axisLine={false}
             tickLine={false}
@@ -1076,7 +1078,7 @@ export function QuintileCalibrationChart({
             tickLine={false}
           />
           <YAxis
-            domain={[3, 8.6]}
+            domain={[1.5, 7.5]}
             tick={{ fontSize: 11, fill: BI_COLORS.axis }}
             axisLine={false}
             tickLine={false}

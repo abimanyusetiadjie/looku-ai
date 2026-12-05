@@ -1,9 +1,23 @@
 {
-  "generatedAt": "2026-12-04T01:56:22.441Z",
+  "generatedAt": "2026-12-05T04:23:30.885Z",
   "catalogSize": 1000,
   "embeddingModel": "gemini-embedding-001",
   "embeddingDims": 256,
-  "fusionMethod": "Reciprocal Rank Fusion (RRF, k=60: 0.35 Dense 256-d + 0.25 BM25 + 0.40 Metadata)",
+  "fusionMethod": "Reciprocal Rank Fusion (RRF, k=60: 0.35 Dense 256-d + 0.25 BM25 + 0.40 Query-Parsed Metadata — Zero Oracle Leakage)",
+  "evaluationRigorNote": "Pasca-audit forensik: seluruh arsitektur hanya membaca teks mentah kueri Bahasa Indonesia via Stage-1 NLP Parser (tanpa membaca ground-truth skenario), dan rubrik Grade 3 mewajibkan kecocokan kata kunci spesifik busana (preferredKeywords) yang tidak pernah dilihat skor metadata.",
+  "latencyScopeNote": {
+    "localInMemoryRetrievalMs": 1.63,
+    "localRetrievalP95Ms": 2.27,
+    "liveEndToEndLlmGenerationMs": 849.2,
+    "explanation": "Latensi retrieval ~1–2 ms adalah komputasi in-memory lokal (BM25 + dot-product 256-d + RRF + Knapsack); latensi end-to-end pengguna mencakup panggilan jaringan Gemini Embedding + LLM Generation (~0,9–1,5 detik)."
+  },
+  "stage1ParserAudit": {
+    "scenariosTested": 36,
+    "genderParseAccuracyPct": 100,
+    "budgetParseAccuracyPct": 100,
+    "occasionParseAccuracyPct": 100,
+    "ownedSlotParseAccuracyPct": 100
+  },
   "queryEmbeddingsUsed": 36,
   "scenariosEvaluated": 36,
   "cohorts": [
@@ -39,12 +53,12 @@
       "budgetCompliancePct": 3.8,
       "occasionRelevancePct": 91.7,
       "colorHarmonyPct": 41.7,
-      "ndcgAt5": 0.4908,
-      "precisionAt5": 0.7457,
-      "recallAt5": 0.7457,
-      "mrr": 0.4128,
-      "meanLatencyMs": 1.83,
-      "p95LatencyMs": 3.68
+      "ndcgAt5": 0.6289,
+      "precisionAt5": 0.786,
+      "recallAt5": 0.786,
+      "mrr": 0.5851,
+      "meanLatencyMs": 2.24,
+      "p95LatencyMs": 3.51
     },
     "baseline_bm25_hard_filter": {
       "mode": "bm25_hard_filter",
@@ -56,12 +70,12 @@
       "budgetCompliancePct": 11.5,
       "occasionRelevancePct": 91.7,
       "colorHarmonyPct": 50,
-      "ndcgAt5": 0.5897,
-      "precisionAt5": 0.8992,
-      "recallAt5": 0.8992,
-      "mrr": 0.4877,
+      "ndcgAt5": 0.7502,
+      "precisionAt5": 0.9473,
+      "recallAt5": 0.9473,
+      "mrr": 0.6748,
       "meanLatencyMs": 1.23,
-      "p95LatencyMs": 1.8
+      "p95LatencyMs": 2.12
     },
     "baseline_dense_vector_only": {
       "mode": "dense_only",
@@ -73,12 +87,29 @@
       "budgetCompliancePct": 0,
       "occasionRelevancePct": 86.6,
       "colorHarmonyPct": 55.6,
-      "ndcgAt5": 0.5769,
-      "precisionAt5": 0.876,
-      "recallAt5": 0.876,
-      "mrr": 0.45,
-      "meanLatencyMs": 1.37,
-      "p95LatencyMs": 2.14
+      "ndcgAt5": 0.6813,
+      "precisionAt5": 0.893,
+      "recallAt5": 0.893,
+      "mrr": 0.5468,
+      "meanLatencyMs": 1.46,
+      "p95LatencyMs": 2.31
+    },
+    "baseline_rrf_2signal_no_meta": {
+      "mode": "rrf_2signal_no_meta",
+      "totalScenarios": 36,
+      "groundednessPct": 100,
+      "hallucinationRatePct": 0,
+      "genderAccuracyPct": 100,
+      "genderHijabAccuracyPct": 100,
+      "budgetCompliancePct": 7.7,
+      "occasionRelevancePct": 92.6,
+      "colorHarmonyPct": 47.2,
+      "ndcgAt5": 0.7561,
+      "precisionAt5": 0.9705,
+      "recallAt5": 0.9705,
+      "mrr": 0.6556,
+      "meanLatencyMs": 1.57,
+      "p95LatencyMs": 2.38
     },
     "baseline_linear_hybrid_knapsack": {
       "mode": "linear_hybrid",
@@ -88,14 +119,14 @@
       "genderAccuracyPct": 100,
       "genderHijabAccuracyPct": 100,
       "budgetCompliancePct": 100,
-      "occasionRelevancePct": 96.1,
+      "occasionRelevancePct": 97,
       "colorHarmonyPct": 50,
-      "ndcgAt5": 0.7713,
-      "precisionAt5": 0.9829,
-      "recallAt5": 0.9829,
-      "mrr": 0.7457,
-      "meanLatencyMs": 1.35,
-      "p95LatencyMs": 1.9
+      "ndcgAt5": 0.8959,
+      "precisionAt5": 0.9814,
+      "recallAt5": 0.9814,
+      "mrr": 0.8875,
+      "meanLatencyMs": 1.48,
+      "p95LatencyMs": 2.27
     },
     "looku_hybrid_rag_256d": {
       "mode": "hybrid_rrf",
@@ -105,78 +136,128 @@
       "genderAccuracyPct": 100,
       "genderHijabAccuracyPct": 100,
       "budgetCompliancePct": 100,
-      "occasionRelevancePct": 96.8,
-      "colorHarmonyPct": 88.9,
-      "ndcgAt5": 0.844,
-      "precisionAt5": 0.9969,
-      "recallAt5": 0.9969,
-      "mrr": 0.8415,
-      "meanLatencyMs": 1.49,
-      "p95LatencyMs": 2.54
+      "occasionRelevancePct": 95.4,
+      "colorHarmonyPct": 94.4,
+      "ndcgAt5": 0.8984,
+      "precisionAt5": 0.9845,
+      "recallAt5": 0.9845,
+      "mrr": 0.8668,
+      "meanLatencyMs": 1.63,
+      "p95LatencyMs": 2.27
     }
+  },
+  "statisticalSignificance": {
+    "method": "Paired Permutation Test (2.000 resamples, two-sided α = 0,05) pada NDCG@5 lintas 36 skenario (Zero Oracle Leakage)",
+    "comparisons": [
+      {
+        "comparator": "Naive Keyword",
+        "meanDeltaNdcg5": 0.272,
+        "wins": 34,
+        "ties": 1,
+        "losses": 1,
+        "permutationPValue": 0.0005,
+        "significantAt5Pct": true
+      },
+      {
+        "comparator": "Sparse BM25 + Parsed Filter",
+        "meanDeltaNdcg5": 0.1508,
+        "wins": 31,
+        "ties": 2,
+        "losses": 3,
+        "permutationPValue": 0.0005,
+        "significantAt5Pct": true
+      },
+      {
+        "comparator": "Dense 256-d Only + Parsed Filter",
+        "meanDeltaNdcg5": 0.2181,
+        "wins": 36,
+        "ties": 0,
+        "losses": 0,
+        "permutationPValue": 0.0005,
+        "significantAt5Pct": true
+      },
+      {
+        "comparator": "2-Signal RRF (Dense + BM25, Tanpa Metadata)",
+        "meanDeltaNdcg5": 0.145,
+        "wins": 32,
+        "ties": 3,
+        "losses": 1,
+        "permutationPValue": 0.0005,
+        "significantAt5Pct": true
+      },
+      {
+        "comparator": "Linear Hybrid + Knapsack",
+        "meanDeltaNdcg5": 0.0031,
+        "wins": 14,
+        "ties": 7,
+        "losses": 15,
+        "permutationPValue": 0.7056,
+        "significantAt5Pct": false
+      }
+    ]
   },
   "alphaSensitivitySweep": [
     {
       "alpha": 0,
       "label": "0.0 (BM25 Only)",
-      "ndcgAt5": 0.5897,
-      "precisionAt5": 0.8992,
-      "recallAt5": 0.8992,
-      "mrr": 0.4877,
+      "ndcgAt5": 0.7502,
+      "precisionAt5": 0.9473,
+      "recallAt5": 0.9473,
+      "mrr": 0.6748,
       "occasionRelevancePct": 91.7
     },
     {
       "alpha": 0.2,
       "label": "α=0.2",
-      "ndcgAt5": 0.5858,
-      "precisionAt5": 0.9256,
-      "recallAt5": 0.9256,
-      "mrr": 0.4483,
+      "ndcgAt5": 0.7529,
+      "precisionAt5": 0.9597,
+      "recallAt5": 0.9597,
+      "mrr": 0.6619,
       "occasionRelevancePct": 91.7
     },
     {
       "alpha": 0.4,
       "label": "α=0.4",
-      "ndcgAt5": 0.5922,
-      "precisionAt5": 0.9349,
-      "recallAt5": 0.9349,
-      "mrr": 0.4295,
+      "ndcgAt5": 0.761,
+      "precisionAt5": 0.9721,
+      "recallAt5": 0.9721,
+      "mrr": 0.6516,
       "occasionRelevancePct": 94
     },
     {
       "alpha": 0.5,
       "label": "α=0.5",
-      "ndcgAt5": 0.6004,
-      "precisionAt5": 0.9364,
-      "recallAt5": 0.9364,
-      "mrr": 0.4504,
+      "ndcgAt5": 0.7638,
+      "precisionAt5": 0.9705,
+      "recallAt5": 0.9705,
+      "mrr": 0.6693,
       "occasionRelevancePct": 95.6
     },
     {
       "alpha": 0.6,
       "label": "α=0.6",
-      "ndcgAt5": 0.6081,
-      "precisionAt5": 0.9411,
-      "recallAt5": 0.9411,
-      "mrr": 0.4563,
+      "ndcgAt5": 0.7613,
+      "precisionAt5": 0.969,
+      "recallAt5": 0.969,
+      "mrr": 0.6673,
       "occasionRelevancePct": 94.7
     },
     {
       "alpha": 0.8,
       "label": "α=0.8",
-      "ndcgAt5": 0.603,
-      "precisionAt5": 0.9178,
-      "recallAt5": 0.9178,
-      "mrr": 0.4705,
+      "ndcgAt5": 0.7336,
+      "precisionAt5": 0.9488,
+      "recallAt5": 0.9488,
+      "mrr": 0.6293,
       "occasionRelevancePct": 89.4
     },
     {
       "alpha": 1,
       "label": "1.0 (Dense 256-d Only)",
-      "ndcgAt5": 0.5769,
-      "precisionAt5": 0.876,
-      "recallAt5": 0.876,
-      "mrr": 0.45,
+      "ndcgAt5": 0.6813,
+      "precisionAt5": 0.893,
+      "recallAt5": 0.893,
+      "mrr": 0.5468,
       "occasionRelevancePct": 86.6
     }
   ],
@@ -376,14 +457,14 @@
       "budgetOk": true,
       "occasionRel": 0.75,
       "colorHarmony": true,
-      "totalRp": 1156000,
+      "totalRp": 1064000,
       "maxBudget": 1600000,
-      "latencyMs": 1.5,
+      "latencyMs": 1.45,
       "skuIds": [
-        "B09GLJH6VG",
+        "B07CLFYTD2",
         "B07XJBD9G4",
         "B0B8H19K3K",
-        "B09P1D7D9Y"
+        "B0946PHYBG"
       ]
     },
     {
@@ -396,13 +477,13 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 976000,
+      "totalRp": 1153000,
       "maxBudget": 1200000,
-      "latencyMs": 1.07,
+      "latencyMs": 0.93,
       "skuIds": [
         "B08XC9Z2J5",
         "B09GK4RW14",
-        "B07B7GRVN7"
+        "B079HTF5SN"
       ]
     },
     {
@@ -417,7 +498,7 @@
       "colorHarmony": true,
       "totalRp": 1248000,
       "maxBudget": 1400000,
-      "latencyMs": 1.27,
+      "latencyMs": 1.22,
       "skuIds": [
         "B08XC9Z2J5",
         "B0146BPAXK",
@@ -434,12 +515,12 @@
       "budgetEvaluated": false,
       "budgetOk": true,
       "occasionRel": 1,
-      "colorHarmony": false,
-      "totalRp": 3293000,
+      "colorHarmony": true,
+      "totalRp": 3213000,
       "maxBudget": null,
-      "latencyMs": 1.16,
+      "latencyMs": 1.18,
       "skuIds": [
-        "B076CW5YWV",
+        "B07CLFYTD2",
         "B079D2JPVR",
         "B01F71M2OS",
         "B006MDNK9C"
@@ -455,12 +536,12 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 3709000,
+      "totalRp": 3848000,
       "maxBudget": null,
-      "latencyMs": 1.17,
+      "latencyMs": 1.22,
       "skuIds": [
         "B076CW5YWV",
-        "B07BJT272W",
+        "B01BNSKFHU",
         "B01IFBMVUM",
         "B006MDNK9C"
       ]
@@ -473,13 +554,13 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.6666666666666666,
       "colorHarmony": true,
-      "totalRp": 1184000,
+      "totalRp": 1168000,
       "maxBudget": 1300000,
-      "latencyMs": 0.95,
+      "latencyMs": 0.97,
       "skuIds": [
-        "B07C465GDQ",
+        "B07CLFYTD2",
         "B09XHTQ26Z",
         "B07C8BCKTV"
       ]
@@ -496,7 +577,7 @@
       "colorHarmony": true,
       "totalRp": 816000,
       "maxBudget": 1200000,
-      "latencyMs": 0.8,
+      "latencyMs": 0.86,
       "skuIds": [
         "B08XC9Z2J5",
         "B09QT3J1S7",
@@ -513,14 +594,14 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": false,
-      "totalRp": 3177000,
+      "totalRp": 4320000,
       "maxBudget": null,
-      "latencyMs": 1.08,
+      "latencyMs": 1.32,
       "skuIds": [
-        "B09GLJH6VG",
-        "B079D2JPVR",
+        "B08P565SXK",
+        "B079396RPB",
         "B01F71M2OS",
-        "B006MDNK9C"
+        "B011KZEXC4"
       ]
     },
     {
@@ -533,13 +614,13 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 3855000,
+      "totalRp": 3887000,
       "maxBudget": null,
-      "latencyMs": 1.07,
+      "latencyMs": 1.12,
       "skuIds": [
         "B08CPDWQSF",
         "B0041T42NC",
-        "B0833R3YJV",
+        "B0813QCQTH",
         "B0BXRQ6M84"
       ]
     },
@@ -553,13 +634,13 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1434000,
+      "totalRp": 1322000,
       "maxBudget": 1600000,
-      "latencyMs": 2.87,
+      "latencyMs": 2.27,
       "skuIds": [
         "B08LZCS9Z7",
         "B0829R9M5G",
-        "B07PZ8TBCK",
+        "B08HLXZ6WW",
         "B09X2SNVGF"
       ]
     },
@@ -575,7 +656,7 @@
       "colorHarmony": true,
       "totalRp": 1392000,
       "maxBudget": 1900000,
-      "latencyMs": 2.02,
+      "latencyMs": 2.04,
       "skuIds": [
         "B083TLNBGW",
         "B08VT6ZCC9",
@@ -595,7 +676,7 @@
       "colorHarmony": true,
       "totalRp": 1559000,
       "maxBudget": 1800000,
-      "latencyMs": 1.07,
+      "latencyMs": 1.21,
       "skuIds": [
         "B0BYNWM4SH",
         "B0B122757B",
@@ -613,13 +694,13 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1474000,
+      "totalRp": 1218000,
       "maxBudget": 1600000,
-      "latencyMs": 1.84,
+      "latencyMs": 2.15,
       "skuIds": [
-        "B08LZCS9Z7",
+        "B0B197LLLK",
         "B0829R9M5G",
-        "B07PZ8TBCK",
+        "B08HLXZ6WW",
         "B00PLSHDUQ"
       ]
     },
@@ -633,12 +714,12 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1439000,
+      "totalRp": 1351000,
       "maxBudget": 1600000,
-      "latencyMs": 1.06,
+      "latencyMs": 1.18,
       "skuIds": [
-        "B0B795LKWT",
-        "B09QT3J1S7",
+        "B002GYVFS4",
+        "B0B122757B",
         "B09LKNT3H7",
         "B09P1D7D9Y"
       ]
@@ -653,11 +734,11 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1856000,
+      "totalRp": 1584000,
       "maxBudget": null,
-      "latencyMs": 2.54,
+      "latencyMs": 2.55,
       "skuIds": [
-        "B086GNGWVY",
+        "B083TLNBGW",
         "B09M9W5B86",
         "B07TBM4FSM",
         "B0B37W361K"
@@ -673,14 +754,14 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1364000,
+      "totalRp": 1292000,
       "maxBudget": 1400000,
-      "latencyMs": 2.16,
+      "latencyMs": 2.02,
       "skuIds": [
         "B0B197LLLK",
-        "B08KR19G7S",
+        "B07QQQFFR4",
         "B07PZ8TBCK",
-        "B00PLSHDUQ"
+        "B07NQ9KZMK"
       ]
     },
     {
@@ -692,15 +773,15 @@
       "budgetEvaluated": false,
       "budgetOk": true,
       "occasionRel": 1,
-      "colorHarmony": false,
-      "totalRp": 3358000,
+      "colorHarmony": true,
+      "totalRp": 4026000,
       "maxBudget": null,
-      "latencyMs": 1.24,
+      "latencyMs": 1.45,
       "skuIds": [
-        "B09YS58TBD",
-        "B00BDNIV4U",
-        "B01F71M2OS",
-        "B006MDNK9C"
+        "B07CLFYTD2",
+        "B0BXLRPTDB",
+        "B01IFBMVUM",
+        "B000GPVTYA"
       ]
     },
     {
@@ -713,11 +794,11 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1435000,
+      "totalRp": 1438000,
       "maxBudget": 1600000,
-      "latencyMs": 1.88,
+      "latencyMs": 2.26,
       "skuIds": [
-        "B088DDL8QK",
+        "B07KS6WZ5L",
         "B08KR19G7S",
         "B07QBZV95Z",
         "B01D4ERLA0"
@@ -733,14 +814,14 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1303000,
+      "totalRp": 1591000,
       "maxBudget": null,
-      "latencyMs": 1.72,
+      "latencyMs": 2.12,
       "skuIds": [
-        "B07MKCC7D5",
+        "B0B7K3V3GX",
         "B07BS7B3G3",
         "B0C1T2G1PY",
-        "B076VSSNNM"
+        "B07MJ4Z475"
       ]
     },
     {
@@ -751,15 +832,15 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.75,
+      "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1520000,
+      "totalRp": 1488000,
       "maxBudget": 1600000,
-      "latencyMs": 2.11,
+      "latencyMs": 2.16,
       "skuIds": [
-        "B09MW3CHGM",
+        "B079SQYH3W",
         "B08VT6ZCC9",
-        "B07WR8L5J7",
+        "B09JNQY98F",
         "B0B3NGVJXD"
       ]
     },
@@ -773,11 +854,11 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1124000,
+      "totalRp": 1092000,
       "maxBudget": 1200000,
-      "latencyMs": 1.39,
+      "latencyMs": 1.52,
       "skuIds": [
-        "B08R3HJTCG",
+        "B09MFXW8SQ",
         "B08KR19G7S",
         "B00PLSHDUQ"
       ]
@@ -792,14 +873,14 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1403000,
+      "totalRp": 1297000,
       "maxBudget": 1500000,
-      "latencyMs": 1.66,
+      "latencyMs": 1.92,
       "skuIds": [
-        "B0B197LLLK",
+        "B07KS6WZ5L",
         "B07C4PH7V3",
         "B07PZ8TBCK",
-        "B08WKVYVFF"
+        "B09QBV9JKT"
       ]
     },
     {
@@ -812,12 +893,12 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1370000,
+      "totalRp": 1386000,
       "maxBudget": 1500000,
-      "latencyMs": 1.65,
+      "latencyMs": 1.76,
       "skuIds": [
         "B0BJKTG272",
-        "B08M76V3M3",
+        "B0829R9M5G",
         "B08RNNMZ2B",
         "B00PLSHDUQ"
       ]
@@ -831,15 +912,15 @@
       "budgetEvaluated": false,
       "budgetOk": true,
       "occasionRel": 1,
-      "colorHarmony": false,
-      "totalRp": 1796000,
+      "colorHarmony": true,
+      "totalRp": 1712000,
       "maxBudget": null,
-      "latencyMs": 1.93,
+      "latencyMs": 2.16,
       "skuIds": [
         "B083TLNBGW",
-        "B09M9W5B86",
+        "B08VT6ZCC9",
         "B07H7ZHC96",
-        "B07BRXRSL9"
+        "B07PJJMD45"
       ]
     },
     {
@@ -854,7 +935,7 @@
       "colorHarmony": true,
       "totalRp": 1143000,
       "maxBudget": 1300000,
-      "latencyMs": 1.85,
+      "latencyMs": 1.95,
       "skuIds": [
         "B07KS6WZ5L",
         "B08KR19G7S",
@@ -871,11 +952,11 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1068000,
+      "totalRp": 1100000,
       "maxBudget": 1100000,
-      "latencyMs": 1.52,
+      "latencyMs": 1.46,
       "skuIds": [
-        "B08NBGSTMW",
+        "B09MFXW8SQ",
         "B07C4PH7V3",
         "B07NQ9KZMK"
       ]
@@ -888,15 +969,15 @@
       "genderOk": true,
       "budgetEvaluated": false,
       "budgetOk": true,
-      "occasionRel": 1,
+      "occasionRel": 0.25,
       "colorHarmony": true,
-      "totalRp": 1727000,
+      "totalRp": 1496000,
       "maxBudget": null,
-      "latencyMs": 2.01,
+      "latencyMs": 2.26,
       "skuIds": [
-        "B07ZYG7CZT",
-        "B0C51KLTS6",
-        "B0952H4SF5",
+        "B09XXVKK3R",
+        "B09MJ31YHQ",
+        "B0C1T2G1PY",
         "B08CDGSKJH"
       ]
     },
@@ -908,15 +989,15 @@
       "genderOk": true,
       "budgetEvaluated": true,
       "budgetOk": true,
-      "occasionRel": 0.3333333333333333,
+      "occasionRel": 0.6666666666666666,
       "colorHarmony": true,
-      "totalRp": 1071000,
+      "totalRp": 1199000,
       "maxBudget": 1200000,
-      "latencyMs": 1.08,
+      "latencyMs": 1.28,
       "skuIds": [
         "B07CLFYTD2",
         "B09LKNT3H7",
-        "B09P1D7D9Y"
+        "B072C96LV1"
       ]
     },
     {
@@ -929,12 +1010,12 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1156000,
+      "totalRp": 1171000,
       "maxBudget": 1200000,
-      "latencyMs": 1.3,
+      "latencyMs": 1.83,
       "skuIds": [
         "B08KR19G7S",
-        "B08XXFZKWT",
+        "B07QBZV95Z",
         "B07CNTN21B"
       ]
     },
@@ -948,13 +1029,13 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1086000,
+      "totalRp": 1129000,
       "maxBudget": 1200000,
-      "latencyMs": 1.83,
+      "latencyMs": 2.25,
       "skuIds": [
-        "B08LZCS9Z7",
-        "B07PZ8TBCK",
-        "B09QBV9JKT"
+        "B07KS6WZ5L",
+        "B07J9PVJL6",
+        "B07CNTN21B"
       ]
     },
     {
@@ -969,7 +1050,7 @@
       "colorHarmony": true,
       "totalRp": 879000,
       "maxBudget": 1000000,
-      "latencyMs": 0.87,
+      "latencyMs": 1.03,
       "skuIds": [
         "B08XC9Z2J5",
         "B07F2552MK",
@@ -986,11 +1067,11 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 1216000,
+      "totalRp": 1152000,
       "maxBudget": 1300000,
-      "latencyMs": 1.4,
+      "latencyMs": 1.68,
       "skuIds": [
-        "B09MW3CHGM",
+        "B079SQYH3W",
         "B0C65XQJCN",
         "B0B37W361K"
       ]
@@ -1004,12 +1085,12 @@
       "budgetEvaluated": false,
       "budgetOk": true,
       "occasionRel": 1,
-      "colorHarmony": true,
-      "totalRp": 2941000,
+      "colorHarmony": false,
+      "totalRp": 3007000,
       "maxBudget": null,
-      "latencyMs": 0.81,
+      "latencyMs": 0.99,
       "skuIds": [
-        "B07BJT272W",
+        "B079D2JPVR",
         "B07KJ7VPZN",
         "B006MDNK9C"
       ]
@@ -1026,7 +1107,7 @@
       "colorHarmony": true,
       "totalRp": 1002000,
       "maxBudget": 1200000,
-      "latencyMs": 1.36,
+      "latencyMs": 1.98,
       "skuIds": [
         "B09TK9S14L",
         "B0829R9M5G",
@@ -1043,12 +1124,12 @@
       "budgetOk": true,
       "occasionRel": 1,
       "colorHarmony": true,
-      "totalRp": 593000,
+      "totalRp": 529000,
       "maxBudget": 1100000,
-      "latencyMs": 1.52,
+      "latencyMs": 2.1,
       "skuIds": [
         "B08JMBDQW1",
-        "B08HLXZ6WW",
+        "B00WELR7FE",
         "B08HB2D77Y"
       ]
     },
@@ -1064,7 +1145,7 @@
       "colorHarmony": true,
       "totalRp": 1183000,
       "maxBudget": 1300000,
-      "latencyMs": 0.92,
+      "latencyMs": 1.01,
       "skuIds": [
         "B0B46PB7TX",
         "B09LKNT3H7",

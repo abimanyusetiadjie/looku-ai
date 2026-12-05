@@ -28,7 +28,7 @@ export const HOME_CANONICAL_FAQS: CanonicalFaq[] = [
   {
     question: "Bagaimana look.u memastikan rekomendasi bebas halusinasi & analitik bebas data leakage?",
     answer:
-      "look.u menggunakan 3-Stage Hybrid RAG di atas 1.000 SKU terindeks (0% halusinasi) dan melatih model ML pada 8.156 SKU bersih & 16.326 transaksi verified_purchase (2020–2023) dari McAuley-Lab/Amazon-Reviews-2023 tanpa target leakage.",
+      "look.u menggunakan 3-Stage Hybrid RAG di atas 1.000 SKU terindeks (0% halusinasi, Zero-Oracle-Leakage) dan melatih model ML pra-peluncuran (0 fitur rating & 0 usia) pada 8.156 SKU bersih & 16.326 ulasan terverifikasi (2020–2023) dari McAuley-Lab/Amazon-Reviews-2023.",
   },
   {
     question: "Kategori produk apa saja yang tersedia di katalog 1.000 SKU look.u?",
@@ -90,7 +90,7 @@ export function buildRootStructuredData() {
         },
         image: `${SITE_URL}/api/og`,
         description:
-          "look.u (LookU) adalah platform B2B E-Commerce Fashion dengan Flat-Lay Mix & Match Studio 4-Slot, Prediksi ML & Analisis Stok Zero-Leakage (8.156 SKU & 16.326 transaksi McAuley-Lab/Amazon-Reviews-2023 UC San Diego), UI/UX Terapan Dua Portal, dan 3-Stage Hybrid RAG pada 1.000 SKU terkurasi dari 732 brand nyata.",
+          "look.u (LookU) adalah platform Fashion AI & Analitik Ritel dengan Flat-Lay Mix & Match Studio 4-Slot, Prediksi ML Pra-Peluncuran & Analisis Stok Bebas Leakage (8.156 SKU & 16.326 ulasan terverifikasi McAuley-Lab/Amazon-Reviews-2023 UC San Diego), UI/UX Terapan Dua Portal, dan 3-Stage Hybrid RAG pada 1.000 SKU terkurasi dari 732 brand nyata.",
         areaServed: {
           "@type": "Country",
           name: "Indonesia",

@@ -38,6 +38,7 @@ export interface RagCatalogSku {
   numFeatures?: number;
   descriptionLen?: number;
   storeSkuCount?: number;
+  mlPredictedVelocityPerYear?: number;
   mlPredictedReviews?: number;
   mlHighDemandProb?: number;
   mlSegmentName?: string;

@@ -119,6 +119,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
         betaRaw: r.betaLogPrice,
         lift10: r.simulated10PctDiscountLiftPct,
         ci: `[${r.ci95Low}, ${r.ci95High}]`,
+        significant: Boolean(r.statisticallySignificant),
       };
     });
   }, [elast]);
@@ -133,6 +134,13 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
 
   const scope = rfm.datasetScope || {};
   const cqrTm = cqr?.testMetrics || {};
+  const topRule =
+    basket?.departmentSlotRules?.[0] ||
+    basket?.brandCoPurchaseRules?.[0] ||
+    basket?.categoryRules?.[0] ||
+    null;
+  const topElastRows = (elast?.byCategory || []).slice(0, 2);
+  const leastElastRow = (elast?.byCategory || [])[(elast?.byCategory || []).length - 1];
 
   return (
     <div className="space-y-6">
@@ -140,10 +148,10 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="rounded-xl bg-white border border-slate-200/80 p-4">
           <div className="text-xs text-slate-500">
-            Pembeli Terverifikasi
+            Panel Pengulas Terverifikasi
             <InfoTooltip
-              term="Segmentasi RFE-Tenure (Zero PII)"
-              explanation="Dihitung murni dari perilaku user_id terverifikasi (Recency, Frequency, Masa Aktif) tanpa data pribadi sensitif."
+              term="Panel RFE-Tenure (Zero PII)"
+              explanation="Panel 2.738 user_id pengulas aktif terurut kontigu di Amazon-2023 (bukan sampel acak populasi umum); mencerminkan intensitas ulasan berulang dalam panel."
               align="left"
             />
           </div>
@@ -151,52 +159,52 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
             {Number(scope.uniqueVerifiedBuyers || 0).toLocaleString("id-ID")}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            <span className="font-medium text-blue-600">{scope.repeatBuyersPct}%</span> repeat buyers
+            <span className="font-medium text-blue-600">{scope.repeatBuyersPct}%</span> multi-ulasan di panel
           </div>
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200/80 p-4">
-          <div className="text-xs text-slate-500">Kontribusi Power Buyers</div>
+          <div className="text-xs text-slate-500">Konsentrasi Power Reviewers</div>
           <div className="font-mono font-semibold text-2xl text-slate-900 mt-1 tabular-nums">
-            {rfm.segments?.[0]?.txSharePct ?? 52.2}%
+            {rfm.segments?.[0]?.txSharePct ?? 0}%
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            Dari hanya <span className="font-medium text-slate-800">{rfm.segments?.[0]?.buyerSharePct ?? 13.0}%</span> pembeli teratas
+            Dari <span className="font-medium text-slate-800">{rfm.segments?.[0]?.buyerSharePct ?? 0}%</span> pengulas teratas
           </div>
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200/80 p-4">
           <div className="text-xs text-slate-500">
-            Lift Bundling Tertinggi
+            Afinitas Signifikan (Fisher p&lt;0,05)
             <InfoTooltip
-              term="Apriori Lift"
-              explanation="Lift > 1,0 menandakan dua produk jauh lebih sering dibeli bersamaan dibanding kebetulan."
+              term="Apriori Lift + Fisher Exact Test"
+              explanation="Hanya pasangan lintas-ulasan dengan asosiasi positif (Lift > 1,0) dan uji Fisher Exact signifikan (p < 0,05) yang ditampilkan."
             />
           </div>
           <div className="font-mono font-semibold text-2xl text-slate-900 mt-1 tabular-nums">
-            {basket?.brandCoPurchaseRules?.[0]?.lift ?? basket?.departmentSlotRules?.[0]?.lift ?? 3.661}×
+            {topRule ? `${topRule.lift}×` : "—"}
           </div>
           <div className="text-[11px] text-slate-500 mt-1 truncate">
-            {basket?.brandCoPurchaseRules?.[0]
-              ? `${basket.brandCoPurchaseRules[0].antecedent} → ${basket.brandCoPurchaseRules[0].consequent}`
-              : `${basket?.departmentSlotRules?.[0]?.antecedent} → ${basket?.departmentSlotRules?.[0]?.consequent}`}
+            {topRule
+              ? `${topRule.antecedent} → ${topRule.consequent} (n=${topRule.coPurchaseBuyers})`
+              : "Belum ada aturan signifikan"}
           </div>
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200/80 p-4">
           <div className="text-xs text-slate-500">
-            Cakupan CQR (Target 80%)
+            Cakupan CQR Pre-Launch (Target 80%)
             <InfoTooltip
               term="Split Conformal CQR (P10–P90)"
-              explanation="Kalibrasi interval prediksi permintaan agar ~80% realisasi permintaan jatuh dalam rentang P10–P90."
+              explanation="Kalibrasi interval ketidakpastian kecepatan ulasan pra-peluncuran (0 fitur rating) agar ~80% observasi uji tercakup dalam P10–P90."
               align="right"
             />
           </div>
           <div className="font-mono font-semibold text-2xl text-slate-900 mt-1 tabular-nums">
-            {cqrTm.cqrCoveragePct ?? 79.78}%
+            {cqrTm.cqrCoveragePct ?? "—"}%
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            Naik dari {cqrTm.rawQuantileCoveragePct ?? 71.69}% mentah
+            Naik dari {cqrTm.rawQuantileCoveragePct ?? "—"}% mentah
           </div>
         </div>
       </div>
@@ -206,9 +214,9 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
         <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
           {(
             [
-              { id: "segments", label: "Segmen Pembeli" },
-              { id: "basket", label: "Pasangan Bundling" },
-              { id: "elasticity", label: "Diskon & CQR" },
+              { id: "segments", label: "Segmen Pengulas" },
+              { id: "basket", label: "Afinitas Co-Review" },
+              { id: "elasticity", label: "Sensitivitas Harga & CQR" },
             ] as const
           ).map((tab) => (
             <button
@@ -231,17 +239,24 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
         </span>
       </div>
 
-      {/* VIEW 1: SEGMEN PEMBELI */}
+      {/* VIEW 1: SEGMEN PENGULAS */}
       {subView === "segments" && (
         <div className="space-y-5">
+          {rfm.samplingBiasDisclosure && (
+            <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3 text-xs text-slate-600 leading-relaxed">
+              <strong className="text-slate-900">Keterbukaan Sampling Panel &amp; Koreksi Left-Censoring:</strong>{" "}
+              {rfm.samplingBiasDisclosure}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
             <div className="rounded-xl bg-white border border-slate-200/80 p-5 space-y-3">
               <div>
                 <h3 className="font-semibold text-sm text-slate-900">
-                  Porsi Pembeli vs Volume Transaksi (%)
+                  Porsi Pengulas vs Volume Ulasan Terverifikasi (%)
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Perbandingan jumlah pembeli dengan kontribusi total belanja per segmen.
+                  Perbandingan jumlah user_id dengan kontribusi total aktivitas ulasan per segmen panel.
                 </p>
               </div>
               <div style={{ width: "100%", height: 255 }}>
@@ -252,8 +267,8 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                     <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
                     <Tooltip formatter={(v: any) => `${v}%`} contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={TOOLTIP_WRAPPER_STYLE} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="PorsiPembeli" name="Porsi Pembeli (%)" fill="#CBD5E1" radius={[5, 5, 0, 0]} maxBarSize={28} />
-                    <Bar dataKey="PorsiTransaksi" name="Porsi Transaksi (%)" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="PorsiPembeli" name="Porsi Pengulas (%)" fill="#CBD5E1" radius={[5, 5, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="PorsiTransaksi" name="Porsi Ulasan (%)" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={28} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -262,10 +277,10 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
             <div className="rounded-xl bg-white border border-slate-200/80 p-5 space-y-3">
               <div>
                 <h3 className="font-semibold text-sm text-slate-900">
-                  Tren Transaksi Repeat vs Pembeli Baru (38 Bulan)
+                  Aktivitas Pengulas Berulang vs Pertama Tercatat (38 Bulan)
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Komposisi retensi bulanan dari 16.326 transaksi terverifikasi.
+                  Menggunakan riwayat penuh pra-2020 (bebas distorsi left-censoring Januari 2020) pada 16.326 ulasan terverifikasi.
                 </p>
               </div>
               <div style={{ width: "100%", height: 255 }}>
@@ -276,8 +291,8 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                     <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={LIGHT_TOOLTIP_STYLE} wrapperStyle={TOOLTIP_WRAPPER_STYLE} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Area type="monotone" dataKey="RepeatBuyer" stackId="1" name="Repeat Buyer" stroke="#2563EB" fill="#2563EB" fillOpacity={0.22} />
-                    <Area type="monotone" dataKey="NewBuyer" stackId="1" name="Pembeli Baru" stroke="#94A3B8" fill="#CBD5E1" fillOpacity={0.35} />
+                    <Area type="monotone" dataKey="RepeatBuyer" stackId="1" name="Pengulas Berulang (Riwayat Penuh)" stroke="#2563EB" fill="#2563EB" fillOpacity={0.22} />
+                    <Area type="monotone" dataKey="NewBuyer" stackId="1" name="Pertama Tercatat" stroke="#94A3B8" fill="#CBD5E1" fillOpacity={0.35} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -286,7 +301,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
 
           <div className="rounded-xl bg-white border border-slate-200/80 overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-100">
-              <h3 className="font-semibold text-sm text-slate-900">Profil 4 Segmen Pembeli</h3>
+              <h3 className="font-semibold text-sm text-slate-900">Profil 4 Segmen Panel Pengulas (RFE-Tenure)</h3>
             </div>
             <div className="sm:hidden px-4 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-mono text-slate-500 print:hidden">
               ← Geser tabel ke kanan →
@@ -296,8 +311,8 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                 <thead className="bg-slate-50 border-b border-slate-200/70 text-[11px] font-medium text-slate-500">
                   <tr>
                     <th className="py-3 px-4">Segmen</th>
-                    <th className="py-3 px-3 text-right">Pembeli</th>
-                    <th className="py-3 px-3 text-right">Transaksi</th>
+                    <th className="py-3 px-3 text-right">Pengulas</th>
+                    <th className="py-3 px-3 text-right">Ulasan</th>
                     <th className="py-3 px-3 text-right">Med. Freq</th>
                     <th className="py-3 px-3 text-right">Rating</th>
                     <th className="py-3 px-4">Rekomendasi Strategi</th>
@@ -330,132 +345,173 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
         </div>
       )}
 
-      {/* VIEW 2: PASANGAN BUNDLING (APRIORI) */}
+      {/* VIEW 2: AFINITAS CO-REVIEW (APRIORI + FISHER EXACT TEST) */}
       {subView === "basket" && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          <div className="xl:col-span-5 rounded-xl bg-white border border-slate-200/80 p-5 space-y-4">
-            <div>
-              <h3 className="font-semibold text-sm text-slate-900">
-                Skor Lift Pasangan Produk
-                <InfoTooltip
-                  term="Apriori Lift"
-                  explanation="Nilai Lift > 1,0 menunjukkan pasangan produk cocok dijadikan paket bundling."
-                  align="left"
-                />
-              </h3>
-              <p className="text-xs text-slate-500">Pilih level analisis pasangan pembelian bersama.</p>
+        <div className="space-y-4">
+          {basket?.scopeDisclosure && (
+            <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3 text-xs text-slate-600 leading-relaxed">
+              <strong className="text-slate-900">Keterbukaan Ruang Lingkup Afinitas:</strong> {basket.scopeDisclosure}
             </div>
-            <div className="inline-flex p-1 rounded-lg bg-slate-100 border border-slate-200/70">
-              {(
-                [
-                  { id: "dept", label: "Departemen" },
-                  { id: "category", label: "Kategori" },
-                  { id: "brand", label: "Merek" },
-                ] as const
-              ).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setRuleTab(t.id)}
-                  className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
-                    ruleTab === t.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            <div style={{ width: "100%", height: 255 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={liftChartData} layout="vertical" margin={{ top: 6, right: 16, left: 6, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
-                  <XAxis type="number" tick={{ fontSize: 10.5, fill: "#64748B" }} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
-                  <YAxis type="category" dataKey="pair" width={145} tick={{ fontSize: 10.5, fill: "#1E293B" }} axisLine={false} tickLine={false} />
-                  <Tooltip
-                    wrapperStyle={TOOLTIP_WRAPPER_STYLE}
-                    content={({ active, payload }) => {
-                      if (!active || !payload || !payload.length) return null;
-                      const row = payload[0].payload;
-                      return (
-                        <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[260px]">
-                          <div className="font-semibold text-slate-900 mb-1">{row.fullPair}</div>
-                          <div className="flex justify-between gap-4">
-                            <span className="text-slate-500">Lift Apriori</span>
-                            <span className="font-mono font-semibold text-blue-700">{row.Lift}×</span>
-                          </div>
-                          <div className="flex justify-between gap-4">
-                            <span className="text-slate-500">Confidence</span>
-                            <span className="font-mono">{row.confidencePct}%</span>
-                          </div>
-                          <div className="flex justify-between gap-4">
-                            <span className="text-slate-500">Pembeli Bersama</span>
-                            <span className="font-mono">{row.buyers} pembeli</span>
-                          </div>
-                        </div>
-                      );
-                    }}
-                  />
-                  <ReferenceLine x={1.0} stroke="#94A3B8" strokeDasharray="3 3" />
-                  <Bar dataKey="Lift" name="Lift" fill="#2563EB" radius={[0, 5, 5, 0]} maxBarSize={18} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
+          )}
 
-          <div className="xl:col-span-7 rounded-xl bg-white border border-slate-200/80 overflow-hidden flex flex-col">
-            <div className="px-5 py-3.5 border-b border-slate-100">
-              <h3 className="font-semibold text-sm text-slate-900">Aturan Pembelian Bersama (Apriori)</h3>
-              <p className="text-xs text-slate-500">Dasar rekomendasi paket bundling lintas item.</p>
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div className="xl:col-span-5 rounded-xl bg-white border border-slate-200/80 p-5 space-y-4">
+              <div>
+                <h3 className="font-semibold text-sm text-slate-900">
+                  Skor Lift Positif Signifikan (Fisher p &lt; 0,05)
+                  <InfoTooltip
+                    term="Apriori Lift + Fisher Exact"
+                    explanation="Aturan dengan Lift < 1,0 atau p ≥ 0,05 dibuang agar rekomendasi bundling bebas korelasi semu."
+                    align="left"
+                  />
+                </h3>
+                <p className="text-xs text-slate-500">Pilih level riwayat lintas-ulasan pengguna.</p>
+              </div>
+              <div className="inline-flex p-1 rounded-lg bg-slate-100 border border-slate-200/70">
+                {(
+                  [
+                    { id: "dept", label: "Departemen" },
+                    { id: "category", label: "Kategori" },
+                    { id: "brand", label: "Merek" },
+                  ] as const
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setRuleTab(t.id)}
+                    className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                      ruleTab === t.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              {liftChartData.length === 0 ? (
+                <div className="h-[255px] flex items-center justify-center text-center text-xs text-slate-500 px-4 bg-slate-50 rounded-lg border border-slate-200/70">
+                  Tidak ada pasangan merek yang lolos ambang ketat dukungan (n ≥ 5) &amp; signifikansi Fisher Exact (p &lt; 0,05). Ini dilaporkan secara jujur agar tidak menampilkan aturan sampel kecil yang rapuh.
+                </div>
+              ) : (
+                <div style={{ width: "100%", height: 255 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={liftChartData} layout="vertical" margin={{ top: 6, right: 16, left: 6, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
+                      <XAxis type="number" tick={{ fontSize: 10.5, fill: "#64748B" }} axisLine={{ stroke: "#F1F5F9" }} tickLine={false} />
+                      <YAxis type="category" dataKey="pair" width={145} tick={{ fontSize: 10.5, fill: "#1E293B" }} axisLine={false} tickLine={false} />
+                      <Tooltip
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={({ active, payload }) => {
+                          if (!active || !payload || !payload.length) return null;
+                          const row = payload[0].payload;
+                          return (
+                            <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[260px]">
+                              <div className="font-semibold text-slate-900 mb-1">{row.fullPair}</div>
+                              <div className="flex justify-between gap-4">
+                                <span className="text-slate-500">Lift Apriori</span>
+                                <span className="font-mono font-semibold text-blue-700">{row.Lift}×</span>
+                              </div>
+                              <div className="flex justify-between gap-4">
+                                <span className="text-slate-500">Confidence</span>
+                                <span className="font-mono">{row.confidencePct}%</span>
+                              </div>
+                              <div className="flex justify-between gap-4">
+                                <span className="text-slate-500">Pengulas Bersama</span>
+                                <span className="font-mono">{row.buyers} user</span>
+                              </div>
+                            </div>
+                          );
+                        }}
+                      />
+                      <ReferenceLine x={1.0} stroke="#94A3B8" strokeDasharray="3 3" />
+                      <Bar dataKey="Lift" name="Lift" fill="#2563EB" radius={[0, 5, 5, 0]} maxBarSize={18} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
             </div>
-            <div className="sm:hidden px-4 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-mono text-slate-500 print:hidden">
-              ← Geser tabel ke kanan →
-            </div>
-            <div className="overflow-x-auto flex-1">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 border-b border-slate-200/70 text-[11px] font-medium text-slate-500">
-                  <tr>
-                    <th className="py-2.5 px-4">Jika Membeli</th>
-                    <th className="py-2.5 px-3">Sering Membeli</th>
-                    <th className="py-2.5 px-3 text-right">Pembeli</th>
-                    <th className="py-2.5 px-3 text-right">Confidence</th>
-                    <th className="py-2.5 px-4 text-right">Lift</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {activeRules.slice(0, 8).map((r: any, idx: number) => (
-                    <tr key={`${r.antecedent}-${r.consequent}-${idx}`} className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-4 font-medium text-slate-900">
-                        {(r.antecedentLabel || r.antecedent).split(" (")[0]}
-                      </td>
-                      <td className="py-2.5 px-3 text-blue-700 font-medium">
-                        {(r.consequentLabel || r.consequent).split(" (")[0]}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-600">{r.coPurchaseBuyers}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-800">{r.confidencePct}%</td>
-                      <td className="py-2.5 px-4 text-right font-mono">
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">
-                          {r.lift}×
-                        </span>
-                      </td>
+
+            <div className="xl:col-span-7 rounded-xl bg-white border border-slate-200/80 overflow-hidden flex flex-col">
+              <div className="px-5 py-3.5 border-b border-slate-100">
+                <h3 className="font-semibold text-sm text-slate-900">Aturan Afinitas Lintas-Ulasan (Apriori + Fisher Exact)</h3>
+                <p className="text-xs text-slate-500">Riwayat lintas-produk per user_id terverifikasi (Lift &gt; 1,0).</p>
+              </div>
+              <div className="sm:hidden px-4 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-mono text-slate-500 print:hidden">
+                ← Geser tabel ke kanan →
+              </div>
+              <div className="overflow-x-auto flex-1">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-50 border-b border-slate-200/70 text-[11px] font-medium text-slate-500">
+                    <tr>
+                      <th className="py-2.5 px-4">Antecedent</th>
+                      <th className="py-2.5 px-3">Consequent</th>
+                      <th className="py-2.5 px-3 text-right">User (n)</th>
+                      <th className="py-2.5 px-3 text-right">Conf.</th>
+                      <th className="py-2.5 px-3 text-right">Fisher p</th>
+                      <th className="py-2.5 px-4 text-right">Lift</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {activeRules.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 px-4 text-center text-slate-500">
+                          Tidak ada aturan signifikan pada level ini setelah penyaringan Fisher p &lt; 0,05.
+                        </td>
+                      </tr>
+                    ) : (
+                      activeRules.slice(0, 8).map((r: any, idx: number) => (
+                        <tr key={`${r.antecedent}-${r.consequent}-${idx}`} className="hover:bg-slate-50/70">
+                          <td className="py-2.5 px-4 font-medium text-slate-900">
+                            {(r.antecedentLabel || r.antecedent).split(" (")[0]}
+                          </td>
+                          <td className="py-2.5 px-3 text-blue-700 font-medium">
+                            {(r.consequentLabel || r.consequent).split(" (")[0]}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-600">{r.coPurchaseBuyers}</td>
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-800">{r.confidencePct}%</td>
+                          <td className="py-2.5 px-3 text-right font-mono">
+                            {r.fisherPValue !== undefined ? (
+                              <span
+                                className={
+                                  r.statisticallySignificant
+                                    ? "text-emerald-700 font-semibold"
+                                    : "text-slate-500"
+                                }
+                              >
+                                {String(r.fisherPValue)}{" "}
+                                <span className="text-[10px]">
+                                  {r.statisticallySignificant ? "(Sig)" : "(n.s.)"}
+                                </span>
+                              </span>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-mono">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">
+                              {r.lift}×
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* VIEW 3: DISKON & CQR */}
+      {/* VIEW 3: SENSITIVITAS HARGA OBSERVASIONAL & CQR PRE-LAUNCH */}
       {subView === "elasticity" && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <div className="xl:col-span-7 rounded-xl bg-white border border-slate-200/80 p-5 space-y-3">
             <div>
               <h3 className="font-semibold text-sm text-slate-900">
-                Sensitivitas Diskon per Kategori (Elastisitas |β|)
+                Sensitivitas Harga Cross-Sectional per Kategori (Proksi Observasional |β|)
               </h3>
               <p className="text-xs text-slate-500">
-                5/5 kategori signifikan (95% CI). Semakin tinggi batang, semakin responsif terhadap diskon.
+                Estimasi log-log hedonik pada kecepatan ulasan/tahun (Train-Only, 200× Bootstrap 95% CI, 0 fitur rating).
               </p>
             </div>
             <div style={{ width: "100%", height: 245 }}>
@@ -473,41 +529,54 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
                         <div className="rounded-xl bg-white text-slate-900 px-3.5 py-2.5 shadow-lg border border-slate-200 text-xs max-w-[260px]">
                           <div className="font-semibold text-slate-900 mb-1">{row.fullName}</div>
                           <div className="flex justify-between gap-4">
-                            <span className="text-slate-500">Elastisitas β</span>
+                            <span className="text-slate-500">Slope Observasional β</span>
                             <span className="font-mono font-semibold text-blue-700">{row.betaRaw}</span>
                           </div>
                           <div className="flex justify-between gap-4">
-                            <span className="text-slate-500">Lift Diskon 10%</span>
-                            <span className="font-mono font-semibold text-slate-900">+{row.lift10}%</span>
+                            <span className="text-slate-500">Proksi Diskon −10%</span>
+                            <span className="font-mono font-semibold text-slate-900">
+                              {row.lift10 >= 0 ? "+" : ""}{row.lift10}%
+                            </span>
                           </div>
                           <div className="flex justify-between gap-4 text-[11px] text-slate-500 mt-0.5">
-                            <span>95% CI</span>
+                            <span>95% CI Bootstrap</span>
                             <span className="font-mono">{row.ci}</span>
+                          </div>
+                          <div className="flex justify-between gap-4 text-[11px] mt-0.5">
+                            <span className="text-slate-500">Status Uji</span>
+                            <span className={row.significant ? "font-semibold text-emerald-700" : "text-slate-500"}>
+                              {row.significant ? "Signifikan (CI < 0)" : "Tidak Signifikan (CI melintasi 0)"}
+                            </span>
                           </div>
                         </div>
                       );
                     }}
                   />
-                  <Bar dataKey="betaAbs" name="Elastisitas |β|" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={36}>
-                    {elastChartData.map((entry: any, idx: number) => (
-                      <Cell key={entry.name} fill={idx < 2 ? "#2563EB" : "#CBD5E1"} />
+                  <Bar dataKey="betaAbs" name="Sensitivitas |β|" fill="#2563EB" radius={[5, 5, 0, 0]} maxBarSize={36}>
+                    {elastChartData.map((entry: any) => (
+                      <Cell key={entry.name} fill={entry.significant ? "#2563EB" : "#CBD5E1"} />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/70 rounded-lg p-3">
-              <strong className="text-slate-900">Ringkasan Aksi:</strong> Prioritaskan promo diskon pada <b>Bawahan</b> (+8,15%) &amp; <b>Sepatu</b> (+7,76%); pertahankan margin penuh pada <b>Atasan &amp; Dress</b> (+2,78%).
+            <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/70 rounded-lg p-3 leading-relaxed">
+              <strong className="text-slate-900">Catatan Ekonometrika Jujur:</strong>{" "}
+              {topElastRows.length >= 2 && leastElastRow
+                ? `Sensitivitas observasional terbesar terlihat pada ${topElastRows[0].label.split(" (")[0]} (β=${topElastRows[0].betaLogPrice}) & ${topElastRows[1].label.split(" (")[0]} (β=${topElastRows[1].betaLogPrice}), sedangkan ${leastElastRow.label.split(" (")[0]} paling tidak sensitif (β=${leastElastRow.betaLogPrice}). `
+                : ""}
+              {elast?.econometricCaveat ||
+                "Nilai ini merupakan asosiasi harga lintas-SKU (cross-sectional), bukan bukti elastisitas kausal dari eksperimen A/B."}
             </p>
           </div>
 
           <div className="xl:col-span-5 rounded-xl bg-white border border-slate-200/80 p-5 space-y-4">
             <div>
               <h3 className="font-semibold text-sm text-slate-900">
-                Kalibrasi Ketidakpastian CQR (P10–P90)
+                Kalibrasi Ketidakpastian CQR Pre-Launch (P10–P90)
               </h3>
               <p className="text-xs text-slate-500">
-                Cakupan uji naik dari {cqrTm.rawQuantileCoveragePct}% menjadi <b>{cqrTm.cqrCoveragePct}%</b> (target 80%).
+                Cakupan uji bebas rating naik dari {cqrTm.rawQuantileCoveragePct}% menjadi <b>{cqrTm.cqrCoveragePct}%</b> (target 80%).
               </p>
             </div>
             <div className="space-y-2">

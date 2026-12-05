@@ -17,6 +17,7 @@ function loadTelemetryReports() {
   let ingest: any = null;
   let evalReport: any = null;
   let b2bReport: any = null;
+  let uxReport: any = null;
   try {
     const p1 = path.join(root, "data", "rag-ingest-report.json");
     if (fs.existsSync(p1)) ingest = JSON.parse(fs.readFileSync(p1, "utf8"));
@@ -29,7 +30,11 @@ function loadTelemetryReports() {
     const p3 = path.join(root, "data", "b2b-sales-analytics.json");
     if (fs.existsSync(p3)) b2bReport = JSON.parse(fs.readFileSync(p3, "utf8"));
   } catch {}
-  return { ingest, evalReport, b2bReport };
+  try {
+    const p4 = path.join(root, "data", "ux-quantitative-audit.json");
+    if (fs.existsSync(p4)) uxReport = JSON.parse(fs.readFileSync(p4, "utf8"));
+  } catch {}
+  return { ingest, evalReport, b2bReport, uxReport };
 }
 
 export const metadata: Metadata = buildPageMetadata({
@@ -67,20 +72,27 @@ const aboutBreadcrumb = buildBreadcrumbSchema([
 ]);
 
 export default function AboutPage() {
-  const { ingest, evalReport, b2bReport } = loadTelemetryReports();
+  const { ingest, evalReport, b2bReport, uxReport } = loadTelemetryReports();
   const sys = evalReport?.systems || {};
   const v0 = sys.baseline_0_vanilla_gemini_no_rag;
   const bA = sys.baseline_naive_keyword;
   const bB = sys.baseline_bm25_hard_filter;
   const bC = sys.baseline_dense_vector_only;
-  const bD = sys.baseline_linear_hybrid_knapsack;
+  const bD1 = sys.baseline_rrf_2signal_no_meta;
+  const bD2 = sys.baseline_linear_hybrid_knapsack;
   const prop = sys.looku_hybrid_rag_256d;
 
   const bestReg = b2bReport?.demandRegression?.modelComparison?.[0];
+  const brandReg = b2bReport?.demandRegression?.brandGroupedAudit;
   const bestClf = b2bReport?.highDemandClassification?.modelComparison?.[0];
   const bestTs = b2bReport?.timeSeriesForecast?.modelComparison?.[0];
   const sil = b2bReport?.portfolioSegmentation?.silhouetteScore;
   const ds = b2bReport?.dataSources;
+  const wcag = uxReport?.wcagContrastAudit;
+  const klm = uxReport?.klmGomsAudit;
+  const cb = uxReport?.codebaseAudit;
+  const heu = uxReport?.nielsenHeuristicAudit;
+  const liveFaith = evalReport?.endToEndFaithfulnessAudit;
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#141414]">
@@ -99,16 +111,16 @@ export default function AboutPage() {
         {/* 1. Unified Editorial Hero */}
         <header className="space-y-4 border-b border-black/[0.08] pb-8 max-w-3xl">
           <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
-            Peta Riset Capstone &amp; Tugas Akhir · Tim 3 Divisi
+            Peta Riset Capstone &amp; Tugas Akhir · Tim 3 Divisi · Audit Bebas Leakage
           </p>
           <h1 className="font-semibold tracking-tight text-3xl sm:text-5xl text-[#141414] leading-[1.12]">
-            Platform B2B E-Commerce Fashion Berbasis Prediksi ML, Hybrid RAG, &amp; UI/UX Terapan.
+            Platform Fashion AI &amp; Analitik Ritel Berbasis Prediksi ML, Hybrid RAG, &amp; UI/UX Terapan.
           </h1>
           <p className="text-sm sm:text-base text-[#66635E] leading-relaxed">
             <strong>Look.u</strong> di <span className="font-mono text-[#141414]">looku.site</span> menggunakan satu sumber dataset riset publik resmi{" "}
             <strong>McAuley-Lab/Amazon-Reviews-2023 (Clothing, Shoes &amp; Jewelry — Hou et al., 2024, UC San Diego)</strong>{" "}
-            dari hulu ke hilir: <strong>30.000 data produk mentah → 8.156 SKU bersih</strong> &amp;{" "}
-            <strong>50.000 ulasan mentah → 16.326 transaksi terverifikasi (2020–2023)</strong>, dengan <strong>1.000 SKU terkurasi</strong> aktif di katalog, Studio, Hybrid RAG, dan Simulator ML B2B.
+            dari hulu ke hilir: <strong>30.000 metadata produk mentah → {(ds?.cleanProductsCount ?? 8156).toLocaleString("id-ID")} SKU bersih</strong> &amp;{" "}
+            <strong>50.000 ulasan mentah → {(ds?.cleanReviewsCount ?? 16326).toLocaleString("id-ID")} ulasan terverifikasi (2020–2023)</strong>, dengan <strong>{(ingest?.finalSkuCount ?? 1000).toLocaleString("id-ID")} SKU terkurasi</strong> aktif di katalog, Studio, Hybrid RAG, dan Simulator Analitik. Seluruh eksperimen telah diaudit bebas kebocoran data (zero rating/age leakage &amp; zero oracle leakage).
           </p>
         </header>
 
@@ -118,32 +130,32 @@ export default function AboutPage() {
             <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
               Pembagian Kerja &amp; Pendalaman 3 Anggota
             </p>
-            <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">Tiga Pilar Utama Ekosistem B2B</h2>
+            <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">Tiga Pilar Utama Ekosistem Look.u</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Anggota 1 — Abimanyu Setiadjie (Prediksi ML & Analisis Pembelian/Permintaan vs Stok) */}
+            {/* Anggota 1 — Abimanyu Setiadjie (Prediksi ML & Analisis Permintaan vs Stok) */}
             <Link
               href="/admin"
               className="group rounded-2xl bg-[#141414] text-white border border-[#141414] p-6 flex flex-col justify-between gap-5 transition-colors hover:bg-[#222222]"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-[#E6B39A]">
-                    Anggota 1 · Prediksi ML &amp; Stok B2B
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-[#93C5FD]">
+                    Anggota 1 · Prediksi ML &amp; Stok Ritel
                   </span>
-                  <TrendingUp className="w-4 h-4 text-[#E6B39A] shrink-0" />
+                  <TrendingUp className="w-4 h-4 text-[#93C5FD] shrink-0" />
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-semibold tracking-tight text-xl text-white">
-                    Prediksi ML &amp; Pembelian/Permintaan vs Stok
+                    Prediksi ML Pra-Peluncuran &amp; Stok
                   </h3>
                   <p className="text-[11px] font-mono text-white/60">
                     Abimanyu Setiadjie · 41823010115
                   </p>
                 </div>
                 <p className="text-xs text-white/75 leading-relaxed">
-                  Pipeline CRISP-DM zero-leakage &amp; 15 model lintas keluarga: Simulator Produk A vs B (β = {b2bReport?.demandRegression?.logPriceElasticityBeta ?? -0.5874}), 5 model regresi ({bestReg?.model ?? "Stacking Ensemble"} Test R² {bestReg?.r2 ?? 0.5456}), 5 klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? 0.7821}), Holt-Winters Seasonal (MAPE {bestTs?.mapePct ?? 6.76}%), K-Means 4 klaster, &amp; Interactive Inventory Decision Engine (Safety Stock, ROP, DOI, &amp; Upload CSV).
+                  Pipeline CRISP-DM ketat bebas leakage (0 fitur rating &amp; 0 usia) memprediksi kecepatan ulasan tahunan: 5 model regresi ({bestReg?.model ?? "Stacking Ensemble"} Within-Brand Test R² {bestReg?.r2 ?? "—"} · Brand-Grouped R² {brandReg?.groupHoldoutTestR2 ?? "—"}), 5 klasifikasi High-Demand (AUC {bestClf?.rocAuc ?? "—"} · PR-AUC {bestClf?.prAuc ?? "—"}), Deret Waktu 38 bulan (Rolling CV MAPE {bestTs?.rollingCvMapePct ?? "—"}%), K-Means 4 klaster (Silhouette {sil ?? "—"}), &amp; Decision Engine Stok (CQR, Safety Stock, ROP, EOQ).
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium text-white">
@@ -162,7 +174,7 @@ export default function AboutPage() {
                   <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
                     Anggota 2 · UI/UX &amp; Heuristik
                   </span>
-                  <Layers className="w-4 h-4 text-[#B85D3B] shrink-0" />
+                  <Layers className="w-4 h-4 text-[#2563EB] shrink-0" />
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-semibold tracking-tight text-xl text-[#141414]">
@@ -173,7 +185,7 @@ export default function AboutPage() {
                   </p>
                 </div>
                 <p className="text-xs text-[#66635E] leading-relaxed">
-                  Redesign UCD Dua Portal (−758 baris kompleksitas), audit KLM-GOMS (−68,7% klik · −64,8% waktu), verifikasi W3C WCAG 2.1 (8/8 pasangan · maks 18,42:1 AAA), 38 ARIA &amp; 70 landmark HTML5, serta 10 Heuristik Jakob Nielsen (mean severity 0,20/4,00).
+                  Arsitektur Dua Portal terpisah, verifikasi W3C WCAG 2.1 otomatis pada token aktif Calm Royal Blue + Slate ({wcag?.aaOrHigherCount ?? 8}/{wcag?.pairsTested ?? 8} lolos AA · maks {wcag?.maxContrastRatio ?? 17.85}:1 AAA), {cb?.ariaAttributesCount ?? 121} atribut ARIA &amp; {cb?.semanticLandmarksCount ?? 67} landmark HTML5, estimasi analitis KLM-GOMS (−{klm?.avgClickReductionPct ?? 68.7}% klik · −{klm?.avgTimeReductionPct ?? 64.8}% waktu), serta self-audit internal 10 Heuristik Nielsen (mean severity {heu?.meanSeverity ?? 0.2}/4,0).
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
@@ -203,7 +215,7 @@ export default function AboutPage() {
                   </p>
                 </div>
                 <p className="text-xs text-[#66635E] leading-relaxed">
-                  Ablation 6 arsitektur dengan 36/36 live 256-d vektor: RRF (k=60) + Knapsack meraih NDCG@5 {prop?.ndcgAt5 ?? 0.844}, MRR {prop?.mrr ?? 0.8415}, 0,0% halusinasi, 100% budget fit ({prop?.meanLatencyMs ?? 1.49} ms), 100% LLM Faithfulness, &amp; Black-Box 10/10 PASS.
+                  Ablasi 7 arsitektur Zero-Oracle-Leakage pada 36/36 live 256-d vektor (parser kueri murni 100% akurat): RRF (k=60) + Knapsack + Harmoni meraih NDCG@5 {prop?.ndcgAt5 ?? "—"}, MRR {prop?.mrr ?? "—"}, Harmoni Warna {prop?.colorHarmonyPct ?? "—"}%, 0,0% halusinasi, retrieval lokal {prop?.meanLatencyMs ?? "—"} ms (live LLM {liveFaith?.meanLiveLlmLatencyMs ?? "—"} ms), &amp; 100% Faithfulness ASIN/Harga.
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
@@ -216,18 +228,18 @@ export default function AboutPage() {
 
         {/* 3. Quantitative Benchmarks Side-by-Side (ML Sales + Hybrid RAG) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Hybrid RAG 6-Architecture Benchmark */}
+          {/* Hybrid RAG 7-Architecture Benchmark */}
           <div className="lg:col-span-7 rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-6 space-y-5">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#B85D3B]">
-                  Evaluasi 36/36 Live 256-d Vektor · {ingest?.finalSkuCount ?? 1000} SKU Aktif · RRF k=60
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#2563EB]">
+                  Evaluasi Zero-Oracle-Leakage · 36/36 Live 256-d Vektor · {ingest?.finalSkuCount ?? 1000} SKU Aktif
                 </p>
                 <h2 className="font-semibold tracking-tight text-2xl text-[#141414]">
-                  Benchmark 6 Arsitektur Hybrid RAG (0% Halusinasi)
+                  Benchmark 7 Arsitektur Hybrid RAG (0% Halusinasi)
                 </h2>
               </div>
-              <ShieldCheck className="w-5 h-5 text-[#1F5E3B] shrink-0" />
+              <ShieldCheck className="w-5 h-5 text-[#15803D] shrink-0" />
             </div>
 
             {prop && (
@@ -238,7 +250,8 @@ export default function AboutPage() {
                       <th className="py-2.5 px-3">Arsitektur</th>
                       <th className="py-2.5 px-2 text-center">Halusinasi</th>
                       <th className="py-2.5 px-2 text-center">NDCG@5</th>
-                      <th className="py-2.5 px-2 text-center">Budget Fit</th>
+                      <th className="py-2.5 px-2 text-center">Budget</th>
+                      <th className="py-2.5 px-2 text-center">Harmoni</th>
                       <th className="py-2.5 px-2 text-right">Latensi</th>
                     </tr>
                   </thead>
@@ -246,56 +259,72 @@ export default function AboutPage() {
                     {v0 && (
                       <tr>
                         <td className="py-2.5 px-3 font-sans">Vanilla Gemini (No-RAG)</td>
-                        <td className="py-2.5 px-2 text-center text-[#9A4929] font-semibold">
+                        <td className="py-2.5 px-2 text-center text-[#B91C1C] font-semibold">
                           {v0.hallucinationRatePct}%
                         </td>
                         <td className="py-2.5 px-2 text-center text-[#8E8A84]">—</td>
                         <td className="py-2.5 px-2 text-center">{v0.budgetCompliancePct}%*</td>
-                        <td className="py-2.5 px-2 text-right">{v0.meanLatencyMs} ms</td>
+                        <td className="py-2.5 px-2 text-center text-[#8E8A84]">—</td>
+                        <td className="py-2.5 px-2 text-right">{v0.meanLatencyMs} ms (LLM)</td>
                       </tr>
                     )}
                     {bA && (
                       <tr>
                         <td className="py-2.5 px-3 font-sans">Naive Keyword</td>
                         <td className="py-2.5 px-2 text-center">0.0%</td>
-                        <td className="py-2.5 px-2 text-center">{bA.ndcgAt5 ?? "0.4908"}</td>
+                        <td className="py-2.5 px-2 text-center">{bA.ndcgAt5}</td>
                         <td className="py-2.5 px-2 text-center">{bA.budgetCompliancePct}%</td>
+                        <td className="py-2.5 px-2 text-center">{bA.colorHarmonyPct}%</td>
                         <td className="py-2.5 px-2 text-right">{bA.meanLatencyMs} ms</td>
                       </tr>
                     )}
                     {bB && (
                       <tr>
-                        <td className="py-2.5 px-3 font-sans">Sparse BM25 + Filter</td>
+                        <td className="py-2.5 px-3 font-sans">Sparse BM25 + Parsed Filter</td>
                         <td className="py-2.5 px-2 text-center">0.0%</td>
-                        <td className="py-2.5 px-2 text-center">{bB.ndcgAt5 ?? "0.5897"}</td>
+                        <td className="py-2.5 px-2 text-center">{bB.ndcgAt5}</td>
                         <td className="py-2.5 px-2 text-center">{bB.budgetCompliancePct}%</td>
+                        <td className="py-2.5 px-2 text-center">{bB.colorHarmonyPct}%</td>
                         <td className="py-2.5 px-2 text-right">{bB.meanLatencyMs} ms</td>
                       </tr>
                     )}
                     {bC && (
                       <tr>
-                        <td className="py-2.5 px-3 font-sans">Dense 256-d Only + Filter</td>
+                        <td className="py-2.5 px-3 font-sans">Dense 256-d + Parsed Filter</td>
                         <td className="py-2.5 px-2 text-center">0.0%</td>
-                        <td className="py-2.5 px-2 text-center">{bC.ndcgAt5 ?? "0.5769"}</td>
+                        <td className="py-2.5 px-2 text-center">{bC.ndcgAt5}</td>
                         <td className="py-2.5 px-2 text-center">{bC.budgetCompliancePct}%</td>
+                        <td className="py-2.5 px-2 text-center">{bC.colorHarmonyPct}%</td>
                         <td className="py-2.5 px-2 text-right">{bC.meanLatencyMs} ms</td>
                       </tr>
                     )}
-                    {bD && (
+                    {bD1 && (
+                      <tr>
+                        <td className="py-2.5 px-3 font-sans">2-Signal RRF (Dense + BM25, No Meta)</td>
+                        <td className="py-2.5 px-2 text-center">0.0%</td>
+                        <td className="py-2.5 px-2 text-center">{bD1.ndcgAt5}</td>
+                        <td className="py-2.5 px-2 text-center">{bD1.budgetCompliancePct}%</td>
+                        <td className="py-2.5 px-2 text-center">{bD1.colorHarmonyPct}%</td>
+                        <td className="py-2.5 px-2 text-right">{bD1.meanLatencyMs} ms</td>
+                      </tr>
+                    )}
+                    {bD2 && (
                       <tr>
                         <td className="py-2.5 px-3 font-sans">Linear Hybrid + Knapsack</td>
                         <td className="py-2.5 px-2 text-center">0.0%</td>
-                        <td className="py-2.5 px-2 text-center">{bD.ndcgAt5 ?? "0.7713"}</td>
-                        <td className="py-2.5 px-2 text-center">{bD.budgetCompliancePct}%</td>
-                        <td className="py-2.5 px-2 text-right">{bD.meanLatencyMs} ms</td>
+                        <td className="py-2.5 px-2 text-center">{bD2.ndcgAt5}</td>
+                        <td className="py-2.5 px-2 text-center">{bD2.budgetCompliancePct}%</td>
+                        <td className="py-2.5 px-2 text-center">{bD2.colorHarmonyPct}%</td>
+                        <td className="py-2.5 px-2 text-right">{bD2.meanLatencyMs} ms</td>
                       </tr>
                     )}
-                    <tr className="bg-[#EDF5F0] text-[#141414] font-semibold">
-                      <td className="py-2.5 px-3 font-sans">LookU RRF (k=60) + Knapsack</td>
-                      <td className="py-2.5 px-2 text-center text-[#1F5E3B]">0.0%</td>
-                      <td className="py-2.5 px-2 text-center text-[#1F5E3B]">{prop.ndcgAt5 ?? "0.8440"}</td>
-                      <td className="py-2.5 px-2 text-center text-[#1F5E3B]">{prop.budgetCompliancePct}%</td>
-                      <td className="py-2.5 px-2 text-right text-[#1F5E3B]">{prop.meanLatencyMs} ms</td>
+                    <tr className="bg-[#EFF6FF] text-[#141414] font-semibold">
+                      <td className="py-2.5 px-3 font-sans">LookU RRF (k=60) + Knapsack + Harmony</td>
+                      <td className="py-2.5 px-2 text-center text-[#15803D]">0.0%</td>
+                      <td className="py-2.5 px-2 text-center text-[#1D4ED8]">{prop.ndcgAt5}</td>
+                      <td className="py-2.5 px-2 text-center text-[#15803D]">{prop.budgetCompliancePct}%</td>
+                      <td className="py-2.5 px-2 text-center text-[#15803D]">{prop.colorHarmonyPct}%</td>
+                      <td className="py-2.5 px-2 text-right text-[#1D4ED8]">{prop.meanLatencyMs} ms</td>
                     </tr>
                   </tbody>
                 </table>
@@ -309,7 +338,7 @@ export default function AboutPage() {
               </div>
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                 <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Pool Bersih ML</span>
-                <span className="font-semibold tracking-tight text-xl text-[#1F5E3B]">{(ds?.cleanProductsCount ?? 8156).toLocaleString("id-ID")}</span>
+                <span className="font-semibold tracking-tight text-xl text-[#15803D]">{(ds?.cleanProductsCount ?? 8156).toLocaleString("id-ID")}</span>
               </div>
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                 <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Brand Katalog</span>
@@ -317,74 +346,81 @@ export default function AboutPage() {
               </div>
               <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                 <span className="text-[10px] font-mono uppercase text-[#8E8A84] block">Harmoni Warna</span>
-                <span className="font-semibold tracking-tight text-xl text-[#141414]">{prop?.colorHarmonyPct ?? 100}%</span>
+                <span className="font-semibold tracking-tight text-xl text-[#1D4ED8]">{prop?.colorHarmonyPct ?? "—"}%</span>
               </div>
             </div>
 
             <p className="text-[11px] text-[#66635E] leading-relaxed">
-              *Baseline 0 (<code>{v0?.modelUsed ?? "gemini-2.5-flash"}</code>) menghitung budget dari estimasi harga &amp; URL ASIN Amazon rekaan sendiri (<strong>{v0?.hallucinationRatePct ?? 100}% halusinasi</strong>).{" "}
-              Seluruh 1.000/1.000 vektor 256-d SKU tersimpan di <code>rag-index.json</code>{" "}
-              ({evalReport?.queryEmbeddingsUsed > 0 ? `${evalReport.queryEmbeddingsUsed}/36 query vector 256-d aktif` : "run benchmark ini menguji graceful BM25 + Stage-3 Knapsack fallback saat kuota harian Free Tier 1.000 embed/hari terpakai indeks"}).
+              *Baseline 0 (<code>{v0?.modelUsed ?? "gemini-2.5-flash"}</code>) menebak harga &amp; URL ASIN Amazon fiktif (<strong>{v0?.hallucinationRatePct ?? 100}% halusinasi</strong>).{" "}
+              Latensi <code>{prop?.meanLatencyMs ?? "—"} ms</code> adalah waktu retrieval indeks lokal (tanpa generasi LLM), sedangkan latensi end-to-end live Gemini 2.5 Flash tercatat <strong>{liveFaith?.meanLiveLlmLatencyMs ?? "—"} ms</strong> dengan <strong>100% Faithfulness ASIN &amp; Harga</strong>. Seluruh 7 arsitektur hanya membaca teks kueri mentah (0 kebocoran label ground-truth).
             </p>
           </div>
 
-          {/* B2B Sales ML Summary Card */}
+          {/* ML Predictive Summary Card */}
           <div className="lg:col-span-5 rounded-2xl bg-white border border-black/[0.08] p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
-                  Evaluasi ML Zero-Leakage (8.156 SKU · 16.326 Transaksi)
+                  Evaluasi ML Pra-Peluncuran Bebas Leakage ({(ds?.cleanProductsCount ?? 8156).toLocaleString("id-ID")} SKU · {(ds?.cleanReviewsCount ?? 16326).toLocaleString("id-ID")} Ulasan)
                 </p>
                 <h2 className="font-semibold tracking-tight text-2xl text-[#141414]">
-                  Akurasi Prediksi Permintaan &amp; Portofolio B2B
+                  Akurasi Prediksi Kecepatan Ulasan &amp; Portofolio
                 </h2>
               </div>
 
               <div className="space-y-2.5 text-xs">
-                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center gap-2">
                   <div>
-                    <p className="font-semibold text-[#141414]">Regresi Permintaan SKU (+Rich FE &amp; SHAP)</p>
-                    <p className="text-[#66635E]">{bestReg?.model ?? "Stacking Ensemble (XGB+LGB+RF)"} ({b2bReport?.demandRegression?.modelComparison?.length ?? 5} Model · 10-Fold Sig.)</p>
+                    <p className="font-semibold text-[#141414]">Regresi Kecepatan Ulasan (0 Rating, 0 Usia)</p>
+                    <p className="text-[#66635E]">
+                      {bestReg?.model ?? "Stacking Ensemble"} · Brand-Grouped R² {brandReg?.groupHoldoutTestR2 ?? "—"}
+                    </p>
                   </div>
-                  <span className="font-mono font-semibold text-[#1F5E3B]">
-                    R² {bestReg?.r2 ?? 0.5456}
+                  <span className="font-mono font-semibold text-[#1D4ED8] shrink-0">
+                    R² {bestReg?.r2 ?? "—"}
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center gap-2">
                   <div>
-                    <p className="font-semibold text-[#141414]">Klasifikasi High-Demand (Top 25%)</p>
-                    <p className="text-[#66635E]">{bestClf?.model ?? "Stacking Ensemble (XGB+LGB+RF)"} ({b2bReport?.highDemandClassification?.modelComparison?.length ?? 5} Model · Train-OOF Th)</p>
+                    <p className="font-semibold text-[#141414]">Klasifikasi High-Velocity (Top 25% Train-P75)</p>
+                    <p className="text-[#66635E]">
+                      {bestClf?.model ?? "Stacking Ensemble"} · PR-AUC {bestClf?.prAuc ?? "—"} · Brier {bestClf?.brierScore ?? "—"}
+                    </p>
                   </div>
-                  <span className="font-mono font-semibold text-[#1F5E3B]">
-                    AUC {bestClf?.rocAuc ?? 0.7821}
+                  <span className="font-mono font-semibold text-[#15803D] shrink-0">
+                    AUC {bestClf?.rocAuc ?? "—"}
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center gap-2">
                   <div>
-                    <p className="font-semibold text-[#141414]">Time-Series Forecasting (38 Bln)</p>
-                    <p className="text-[#66635E]">{bestTs?.model ?? "Holt-Winters Damped Seasonal (Add, s=12)"} (6-Bln Holdout)</p>
+                    <p className="font-semibold text-[#141414]">Deret Waktu Ulasan Makro (38 Bln)</p>
+                    <p className="text-[#66635E]">
+                      {bestTs?.model ?? "Holt-Winters"} · Rolling CV {bestTs?.rollingCvMapePct ?? "—"}% · MASE {bestTs?.mase ?? "—"}
+                    </p>
                   </div>
-                  <span className="font-mono font-semibold text-[#141414]">
-                    MAPE {bestTs?.mapePct ?? 6.76}%
+                  <span className="font-mono font-semibold text-[#141414] shrink-0">
+                    MAPE {bestTs?.mapePct ?? "—"}%
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center">
+                <div className="p-3.5 rounded-xl bg-[#FAF9F7] border border-black/[0.06] flex justify-between items-center gap-2">
                   <div>
-                    <p className="font-semibold text-[#141414]">Segmentasi Portofolio K-Means</p>
-                    <p className="text-[#66635E]">4 Klaster Strategi B2B (3 Sumbu Inti · n=8.156 SKU)</p>
+                    <p className="font-semibold text-[#141414]">Segmentasi Portofolio K-Means (k=4)</p>
+                    <p className="text-[#66635E]">
+                      Harga × Velocity × Rating (struktur moderat alami ritel)
+                    </p>
                   </div>
-                  <span className="font-mono font-semibold text-[#B85D3B]">
-                    Silhouette {sil ?? 0.2849}
+                  <span className="font-mono font-semibold text-[#1D4ED8] shrink-0">
+                    Silh. {sil ?? "—"}
                   </span>
                 </div>
               </div>
 
               <div className="space-y-1.5 pt-1 text-xs text-[#66635E]">
                 <p className="inline-flex items-center gap-1.5 text-[#141414] font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#1F5E3B]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D]" />
                   <span>Sitasi Dataset Resmi Akademik (Sumber Tunggal)</span>
                 </p>
                 <p className="leading-relaxed text-[11px]">

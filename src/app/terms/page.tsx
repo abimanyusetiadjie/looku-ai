@@ -66,15 +66,15 @@ export default function TermsPage() {
 
           <section className="bg-white border border-black/[0.08] rounded-2xl p-6 space-y-3">
             <h2 className="font-semibold text-lg text-[#141414] flex items-center gap-2.5">
-              <BarChart3 className="w-4 h-4 text-[#B85D3B]" />
-              <span>2. Batasan Interpretasi Prediksi Machine Learning B2B</span>
+              <BarChart3 className="w-4 h-4 text-[#2563EB]" />
+              <span>2. Batasan Interpretasi Prediksi Machine Learning</span>
             </h2>
             <p>
-              Proyeksi permintaan SKU, probabilitas <em>High-Demand</em>, simulasi diskon
-              (elastisitas harga Ridge <code className="font-mono text-xs">β = -0.5874</code>),
-              peramalan deret waktu <em>Holt-Winters Seasonal</em>, serta klaster portofolio{" "}
+              Proyeksi kecepatan ulasan SKU pra-peluncuran (bebas fitur rating &amp; usia), probabilitas{" "}
+              <em>High-Velocity</em>, simulasi sensitivitas harga (slope observasional cross-sectional log-linear, bukan elastisitas kausal A/B),
+              peramalan deret waktu ulasan makro <em>Holt-Winters Seasonal</em>, serta klaster portofolio{" "}
               <em>K-Means</em> merupakan alat bantu pengambilan keputusan berbasis data historis
-              2020–2023.
+              2020–2023 dan bukan pencatatan omzet atau kasir ERP aktual.
             </p>
             <p className="text-xs text-[#66635E]">
               Keputusan pengadaan stok, penetapan harga jual, dan kebijakan promosi akhir tetap

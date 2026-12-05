@@ -871,7 +871,7 @@ export default function FashionAssistantWorkspace({
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
-                    <span>3-Stage Hybrid RAG (1,49 ms)</span>
+                    <span>3-Stage Hybrid RAG (Retrieval ~1,6 ms)</span>
                   </span>
                 </div>
               </div>
@@ -1041,7 +1041,7 @@ export default function FashionAssistantWorkspace({
                       3-Stage Hybrid RAG &amp; 15 Model ML
                     </h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Didukung Reciprocal Rank Fusion (0,0% halusinasi, latensi 1,49 ms) dan validasi empiris atas 8.156 SKU McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).
+                      Didukung Reciprocal Rank Fusion (0,0% halusinasi, retrieval indeks lokal ~1,6 ms) dan validasi ML pra-peluncuran bebas leakage atas 8.156 SKU McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).
                     </p>
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-slate-200/70 text-xs font-semibold text-[#141414] group-hover:text-[#2563EB]">
