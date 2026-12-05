@@ -17,9 +17,8 @@ import {
   RotateCcw,
   Shuffle,
   ShieldCheck,
-  TrendingUp,
   Layers,
-  ClipboardCheck,
+  Scale,
 } from "lucide-react";
 import Footer from "@/components/Footer";
 import type { ChatOutfitCard, OutfitItem, OOTDRecommendation } from "@/lib/types";
@@ -64,51 +63,137 @@ interface AssistantMessage {
 
 const PROMPT_STARTERS = [
   {
-    short: "Bundling formal pria ≤ 1,2jt",
-    text: "Rancang paket bundling formal pria yang rapi dari katalog nyata, budget total maksimal 1,2 juta",
+    short: "Outfit kantor pria ≤ 1,2jt",
+    text: "Rancang setelan outfit kantor pria yang rapi dari katalog nyata, budget total maksimal 1,2 juta",
   },
   {
-    short: "Paket kasual wanita ≤ 1jt",
-    text: "Kurasi paket bundling kasual wanita warna earth tone dari katalog produk nyata, budget maksimal 1 juta",
+    short: "Casual earth tone wanita ≤ 1jt",
+    text: "Kurasi outfit kasual wanita warna earth tone dari katalog produk nyata, budget maksimal 1 juta",
   },
   {
-    short: "Paket kantor wanita ≤ 1,5jt",
-    text: "Susun paket bundling kantor wanita smart casual budget maksimal 1,5 juta",
+    short: "Smart casual wanita ≤ 1,5jt",
+    text: "Susun setelan smart casual kantor wanita budget maksimal 1,5 juta",
   },
   {
-    short: "Padukan kemeja putih (Owned)",
+    short: "Padukan kemeja putihku (≤ 850rb)",
     text: "Aku sudah punya kemeja putih polos, carikan pasangan bawahan dan sepatu dari katalog budget 850rb",
   },
 ];
 
-const STUDIO_PREVIEW_TILES = [
+const HERO_OUTFIT_SETS = [
   {
-    slot: "Atasan",
-    brand: "adidas",
-    name: "Men's Basic Badge Of Sport Tee",
-    img: "https://m.media-amazon.com/images/I/91-mgHZCfWL._AC_UL1500_.jpg",
-    href: "/studio?sku=B08XC9Z2J5",
+    title: "Casual Clean · Pria",
+    vibe: "Kuliah & Hangout",
+    tiles: [
+      {
+        id: "B08XC9Z2J5",
+        slot: "Atasan",
+        brand: "adidas",
+        name: "Basic Badge Of Sport Tee",
+        priceRp: 240000,
+        img: "https://m.media-amazon.com/images/I/91-mgHZCfWL._AC_UL1500_.jpg",
+      },
+      {
+        id: "B0BGRHX51N",
+        slot: "Bawahan",
+        brand: "Levi's",
+        name: "501 Original Fit Jeans",
+        priceRp: 846000,
+        img: "https://m.media-amazon.com/images/I/61KZWAUBVbL._AC_UL1000_.jpg",
+      },
+      {
+        id: "B09LKNT3H7",
+        slot: "Outer",
+        brand: "Amazon Essentials",
+        name: "Polar Fleece Shirt Jacket",
+        priceRp: 383000,
+        img: "https://m.media-amazon.com/images/I/91LHqRHgyRL._AC_UL1500_.jpg",
+      },
+      {
+        id: "B01N6HBJEB",
+        slot: "Sepatu",
+        brand: "PUMA",
+        name: "Smash v2 NBK Sneaker",
+        priceRp: 800000,
+        img: "https://m.media-amazon.com/images/I/71w9th-HHmL._AC_UL1500_.jpg",
+      },
+    ],
   },
   {
-    slot: "Bawahan",
-    brand: "Levi's",
-    name: "501 Original Fit Jeans",
-    img: "https://m.media-amazon.com/images/I/61KZWAUBVbL._AC_UL1000_.jpg",
-    href: "/studio?sku=B0BGRHX51N",
+    title: "Smart Casual · Wanita",
+    vibe: "Harian & Kuliah",
+    tiles: [
+      {
+        id: "B07FCJXGBN",
+        slot: "Atasan",
+        brand: "Bulotus",
+        name: "Zip Front V-Neck Tunic Top",
+        priceRp: 448000,
+        img: "https://m.media-amazon.com/images/I/71Li-lq7foL._AC_UL1500_.jpg",
+      },
+      {
+        id: "B00Y5T5DNQ",
+        slot: "Bawahan",
+        brand: "Gloria Vanderbilt",
+        name: "Classic Amanda High Rise Jean",
+        priceRp: 657000,
+        img: "https://m.media-amazon.com/images/I/81Ix93KHHkL._AC_UL1500_.jpg",
+      },
+      {
+        id: "B0B9WZDZRL",
+        slot: "Outer",
+        brand: "Century Star",
+        name: "Cozy Pullover Hoodie",
+        priceRp: 464000,
+        img: "https://m.media-amazon.com/images/I/61ceBQOD84L._AC_UL1500_.jpg",
+      },
+      {
+        id: "B09M74TRNM",
+        slot: "Sepatu",
+        brand: "TIOSEBON",
+        name: "Athletic Slip-On Sneakers",
+        priceRp: 624000,
+        img: "https://m.media-amazon.com/images/I/71h6D0cwSLL._AC_UL1500_.jpg",
+      },
+    ],
   },
   {
-    slot: "Outer",
-    brand: "GIVON",
-    name: "Lightweight Zip-Up Hoodie",
-    img: "https://m.media-amazon.com/images/I/71RQyv9lFiL._AC_UL1500_.jpg",
-    href: "/studio?sku=B077MX1WY1",
-  },
-  {
-    slot: "Sepatu",
-    brand: "Columbia",
-    name: "Newton Ridge Plus Boot",
-    img: "https://m.media-amazon.com/images/I/712x9M54aCL._AC_UL1500_.jpg",
-    href: "/studio?sku=B0BYMB3JMJ",
+    title: "Smart Office · Pria",
+    vibe: "Kantor & Formal",
+    tiles: [
+      {
+        id: "B09YS58TBD",
+        slot: "Atasan",
+        brand: "Utopia Wear",
+        name: "Cotton Interlock Turtleneck",
+        priceRp: 240000,
+        img: "https://m.media-amazon.com/images/I/81GBc8CpCaS._AC_UL1500_.jpg",
+      },
+      {
+        id: "B07BJL5XPL",
+        slot: "Bawahan",
+        brand: "Amazon Essentials",
+        name: "Relaxed-Fit Stretch Khaki",
+        priceRp: 381000,
+        img: "https://m.media-amazon.com/images/I/71QZ7oZPeWL._AC_UL1500_.jpg",
+      },
+      {
+        id: "B0BCKNM33Q",
+        slot: "Outer",
+        brand: "PJ PAUL JONES",
+        name: "Herringbone Tweed Suit Vest",
+        priceRp: 560000,
+        img: "https://m.media-amazon.com/images/I/81hPy7URNdL._AC_UL1500_.jpg",
+      },
+      {
+        id: "B097RFZQGY",
+        slot: "Sepatu",
+        brand: "Skechers",
+        name: "Braver-Rayland Slip-On Loafer",
+        priceRp: 1279000,
+        img: "https://m.media-amazon.com/images/I/61jiwQ7b+vL._AC_UL1500_.jpg",
+      },
+    ],
   },
 ];
 
@@ -274,6 +359,7 @@ export default function FashionAssistantWorkspace({
   });
   const [previewSkus, setPreviewSkus] = useState<RagCatalogSku[]>([]);
   const [previewCat, setPreviewCat] = useState<RagSkuCategory>("atasan");
+  const [heroLookIdx, setHeroLookIdx] = useState<number>(0);
 
   // Read live catalog stats once & fetch single-SKU showcase pieces by category
   useEffect(() => {
@@ -531,8 +617,14 @@ export default function FashionAssistantWorkspace({
     }
   };
 
+  const activeHeroLook = HERO_OUTFIT_SETS[heroLookIdx % HERO_OUTFIT_SETS.length];
+  const activeHeroTotalRp = activeHeroLook.tiles.reduce((sum, t) => sum + t.priceRp, 0);
+  const activeHeroStudioUrl = `/studio?skus=${encodeURIComponent(
+    activeHeroLook.tiles.map((t) => t.id).join(",")
+  )}`;
+
   const composerCard = (
-    <div className="w-full bg-white border border-black/12 focus-within:border-[#141414] rounded-2xl p-3 sm:p-4 space-y-2.5 transition-colors shadow-[0_2px_16px_rgba(0,0,0,0.03)]">
+    <div className="w-full bg-white border border-slate-200/90 focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-blue-600/10 rounded-2xl p-3 sm:p-4 space-y-2.5 transition-all shadow-[0_2px_18px_rgba(15,23,42,0.04)]">
       {/* Active Multi-Turn Session Memory Strip */}
       {messages.length > 0 && sessionContext && (
         <div className="flex flex-wrap items-center justify-between gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF9F7] border border-black/[0.06] text-[11px] text-[#66635E]">
@@ -702,136 +794,183 @@ export default function FashionAssistantWorkspace({
       />
 
       {/* ============================================================ */}
-      {/* LANDING: HYBRID B2B-FIRST FASHION INTELLIGENCE HUB           */}
+      {/* LANDING: EDITORIAL SPLIT HERO 2-KOLOM (FASHION × AI STYLIST) */}
       {/* ============================================================ */}
       {messages.length === 0 ? (
         <div className="flex-1 flex flex-col">
-          {/* 1. EXECUTIVE B2B HERO + 4 VERIFIED KPI STRIP + HYBRID RAG COMPOSER */}
-          <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-10 sm:pt-16 pb-14 sm:pb-20">
-            <div className="max-w-3xl mx-auto text-center space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-black/[0.08] text-xs font-medium text-[#66635E]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1F5E3B]" />
-                <span>
-                  B2B Fashion Intelligence · {catalogStats.total.toLocaleString("id-ID")} SKU Terkurasi (McAuley-Lab/Amazon-Reviews-2023)
-                </span>
-              </div>
+          {/* 1. EDITORIAL SPLIT HERO 2-KOLOM */}
+          <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 sm:pt-12 lg:pt-14 pb-12 sm:pb-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* LEFT COLUMN: Editorial Headline + AI Stylist Composer Directly Above the Fold */}
+              <div className="lg:col-span-7 space-y-5">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200/90 text-xs font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
+                  <span>
+                    AI Fashion Assistant · {catalogStats.total.toLocaleString("id-ID")} Produk Nyata · 0,0% Halusinasi
+                  </span>
+                </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[50px] font-semibold text-[#141414] tracking-[-0.035em] leading-[1.08]">
-                Asisten Gaya AI &amp;{" "}
-                <span className="text-[#B85D3B] block sm:inline">
-                  Kurasi 1.000 Produk Nyata.
-                </span>
-              </h1>
+                <div className="space-y-3">
+                  <h1 className="text-3xl sm:text-5xl lg:text-[48px] font-semibold text-[#141414] tracking-[-0.035em] leading-[1.08]">
+                    Temukan Gaya Tepat &amp;{" "}
+                    <span className="text-[#2563EB]">
+                      Padu Padan Produk Nyata.
+                    </span>
+                  </h1>
 
-              <p className="text-sm sm:text-[15px] text-[#66635E] leading-relaxed max-w-2xl mx-auto">
-                Temukan inspirasi padu padan bebas halusinasi dari 1.000 produk nyata lintas 732
-                brand melalui asisten 3-Stage Hybrid RAG, lalu racik set lengkap di Studio Flat-Lay
-                atau jelajahi katalog.
-              </p>
+                  <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-xl">
+                    Tanya AI Stylist, unggah foto pakaianmu, atau bandingkan produk sejenis secara{" "}
+                    <b className="text-[#141414] font-medium">apple-to-apple</b> dari 1.000 packshot murni lintas 732 brand resmi.
+                  </p>
+                </div>
 
-              {/* 4 Clean Public Storefront Highlights */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1 text-left">
-                <Link
-                  href="/lookbook"
-                  className="p-3.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/30 transition-colors"
-                >
-                  <div className="text-[11px] text-[#66635E]">Katalog Produk Nyata</div>
-                  <div className="font-mono font-semibold text-lg text-[#141414] tabular-nums mt-0.5">
-                    1.000 SKU
-                  </div>
-                  <div className="text-[11px] text-[#8E8A84]">732 brand · packshot murni</div>
-                </Link>
-                <Link
-                  href="/studio"
-                  className="p-3.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/30 transition-colors"
-                >
-                  <div className="text-[11px] text-[#66635E]">Studio Flat-Lay</div>
-                  <div className="font-mono font-semibold text-lg text-[#1F5E3B] tabular-nums mt-0.5">
-                    4-Slot AI
-                  </div>
-                  <div className="text-[11px] text-[#8E8A84]">Acak serasi &amp; ekspor PNG</div>
-                </Link>
-                <Link
-                  href="/about"
-                  className="p-3.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/30 transition-colors"
-                >
-                  <div className="text-[11px] text-[#66635E]">3-Stage Hybrid RAG</div>
-                  <div className="font-mono font-semibold text-lg text-[#1F5E3B] tabular-nums mt-0.5">
-                    0,0% Halusinasi
-                  </div>
-                  <div className="text-[11px] text-[#8E8A84]">100% produk &amp; harga nyata</div>
-                </Link>
-                <Link
-                  href="/admin"
-                  className="p-3.5 rounded-xl bg-[#141414] text-white border border-[#141414] hover:bg-[#262626] transition-colors"
-                >
-                  <div className="text-[11px] text-white/65">Akses Manajemen</div>
-                  <div className="font-mono font-semibold text-lg text-[#F0B499] tabular-nums mt-0.5">
-                    Portal Admin →
-                  </div>
-                  <div className="text-[11px] text-white/60">Khusus BI &amp; Laporan Internal</div>
-                </Link>
-              </div>
+                {/* AI Stylist Composer — Directly Actionable Above the Fold */}
+                <div className="pt-1">{composerCard}</div>
 
-              {/* Single Centered Clean Hybrid RAG Composer */}
-              <div className="pt-2 text-left">{composerCard}</div>
+                {/* Natural Consumer-Language Prompt Starters */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-medium text-slate-400 mr-0.5">Coba tanya:</span>
+                  {PROMPT_STARTERS.map((starter, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => void sendMessage(starter.text, null)}
+                      className="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#2563EB] text-xs text-slate-600 hover:text-[#2563EB] transition-colors cursor-pointer"
+                    >
+                      {starter.short}
+                    </button>
+                  ))}
+                </div>
 
-              {/* Balanced Styling Prompt Chips */}
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                {PROMPT_STARTERS.map((starter, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => void sendMessage(starter.text, null)}
-                    className="px-3.5 py-1.5 rounded-full bg-white border border-black/10 hover:border-[#141414] text-xs text-[#66635E] hover:text-[#141414] transition-colors cursor-pointer"
+                {/* Clean Primary/Secondary CTAs + Subtle Proof Strip */}
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/lookbook"
+                    className="h-10 px-5 rounded-xl bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-2 transition-colors"
                   >
-                    {starter.short}
-                  </button>
-                ))}
+                    <span>Jelajahi Katalog ({catalogStats.total.toLocaleString("id-ID")} SKU)</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/studio"
+                    className="h-10 px-4 rounded-xl bg-white border border-slate-200 hover:border-[#141414] text-[#141414] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <Shuffle className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                    <span>Buka Studio 4-Slot</span>
+                  </Link>
+                </div>
+
+                <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-slate-500">
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                    <span>732 brand nyata (UCSD Amazon 2023)</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Scale className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                    <span>Compare Apple-to-Apple</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                    <span>3-Stage Hybrid RAG (1,49 ms)</span>
+                  </span>
+                </div>
               </div>
 
-              {/* Direct Public Navigation Shortcuts */}
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs">
-                <Link
-                  href="/lookbook"
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#141414] hover:text-[#B85D3B] transition-colors"
-                >
-                  <span>Jelajahi Katalog 1.000 SKU</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link
-                  href="/studio"
-                  className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 transition-colors"
-                >
-                  <Shuffle className="w-3.5 h-3.5" />
-                  <span>Studio Flat-Lay 4-Slot</span>
-                </Link>
-                <Link
-                  href="/about"
-                  className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 transition-colors"
-                >
-                  <span>Tentang Arsitektur ML, RAG &amp; UI/UX</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
+              {/* RIGHT COLUMN: Live Interactive 4-Slot Flat-Lay Outfit Showcase */}
+              <div className="lg:col-span-5">
+                <div className="rounded-3xl bg-white border border-slate-200/90 p-4 sm:p-5 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-4">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                    <div>
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#2563EB]">
+                        Studio 4-Slot · {activeHeroLook.vibe}
+                      </div>
+                      <h2 className="font-semibold text-sm text-[#141414] mt-0.5">
+                        {activeHeroLook.title}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setHeroLookIdx((i) => (i + 1) % HERO_OUTFIT_SETS.length)}
+                      aria-label="Acak tampilan set outfit pratinjau"
+                      className="h-8 px-3 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-xs font-medium text-slate-700 hover:text-blue-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                    >
+                      <Shuffle className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Acak Tampilan</span>
+                    </button>
+                  </div>
+
+                  {/* 2x2 Pure Zero-Overlay Packshot Grid */}
+                  <div className="grid grid-cols-2 gap-3">
+                    {activeHeroLook.tiles.map((tile) => (
+                      <Link
+                        key={tile.id}
+                        href={`/studio?sku=${encodeURIComponent(tile.id)}`}
+                        className="group flex flex-col space-y-2"
+                      >
+                        <div className="relative aspect-[4/5] w-full rounded-xl bg-white border border-slate-200/75 group-hover:border-blue-400 overflow-hidden transition-colors">
+                          <img
+                            src={tile.img}
+                            alt={tile.name}
+                            className="absolute inset-0 w-full h-full object-contain p-3 bg-white group-hover:scale-[1.04] transition-transform duration-500"
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = "/fallback-garment.svg";
+                            }}
+                          />
+                        </div>
+                        <div className="px-0.5 space-y-0.5">
+                          <div className="flex items-center justify-between gap-1 text-[10px]">
+                            <span className="uppercase tracking-wider font-medium text-slate-400 truncate">
+                              {tile.slot} · {tile.brand}
+                            </span>
+                          </div>
+                          <div className="text-[11.5px] font-medium text-[#141414] group-hover:text-[#2563EB] truncate transition-colors">
+                            {tile.name}
+                          </div>
+                          <div className="font-mono text-[11px] font-semibold text-slate-600 tabular-nums">
+                            {formatRp(tile.priceRp)}
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+
+                  {/* Bottom Interactive Studio Action Bar */}
+                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[10px] text-slate-400">Estimasi 4 Item</div>
+                      <div className="font-mono font-bold text-sm text-[#141414] tabular-nums">
+                        {formatRp(activeHeroTotalRp)}
+                      </div>
+                    </div>
+                    <Link
+                      href={activeHeroStudioUrl}
+                      className="h-9 px-4 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <span>Coba Set Ini di Studio</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
 
-          {/* 2. TWO-PORTAL ECOSYSTEM: PUBLIC EXPERIENCE + EXECUTIVE ADMIN PORTAL */}
-          <section className="w-full border-t border-black/[0.06] bg-white">
-            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16 space-y-7">
+          {/* 2. 3 CORE CAPABILITIES (CLEAN PUBLIC EXPERIENCE, ZERO DUPLICATE ADMIN HERO CARD) */}
+          <section className="w-full border-t border-slate-200/70 bg-white">
+            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-12 sm:py-14 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
-                    Pengalaman Terpisah · Portal Publik &amp; Portal Eksekutif
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#2563EB]">
+                    Fitur Utama look.u
                   </div>
                   <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">
-                    Eksplorasi Fitur Utama look.u
+                    Belanja Terarah, Padu Padan Presisi
                   </h2>
                 </div>
                 <Link
                   href="/about"
-                  className="text-xs font-medium text-[#141414] hover:text-[#B85D3B] inline-flex items-center gap-1"
+                  className="text-xs font-medium text-slate-600 hover:text-[#2563EB] inline-flex items-center gap-1"
                 >
                   <span>Tentang Riset &amp; Arsitektur Platform</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -841,184 +980,120 @@ export default function FashionAssistantWorkspace({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <Link
                   href="/lookbook"
-                  className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/30 p-6 flex flex-col justify-between gap-5 transition-colors"
+                  className="group rounded-2xl bg-[#FAF9F7] border border-slate-200/80 hover:border-blue-300 p-6 flex flex-col justify-between gap-5 transition-all"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
-                        Portal Publik · Katalog
+                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">
+                        Katalog &amp; Compare
                       </span>
-                      <Layers className="w-4 h-4 text-[#B85D3B]" />
+                      <Scale className="w-4 h-4 text-[#2563EB]" />
                     </div>
-                    <h3 className="font-semibold text-lg text-[#141414]">
-                      Katalog 1.000 Produk Packshot Murni
+                    <h3 className="font-semibold text-base sm:text-lg text-[#141414] group-hover:text-[#2563EB] transition-colors">
+                      Filter 16 Jenis &amp; Compare Apple-to-Apple
                     </h3>
-                    <p className="text-xs text-[#66635E] leading-relaxed">
-                      Jelajahi 1.000 produk nyata dari 732 brand resmi (Atasan, Bawahan, Outer &amp;
-                      Knitwear, Sepatu, Aksesoris) dengan pencarian cepat, filter gender, dan harga
-                      transparan.
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Saring 1.000 packshot murni dari 732 brand menurut jenis spesifik (<i>Kemeja, Celana Jeans, Sneakers, Tas</i>) lalu bandingkan hingga 3 produk sejenis side-by-side.
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
-                    <span>Buka Katalog Publik</span>
-                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-200/70 text-xs font-semibold text-[#141414] group-hover:text-[#2563EB]">
+                    <span>Buka Katalog Fashion</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>
 
                 <Link
                   href="/studio"
-                  className="group rounded-2xl bg-[#FAF9F7] border border-black/[0.08] hover:border-black/30 p-6 flex flex-col justify-between gap-5 transition-colors"
+                  className="group rounded-2xl bg-[#FAF9F7] border border-slate-200/80 hover:border-blue-300 p-6 flex flex-col justify-between gap-5 transition-all"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-[#141414]">
-                        Portal Publik · Studio
+                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">
+                        Studio 4-Slot
                       </span>
-                      <ClipboardCheck className="w-4 h-4 text-[#1F5E3B]" />
+                      <Layers className="w-4 h-4 text-[#2563EB]" />
                     </div>
-                    <h3 className="font-semibold text-lg text-[#141414]">
-                      Studio Flat-Lay 4-Slot &amp; Acak Serasi AI
+                    <h3 className="font-semibold text-base sm:text-lg text-[#141414] group-hover:text-[#2563EB] transition-colors">
+                      Flat-Lay 4-Slot &amp; Acak Serasi AI
                     </h3>
-                    <p className="text-xs text-[#66635E] leading-relaxed">
-                      Kunci 1 item favorit lalu racik 3 pelengkap otomatis sesuai harmoni warna dan
-                      budget, simpan ke Shortlist, atau ekspor kartu tampilan PNG beresolusi tinggi.
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Kunci item favorit lalu biarkan AI melengkapi sisa slot sesuai harmoni warna dan batas budget, simpan ke Shortlist, atau ekspor kartu tampilan PNG.
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs font-medium text-[#141414]">
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-200/70 text-xs font-semibold text-[#141414] group-hover:text-[#2563EB]">
                     <span>Buka Studio Flat-Lay</span>
-                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>
 
                 <Link
-                  href="/admin"
-                  className="group rounded-2xl bg-[#141414] text-white p-6 flex flex-col justify-between gap-5 hover:bg-[#222222] transition-colors"
+                  href="/about"
+                  className="group rounded-2xl bg-[#FAF9F7] border border-slate-200/80 hover:border-blue-300 p-6 flex flex-col justify-between gap-5 transition-all"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-[#E6B39A]">
-                        Khusus Manajemen · Terproteksi PIN
+                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">
+                        Transparansi AI
                       </span>
-                      <TrendingUp className="w-4 h-4 text-[#E6B39A]" />
+                      <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
                     </div>
-                    <h3 className="font-semibold text-lg text-white">
-                      Portal Eksekutif BI &amp; Analitik Internal
+                    <h3 className="font-semibold text-base sm:text-lg text-[#141414] group-hover:text-[#2563EB] transition-colors">
+                      3-Stage Hybrid RAG &amp; 15 Model ML
                     </h3>
-                    <p className="text-xs text-white/75 leading-relaxed">
-                      Dashboard manajemen tertutup berisi multi-chart 15 model ML, analisis Pembelian &amp;
-                      Permintaan vs Stok Barang (CSV), segmentasi K-Means, serta laporan Hybrid RAG &amp; UI/UX.
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Didukung Reciprocal Rank Fusion (0,0% halusinasi, latensi 1,49 ms) dan validasi empiris atas 8.156 SKU McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs font-medium">
-                    <span>Masuk Portal Admin (/admin)</span>
-                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-200/70 text-xs font-semibold text-[#141414] group-hover:text-[#2563EB]">
+                    <span>Pelajari Arsitektur &amp; Riset</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>
               </div>
             </div>
           </section>
 
-          {/* 3. PUBLIC FLAT-LAY STUDIO PREVIEW */}
-          <section className="w-full border-t border-black/[0.06] bg-[#FAF9F7]">
-            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              <div className="lg:col-span-5 space-y-5">
-                <div className="text-[11px] uppercase tracking-[0.08em] text-[#8E8A84]">
-                  Studio Flat-Lay 4-Slot
-                </div>
-                <h2 className="font-semibold tracking-tight text-2xl sm:text-4xl text-[#141414] leading-[1.14]">
-                  Susun padu padan 4-slot dari 1.000 packshot murni.
-                </h2>
-                <p className="text-sm text-[#66635E] leading-relaxed">
-                  Seluruh {catalogStats.total.toLocaleString("id-ID")} produk tampil bersih tanpa
-                  gangguan overlay. Kunci kepingan favorit, jalankan Acak Serasi AI, cek harmoni
-                  warna, lalu ekspor kartu outfit PNG siap bagikan.
-                </p>
-                <div className="flex flex-wrap items-center gap-5 pt-1">
-                  <Link
-                    href="/studio"
-                    className="h-10 px-5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-2 transition-colors"
-                  >
-                    <span>Buka Studio Flat-Lay</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <Link
-                    href="/lookbook"
-                    className="text-xs text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 transition-colors"
-                  >
-                    <span>Jelajahi Katalog 1.000 SKU</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Clean 4-Piece Packshot Grid (ZERO Badges Over Photos) */}
-              <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {STUDIO_PREVIEW_TILES.map((tile) => (
-                  <Link
-                    key={tile.name}
-                    href={tile.href}
-                    className="group flex flex-col space-y-2.5"
-                  >
-                    <div className="relative aspect-[4/5] w-full rounded-xl bg-white border border-black/[0.07] group-hover:border-black/25 overflow-hidden transition-colors">
-                      <img
-                        src={tile.img}
-                        alt={tile.name}
-                        loading="lazy"
-                        className="absolute inset-0 w-full h-full object-contain p-4 bg-white group-hover:scale-[1.04] transition-transform duration-500"
-                      />
-                    </div>
-                    <div className="space-y-0.5 px-0.5">
-                      <div className="text-[10px] uppercase tracking-wider text-[#8E8A84]">
-                        {tile.slot} · {tile.brand}
-                      </div>
-                      <div className="text-xs text-[#141414] truncate">{tile.name}</div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* 4. CLEAN PACKSHOT GALLERY WITH ML CLUSTER METADATA BELOW PHOTO */}
-          <section className="w-full border-t border-black/[0.06] bg-white">
-            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16 space-y-8">
+          {/* 3. CLEAN PACKSHOT CATALOG PREVIEW */}
+          <section className="w-full border-t border-slate-200/70 bg-[#FAF9F7]">
+            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-12 sm:py-16 space-y-8">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="text-[11px] uppercase tracking-[0.08em] text-[#8E8A84]">
-                    Katalog B2B · McAuley-Lab/Amazon-Reviews-2023
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#2563EB]">
+                    Katalog Pilihan · McAuley-Lab/Amazon-Reviews-2023
                   </div>
                   <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">
                     Pratinjau Katalog Terkurasi
                   </h2>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-5">
+                <div className="flex flex-wrap items-center gap-4 sm:gap-5">
                   {(
                     [
-                      { id: "atasan", label: "Atasan" },
-                      { id: "bawahan", label: "Bawahan" },
-                      { id: "outer_hijab", label: "Outer & Knitwear" },
+                      { id: "atasan", label: "Atasan & Baju" },
+                      { id: "bawahan", label: "Celana & Rok" },
+                      { id: "outer_hijab", label: "Jaket & Outer" },
                       { id: "sepatu", label: "Sepatu" },
+                      { id: "aksesoris", label: "Tas & Akses." },
                     ] as const
                   ).map((tab) => (
                     <button
                       key={tab.id}
                       type="button"
                       onClick={() => setPreviewCat(tab.id)}
-                      className={`pb-1 text-xs transition-colors cursor-pointer border-b-[1.5px] ${
+                      className={`pb-1 text-xs transition-colors cursor-pointer border-b-[2px] ${
                         previewCat === tab.id
-                          ? "text-[#141414] font-medium border-[#141414]"
-                          : "text-[#8E8A84] border-transparent hover:text-[#141414]"
+                          ? "text-[#2563EB] font-semibold border-[#2563EB]"
+                          : "text-slate-500 border-transparent hover:text-[#141414]"
                       }`}
                     >
                       {tab.label}
                     </button>
                   ))}
                   <Link
-                    href="/lookbook"
-                    className="text-xs font-medium text-[#141414] hover:text-[#B85D3B] inline-flex items-center gap-1 ml-1"
+                    href={`/lookbook?category=${previewCat}`}
+                    className="text-xs font-semibold text-[#141414] hover:text-[#2563EB] inline-flex items-center gap-1 ml-1 transition-colors"
                   >
-                    <span>Semua {catalogStats.total.toLocaleString("id-ID")} SKU</span>
+                    <span>Lihat Semua</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -1039,7 +1114,7 @@ export default function FashionAssistantWorkspace({
                   {previewSkus.slice(0, 4).map((sku) => (
                     <article key={sku.id} className="group flex flex-col justify-between space-y-3">
                       <Link href={`/studio?sku=${encodeURIComponent(sku.id)}`} className="space-y-2.5">
-                        <div className="relative aspect-[4/5] w-full rounded-xl bg-white border border-black/[0.07] group-hover:border-black/25 overflow-hidden transition-colors">
+                        <div className="relative aspect-[4/5] w-full rounded-xl bg-white border border-slate-200/80 group-hover:border-blue-400 overflow-hidden transition-colors">
                           <img
                             src={sku.imageUrl}
                             alt={sku.name}
@@ -1048,32 +1123,30 @@ export default function FashionAssistantWorkspace({
                           />
                         </div>
                         <div className="space-y-1 px-0.5">
-                          <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-[#8E8A84]">
-                            <span className="truncate">{sku.brand}</span>
-                            {sku.mlSegmentName && (
-                              <span className="shrink-0 font-medium text-[#66635E]">
-                                {sku.mlSegmentName.split(" ")[0]}
-                              </span>
-                            )}
+                          <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-slate-400">
+                            <span className="truncate font-medium">{sku.brand}</span>
+                            <span className="shrink-0 text-slate-500">
+                              ★ {sku.rating}
+                            </span>
                           </div>
-                          <h3 className="text-xs sm:text-sm text-[#141414] line-clamp-1">
+                          <h3 className="text-xs sm:text-sm font-medium text-[#141414] group-hover:text-[#2563EB] line-clamp-1 transition-colors">
                             {sku.name}
                           </h3>
-                          <div className="flex items-center justify-between text-xs font-mono text-[#66635E] tabular-nums">
-                            <span>
+                          <div className="flex items-center justify-between text-xs font-mono text-slate-700 tabular-nums">
+                            <span className="font-semibold">
                               {sku.priceUsd ? `$${sku.priceUsd.toFixed(2)}` : formatRp(sku.priceRp)}
                             </span>
-                            <span className="text-[11px] text-[#8E8A84]">
-                              ★ {sku.rating} · {sku.soldCount.toLocaleString("id-ID")}
+                            <span className="text-[11px] text-slate-400">
+                              {sku.soldCount.toLocaleString("id-ID")} ulasan
                             </span>
                           </div>
                         </div>
                       </Link>
 
-                      <div className="flex items-center justify-between px-0.5 pt-1.5 border-t border-black/[0.06] text-[11px]">
+                      <div className="flex items-center justify-between px-0.5 pt-1.5 border-t border-slate-200/70 text-[11px]">
                         <Link
                           href={`/studio?sku=${encodeURIComponent(sku.id)}`}
-                          className="font-medium text-[#141414] hover:text-[#B85D3B] transition-colors"
+                          className="font-medium text-[#141414] hover:text-[#2563EB] transition-colors"
                         >
                           Pasang di Studio →
                         </Link>
@@ -1082,7 +1155,7 @@ export default function FashionAssistantWorkspace({
                             href={sku.productUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-0.5 transition-colors"
+                            className="text-slate-500 hover:text-[#141414] inline-flex items-center gap-0.5 transition-colors"
                           >
                             <span>Amazon</span>
                             <ArrowUpRight className="w-3 h-3" />

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
 import CatalogExplorerPanel from "@/components/CatalogExplorerPanel";
@@ -17,7 +17,15 @@ export default function LookbookPageClient() {
       <Navbar onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)} />
 
       <main className="flex-1 w-full">
-        <CatalogExplorerPanel />
+        <Suspense
+          fallback={
+            <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-16 text-center text-xs text-[#66635E]">
+              Memuat katalog 1.000 produk...
+            </div>
+          }
+        >
+          <CatalogExplorerPanel />
+        </Suspense>
       </main>
 
       <Footer />

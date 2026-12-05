@@ -7,24 +7,24 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "look.u (LookU) — Platform B2B E-Commerce Fashion Intelligence & Hybrid RAG 1.000 SKU",
+  title: "look.u (LookU) — AI Fashion Assistant, Studio 4-Slot & Hybrid RAG 1.000 SKU",
   description:
-    "look.u (LookU) di looku.site adalah platform B2B E-Commerce Fashion Intelligence, Mix & Match Studio 4-Slot, Prediksi Permintaan & Stok ML, UI/UX Terapan, dan 3-Stage Hybrid RAG berbasis 1.000 SKU terkurasi dari McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).",
+    "look.u (LookU) di looku.site adalah platform AI Fashion Assistant, Studio Padu Padan Flat-Lay 4-Slot, perbandingan produk Apple-to-Apple, dan 3-Stage Hybrid RAG bebas halusinasi berbasis 1.000 SKU terkurasi dari McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).",
   path: "/",
   useAbsoluteTitle: true,
-  ogTitle: "look.u (LookU) — B2B Fashion Intelligence & Hybrid RAG 1.000 SKU",
-  ogVibe: "1.000 SKU UCSD Amazon 2023 · Prediksi ML · Hybrid RAG · UI/UX Terapan",
-  ogTone: "B2B Predictive Analytics & Flat-Lay Bundling Studio",
+  ogTitle: "look.u (LookU) — AI Fashion Assistant & Kurasi 1.000 Produk Nyata",
+  ogVibe: "1.000 SKU UCSD Amazon 2023 · AI Stylist · Studio 4-Slot · Compare Apple-to-Apple",
+  ogTone: "Editorial Fashion AI & Flat-Lay Studio",
   keywords: [
     "looku",
     "look.u",
     "LookU",
     "looku.site",
     "looku ai",
-    "B2B Fashion Intelligence Indonesia",
-    "Prediksi Permintaan ML Fashion",
+    "AI Fashion Assistant Indonesia",
+    "Padu Padan Outfit AI",
     "Hybrid RAG Fashion E-Commerce",
-    "Studio Bundling Flat-Lay 4-Slot",
+    "Studio Flat-Lay 4-Slot",
     "McAuley-Lab Amazon Reviews 2023",
   ],
 });

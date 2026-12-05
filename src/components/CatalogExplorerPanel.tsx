@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Search,
   ArrowUpRight,
@@ -53,6 +54,7 @@ const PAGE_LIMIT = 24;
 const MAX_COMPARE = 3;
 
 export default function CatalogExplorerPanel() {
+  const searchParams = useSearchParams();
   const [items, setItems] = useState<RagCatalogSku[]>([]);
   const [totalCatalog, setTotalCatalog] = useState<number>(1000);
   const [brandsList, setBrandsList] = useState<string[]>([]);
@@ -62,18 +64,38 @@ export default function CatalogExplorerPanel() {
   const [loading, setLoading] = useState<boolean>(true);
   const [quickViewSku, setQuickViewSku] = useState<RagCatalogSku | null>(null);
 
-  // Clean Structured Filters
+  // Clean Structured Filters (hydrated from URL query ?category=&subCategory=&gender=)
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
-  const [category, setCategory] = useState("all");
-  const [subCategory, setSubCategory] = useState("all");
-  const [genderMode, setGenderMode] = useState<"all" | "wanita" | "pria">("all");
+  const [category, setCategory] = useState(() => searchParams.get("category") || "all");
+  const [subCategory, setSubCategory] = useState(() => searchParams.get("subCategory") || "all");
+  const [genderMode, setGenderMode] = useState<"all" | "wanita" | "pria">(() => {
+    const g = searchParams.get("gender");
+    return g === "wanita" || g === "pria" ? g : "all";
+  });
   const [brandFilter, setBrandFilter] = useState("all");
   const [occasionFilter, setOccasionFilter] = useState("all");
   const [minRating, setMinRating] = useState<number>(0);
   const [pricePreset, setPricePreset] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"high_demand" | "reviews" | "rating" | "price_asc" | "price_desc">("high_demand");
   const [offset, setOffset] = useState<number>(0);
+
+  // Sync when navigating via Navbar Katalog dropdown links (/lookbook?category=...)
+  useEffect(() => {
+    const urlCat = searchParams.get("category");
+    const urlSub = searchParams.get("subCategory");
+    const urlGender = searchParams.get("gender");
+    if (urlCat) {
+      setCategory(urlCat);
+      setSubCategory(urlSub || "all");
+      setBrandFilter("all");
+    } else if (urlSub) {
+      setSubCategory(urlSub);
+    }
+    if (urlGender === "wanita" || urlGender === "pria") {
+      setGenderMode(urlGender);
+    }
+  }, [searchParams]);
 
   // Apple-to-Apple Compare State (max 3 items of the exact same product sub-category)
   const [compareList, setCompareList] = useState<RagCatalogSku[]>([]);
