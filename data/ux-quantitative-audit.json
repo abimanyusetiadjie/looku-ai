@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T13:55:49.100Z",
+  "generatedAt": "2026-12-05T03:14:15.891Z",
   "methodology": "Automated W3C WCAG 2.1 Luminance Audit + KLM-GOMS Task Efficiency (Card, Moran & Newell, 1983) + Static Codebase Portal-Separation Scan",
   "wcagContrastAudit": {
     "pairsTested": 8,
@@ -163,8 +163,8 @@
     ]
   },
   "codebaseAudit": {
-    "totalSourceFilesScanned": 74,
-    "ariaAttributesCount": 76,
+    "totalSourceFilesScanned": 75,
+    "ariaAttributesCount": 102,
     "semanticLandmarksCount": 68,
     "publicB2bApiLeakCount": 0,
     "susRoutesRemoved": true,

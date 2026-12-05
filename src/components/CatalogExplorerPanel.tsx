@@ -1,72 +1,84 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import Link from "next/link";
-import { Search, ArrowUpRight, X, RotateCcw, Eye, Layers, Star } from "lucide-react";
+import {
+  Search,
+  ArrowUpRight,
+  X,
+  RotateCcw,
+  Eye,
+  Layers,
+  Star,
+  Scale,
+  Check,
+  Filter,
+  Sparkles,
+  AlertCircle,
+} from "lucide-react";
 import type { RagCatalogSku } from "@/lib/rag-types";
 import { trackAffiliateClick } from "@/lib/affiliate";
 import BackToTopButton from "@/components/BackToTopButton";
+import {
+  CATALOG_CATEGORIES,
+  OCCASION_OPTIONS,
+  getCategoryLabel,
+  getSubCategoryLabel,
+  getSubCategoriesForCategory,
+  getGenderLabel,
+  isAppleToAppleMatch,
+} from "@/lib/catalog-taxonomy";
 
-const CATEGORIES = [
-  { id: "all", label: "Semua" },
-  { id: "atasan", label: "Atasan" },
-  { id: "bawahan", label: "Bawahan" },
-  { id: "outer_hijab", label: "Outer & Knitwear" },
-  { id: "sepatu", label: "Sepatu" },
-  { id: "aksesoris", label: "Tas & Aksesoris" },
+const QUICK_SUBCATEGORY_SHORTCUTS = [
+  { category: "atasan", subCategory: "tshirt", label: "Kaos & Blus" },
+  { category: "atasan", subCategory: "shirt", label: "Kemeja & Polo" },
+  { category: "atasan", subCategory: "dress", label: "Dress" },
+  { category: "bawahan", subCategory: "jeans", label: "Celana Jeans" },
+  { category: "bawahan", subCategory: "trousers", label: "Celana Panjang" },
+  { category: "outer_hijab", subCategory: "outer", label: "Jaket & Blazer" },
+  { category: "sepatu", subCategory: "sneakers", label: "Sneakers" },
+  { category: "aksesoris", subCategory: "bag", label: "Tas & Dompet" },
 ];
 
-const CATEGORY_LABEL_MAP: Record<string, string> = {
-  atasan: "Atasan",
-  bawahan: "Bawahan",
-  outer_hijab: "Outer & Knitwear",
-  sepatu: "Sepatu",
-  aksesoris: "Tas & Aksesoris",
-};
-
-const PRICE_LABEL_MAP: Record<number, string> = {
-  320000: "≤ Rp 320rb",
-  640000: "≤ Rp 640rb",
-  1000000: "≤ Rp 1jt",
-  1600000: "≤ Rp 1,6jt",
-};
+const PRICE_PRESETS: Array<{ id: string; label: string; minPrice: number; maxPrice: number }> = [
+  { id: "all", label: "Semua Harga", minPrice: 0, maxPrice: 0 },
+  { id: "u320", label: "≤ $20 (Rp 320rb)", minPrice: 0, maxPrice: 320000 },
+  { id: "u640", label: "≤ $40 (Rp 640rb)", minPrice: 0, maxPrice: 640000 },
+  { id: "u1000", label: "≤ $62 (Rp 1jt)", minPrice: 0, maxPrice: 1000000 },
+  { id: "u1600", label: "≤ $100 (Rp 1,6jt)", minPrice: 0, maxPrice: 1600000 },
+  { id: "o1000", label: "> $62 (Rp 1jt+)", minPrice: 1000000, maxPrice: 0 },
+];
 
 const PAGE_LIMIT = 24;
-
-function getSegmentBadgeStyle(seg?: string): { short: string; cls: string } {
-  if (!seg) return { short: "Katalog", cls: "bg-[#FAF9F7] text-[#66635E] border-black/10" };
-  const lower = seg.toLowerCase();
-  if (lower.includes("flagship")) {
-    return { short: "Flagship", cls: "bg-[#EDF5F0] text-[#1F5E3B] border-[#1F5E3B]/20" };
-  }
-  if (lower.includes("premium")) {
-    return { short: "Premium", cls: "bg-[#141414]/5 text-[#141414] border-black/15" };
-  }
-  if (lower.includes("quality-risk") || lower.includes("risk")) {
-    return { short: "Quality-Risk", cls: "bg-[#FDF2EE] text-[#B85D3B] border-[#B85D3B]/25" };
-  }
-  return { short: "Value & Emerging", cls: "bg-[#FAF9F7] text-[#66635E] border-black/10" };
-}
+const MAX_COMPARE = 3;
 
 export default function CatalogExplorerPanel() {
   const [items, setItems] = useState<RagCatalogSku[]>([]);
   const [totalCatalog, setTotalCatalog] = useState<number>(1000);
   const [brandsList, setBrandsList] = useState<string[]>([]);
-  const [segmentsList, setSegmentsList] = useState<string[]>([]);
-  const [segmentCounts, setSegmentCounts] = useState<Record<string, number>>({});
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
+  const [subCategoryCounts, setSubCategoryCounts] = useState<Record<string, number>>({});
   const [matchedCount, setMatchedCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
   const [quickViewSku, setQuickViewSku] = useState<RagCatalogSku | null>(null);
 
+  // Clean Structured Filters
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
   const [category, setCategory] = useState("all");
+  const [subCategory, setSubCategory] = useState("all");
   const [genderMode, setGenderMode] = useState<"all" | "wanita" | "pria">("all");
   const [brandFilter, setBrandFilter] = useState("all");
-  const [segmentFilter, setSegmentFilter] = useState("all");
+  const [occasionFilter, setOccasionFilter] = useState("all");
+  const [minRating, setMinRating] = useState<number>(0);
+  const [pricePreset, setPricePreset] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"high_demand" | "reviews" | "rating" | "price_asc" | "price_desc">("high_demand");
-  const [maxPrice, setMaxPrice] = useState<number>(0);
   const [offset, setOffset] = useState<number>(0);
+
+  // Apple-to-Apple Compare State (max 3 items of the exact same product sub-category)
+  const [compareList, setCompareList] = useState<RagCatalogSku[]>([]);
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
+  const [mismatchCandidate, setMismatchCandidate] = useState<RagCatalogSku | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -75,12 +87,18 @@ export default function CatalogExplorerPanel() {
     return () => clearTimeout(t);
   }, [q]);
 
-  // Global keyboard shortcuts: '/' focuses search, 'Escape' closes Quick View modal
+  // Global keyboard shortcuts: '/' focuses search, 'Escape' closes active modal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && quickViewSku) {
-        setQuickViewSku(null);
-        return;
+      if (e.key === "Escape") {
+        if (compareModalOpen) {
+          setCompareModalOpen(false);
+          return;
+        }
+        if (quickViewSku) {
+          setQuickViewSku(null);
+          return;
+        }
       }
       if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const tag = (e.target as HTMLElement | null)?.tagName;
@@ -91,7 +109,12 @@ export default function CatalogExplorerPanel() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [quickViewSku]);
+  }, [quickViewSku, compareModalOpen]);
+
+  const activePriceObj = useMemo(
+    () => PRICE_PRESETS.find((p) => p.id === pricePreset) || PRICE_PRESETS[0],
+    [pricePreset]
+  );
 
   const fetchCatalog = useCallback(
     async (nextOffset: number, append: boolean) => {
@@ -100,13 +123,14 @@ export default function CatalogExplorerPanel() {
         const params = new URLSearchParams();
         if (debouncedQ) params.set("q", debouncedQ);
         if (category !== "all") params.set("category", category);
-        if (genderMode !== "all") {
-          params.set("gender", genderMode);
-        }
+        if (subCategory !== "all") params.set("subCategory", subCategory);
+        if (genderMode !== "all") params.set("gender", genderMode);
         if (brandFilter !== "all") params.set("brand", brandFilter);
-        if (segmentFilter !== "all") params.set("segment", segmentFilter);
+        if (occasionFilter !== "all") params.set("occasion", occasionFilter);
+        if (minRating > 0) params.set("minRating", String(minRating));
+        if (activePriceObj.minPrice > 0) params.set("minPrice", String(activePriceObj.minPrice));
+        if (activePriceObj.maxPrice > 0) params.set("maxPrice", String(activePriceObj.maxPrice));
         params.set("sort", sortBy);
-        if (maxPrice > 0) params.set("maxPrice", String(maxPrice));
         params.set("limit", String(PAGE_LIMIT));
         params.set("offset", String(nextOffset));
 
@@ -115,15 +139,25 @@ export default function CatalogExplorerPanel() {
         const data = await res.json();
         setTotalCatalog(data.totalCatalog ?? 1000);
         setMatchedCount(data.matchedCount ?? 0);
-        if (Array.isArray(data.brands) && data.brands.length > 0) setBrandsList(data.brands);
-        if (Array.isArray(data.segments) && data.segments.length > 0) setSegmentsList(data.segments);
-        if (data.segmentCounts) setSegmentCounts(data.segmentCounts);
+        if (Array.isArray(data.brands)) setBrandsList(data.brands);
+        if (data.categoryCounts) setCategoryCounts(data.categoryCounts);
+        if (data.subCategoryCounts) setSubCategoryCounts(data.subCategoryCounts);
         setItems((prev) => (append ? [...prev, ...(data.items || [])] : data.items || []));
       } finally {
         setLoading(false);
       }
     },
-    [debouncedQ, category, genderMode, brandFilter, segmentFilter, sortBy, maxPrice]
+    [
+      debouncedQ,
+      category,
+      subCategory,
+      genderMode,
+      brandFilter,
+      occasionFilter,
+      minRating,
+      activePriceObj,
+      sortBy,
+    ]
   );
 
   useEffect(() => {
@@ -131,23 +165,100 @@ export default function CatalogExplorerPanel() {
     void fetchCatalog(0, false);
   }, [fetchCatalog]);
 
+  // Reset contextual brand if no longer available in newly filtered category/subCategory
+  useEffect(() => {
+    if (brandFilter !== "all" && brandsList.length > 0 && !brandsList.includes(brandFilter)) {
+      setBrandFilter("all");
+    }
+  }, [brandsList, brandFilter]);
+
+  const handleSelectCategory = (nextCat: string) => {
+    setCategory(nextCat);
+    setSubCategory("all");
+    setBrandFilter("all");
+  };
+
   const resetAllFilters = () => {
     setQ("");
     setCategory("all");
+    setSubCategory("all");
     setGenderMode("all");
     setBrandFilter("all");
-    setSegmentFilter("all");
+    setOccasionFilter("all");
+    setMinRating(0);
+    setPricePreset("all");
     setSortBy("high_demand");
-    setMaxPrice(0);
   };
+
+  // Apple-to-Apple Compare Handlers
+  const compareAnchor = compareList[0] || null;
+  const compareContextLabel = compareAnchor
+    ? getSubCategoryLabel(compareAnchor.subCategory, compareAnchor.category)
+    : "";
+
+  const isInCompare = (skuId: string) => compareList.some((c) => c.id === skuId);
+
+  const handleToggleCompare = (sku: RagCatalogSku) => {
+    setMismatchCandidate(null);
+    if (isInCompare(sku.id)) {
+      setCompareList((prev) => prev.filter((c) => c.id !== sku.id));
+      return;
+    }
+    if (compareList.length === 0) {
+      setCompareList([sku]);
+      return;
+    }
+    const anchor = compareList[0];
+    if (!isAppleToAppleMatch(anchor, sku, { strictSubCategory: true })) {
+      setMismatchCandidate(sku);
+      return;
+    }
+    if (compareList.length >= MAX_COMPARE) {
+      // Replace the oldest non-anchor or open compare modal if full
+      setCompareList((prev) => [...prev.slice(0, MAX_COMPARE - 1), sku]);
+      return;
+    }
+    setCompareList((prev) => [...prev, sku]);
+  };
+
+  const handleSwitchCompareContext = (sku: RagCatalogSku) => {
+    setCompareList([sku]);
+    setMismatchCandidate(null);
+    setCategory(sku.category);
+    setSubCategory(sku.subCategory);
+    setBrandFilter("all");
+  };
+
+  const handleFilterToComparePeers = () => {
+    if (!compareAnchor) return;
+    setCategory(compareAnchor.category);
+    setSubCategory(compareAnchor.subCategory);
+    if (compareAnchor.gender === "pria" || compareAnchor.gender === "wanita") {
+      setGenderMode(compareAnchor.gender);
+    }
+    setBrandFilter("all");
+  };
+
+  const subCategoriesForActiveCat = useMemo(
+    () => (category === "all" ? [] : getSubCategoriesForCategory(category)),
+    [category]
+  );
+
+  const totalGenderScopedCount = useMemo(() => {
+    const vals = Object.values(categoryCounts);
+    if (vals.length === 0) return totalCatalog;
+    return vals.reduce((a, b) => a + b, 0);
+  }, [categoryCounts, totalCatalog]);
 
   const hasFilter = Boolean(
     debouncedQ ||
       category !== "all" ||
+      subCategory !== "all" ||
       genderMode !== "all" ||
       brandFilter !== "all" ||
-      segmentFilter !== "all" ||
-      maxPrice > 0 ||
+      occasionFilter !== "all" ||
+      minRating > 0 ||
+      pricePreset !== "all" ||
       sortBy !== "high_demand"
   );
 
@@ -156,15 +267,44 @@ export default function CatalogExplorerPanel() {
   if (category !== "all") {
     activeChips.push({
       id: "cat",
-      label: `Kategori: ${CATEGORY_LABEL_MAP[category] || category}`,
-      onClear: () => setCategory("all"),
+      label: `Kategori: ${getCategoryLabel(category)}`,
+      onClear: () => handleSelectCategory("all"),
+    });
+  }
+  if (subCategory !== "all") {
+    activeChips.push({
+      id: "sub",
+      label: `Jenis: ${getSubCategoryLabel(subCategory, category)}`,
+      onClear: () => setSubCategory("all"),
     });
   }
   if (genderMode !== "all") {
     activeChips.push({
       id: "gender",
-      label: `Gender: ${genderMode === "pria" ? "Pria" : "Wanita"}`,
+      label: `Gender: ${getGenderLabel(genderMode)}`,
       onClear: () => setGenderMode("all"),
+    });
+  }
+  if (pricePreset !== "all") {
+    activeChips.push({
+      id: "price",
+      label: `Harga: ${activePriceObj.label}`,
+      onClear: () => setPricePreset("all"),
+    });
+  }
+  if (minRating > 0) {
+    activeChips.push({
+      id: "rating",
+      label: `Rating: ★ ${minRating}+`,
+      onClear: () => setMinRating(0),
+    });
+  }
+  if (occasionFilter !== "all") {
+    const occLabel = OCCASION_OPTIONS.find((o) => o.id === occasionFilter)?.label || occasionFilter;
+    activeChips.push({
+      id: "occ",
+      label: `Acara: ${occLabel}`,
+      onClear: () => setOccasionFilter("all"),
     });
   }
   if (brandFilter !== "all") {
@@ -174,48 +314,62 @@ export default function CatalogExplorerPanel() {
       onClear: () => setBrandFilter("all"),
     });
   }
-  if (segmentFilter !== "all") {
-    activeChips.push({
-      id: "seg",
-      label: `Klaster: ${getSegmentBadgeStyle(segmentFilter).short}`,
-      onClear: () => setSegmentFilter("all"),
-    });
-  }
-  if (maxPrice > 0) {
-    activeChips.push({
-      id: "price",
-      label: `Harga: ${PRICE_LABEL_MAP[maxPrice] || `≤ Rp ${maxPrice.toLocaleString("id-ID")}`}`,
-      onClear: () => setMaxPrice(0),
-    });
-  }
+
+  // Computed winners for Apple-to-Apple comparison modal
+  const compareWinners = useMemo(() => {
+    if (compareList.length < 2) return null;
+    const minPriceRp = Math.min(...compareList.map((x) => x.priceRp));
+    const maxPriceRp = Math.max(...compareList.map((x) => x.priceRp));
+    const maxRating = Math.max(...compareList.map((x) => x.rating));
+    const minRatingVal = Math.min(...compareList.map((x) => x.rating));
+    const maxSold = Math.max(...compareList.map((x) => x.soldCount));
+    const minSold = Math.min(...compareList.map((x) => x.soldCount));
+    return {
+      minPriceRp,
+      hasPriceDiff: maxPriceRp > minPriceRp,
+      maxRating,
+      hasRatingDiff: maxRating > minRatingVal,
+      maxSold,
+      hasSoldDiff: maxSold > minSold,
+    };
+  }, [compareList]);
+
+  const isFilteredToComparePeers = Boolean(
+    compareAnchor &&
+      category === compareAnchor.category &&
+      subCategory === compareAnchor.subCategory
+  );
 
   return (
-    <section className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 pb-16 space-y-6">
+    <section className={`w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 space-y-6 ${compareList.length > 0 ? "pb-32" : "pb-16"}`}>
       {/* Calm Editorial Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-black/[0.08]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-black/[0.08]">
         <div className="space-y-1.5">
           <div className="text-xs font-medium text-[#66635E]">
-            {brandsList.length > 0 ? `${brandsList.length} Brand Terkurasi` : "732 Brand Terkurasi"} · 100% Packshot Murni (McAuley-Lab/Amazon-Reviews-2023)
+            732 Brand Resmi · 100% Packshot Murni (McAuley-Lab/Amazon-Reviews-2023)
           </div>
           <h1 className="font-semibold tracking-[-0.025em] text-3xl sm:text-4xl text-[#141414]">
             Katalog Fashion ({totalCatalog.toLocaleString("id-ID")} SKU)
           </h1>
           <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
-            Jelajahi 1.000 produk packshot murni dari ratusan brand resmi, klik kartu untuk pratinjau cepat (Quick View),
-            atau langsung pasang ke Studio Flat-Lay 4-Slot.
+            Saring produk secara presisi menurut kategori &amp; jenis item, lalu klik <b>Bandingkan</b> untuk
+            membandingkan 2–3 produk sejenis secara <b>apple-to-apple</b> (baju vs baju, celana vs celana, sepatu vs sepatu).
           </p>
         </div>
 
-        {/* Search (with '/' shortcut) + Direct Action Links */}
+        {/* Search ('/' shortcut) + Studio CTA */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
           <div className="relative w-full sm:w-72">
-            <Search className="w-3.5 h-3.5 text-[#8E8A84] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <Search
+              className="w-3.5 h-3.5 text-[#8E8A84] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
             <input
               ref={searchInputRef}
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Cari produk, ASIN, brand..."
+              placeholder="Cari produk, bahan, brand, ASIN..."
               aria-label="Cari produk katalog (tekan garis miring untuk fokus)"
               className="w-full h-9 pl-9 pr-12 rounded-lg bg-white border border-black/12 focus:border-[#141414] text-xs text-[#141414] outline-none transition-colors"
             />
@@ -243,75 +397,54 @@ export default function CatalogExplorerPanel() {
             href="/studio"
             className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center justify-center transition-colors whitespace-nowrap"
           >
-            Buka Studio Bundling
+            Buka Studio 4-Slot
           </Link>
         </div>
       </div>
 
-      {/* K-Means Quick Cluster Filter Strip */}
-      {segmentsList.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSegmentFilter("all")}
-            className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-              segmentFilter === "all"
-                ? "bg-[#141414] text-white border-[#141414]"
-                : "bg-white text-[#66635E] border-black/10 hover:border-black/30 hover:text-[#141414]"
-            }`}
+      {/* Unified Structured Filter Card */}
+      <div className="rounded-2xl bg-white border border-black/[0.08] p-4 sm:p-5 space-y-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        {/* Row 1: Primary Categories with Live Counts + Gender Segmented Switch */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-black/[0.06]">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Kategori produk">
+            {CATALOG_CATEGORIES.map((c) => {
+              const active = category === c.id;
+              const cnt = c.id === "all" ? totalGenderScopedCount : categoryCounts[c.id] ?? 0;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectCategory(c.id)}
+                  className={`shrink-0 h-8 px-3 rounded-lg text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                    active
+                      ? "bg-[#141414] text-white font-semibold shadow-sm"
+                      : "bg-[#FAF9F7] text-[#66635E] hover:text-[#141414] hover:bg-black/[0.05] font-medium"
+                  }`}
+                >
+                  <span>{c.label}</span>
+                  <span
+                    className={`font-mono text-[10.5px] tabular-nums ${
+                      active ? "text-white/75" : "text-[#8E8A84]"
+                    }`}
+                  >
+                    {cnt}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Gender Segmented Pill */}
+          <div
+            className="inline-flex items-center p-1 rounded-lg bg-[#FAF9F7] border border-black/[0.08] self-start lg:self-auto shrink-0"
+            role="group"
+            aria-label="Filter gender"
           >
-            Semua Klaster ({totalCatalog.toLocaleString("id-ID")})
-          </button>
-          {segmentsList.map((seg) => {
-            const active = segmentFilter === seg;
-            const badge = getSegmentBadgeStyle(seg);
-            return (
-              <button
-                key={seg}
-                type="button"
-                onClick={() => setSegmentFilter(active ? "all" : seg)}
-                className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                  active
-                    ? "bg-[#141414] text-white border-[#141414]"
-                    : "bg-white text-[#66635E] border-black/10 hover:border-black/30 hover:text-[#141414]"
-                }`}
-              >
-                <span>{badge.short}</span>
-                <span className={`font-mono text-[11px] tabular-nums ${active ? "text-white/75" : "text-[#8E8A84]"}`}>
-                  {segmentCounts[seg] ?? 0}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Clean Filter Ribbon */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Underline Category Tabs */}
-        <div className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-black/[0.06] lg:border-b-0">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setCategory(c.id)}
-              className={`shrink-0 pb-1.5 text-xs transition-colors cursor-pointer border-b-[1.5px] ${
-                category === c.id
-                  ? "text-[#141414] font-semibold border-[#141414]"
-                  : "text-[#66635E] border-transparent hover:text-[#141414]"
-              }`}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Gender + Brand + Price + ML Sort Dropdowns */}
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <div className="flex items-center gap-3 mr-1">
             {(
               [
-                { id: "all", label: "Semua" },
+                { id: "all", label: "Semua Gender" },
                 { id: "wanita", label: "Wanita" },
                 { id: "pria", label: "Pria" },
               ] as const
@@ -320,25 +453,132 @@ export default function CatalogExplorerPanel() {
                 key={g.id}
                 type="button"
                 onClick={() => setGenderMode(g.id)}
-                className={`text-xs transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-xs transition-all cursor-pointer ${
                   genderMode === g.id
-                    ? "text-[#141414] font-semibold underline underline-offset-4"
-                    : "text-[#66635E] hover:text-[#141414]"
+                    ? "bg-white text-[#141414] font-semibold shadow-sm"
+                    : "text-[#66635E] hover:text-[#141414] font-medium"
                 }`}
               >
                 {g.label}
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Row 2: Contextual Sub-Category Pills (Jenis Produk — Apple-to-Apple Friendly!) */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-medium text-[#66635E] mr-1 inline-flex items-center gap-1">
+            <Filter className="w-3 h-3" aria-hidden="true" />
+            <span>{category === "all" ? "Pilih Cepat Jenis:" : "Jenis Produk:"}</span>
+          </span>
+
+          {category === "all" ? (
+            QUICK_SUBCATEGORY_SHORTCUTS.map((sc) => (
+              <button
+                key={`${sc.category}-${sc.subCategory}`}
+                type="button"
+                onClick={() => {
+                  setCategory(sc.category);
+                  setSubCategory(sc.subCategory);
+                  setBrandFilter("all");
+                }}
+                className="h-7 px-2.5 rounded-full bg-[#FAF9F7] border border-black/10 hover:border-[#141414] hover:bg-white text-[11px] font-medium text-[#141414] transition-colors cursor-pointer"
+              >
+                {sc.label}
+              </button>
+            ))
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubCategory("all");
+                  setBrandFilter("all");
+                }}
+                className={`h-7 px-3 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                  subCategory === "all"
+                    ? "bg-[#2563EB] text-white border-[#2563EB]"
+                    : "bg-white text-[#66635E] border-black/10 hover:border-black/30 hover:text-[#141414]"
+                }`}
+              >
+                Semua {getCategoryLabel(category)}
+              </button>
+              {subCategoriesForActiveCat.map((sub) => {
+                const count = subCategoryCounts[sub.id] ?? 0;
+                const active = subCategory === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    disabled={count === 0 && !active}
+                    onClick={() => {
+                      setSubCategory(active ? "all" : sub.id);
+                      setBrandFilter("all");
+                    }}
+                    className={`h-7 px-3 rounded-full text-[11px] font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
+                      active
+                        ? "bg-[#2563EB] text-white border-[#2563EB]"
+                        : "bg-white text-[#141414] border-black/12 hover:border-[#2563EB] hover:text-[#2563EB]"
+                    }`}
+                  >
+                    <span>{sub.label}</span>
+                    <span className={`font-mono text-[10px] ${active ? "text-blue-100" : "text-[#8E8A84]"}`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </>
+          )}
+        </div>
+
+        {/* Row 3: Faceted Dropdown Controls (Harga · Rating · Acara · Brand Kontekstual · Urutkan) */}
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+          <select
+            value={pricePreset}
+            onChange={(e) => setPricePreset(e.target.value)}
+            aria-label="Filter rentang harga"
+            className="h-8 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs text-[#141414] outline-none cursor-pointer focus:border-[#141414]"
+          >
+            {PRICE_PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={minRating}
+            onChange={(e) => setMinRating(Number(e.target.value))}
+            aria-label="Filter rating minimal"
+            className="h-8 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs text-[#141414] outline-none cursor-pointer focus:border-[#141414]"
+          >
+            <option value={0}>Semua Rating</option>
+            <option value={4.5}>★ 4.5 ke atas</option>
+            <option value={4.0}>★ 4.0 ke atas</option>
+          </select>
+
+          <select
+            value={occasionFilter}
+            onChange={(e) => setOccasionFilter(e.target.value)}
+            aria-label="Filter acara pemakaian"
+            className="h-8 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs text-[#141414] outline-none cursor-pointer focus:border-[#141414]"
+          >
+            {OCCASION_OPTIONS.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+          </select>
 
           <select
             value={brandFilter}
             onChange={(e) => setBrandFilter(e.target.value)}
-            aria-label="Filter brand katalog"
-            className="h-8 px-2.5 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer max-w-[165px]"
+            aria-label="Filter brand kontekstual"
+            className="h-8 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs text-[#141414] outline-none cursor-pointer max-w-[180px] focus:border-[#141414]"
           >
             <option value="all">
-              Semua Brand{brandsList.length > 0 ? ` (${brandsList.length})` : ""}
+              Semua Brand ({brandsList.length})
             </option>
             {brandsList.map((b) => (
               <option key={b} value={b}>
@@ -347,42 +587,31 @@ export default function CatalogExplorerPanel() {
             ))}
           </select>
 
-          <select
-            value={maxPrice}
-            onChange={(e) => setMaxPrice(Number(e.target.value))}
-            aria-label="Filter harga maksimal"
-            className="h-8 px-2.5 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
-          >
-            <option value={0}>Semua Harga</option>
-            <option value={320000}>≤ $20 (Rp 320rb)</option>
-            <option value={640000}>≤ $40 (Rp 640rb)</option>
-            <option value={1000000}>≤ $62 (Rp 1jt)</option>
-            <option value={1600000}>≤ $100 (Rp 1,6jt)</option>
-          </select>
-
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            aria-label="Urutkan katalog"
-            className="h-8 px-2.5 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer"
-          >
-            <option value="high_demand">Urut: High-Demand ML</option>
-            <option value="reviews">Urut: Ulasan Terbanyak</option>
-            <option value="rating">Urut: Rating Tertinggi</option>
-            <option value="price_asc">Urut: Harga Termurah</option>
-            <option value="price_desc">Urut: Harga Termahal</option>
-          </select>
-
-          {hasFilter && (
-            <button
-              type="button"
-              onClick={resetAllFilters}
-              className="h-8 px-2.5 rounded-lg border border-black/12 text-xs text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 cursor-pointer"
+          <div className="flex items-center gap-2 sm:ml-auto">
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              aria-label="Urutkan katalog"
+              className="h-8 px-2.5 rounded-lg bg-white border border-black/15 text-xs font-medium text-[#141414] outline-none cursor-pointer focus:border-[#141414]"
             >
-              <RotateCcw className="w-3 h-3" aria-hidden="true" />
-              <span>Reset</span>
-            </button>
-          )}
+              <option value="high_demand">Urut: Paling Diminati</option>
+              <option value="reviews">Urut: Ulasan Terbanyak</option>
+              <option value="rating">Urut: Rating Tertinggi</option>
+              <option value="price_asc">Urut: Harga Termurah</option>
+              <option value="price_desc">Urut: Harga Termahal</option>
+            </select>
+
+            {hasFilter && (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="h-8 px-2.5 rounded-lg border border-black/12 bg-white text-xs text-[#66635E] hover:text-[#141414] hover:border-black/30 inline-flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -395,7 +624,7 @@ export default function CatalogExplorerPanel() {
               type="button"
               onClick={chip.onClear}
               aria-label={`Hapus filter ${chip.label}`}
-              className="h-7 px-2.5 rounded-full bg-[#EDF5F0] text-[#1F5E3B] border border-[#1F5E3B]/20 hover:bg-[#1F5E3B] hover:text-white text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-7 px-2.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-600 hover:text-white text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>{chip.label}</span>
               <X className="w-3 h-3" aria-hidden="true" />
@@ -411,20 +640,55 @@ export default function CatalogExplorerPanel() {
         </div>
       )}
 
-      {/* Accessible Result Count Line (aria-live="polite") */}
-      <div className="flex items-center justify-between text-xs text-[#66635E]">
-        <span
-          role="status"
-          aria-live="polite"
-          className="font-mono text-[11px] tabular-nums text-[#66635E]"
+      {/* Apple-to-Apple Context Mismatch Guard Banner */}
+      {mismatchCandidate && compareAnchor && (
+        <div
+          role="alert"
+          className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900"
         >
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="leading-relaxed">
+              Perbandingan terkunci <b>apple-to-apple</b> untuk{" "}
+              <b>{compareContextLabel}</b>. Produk{" "}
+              <b>{mismatchCandidate.brand}</b> termasuk jenis{" "}
+              <b>{getSubCategoryLabel(mismatchCandidate.subCategory, mismatchCandidate.category)}</b>, sehingga tidak dicampur agar perbandingan tetap setara.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleSwitchCompareContext(mismatchCandidate)}
+              className="h-8 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium cursor-pointer transition-colors"
+            >
+              Ganti ke {getSubCategoryLabel(mismatchCandidate.subCategory, mismatchCandidate.category)}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMismatchCandidate(null)}
+              className="h-8 px-3 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-medium cursor-pointer transition-colors"
+            >
+              Tetap
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Accessible Result Count Line + Quick Context Hint */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#66635E]">
+        <span role="status" aria-live="polite" className="font-mono text-[11px] tabular-nums text-[#66635E]">
           {loading && items.length === 0
             ? "Memuat katalog produk..."
             : `Menampilkan ${items.length} dari ${matchedCount.toLocaleString("id-ID")} produk`}
+          {compareAnchor && (
+            <span className="ml-2 font-sans text-blue-700 font-medium">
+              · Mode Bandingkan aktif: {compareContextLabel} ({compareList.length}/{MAX_COMPARE})
+            </span>
+          )}
         </span>
         <Link
           href="/studio"
-          className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#141414] hover:text-[#B85D3B] transition-colors"
+          className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#141414] hover:text-[#2563EB] transition-colors"
         >
           <span>Susun Padu Padan di Studio Flat-Lay →</span>
         </Link>
@@ -444,7 +708,9 @@ export default function CatalogExplorerPanel() {
       ) : items.length === 0 ? (
         <div className="py-20 text-center bg-white border border-black/[0.08] rounded-2xl space-y-3">
           <p className="font-semibold tracking-tight text-xl text-[#141414]">Tidak ada produk yang cocok</p>
-          <p className="text-xs text-[#66635E]">Coba ubah filter klaster, rentang harga, atau kata kunci pencarian.</p>
+          <p className="text-xs text-[#66635E]">
+            Coba longgarkan filter jenis produk, rentang harga, rating, atau kata kunci pencarian.
+          </p>
           {hasFilter && (
             <button
               type="button"
@@ -458,18 +724,27 @@ export default function CatalogExplorerPanel() {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-10">
           {items.map((sku) => {
-            const segBadge = getSegmentBadgeStyle(sku.mlSegmentName);
+            const selected = isInCompare(sku.id);
+            const compatible =
+              !compareAnchor || isAppleToAppleMatch(compareAnchor, sku, { strictSubCategory: true });
+            const subLabel = getSubCategoryLabel(sku.subCategory, sku.category);
 
             return (
               <article key={sku.id} className="group flex flex-col justify-between space-y-3">
-                {/* Pure Uncluttered Packshot Card (Zero Overlay) — Click Opens Quick View */}
+                {/* Pure Uncluttered Packshot Card (Zero Overlay on Photo) */}
                 <button
                   type="button"
                   onClick={() => setQuickViewSku(sku)}
                   aria-label={`Pratinjau cepat ${sku.name} oleh ${sku.brand}`}
                   className="text-left space-y-3 cursor-pointer"
                 >
-                  <div className="relative aspect-[4/5] w-full rounded-xl bg-white border border-black/[0.07] group-hover:border-black/25 overflow-hidden transition-colors">
+                  <div
+                    className={`relative aspect-[4/5] w-full rounded-xl bg-white overflow-hidden transition-all ${
+                      selected
+                        ? "border-2 border-[#2563EB] shadow-sm"
+                        : "border border-black/[0.07] group-hover:border-black/25"
+                    }`}
+                  >
                     <img
                       src={sku.imageUrl || "/fallback-garment.svg"}
                       alt={sku.name}
@@ -483,20 +758,18 @@ export default function CatalogExplorerPanel() {
                     />
                   </div>
 
-                  {/* Clean Metadata Hierarchy Below Photo */}
+                  {/* Clean Consumer-Friendly Metadata Below Photo */}
                   <div className="space-y-1.5 px-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10px] font-medium uppercase tracking-wider text-[#66635E] truncate">
                         {sku.brand}
                       </span>
-                      <span
-                        className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium border ${segBadge.cls}`}
-                      >
-                        {segBadge.short}
+                      <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#FAF9F7] text-[#66635E] border border-black/[0.08] truncate max-w-[115px]">
+                        {subLabel}
                       </span>
                     </div>
 
-                    <h3 className="text-xs sm:text-sm font-medium text-[#141414] line-clamp-1 leading-snug group-hover:text-[#B85D3B] transition-colors">
+                    <h3 className="text-xs sm:text-sm font-medium text-[#141414] line-clamp-1 leading-snug group-hover:text-[#2563EB] transition-colors">
                       {sku.name}
                     </h3>
 
@@ -513,42 +786,60 @@ export default function CatalogExplorerPanel() {
                   </div>
                 </button>
 
-                {/* Action Footer: Quick View + Studio + Amazon Source */}
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/[0.06] px-0.5 text-[11px]">
-                  <Link
-                    href={`/studio?sku=${encodeURIComponent(sku.id)}`}
-                    className="font-medium text-[#141414] hover:text-[#B85D3B] transition-colors"
+                {/* Action Footer: Apple-to-Apple Compare + Studio + Detail */}
+                <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-black/[0.06] px-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleCompare(sku)}
+                    title={
+                      selected
+                        ? "Hapus dari perbandingan"
+                        : compatible
+                        ? `Bandingkan produk ${subLabel} secara apple-to-apple`
+                        : `Sedang membandingkan ${compareContextLabel}. Klik untuk pindah konteks ke ${subLabel}.`
+                    }
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                      selected
+                        ? "bg-blue-600 text-white"
+                        : compatible
+                        ? "bg-blue-50 text-blue-700 hover:bg-blue-100"
+                        : "bg-[#FAF9F7] text-[#8E8A84] hover:text-[#141414]"
+                    }`}
                   >
-                    Pasang di Studio →
-                  </Link>
+                    {selected ? (
+                      <>
+                        <Check className="w-3 h-3" aria-hidden="true" />
+                        <span>Dipilih</span>
+                      </>
+                    ) : compatible ? (
+                      <>
+                        <Scale className="w-3 h-3" aria-hidden="true" />
+                        <span>Bandingkan</span>
+                      </>
+                    ) : (
+                      <>
+                        <Scale className="w-3 h-3" aria-hidden="true" />
+                        <span>Beda jenis</span>
+                      </>
+                    )}
+                  </button>
 
                   <div className="flex items-center gap-2.5">
+                    <Link
+                      href={`/studio?sku=${encodeURIComponent(sku.id)}`}
+                      className="font-medium text-[#141414] hover:text-[#2563EB] transition-colors"
+                    >
+                      Studio →
+                    </Link>
                     <button
                       type="button"
                       onClick={() => setQuickViewSku(sku)}
-                      className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      aria-label={`Detail ${sku.name}`}
+                      className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-0.5 transition-colors cursor-pointer"
                     >
                       <Eye className="w-3 h-3" aria-hidden="true" />
-                      <span>Detail</span>
+                      <span className="hidden sm:inline">Detail</span>
                     </button>
-                    {sku.productUrl && (
-                      <a
-                        href={sku.productUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() =>
-                          trackAffiliateClick(
-                            "amazon",
-                            sku.shopeeQuery || `${sku.brand} ${sku.name}`,
-                            "outfit_card"
-                          )
-                        }
-                        className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-0.5 transition-colors"
-                      >
-                        <span>Amazon</span>
-                        <ArrowUpRight className="w-2.5 h-2.5" aria-hidden="true" />
-                      </a>
-                    )}
                   </div>
                 </div>
               </article>
@@ -577,13 +868,323 @@ export default function CatalogExplorerPanel() {
         </div>
       )}
 
+      {/* Floating Bottom Apple-to-Apple Compare Bar */}
+      {compareList.length > 0 && (
+        <div
+          role="region"
+          aria-label="Tray perbandingan produk apple-to-apple"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-4xl rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl px-4 py-3"
+        >
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0 flex-wrap">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-semibold text-blue-700 shrink-0">
+                <Scale className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  Apple-to-Apple · {compareContextLabel} ({compareList.length}/{MAX_COMPARE})
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                {compareList.map((item) => (
+                  <div
+                    key={item.id}
+                    className="inline-flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] shrink-0 max-w-[175px]"
+                  >
+                    <img
+                      src={item.imageUrl || "/fallback-garment.svg"}
+                      alt={item.name}
+                      className="w-6 h-6 rounded object-contain bg-white border border-slate-200 shrink-0"
+                    />
+                    <span className="truncate font-medium text-slate-800">{item.brand}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleCompare(item)}
+                      aria-label={`Hapus ${item.brand} dari perbandingan`}
+                      className="text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {!isFilteredToComparePeers && compareList.length < MAX_COMPARE && (
+                <button
+                  type="button"
+                  onClick={handleFilterToComparePeers}
+                  className="h-8 px-3 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-medium cursor-pointer transition-colors"
+                >
+                  Filter Hanya {compareContextLabel}
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={compareList.length < 2}
+                onClick={() => setCompareModalOpen(true)}
+                className="h-8 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+              >
+                {compareList.length < 2
+                  ? `Pilih 1 ${compareContextLabel} lagi`
+                  : `Bandingkan Sekarang (${compareList.length})`}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCompareList([]);
+                  setMismatchCandidate(null);
+                }}
+                className="h-8 px-2.5 rounded-lg text-xs text-slate-500 hover:text-slate-900 cursor-pointer"
+              >
+                Kosongkan
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Apple-to-Apple Side-by-Side Comparison Modal */}
+      {compareModalOpen && compareList.length >= 2 && compareWinners && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="compare-modal-title"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+          onClick={() => setCompareModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-5xl max-h-[90vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 bg-slate-50/70">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700">
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>PERBANDINGAN APPLE-TO-APPLE TERVERIFIKASI</span>
+                </div>
+                <h2 id="compare-modal-title" className="font-semibold text-base sm:text-lg text-slate-900 mt-0.5">
+                  {compareContextLabel} vs {compareContextLabel} ({compareList.length} Produk Sejenis)
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCompareModalOpen(false)}
+                aria-label="Tutup modal perbandingan"
+                className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-900 hover:text-white inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Side-by-Side Comparison Table */}
+            <div className="overflow-auto flex-1">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 align-top">
+                    <th className="p-4 w-36 sm:w-44 bg-slate-50/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                      Atribut Produk
+                    </th>
+                    {compareList.map((item) => {
+                      const isCheapest = compareWinners.hasPriceDiff && item.priceRp === compareWinners.minPriceRp;
+                      const isTopRated = compareWinners.hasRatingDiff && item.rating === compareWinners.maxRating;
+                      const isMostPopular = compareWinners.hasSoldDiff && item.soldCount === compareWinners.maxSold;
+                      return (
+                        <th key={item.id} className="p-4 min-w-[210px] border-l border-slate-100 font-normal">
+                          <div className="space-y-2.5">
+                            <div className="relative h-36 rounded-xl bg-slate-50 border border-slate-100 p-2 flex items-center justify-center">
+                              <img
+                                src={item.imageUrl || "/fallback-garment.svg"}
+                                alt={item.name}
+                                className="max-h-full max-w-full object-contain"
+                                onError={(e) => {
+                                  e.currentTarget.onerror = null;
+                                  e.currentTarget.src = "/fallback-garment.svg";
+                                }}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = compareList.filter((c) => c.id !== item.id);
+                                  setCompareList(next);
+                                  if (next.length < 2) setCompareModalOpen(false);
+                                }}
+                                aria-label={`Hapus ${item.brand}`}
+                                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white border border-slate-200 text-slate-400 hover:text-red-600 inline-flex items-center justify-center cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                            <div className="flex flex-wrap gap-1">
+                              {isCheapest && (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                                  Harga Termurah
+                                </span>
+                              )}
+                              {isTopRated && (
+                                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-semibold">
+                                  Rating Tertinggi
+                                </span>
+                              )}
+                              {isMostPopular && (
+                                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">
+                                  Terpopuler
+                                </span>
+                              )}
+                            </div>
+                            <div>
+                              <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-700">
+                                {item.brand}
+                              </div>
+                              <div className="font-semibold text-xs text-slate-900 line-clamp-2 leading-snug mt-0.5">
+                                {item.name}
+                              </div>
+                            </div>
+                          </div>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  <tr>
+                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Harga</td>
+                    {compareList.map((item) => {
+                      const diffRp = item.priceRp - compareWinners.minPriceRp;
+                      return (
+                        <td key={item.id} className="p-3.5 border-l border-slate-100 font-mono">
+                          <div className="font-bold text-sm text-slate-900">
+                            {item.priceUsd ? `$${item.priceUsd.toFixed(2)}` : `Rp ${item.priceRp.toLocaleString("id-ID")}`}
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            ≈ Rp {item.priceRp.toLocaleString("id-ID")}
+                          </div>
+                          {compareWinners.hasPriceDiff && (
+                            <div
+                              className={`text-[10.5px] mt-0.5 font-sans font-medium ${
+                                diffRp === 0 ? "text-emerald-700" : "text-slate-500"
+                              }`}
+                            >
+                              {diffRp === 0 ? "Paling hemat di perbandingan" : `+Rp ${diffRp.toLocaleString("id-ID")} lebih mahal`}
+                            </div>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Rating &amp; Ulasan</td>
+                    {compareList.map((item) => (
+                      <td key={item.id} className="p-3.5 border-l border-slate-100 font-mono">
+                        <div className="inline-flex items-center gap-1 font-semibold text-slate-900">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                          <span>{item.rating} / 5.0</span>
+                        </div>
+                        <div className="text-[11px] text-slate-500 mt-0.5">
+                          {item.soldCount.toLocaleString("id-ID")} ulasan terverifikasi
+                        </div>
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Jenis &amp; Gender</td>
+                    {compareList.map((item) => (
+                      <td key={item.id} className="p-3.5 border-l border-slate-100 text-slate-800">
+                        <div className="font-medium">{getSubCategoryLabel(item.subCategory, item.category)}</div>
+                        <div className="text-[11px] text-slate-500">{getGenderLabel(item.gender)}</div>
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Material</td>
+                    {compareList.map((item) => (
+                      <td key={item.id} className="p-3.5 border-l border-slate-100 text-slate-800">
+                        {item.material || "Standard Textile"}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Warna Dominan</td>
+                    {compareList.map((item) => (
+                      <td key={item.id} className="p-3.5 border-l border-slate-100">
+                        <span className="inline-flex items-center gap-1.5 text-slate-800">
+                          {item.colorHex && (
+                            <span
+                              className="w-3 h-3 rounded-full border border-black/15 shrink-0"
+                              style={{ backgroundColor: item.colorHex }}
+                            />
+                          )}
+                          <span>{item.colorName || "Netral"}</span>
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Cocok untuk Acara</td>
+                    {compareList.map((item) => (
+                      <td key={item.id} className="p-3.5 border-l border-slate-100">
+                        <div className="flex flex-wrap gap-1">
+                          {(item.occasions || []).slice(0, 4).map((o) => (
+                            <span
+                              key={o}
+                              className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10.5px] capitalize"
+                            >
+                              {o}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 bg-slate-50/70 font-medium text-slate-600">Aksi Cepat</td>
+                    {compareList.map((item) => (
+                      <td key={item.id} className="p-3.5 border-l border-slate-100">
+                        <div className="flex flex-wrap gap-2">
+                          <Link
+                            href={`/studio?sku=${encodeURIComponent(item.id)}`}
+                            className="h-8 px-3 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-[11px] font-medium inline-flex items-center gap-1 transition-colors"
+                          >
+                            <Layers className="w-3 h-3" aria-hidden="true" />
+                            <span>Pasang di Studio</span>
+                          </Link>
+                          {item.productUrl && (
+                            <a
+                              href={item.productUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() =>
+                                trackAffiliateClick(
+                                  "amazon",
+                                  item.shopeeQuery || `${item.brand} ${item.name}`,
+                                  "outfit_card"
+                                )
+                              }
+                              className="h-8 px-2.5 rounded-lg border border-slate-200 hover:border-slate-400 text-slate-700 text-[11px] font-medium inline-flex items-center gap-0.5 transition-colors"
+                            >
+                              <span>Amazon</span>
+                              <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
+                      </td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Quick View SKU Modal (Escape / Backdrop Closable) */}
       {quickViewSku && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="quickview-sku-title"
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setQuickViewSku(null)}
         >
           <div
@@ -608,7 +1209,7 @@ export default function CatalogExplorerPanel() {
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B85D3B]">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-700">
                       {quickViewSku.brand}
                     </p>
                     <h2
@@ -644,7 +1245,7 @@ export default function CatalogExplorerPanel() {
                   </div>
                   <div className="text-right">
                     <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#141414]">
-                      <Star className="w-3.5 h-3.5 fill-[#B85D3B] text-[#B85D3B]" aria-hidden="true" />
+                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                       <span>{quickViewSku.rating} / 5.0</span>
                     </div>
                     <div className="text-[11px] text-[#66635E] font-mono">
@@ -656,9 +1257,15 @@ export default function CatalogExplorerPanel() {
                 {/* Metadata Chips */}
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="p-2 rounded-lg bg-white border border-black/[0.06]">
-                    <span className="block text-[10px] text-[#66635E]">Kategori</span>
+                    <span className="block text-[10px] text-[#66635E]">Jenis Produk</span>
                     <span className="font-medium text-[#141414]">
-                      {CATEGORY_LABEL_MAP[quickViewSku.category] || quickViewSku.category}
+                      {getSubCategoryLabel(quickViewSku.subCategory, quickViewSku.category)}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white border border-black/[0.06]">
+                    <span className="block text-[10px] text-[#66635E]">Material</span>
+                    <span className="font-medium text-[#141414] truncate block">
+                      {quickViewSku.material || "Standard Textile"}
                     </span>
                   </div>
                   <div className="p-2 rounded-lg bg-white border border-black/[0.06]">
@@ -675,13 +1282,7 @@ export default function CatalogExplorerPanel() {
                   </div>
                   <div className="p-2 rounded-lg bg-white border border-black/[0.06]">
                     <span className="block text-[10px] text-[#66635E]">Gender</span>
-                    <span className="font-medium text-[#141414] capitalize">{quickViewSku.gender}</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-white border border-black/[0.06]">
-                    <span className="block text-[10px] text-[#66635E]">Klaster Portofolio</span>
-                    <span className="font-medium text-[#1F5E3B]">
-                      {getSegmentBadgeStyle(quickViewSku.mlSegmentName).short}
-                    </span>
+                    <span className="font-medium text-[#141414]">{getGenderLabel(quickViewSku.gender)}</span>
                   </div>
                 </div>
 
@@ -691,14 +1292,29 @@ export default function CatalogExplorerPanel() {
               </div>
 
               {/* Primary CTA Buttons */}
-              <div className="flex flex-col sm:flex-row items-stretch gap-2 pt-2">
-                <Link
-                  href={`/studio?sku=${encodeURIComponent(quickViewSku.id)}`}
-                  className="flex-1 h-10 px-4 rounded-xl bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
-                >
-                  <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Coba di Studio 4-Slot</span>
-                </Link>
+              <div className="flex flex-col gap-2 pt-2">
+                <div className="flex flex-col sm:flex-row items-stretch gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleToggleCompare(quickViewSku);
+                      setQuickViewSku(null);
+                    }}
+                    className="flex-1 h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Scale className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>
+                      {isInCompare(quickViewSku.id) ? "Hapus dari Bandingkan" : "Bandingkan Sejenis"}
+                    </span>
+                  </button>
+                  <Link
+                    href={`/studio?sku=${encodeURIComponent(quickViewSku.id)}`}
+                    className="flex-1 h-10 px-4 rounded-xl bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Coba di Studio</span>
+                  </Link>
+                </div>
                 {quickViewSku.productUrl && (
                   <a
                     href={quickViewSku.productUrl}
@@ -711,9 +1327,9 @@ export default function CatalogExplorerPanel() {
                         "outfit_card"
                       )
                     }
-                    className="h-10 px-4 rounded-xl bg-white border border-black/15 hover:border-[#141414] text-[#141414] text-xs font-medium inline-flex items-center justify-center gap-1 transition-colors"
+                    className="h-9 px-4 rounded-xl bg-white border border-black/15 hover:border-[#141414] text-[#141414] text-xs font-medium inline-flex items-center justify-center gap-1 transition-colors"
                   >
-                    <span>Sumber Amazon</span>
+                    <span>Lihat Sumber Amazon</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 )}

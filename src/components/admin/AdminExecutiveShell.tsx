@@ -92,6 +92,13 @@ import type {
   RetailMomentKey,
   ServiceLevelPct,
 } from "@/lib/b2b-analytics";
+import {
+  CATALOG_CATEGORIES,
+  getSubCategoriesForCategory,
+  getSubCategoryLabel,
+  getGenderLabel,
+  isAppleToAppleMatch,
+} from "@/lib/catalog-taxonomy";
 
 export type ExecutiveSection =
   | "overview"
@@ -190,7 +197,10 @@ export default function AdminExecutiveShell({
   const [loadingBi, setLoadingBi] = useState(false);
   const [biError, setBiError] = useState<string | null>(null);
 
-  // Simulator state
+  // Simulator state (Apple-to-Apple context-locked comparison)
+  const [simCategory, setSimCategory] = useState<string>("all");
+  const [simSubCategory, setSimSubCategory] = useState<string>("all");
+  const [simGender, setSimGender] = useState<"all" | "wanita" | "pria">("all");
   const [skuSearch, setSkuSearch] = useState("");
   const [skuIdA, setSkuIdA] = useState("");
   const [skuIdB, setSkuIdB] = useState("");
@@ -286,11 +296,24 @@ export default function AdminExecutiveShell({
 
         const sorted = [...summaries].sort((a, b) => b.mlHighDemandProbPct - a.mlHighDemandProbPct);
         const foundA = summaries.find((s) => s.id === paramA) || sorted[0];
+        // Strictly Apple-to-Apple default peer: same category + same subCategory + same gender first
         const foundB =
           summaries.find((s) => s.id === paramB && s.id !== foundA.id) ||
-          sorted.find((s) => s.id !== foundA.id && s.category !== foundA.category) ||
+          sorted.find(
+            (s) =>
+              s.id !== foundA.id &&
+              isAppleToAppleMatch(foundA, s, { strictSubCategory: true, sameGender: true })
+          ) ||
+          sorted.find(
+            (s) =>
+              s.id !== foundA.id &&
+              isAppleToAppleMatch(foundA, s, { strictSubCategory: true })
+          ) ||
+          sorted.find((s) => s.id !== foundA.id && s.category === foundA.category) ||
           sorted[1];
 
+        setSimCategory((prev) => (prev === "all" ? foundA.category : prev));
+        setSimSubCategory((prev) => (prev === "all" && foundA.subCategory ? foundA.subCategory : prev));
         setSkuIdA((prev) => prev || foundA.id);
         setSkuIdB((prev) => prev || foundB.id);
       }
@@ -600,29 +623,149 @@ export default function AdminExecutiveShell({
     }
   };
 
-  // Filtered executive SKU options for simulator select (max 120 options for snappy dropdown)
-  const filteredSkuOptions = useMemo(() => {
-    const q = skuSearch.trim().toLowerCase();
-    const list = q
-      ? catalogSummaries.filter(
+  const selectedSkuAObj = useMemo(
+    () => catalogSummaries.find((s) => s.id === skuIdA) || null,
+    [catalogSummaries, skuIdA]
+  );
+
+  // Pick the strongest apple-to-apple peer for any given SKU A
+  const findBestAppleToApplePeer = useCallback(
+    (anchor: B2BSkuSummary, genderPref: "all" | "wanita" | "pria" = "all") => {
+      const sorted = [...catalogSummaries].sort(
+        (a, b) => b.mlHighDemandProbPct - a.mlHighDemandProbPct
+      );
+      const pool =
+        genderPref === "all"
+          ? sorted
+          : sorted.filter((s) => s.gender === genderPref);
+      return (
+        pool.find(
           (s) =>
-            s.name.toLowerCase().includes(q) ||
-            s.brand.toLowerCase().includes(q) ||
-            s.id.toLowerCase().includes(q) ||
-            s.subgroup.toLowerCase().includes(q)
-        )
-      : [...catalogSummaries].sort((a, b) => b.mlHighDemandProbPct - a.mlHighDemandProbPct);
+            s.id !== anchor.id &&
+            isAppleToAppleMatch(anchor, s, { strictSubCategory: true, sameGender: true })
+        ) ||
+        pool.find(
+          (s) =>
+            s.id !== anchor.id &&
+            isAppleToAppleMatch(anchor, s, { strictSubCategory: true })
+        ) ||
+        sorted.find(
+          (s) =>
+            s.id !== anchor.id &&
+            isAppleToAppleMatch(anchor, s, { strictSubCategory: true })
+        ) ||
+        sorted.find((s) => s.id !== anchor.id && s.category === anchor.category) ||
+        null
+      );
+    },
+    [catalogSummaries]
+  );
+
+  // Filtered options for SKU A (respects Category, Sub-Category, Gender & Search)
+  const filteredSkuAOptions = useMemo(() => {
+    const q = skuSearch.trim().toLowerCase();
+    const list = catalogSummaries
+      .filter((s) => {
+        if (simCategory !== "all" && s.category !== simCategory) return false;
+        if (simSubCategory !== "all" && s.subCategory !== simSubCategory) return false;
+        if (simGender !== "all" && s.gender !== simGender) return false;
+        if (q) {
+          const hay = `${s.name} ${s.brand} ${s.id} ${s.subgroup} ${getSubCategoryLabel(s.subCategory, s.category)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.mlHighDemandProbPct - a.mlHighDemandProbPct);
 
     const sliced = list.slice(0, 120);
-    // Ensure currently selected A & B are always present
-    for (const id of [skuIdA, skuIdB]) {
-      if (id && !sliced.some((s) => s.id === id)) {
-        const found = catalogSummaries.find((s) => s.id === id);
-        if (found) sliced.unshift(found);
+    if (skuIdA && !sliced.some((s) => s.id === skuIdA)) {
+      const found = catalogSummaries.find((s) => s.id === skuIdA);
+      if (found) sliced.unshift(found);
+    }
+    return sliced;
+  }, [catalogSummaries, simCategory, simSubCategory, simGender, skuSearch, skuIdA]);
+
+  // Filtered options for SKU B (STRICTLY APPLE-TO-APPLE to SKU A's exact category & subCategory!)
+  const filteredSkuBOptions = useMemo(() => {
+    const q = skuSearch.trim().toLowerCase();
+    const anchor = selectedSkuAObj;
+    const list = catalogSummaries
+      .filter((s) => {
+        if (s.id === skuIdA) return false;
+        if (anchor && !isAppleToAppleMatch(anchor, s, { strictSubCategory: true })) return false;
+        if (simGender !== "all" && s.gender !== simGender) return false;
+        if (q) {
+          const hay = `${s.name} ${s.brand} ${s.id} ${s.subgroup} ${getSubCategoryLabel(s.subCategory, s.category)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        // Prefer same gender first, then High-Demand prob
+        const aSameG = anchor && a.gender === anchor.gender ? 1 : 0;
+        const bSameG = anchor && b.gender === anchor.gender ? 1 : 0;
+        if (bSameG !== aSameG) return bSameG - aSameG;
+        return b.mlHighDemandProbPct - a.mlHighDemandProbPct;
+      });
+
+    const sliced = list.slice(0, 120);
+    if (skuIdB && !sliced.some((s) => s.id === skuIdB)) {
+      const found = catalogSummaries.find((s) => s.id === skuIdB);
+      if (found && (!anchor || isAppleToAppleMatch(anchor, found, { strictSubCategory: true }))) {
+        sliced.unshift(found);
       }
     }
     return sliced;
-  }, [catalogSummaries, skuSearch, skuIdA, skuIdB]);
+  }, [catalogSummaries, selectedSkuAObj, skuIdA, skuIdB, simGender, skuSearch]);
+
+  const handleSelectSkuA = (nextId: string) => {
+    setSkuIdA(nextId);
+    const nextA = catalogSummaries.find((s) => s.id === nextId);
+    if (!nextA) return;
+    setSimCategory(nextA.category);
+    if (nextA.subCategory) setSimSubCategory(nextA.subCategory);
+    const curB = catalogSummaries.find((s) => s.id === skuIdB);
+    if (!curB || curB.id === nextA.id || !isAppleToAppleMatch(nextA, curB, { strictSubCategory: true })) {
+      const peer = findBestAppleToApplePeer(nextA, simGender);
+      if (peer) setSkuIdB(peer.id);
+    }
+  };
+
+  const handleSimContextFilter = (
+    nextCat: string,
+    nextSub: string,
+    nextGender: "all" | "wanita" | "pria"
+  ) => {
+    setSimCategory(nextCat);
+    setSimSubCategory(nextSub);
+    setSimGender(nextGender);
+    const matching = catalogSummaries
+      .filter((s) => {
+        if (nextCat !== "all" && s.category !== nextCat) return false;
+        if (nextSub !== "all" && s.subCategory !== nextSub) return false;
+        if (nextGender !== "all" && s.gender !== nextGender) return false;
+        return true;
+      })
+      .sort((a, b) => b.mlHighDemandProbPct - a.mlHighDemandProbPct);
+
+    if (matching.length > 0) {
+      const newA = matching[0];
+      setSkuIdA(newA.id);
+      const peer =
+        matching.find(
+          (s) =>
+            s.id !== newA.id &&
+            isAppleToAppleMatch(newA, s, { strictSubCategory: true, sameGender: true })
+        ) ||
+        matching.find(
+          (s) =>
+            s.id !== newA.id &&
+            isAppleToAppleMatch(newA, s, { strictSubCategory: true })
+        ) ||
+        findBestAppleToApplePeer(newA, nextGender);
+      if (peer) setSkuIdB(peer.id);
+    }
+  };
 
   const simChartRows = useMemo(() => {
     const rows: Array<{
@@ -1586,12 +1729,22 @@ export default function AdminExecutiveShell({
                 <div className="space-y-5">
                   <section className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <h2 className="font-semibold text-[15px] text-slate-900">
-                          Bandingkan 2 Kandidat SKU (What-If Simulator)
-                        </h2>
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="font-semibold text-[15px] text-slate-900">
+                            Bandingkan 2 Kandidat SKU (Apple-to-Apple)
+                          </h2>
+                          {selectedSkuAObj && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[10.5px] font-semibold text-blue-700">
+                              <CheckCircle2 className="w-3 h-3" />
+                              <span>
+                                Konteks Terkunci: {getSubCategoryLabel(selectedSkuAObj.subCategory, selectedSkuAObj.category)} ({filteredSkuBOptions.length} pembanding sejenis)
+                              </span>
+                            </span>
+                          )}
+                        </div>
                         <p className="text-xs text-slate-500">
-                          Pilih SKU A dan SKU B untuk simulasi elastisitas diskon, momen musiman, dan kecukupan stok.
+                          SKU A dan SKU B otomatis dikunci pada kategori &amp; jenis produk yang sama (baju vs baju, celana vs celana, sepatu vs sepatu).
                         </p>
                       </div>
                       <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -1622,11 +1775,68 @@ export default function AdminExecutiveShell({
                       </div>
                     </div>
 
-                    {/* Primary Search + 2 SKU Dropdowns */}
+                    {/* Apple-to-Apple Context Filter Bar: Kategori + Jenis Produk + Gender */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/70">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-medium text-slate-500 block">
+                          1. Kategori Produk
+                        </label>
+                        <select
+                          value={simCategory}
+                          onChange={(e) => handleSimContextFilter(e.target.value, "all", simGender)}
+                          className="w-full h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-800 cursor-pointer"
+                        >
+                          {CATALOG_CATEGORIES.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-medium text-slate-500 block">
+                          2. Jenis Spesifik (Apple-to-Apple)
+                        </label>
+                        <select
+                          value={simSubCategory}
+                          onChange={(e) => handleSimContextFilter(simCategory, e.target.value, simGender)}
+                          className="w-full h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-800 cursor-pointer"
+                        >
+                          <option value="all">Semua Jenis di Kategori Ini</option>
+                          {getSubCategoriesForCategory(simCategory).map((sub) => (
+                            <option key={sub.id} value={sub.id}>
+                              {sub.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-medium text-slate-500 block">
+                          3. Gender
+                        </label>
+                        <select
+                          value={simGender}
+                          onChange={(e) =>
+                            handleSimContextFilter(
+                              simCategory,
+                              simSubCategory,
+                              e.target.value as "all" | "wanita" | "pria"
+                            )
+                          }
+                          className="w-full h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-800 cursor-pointer"
+                        >
+                          <option value="all">Semua Gender</option>
+                          <option value="wanita">Wanita</option>
+                          <option value="pria">Pria</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Primary Search + 2 Context-Locked SKU Dropdowns */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
                       <div className="lg:col-span-4 space-y-1">
                         <label className="text-[11px] font-medium text-slate-500 block">
-                          Cari Brand / ASIN / Sub-Kategori
+                          Cari Brand / ASIN di Konteks Ini
                         </label>
                         <div className="relative">
                           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1634,7 +1844,7 @@ export default function AdminExecutiveShell({
                             type="text"
                             value={skuSearch}
                             onChange={(e) => setSkuSearch(e.target.value)}
-                            placeholder="Ketik mis. Skechers, Jeans, B07..."
+                            placeholder="Ketik mis. Skechers, Levi's, B07..."
                             className="w-full h-9 pl-9 pr-3 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-none focus:border-blue-500 focus:bg-white"
                           />
                         </div>
@@ -1645,28 +1855,32 @@ export default function AdminExecutiveShell({
                         </label>
                         <select
                           value={skuIdA}
-                          onChange={(e) => setSkuIdA(e.target.value)}
+                          onChange={(e) => handleSelectSkuA(e.target.value)}
                           className="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-800"
                         >
-                          {filteredSkuOptions.map((s) => (
+                          {filteredSkuAOptions.map((s) => (
                             <option key={s.id} value={s.id}>
-                              {s.brand} · {s.name.slice(0, 42)} (${s.priceUsd} · {s.mlHighDemandProbPct}%)
+                              {s.brand} · {s.name.slice(0, 38)} ({getGenderLabel(s.gender)} · ${s.priceUsd})
                             </option>
                           ))}
                         </select>
                       </div>
                       <div className="lg:col-span-4 space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-700 block">
-                          Kandidat SKU B (Pembanding)
+                        <label className="text-[11px] font-semibold text-blue-700 block">
+                          Kandidat SKU B (Sejenis ·{" "}
+                          {selectedSkuAObj
+                            ? getSubCategoryLabel(selectedSkuAObj.subCategory, selectedSkuAObj.category)
+                            : "Pembanding"}
+                          )
                         </label>
                         <select
                           value={skuIdB}
                           onChange={(e) => setSkuIdB(e.target.value)}
-                          className="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-800"
+                          className="w-full h-9 px-3 rounded-lg bg-white border border-blue-200 text-xs font-medium text-slate-800 focus:border-blue-500"
                         >
-                          {filteredSkuOptions.map((s) => (
+                          {filteredSkuBOptions.map((s) => (
                             <option key={s.id} value={s.id}>
-                              {s.brand} · {s.name.slice(0, 42)} (${s.priceUsd} · {s.mlHighDemandProbPct}%)
+                              {s.brand} · {s.name.slice(0, 38)} ({getGenderLabel(s.gender)} · ${s.priceUsd})
                             </option>
                           ))}
                         </select>
