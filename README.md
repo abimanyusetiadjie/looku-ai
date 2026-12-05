@@ -59,11 +59,11 @@ Hasil eksperimen *ablation* **7 arsitektur** (`n = 36` skenario lintas 4 kohort,
 | Arsitektur | Hallucination | Gender Fit | Budget Fit | Color Harmony | NDCG@5 | Precision@5 | MRR | Latensi |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Baseline 0: Vanilla Gemini (No-RAG) | **`100,0%`** | `91,7%` | `90,9%`* | `100,0%`* | N/A | N/A | N/A | `1.319,7 ms` (LLM) |
-| Baseline A: Naive Keyword | `0,0%` | `55,6%` | `3,8%` | `47,2%` | `0,6289` | `78,61%` | `0,5458` | `1,65 ms` (lokal) |
-| Baseline B: Sparse BM25 + Parsed Filter | `0,0%` | `100,0%` | `11,5%` | `50,0%` | `0,7502` | `96,74%` | `0,6748` | `1,35 ms` (lokal) |
-| Baseline C: Pure Dense 256-d + Parsed Filter | `0,0%` | `100,0%` | **`0,0%`** | `58,3%` | `0,6813` | `94,11%` | `0,5468` | `1,30 ms` (lokal) |
-| Baseline D1: 2-Signal RRF (Dense + BM25, No Meta) | `0,0%` | `100,0%` | `7,7%` | `58,3%` | `0,7561` | `97,05%` | `0,6712` | `1,40 ms` (lokal) |
-| Baseline D2: Linear Hybrid + Knapsack | `0,0%` | `100,0%` | `100,0%` | `50,0%` | `0,8959` | `98,45%` | `0,8875` | `1,60 ms` (lokal) |
+| Baseline A: Naive Keyword | `0,0%` | `55,6%` | `3,8%` | `41,7%` | `0,6289` | `78,60%` | `0,5851` | `2,24 ms` (lokal) |
+| Baseline B: Sparse BM25 + Parsed Filter | `0,0%` | `100,0%` | `11,5%` | `50,0%` | `0,7502` | `94,73%` | `0,6748` | `1,23 ms` (lokal) |
+| Baseline C: Pure Dense 256-d + Parsed Filter | `0,0%` | `100,0%` | **`0,0%`** | `55,6%` | `0,6813` | `89,30%` | `0,5468` | `1,46 ms` (lokal) |
+| Baseline D1: 2-Signal RRF (Dense + BM25, No Meta) | `0,0%` | `100,0%` | `7,7%` | `47,2%` | `0,7561` | `97,05%` | `0,6556` | `1,57 ms` (lokal) |
+| Baseline D2: Linear Hybrid + Knapsack | `0,0%` | `100,0%` | `100,0%` | `50,0%` | `0,8959` | `98,14%` | `0,8875` | `1,48 ms` (lokal) |
 | **LookU Proposed: RRF (`k=60`) + Knapsack + Harmony** | **`0,0%`** | **`100,0%`** | **`100,0%`** | **`94,4%`** | **`0,8984`** | **`98,45%`** | **`0,8668`** | **`1,63 ms` (lokal)** |
 
 *\*Catatan: Vanilla LLM menghasilkan 100% produk dan tautan fiktif. Uji Paired Permutation Test (n=36): LookU RRF unggul signifikan (`p = 0,0005`) atas Naive, BM25, Pure Dense (+0,2181, menang 36/36), dan 2-Signal RRF; setara secara statistik dengan Linear Hybrid pada single-slot NDCG@5 (`p = 0,7056`), namun mendominasi pada Harmoni Warna lintas-slot (**`94,4%` vs `50,0%`**, +44,4 pp).*  

@@ -119,7 +119,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
         betaRaw: r.betaLogPrice,
         lift10: r.simulated10PctDiscountLiftPct,
         ci: `[${r.ci95Low}, ${r.ci95High}]`,
-        significant: Boolean(r.statisticallySignificant),
+        significant: Boolean(r.significant95Pct ?? r.statisticallySignificant),
       };
     });
   }, [elast]);

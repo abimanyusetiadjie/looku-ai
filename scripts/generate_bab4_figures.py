@@ -139,13 +139,13 @@ def fig_4_01_cleaning_funnel(report: dict, preproc: dict) -> None:
 
     ax = axes[1]
     r_steps = preproc["reviews"]["funnel"]
-    r_labels = ["0. Raw Reviews\n(Hugging Face)", "1. Deduplikasi\nTransaksi", "2. Timestamp &\nRating Valid",
+    r_labels = ["0. Raw Reviews\n(Hugging Face)", "1. Deduplikasi\nUlasan", "2. Timestamp &\nRating Valid",
                 "3. Verified\nPurchase = True", "4. Jendela Penuh\n2020-01..2023-02"]
     r_vals = [s["rows"] for s in r_steps]
     y_r = np.arange(len(r_vals))
     bars_r = ax.barh(y_r, r_vals, color=[C_SLATE, C_SLATE, "#5B7FA3", C_TERRACOTTA, C_EMERALD], height=0.58)
     ax.set_yticks(y_r); ax.set_yticklabels(r_labels, fontsize=8.2); ax.invert_yaxis()
-    ax.set_xlim(0, 66000); ax.set_xlabel("Jumlah Baris Transaksi"); ax.set_title("B. Funnel Transaksi (50.000 → 16.326)", pad=10, loc="left")
+    ax.set_xlim(0, 66000); ax.set_xlabel("Jumlah Baris Ulasan"); ax.set_title("B. Funnel Ulasan Terverifikasi (50.000 → 16.326)", pad=10, loc="left")
     ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{int(x/1000)}k"))
     for bar, v in zip(bars_r, r_vals):
         ax.text(v + 700, bar.get_y() + bar.get_height() / 2, f"{v:,} ({v/r_vals[0]*100:.1f}%)",
@@ -169,11 +169,11 @@ def fig_4_01_cleaning_funnel(report: dict, preproc: dict) -> None:
 def fig_4_02_eda_distributions(df: pd.DataFrame, report: dict) -> None:
     stats_map = {r["column"]: r for r in report["edaAndCorrelations"]["descriptiveStats"]}
     fig, axes = plt.subplots(2, 2, figsize=(12.2, 7.6))
-    fig.suptitle("Exploratory Data Analysis: Reduksi Skewness melalui Transformasi log1p (n = 8.156 SKU Bersih)", fontsize=12.4, fontweight="bold", color=C_INK, y=0.985)
+    fig.suptitle("Exploratory Data Analysis: Normalisasi Kecepatan Ulasan Tahunan & Transformasi log1p (n = 8.156 SKU)", fontsize=12.1, fontweight="bold", color=C_INK, y=0.985)
 
     panels = [
-        (axes[0, 0], df["rating_number"].clip(upper=15000), "rating_number", "A. Target Mentah: rating_number (Clipped ≤ 15.000 u/ Visual)", "Jumlah Ulasan Produk", C_TERRACOTTA),
-        (axes[0, 1], df["log_rating_number"], "log_rating_number", "B. Target Tertransformasi: log1p(rating_number)", "log1p(Jumlah Ulasan)", C_EMERALD),
+        (axes[0, 0], df["demand_velocity_per_year"].clip(upper=3000), "demand_velocity_per_year", "A. Target Mentah: Kecepatan Ulasan/Tahun (Clipped ≤ 3.000 u/ Visual)", "Kecepatan Ulasan / Tahun", C_TERRACOTTA),
+        (axes[0, 1], df["log_demand_velocity"], "log_demand_velocity", "B. Target Tertransformasi: log1p(Kecepatan Ulasan/Tahun)", "log1p(Ulasan / Tahun)", C_EMERALD),
         (axes[1, 0], df["price_usd"], "price_usd", "C. Harga Mentah: price_usd (5–250 USD)", "Harga Produk (USD)", C_SLATE),
         (axes[1, 1], df["log_price_usd"], "log_price_usd", "D. Harga Tertransformasi: log1p(price_usd)", "log1p(Harga USD)", C_INK),
     ]
@@ -182,7 +182,7 @@ def fig_4_02_eda_distributions(df: pd.DataFrame, report: dict) -> None:
         sns.histplot(series, bins=38, kde=True, ax=ax, color=color, alpha=0.38, edgecolor="white", linewidth=0.4, line_kws={"linewidth": 2.0, "color": color})
         ax.axvline(st["median"], color=C_INK, linestyle="--", linewidth=1.3, label=f"Median = {st['median']:,.2f}")
         ax.axvline(st["mean"], color=C_TERRACOTTA if color != C_TERRACOTTA else C_SLATE, linestyle=":", linewidth=1.4, label=f"Mean = {st['mean']:,.2f}")
-        ax.set_title(title, loc="left", pad=8, fontsize=10.4); ax.set_xlabel(xlabel); ax.set_ylabel("Frekuensi SKU")
+        ax.set_title(title, loc="left", pad=8, fontsize=10.0); ax.set_xlabel(xlabel); ax.set_ylabel("Frekuensi SKU")
         box_txt = f"Skewness = {st['skewness']:+.3f}\nKurtosis  = {st['kurtosis']:+.3f}\nSD        = {st['std']:,.3f}"
         ax.text(0.97, 0.94, box_txt, transform=ax.transAxes, ha="right", va="top", fontsize=8.3, family="monospace",
                 bbox=dict(boxstyle="round,pad=0.4", facecolor=C_LIGHT_BG, edgecolor="#CBD5E1"))
@@ -194,36 +194,37 @@ def fig_4_02_eda_distributions(df: pd.DataFrame, report: dict) -> None:
 
 def fig_4_03_correlation_heatmap(df: pd.DataFrame, report: dict) -> None:
     eda = report["edaAndCorrelations"]
-    cols = [("log_rating_number", "Target\nlog(Ulasan)"), ("average_rating", "Rating\n(1–5)"), ("log_product_age_days", "Usia Tayang\n(log Hari)"),
-            ("log_price_usd", "Harga\n(log USD)"), ("num_images", "Jumlah\nFoto"), ("num_features", "Jumlah\nFitur"),
-            ("title_word_count", "Kata\nJudul"), ("log_description_len", "Deskripsi\n(log Char)"), ("has_hi_res", "Foto\nHi-Res")]
+    cols = [("log_demand_velocity", "Target\nlog(Vel/Thn)"), ("log_price_usd", "Harga\n(log USD)"),
+            ("num_images", "Jumlah\nFoto"), ("num_features", "Jumlah\nFitur"),
+            ("title_word_count", "Kata\nJudul"), ("log_description_len", "Deskripsi\n(log Char)"),
+            ("has_hi_res", "Foto\nHi-Res"), ("cat_depth", "Kedalaman\nKategori"), ("has_manufacturer", "Atribut\nManufaktur")]
     corr_p = df[[c[0] for c in cols]].astype(float).corr(method="pearson")
     corr_p.index = [c[1] for c in cols]; corr_p.columns = [c[1] for c in cols]
 
     fig, axes = plt.subplots(1, 2, figsize=(14.0, 5.8), gridspec_kw={"width_ratios": [1.35, 1.0]})
-    fig.suptitle(f"Matriks Korelasi Fitur Numerik & Uji Anti-Leakage (Max |r| Fitur = {eda['maxPredictorPairwiseR']} · Max |r| Target = {eda['maxFeatureTargetR']} · Guard: LOLOS)",
-                 fontsize=11.8, fontweight="bold", color=C_INK, y=0.985)
+    fig.suptitle(f"Matriks Korelasi Fitur Pra-Peluncuran (0 Rating, 0 Usia) & Guard Anti-Leakage (Max |r| Fitur = {eda['maxPredictorPairwiseR']} · Guard: LOLOS)",
+                 fontsize=11.4, fontweight="bold", color=C_INK, y=0.985)
 
     ax = axes[0]
     mask = np.triu(np.ones_like(corr_p, dtype=bool), k=1)
     sns.heatmap(corr_p, mask=mask, annot=True, fmt=".2f", cmap="RdBu_r", center=0, vmin=-0.6, vmax=0.6, square=True,
                 linewidths=0.6, linecolor="white", cbar_kws={"shrink": 0.82, "label": "Pearson r"}, annot_kws={"size": 8}, ax=ax)
-    ax.set_xticklabels(["Target", "Rating", "Usia", "Harga", "Foto", "Fitur", "Judul", "Deskripsi", "Hi-Res"], rotation=32, ha="right", fontsize=8.4)
-    ax.set_title("A. Heatmap Korelasi Pearson Antar-Fitur & Target", loc="left", pad=10)
+    ax.set_xticklabels(["Target", "Harga", "Foto", "Fitur", "Judul", "Deskripsi", "Hi-Res", "Kedalaman", "Manuf."], rotation=32, ha="right", fontsize=8.4)
+    ax.set_title("A. Heatmap Korelasi Pearson Fitur Pra-Peluncuran", loc="left", pad=10)
     ax.tick_params(axis="y", rotation=0, labelsize=8)
 
     ax = axes[1]
     t_corrs = eda["targetCorrelations"]
     y_pos = np.arange(len(t_corrs))
-    lbls = [c["label"].replace(" (1–5)", "").replace(" (log Hari)", " (log)").replace(" (log USD)", " (log)") for c in t_corrs]
+    lbls = [c["label"].replace(" (log USD)", " (log)").replace(" (log)", "") for c in t_corrs]
     p_vals, s_vals = [c["pearsonR"] for c in t_corrs], [c["spearmanRho"] for c in t_corrs]
     h = 0.36
     ax.barh(y_pos - h / 2, p_vals, height=h, color=C_SLATE, label="Pearson r")
     ax.barh(y_pos + h / 2, s_vals, height=h, color=C_TERRACOTTA, label="Spearman ρ")
     ax.axvline(0, color=C_INK, linewidth=0.9)
     ax.set_yticks(y_pos); ax.set_yticklabels(lbls, fontsize=8.3); ax.invert_yaxis()
-    ax.set_xlim(-0.28, 0.35); ax.set_xlabel("Koefisien Korelasi terhadap Target log1p(rating_number)")
-    ax.set_title("B. Korelasi Fitur Input terhadap Target", loc="left", pad=10); ax.legend(loc="lower right")
+    ax.set_xlim(-0.30, 0.35); ax.set_xlabel("Koefisien Korelasi terhadap Target log1p(Kecepatan Ulasan/Thn)")
+    ax.set_title("B. Korelasi Fitur Pra-Peluncuran terhadap Target", loc="left", pad=10); ax.legend(loc="lower right")
     for idx, (pv, sv) in enumerate(zip(p_vals, s_vals)):
         ax.text(pv + (0.008 if pv >= 0 else -0.008), idx - h / 2, f"{pv:+.3f}", va="center", ha="left" if pv >= 0 else "right", fontsize=7.4, color=C_SLATE, fontweight="bold")
         ax.text(sv + (0.008 if sv >= 0 else -0.008), idx + h / 2, f"{sv:+.3f}", va="center", ha="left" if sv >= 0 else "right", fontsize=7.4, color=C_TERRACOTTA, fontweight="bold")
@@ -236,7 +237,7 @@ def fig_4_04_regression_benchmark(report: dict) -> None:
     reg = report["demandRegression"]
     fab = reg["featureAblation"]["comparisons"]
     models = reg["modelComparison"]
-    tune_map = {t["model"]: t for t in reg["tuningBeforeAfter"]}
+    brand_r2 = reg.get("brandGroupedAudit", {}).get("groupHoldoutTestR2", 0.2197)
 
     short_m = lambda s: (
         s.replace("Stacking Ensemble (XGB+LGB+RF)", "Stacking (XGB+LGB+RF)")
@@ -244,29 +245,29 @@ def fig_4_04_regression_benchmark(report: dict) -> None:
     )
     fig, axes = plt.subplots(1, 2, figsize=(14.6, 5.8), gridspec_kw={"width_ratios": [1.05, 1.35]})
     fig.suptitle(
-        f"Regresi Permintaan SKU: Feature Ablation 3 Tahap & Komparasi {len(models)} Model ({short_m(models[0]['model'])} Test R² = {models[0]['r2']:.4f})",
-        fontsize=12.0, fontweight="bold", color=C_INK, y=0.985,
+        f"Regresi Pra-Peluncuran (0 Rating, 0 Usia): Ablation 3 Tahap & {len(models)} Model ({short_m(models[0]['model'])} Test R² = {models[0]['r2']:.4f} · Cold-Brand R² = {brand_r2:.4f})",
+        fontsize=11.4, fontweight="bold", color=C_INK, y=0.985,
     )
 
-    # Panel A: 3-Stage Feature Ablation (Tabular -> +SVD -> +Rich Leak-Free FE)
+    # Panel A: 3-Stage Feature Ablation (Tabular -> +SVD -> +Rich Pre-Launch FE)
     ax = axes[0]
     m_lbls = [short_m(a["model"]) for a in fab]
     x = np.arange(len(m_lbls))
     w = 0.26
-    b1 = ax.bar(x - w, [a["tabularTestR2"] for a in fab], width=w, color="#CBD5E1", label="Tahap 1: Tabular Dasar (12)")
-    b2 = ax.bar(x, [a["svdTestR2"] for a in fab], width=w, color=C_SLATE, label="Tahap 2: +NLP SVD (32)")
-    b3 = ax.bar(x + w, [a["nlpTestR2"] for a in fab], width=w, color=C_EMERALD, label="Tahap 3: +Rich Leak-Free FE")
+    b1 = ax.bar(x - w, [a["tabularTestR2"] for a in fab], width=w, color="#CBD5E1", label="Tahap 1: Pre-Launch Tabular (10)")
+    b2 = ax.bar(x, [a["svdTestR2"] for a in fab], width=w, color=C_SLATE, label="Tahap 2: +NLP SVD (30)")
+    b3 = ax.bar(x + w, [a["nlpTestR2"] for a in fab], width=w, color=C_EMERALD, label="Tahap 3: +Rich Nested OOF FE")
     ax.set_xticks(x); ax.set_xticklabels(m_lbls, fontsize=8.8)
-    ax.set_ylim(0, 0.74); ax.set_ylabel("Held-Out Test R²")
-    ax.set_title(f"A. Ablation 3 Tahap (Rata Δ CV = +{reg['featureAblation']['meanDeltaCvR2']:.4f})", loc="left", pad=10, fontsize=10.2)
-    ax.legend(loc="upper right", fontsize=7.6)
+    ax.set_ylim(0, 0.52); ax.set_ylabel("Held-Out Test R²")
+    ax.set_title(f"A. Ablation 3 Tahap Pra-Peluncuran (Rata Δ CV = +{reg['featureAblation']['meanDeltaCvR2']:.4f})", loc="left", pad=10, fontsize=10.0)
+    ax.legend(loc="upper right", fontsize=7.4)
     for bar, a in zip(b1, fab):
-        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.008, f"{a['tabularTestR2']:.3f}", ha="center", va="bottom", fontsize=7.0, color="#64748B")
+        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.006, f"{a['tabularTestR2']:.3f}", ha="center", va="bottom", fontsize=7.0, color="#64748B")
     for bar, a in zip(b3, fab):
-        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.008, f"{a['nlpTestR2']:.4f}\n({a['deltaTestR2']:+.3f})",
+        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.006, f"{a['nlpTestR2']:.4f}\n({a['deltaTestR2']:+.3f})",
                 ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=C_EMERALD)
 
-    # Panel B: 5-Model Tuned + Stacking Comparison
+    # Panel B: 5-Model Tuned + Stacking Comparison + Brand-Grouped Stress Test line
     ax = axes[1]
     y_pos = np.arange(len(models))
     lbls_m = [short_m(m["model"]) + (" ★" if i == 0 else "") for i, m in enumerate(models)]
@@ -275,18 +276,19 @@ def fig_4_04_regression_benchmark(report: dict) -> None:
     cv_std = [m["cvR2Std"] for m in models]
 
     h = 0.34
-    ax.barh(y_pos - h / 2, tuned_r2, height=h, color=C_EMERALD, label="Held-Out Test R² (n = 1.632)")
+    ax.barh(y_pos - h / 2, tuned_r2, height=h, color=C_EMERALD, label="Within-Brand Test R² (n = 1.632)")
     ax.barh(y_pos + h / 2, cv_mean, height=h, xerr=cv_std, color=C_SLATE, alpha=0.88,
             error_kw={"ecolor": C_INK, "elinewidth": 1.0, "capsize": 2.5}, label="Train 5-Fold CV R² (±SD)")
+    ax.axvline(brand_r2, color=C_TERRACOTTA, linestyle="--", linewidth=1.3, label=f"Cold-Brand 0% Overlap R² ({brand_r2:.4f})")
     ax.set_yticks(y_pos); ax.set_yticklabels(lbls_m, fontsize=8.6, fontweight="bold"); ax.invert_yaxis()
-    ax.set_xlim(0, 0.78); ax.set_xlabel("Koefisien Determinasi (R² — Lebih Tinggi Lebih Baik)")
-    ax.set_title(f"B. {len(models)} Model Regresi Lintas Keluarga (5-Fold CV R² · ★ Pemenang)", loc="left", pad=10, fontsize=10.2)
-    ax.legend(loc="lower right", fontsize=7.6)
+    ax.set_xlim(0, 0.64); ax.set_xlabel("Koefisien Determinasi Pra-Peluncuran (R² — Bebas Leakage)")
+    ax.set_title(f"B. {len(models)} Model Regresi Lintas Keluarga (5-Fold CV R² · ★ Pemenang)", loc="left", pad=10, fontsize=10.0)
+    ax.legend(loc="lower right", fontsize=7.2)
     for idx, m in enumerate(models):
-        ax.text(m["r2"] + 0.008, idx - h / 2, f"Test {m['r2']:.4f} (MAE {m['mae']:.3f})",
-                va="center", ha="left", fontsize=7.6, fontweight="bold" if idx == 0 else "normal", color=C_INK)
-        ax.text(m["cvR2Mean"] + m["cvR2Std"] + 0.008, idx + h / 2, f"CV {m['cvR2Mean']:.4f}",
-                va="center", ha="left", fontsize=7.4, color=C_SLATE)
+        ax.text(m["r2"] + 0.006, idx - h / 2, f"Test {m['r2']:.4f} (MAE {m['mae']:.3f})",
+                va="center", ha="left", fontsize=7.5, fontweight="bold" if idx == 0 else "normal", color=C_INK)
+        ax.text(m["cvR2Mean"] + m["cvR2Std"] + 0.006, idx + h / 2, f"CV {m['cvR2Mean']:.4f}",
+                va="center", ha="left", fontsize=7.3, color=C_SLATE)
 
     fig.tight_layout(rect=[0, 0.04, 1, 0.935])
     save_fig(fig, "Fig_4_04_Regression_Ablation_and_5Models.png")
@@ -299,17 +301,17 @@ def fig_4_05_regression_diagnostics(y_test: pd.Series, preds_test: np.ndarray, r
 
     fig, axes = plt.subplots(1, 3, figsize=(14.6, 4.7))
     fig.suptitle(
-        f"Diagnostik Regresi {best_m['model']} pada Held-Out Test Set (n = 1.632 · R² = {best_m['r2']} · MAE = {best_m['mae']})",
-        fontsize=11.8, fontweight="bold", color=C_INK, y=0.99,
+        f"Diagnostik Regresi Pra-Peluncuran {best_m['model']} (Test n = 1.632 · R² = {best_m['r2']} · MAE = {best_m['mae']})",
+        fontsize=11.6, fontweight="bold", color=C_INK, y=0.99,
     )
 
     ax = axes[0]
     ax.scatter(preds_test, y_test, s=11, alpha=0.35, color=C_SLATE, edgecolors="none")
-    lims = [0.5, 12.2]
+    lims = [0.0, 10.5]
     ax.plot(lims, lims, color=C_TERRACOTTA, linestyle="--", linewidth=1.6, label="Garis Ideal (y = ŷ)")
     ax.fill_between(lims, [l - 1.5 for l in lims], [l + 1.5 for l in lims], color=C_EMERALD, alpha=0.09, label=f"Band ±1.5 Log ({resd['pctWithin15LogUnit']}%)")
     ax.set_xlim(lims); ax.set_ylim(lims)
-    ax.set_xlabel("Prediksi log1p(rating_number)"); ax.set_ylabel("Aktual log1p(rating_number)")
+    ax.set_xlabel("Prediksi log1p(Kecepatan Ulasan/Thn)"); ax.set_ylabel("Aktual log1p(Kecepatan Ulasan/Thn)")
     ax.set_title("A. Aktual vs Prediksi (Test Set)", loc="left", pad=8); ax.legend(loc="upper left", fontsize=8)
     ax.text(0.96, 0.06, f"R² = {best_m['r2']:.4f}\nRMSE = {best_m['rmse']:.4f}", transform=ax.transAxes, ha="right", va="bottom",
             fontsize=8.2, family="monospace", bbox=dict(boxstyle="round,pad=0.35", facecolor=C_LIGHT_BG, edgecolor="#CBD5E1"))
@@ -328,11 +330,11 @@ def fig_4_05_regression_diagnostics(y_test: pd.Series, preds_test: np.ndarray, r
     qx = np.arange(len(qcal)); w = 0.35
     ax.bar(qx - w / 2, [q["meanPredictedLog"] for q in qcal], width=w, color=C_SLATE, label="Rata Prediksi (log)")
     ax.bar(qx + w / 2, [q["meanActualLog"] for q in qcal], width=w, color=C_TERRACOTTA, label="Rata Aktual (log)")
-    ax.set_xticks(qx); ax.set_xticklabels(q_lbls, fontsize=8); ax.set_ylim(0, 9.8)
-    ax.set_ylabel("Rata-Rata log1p(rating_number)"); ax.set_title("C. Kalibrasi Monotonik 5 Kuintil", loc="left", pad=8); ax.legend(loc="upper left", fontsize=8)
+    ax.set_xticks(qx); ax.set_xticklabels(q_lbls, fontsize=8); ax.set_ylim(0, 7.6)
+    ax.set_ylabel("Rata-Rata log1p(Ulasan/Tahun)"); ax.set_title("C. Kalibrasi Monotonik 5 Kuintil", loc="left", pad=8); ax.legend(loc="upper left", fontsize=8)
     for i, q in enumerate(qcal):
-        ax.text(i + w / 2, q["meanActualLog"] + 0.14, f"{q['meanActualLog']:.2f}", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_TERRACOTTA)
-        ax.text(i - w / 2, q["meanPredictedLog"] + 0.14, f"{q['meanPredictedLog']:.2f}", ha="center", va="bottom", fontsize=7.5, color=C_SLATE)
+        ax.text(i + w / 2, q["meanActualLog"] + 0.12, f"{q['meanActualLog']:.2f}", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_TERRACOTTA)
+        ax.text(i - w / 2, q["meanPredictedLog"] + 0.12, f"{q['meanPredictedLog']:.2f}", ha="center", va="bottom", fontsize=7.5, color=C_SLATE)
 
     fig.tight_layout(rect=[0, 0.04, 1, 0.93])
     save_fig(fig, "Fig_4_05_Regression_Actual_Predicted_Residuals.png")
@@ -354,22 +356,22 @@ def fig_4_06_shap_and_permutation(tree_pipe, X_test: pd.DataFrame, report: dict)
         group_indices.setdefault(label_feature_group(fn), []).append(idx)
 
     anchor_map = {
-        "Rating Kualitas & Non-Linearitas (1–5)": "num__average_rating",
-        "Sinyal Teks NLP (Word/Char TF-IDF OOF & SVD)": "nlp__nlp_word_oof_meta",
-        "Usia Tayang & Musiman Rilis Produk": "num__log_product_age_days",
+        "Sinyal Teks NLP (Nested OOF Word/Char TF-IDF & SVD)": "nlp__nlp_word_oof_meta",
         "Reputasi & Skala Brand (Store OOF & Stats)": "te__store",
         "Kelengkapan Deskripsi Produk": "num__log_description_len",
+        "Musiman Bulan Rilis Katalog (Sin/Cos)": "num__release_month_sin",
         "Harga Produk & Posisi Relatif (USD)": "num__log_price_usd",
         "Kelengkapan Poin Fitur & Manufaktur": "num__num_features",
         "Struktur Judul Produk": "num__title_word_count",
+        "Kelengkapan Foto Katalog": "num__num_images",
     }
 
     top8_vars = [g["variable"] for g in sh["globalImportance"][:8]]
     short_var = lambda v: (
-        v.replace(" & Non-Linearitas (1–5)", " (1–5)")
-         .replace(" (Word/Char TF-IDF OOF & SVD)", " (TF-IDF OOF)")
-         .replace(" & Musiman Rilis Produk", " & Musiman")
+        v.replace(" (Nested OOF Word/Char TF-IDF & SVD)", " (Nested TF-IDF)")
          .replace(" (Store OOF & Stats)", " (Store OOF)")
+         .replace(" (cat_l4 / Subgroup)", "")
+         .replace(" (Sin/Cos)", "")
          .replace(" & Posisi Relatif (USD)", " & Relatif (USD)")
          .replace(" & Manufaktur", "")
          .replace(" Produk", "")
@@ -377,8 +379,8 @@ def fig_4_06_shap_and_permutation(tree_pipe, X_test: pd.DataFrame, report: dict)
 
     fig, axes = plt.subplots(1, 2, figsize=(14.5, 5.8), gridspec_kw={"width_ratios": [1.18, 1.0]})
     fig.suptitle(
-        f"Explainability Model Regresi: Exact SHAP TreeExplainer ({sh['treeExplainerModel']}, Base = {sh['baseValueLog']}) vs Permutation Importance",
-        fontsize=11.6, fontweight="bold", color=C_INK, y=0.985,
+        f"Explainability Pra-Peluncuran (0 Rating, 0 Usia): Exact SHAP ({sh['treeExplainerModel']}, Base = {sh['baseValueLog']}) vs Permutation",
+        fontsize=11.4, fontweight="bold", color=C_INK, y=0.985,
     )
 
     ax = axes[0]
@@ -387,7 +389,9 @@ def fig_4_06_shap_and_permutation(tree_pipe, X_test: pd.DataFrame, report: dict)
     sample_idx = rng.choice(len(X_trans), size=min(900, len(X_trans)), replace=False)
 
     for row_i, var_name in enumerate(top8_vars):
-        idxs = group_indices[var_name]
+        idxs = group_indices.get(var_name, [])
+        if not idxs:
+            continue
         g_sv = shap_vals[sample_idx][:, idxs].sum(axis=1)
         anchor_i = fname_to_idx.get(anchor_map.get(var_name, ""))
         raw_x = X_trans[sample_idx, anchor_i] if anchor_i is not None else np.linalg.norm(X_trans[sample_idx][:, idxs], axis=1)
@@ -398,7 +402,7 @@ def fig_4_06_shap_and_permutation(tree_pipe, X_test: pd.DataFrame, report: dict)
 
     ax.axvline(0.0, color=C_INK, linewidth=1.0, linestyle="--")
     ax.set_yticks(np.arange(len(top8_vars))); ax.set_yticklabels([short_var(v) for v in top8_vars], fontsize=8.5, fontweight="bold"); ax.invert_yaxis()
-    ax.set_xlabel("Nilai SHAP (Dampak terhadap Prediksi log1p Permintaan)")
+    ax.set_xlabel("Nilai SHAP (Dampak terhadap Prediksi log1p Kecepatan Ulasan/Thn)")
     ax.set_title("A. Distribusi SHAP Beeswarm (Test Set · Biru = Rendah, Merah = Tinggi)", loc="left", pad=10, fontsize=10.0)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(0, 1)); sm.set_array([])
     cbar = fig.colorbar(sm, ax=ax, fraction=0.032, pad=0.02)
@@ -411,10 +415,11 @@ def fig_4_06_shap_and_permutation(tree_pipe, X_test: pd.DataFrame, report: dict)
     sh_pcts = [sh_map[v]["importancePct"] for v in top8_vars]
     pm_pcts = [perm_map.get(v, {"importancePct": 0.0})["importancePct"] for v in top8_vars]
 
-    ax.barh(y_pos - h / 2, sh_pcts, height=h, color=C_TERRACOTTA, label="SHAP Mean |φ| (XGBoost, %)")
+    tree_short = sh["treeExplainerModel"].replace(" Regressor", "")
+    ax.barh(y_pos - h / 2, sh_pcts, height=h, color=C_TERRACOTTA, label=f"SHAP Mean |φ| ({tree_short}, %)")
     ax.barh(y_pos + h / 2, pm_pcts, height=h, color=C_INK, alpha=0.85, label="Permutation ΔR² (Stacking, %)")
     ax.set_yticks(y_pos); ax.set_yticklabels([short_var(v) for v in top8_vars], fontsize=8.3); ax.invert_yaxis()
-    ax.set_xlim(0, 48); ax.set_xlabel("Kontribusi Relatif (%)")
+    ax.set_xlim(0, 62); ax.set_xlabel("Kontribusi Relatif (%)")
     ax.set_title("B. Validasi Silang: SHAP vs Permutation Importance", loc="left", pad=10, fontsize=10.0)
     ax.legend(loc="lower right", fontsize=7.8)
     for idx, (sp, pp, v) in enumerate(zip(sh_pcts, pm_pcts, top8_vars)):
@@ -446,14 +451,14 @@ def fig_4_07_error_and_significance(report: dict) -> None:
     maes = [c["maeLog"] for c in cats]; r2s = [c["r2"] for c in cats]
     bars = ax.bar(x, maes, width=0.52, color=C_SLATE, alpha=0.88, label="MAE (skala log)")
     ax.set_xticks(x); ax.set_xticklabels([f"{c_short.get(c['category'], c['category'])}\n(n={c['testCount']})" for c in cats], fontsize=8.0)
-    ax.set_ylim(0, 1.62); ax.set_ylabel("MAE (log1p Ulasan — Lebih Rendah Lebih Baik)", color=C_SLATE)
+    ax.set_ylim(0, 1.88); ax.set_ylabel("MAE (log1p Velocity/Thn — Lebih Rendah Lebih Baik)", color=C_SLATE)
     ax.set_title(f"A. Stabilitas Error & Sub-R² (Tertinggi: {c_short.get(best_cat['category'], best_cat['category']).replace(chr(10), ' ')} R² = {best_cat['r2']:.3f})", loc="left", pad=10, fontsize=10.1)
     for bar, v in zip(bars, maes):
         ax.text(bar.get_x() + bar.get_width() / 2, v + 0.03, f"{v:.3f}", ha="center", va="bottom", fontsize=7.8, color=C_SLATE, fontweight="bold")
 
     ax2 = ax.twinx(); ax2.spines["top"].set_visible(False); ax2.grid(False)
     ax2.plot(x, r2s, color=C_TERRACOTTA, marker="o", linewidth=2.2, markersize=6.5, label="Sub-R² Kategori")
-    ax2.set_ylim(0.32, 0.72); ax2.set_ylabel("Sub-R² Kategori (Lebih Tinggi Lebih Baik)", color=C_TERRACOTTA)
+    ax2.set_ylim(0.10, 0.56); ax2.set_ylabel("Sub-R² Kategori (Lebih Tinggi Lebih Baik)", color=C_TERRACOTTA)
     ax2.tick_params(axis="y", colors=C_TERRACOTTA)
     for xi, rv in zip(x, r2s):
         ax2.text(xi, rv + 0.018, f"R²={rv:.3f}", ha="center", va="bottom", fontsize=7.4, color=C_TERRACOTTA, fontweight="bold",
@@ -496,8 +501,8 @@ def fig_4_08_classification_eval(y_test_clf: pd.Series, probs_test: np.ndarray, 
 
     fig, axes = plt.subplots(1, 3, figsize=(14.6, 4.8))
     fig.suptitle(
-        f"Evaluasi Klasifikasi High-Demand SKU: {clf['bestModel']} (Test ROC-AUC = {roc_auc:.4f} · OOF Th = {opt_th:.2f})",
-        fontsize=11.8, fontweight="bold", color=C_INK, y=0.99,
+        f"Evaluasi Klasifikasi High-Velocity Pra-Peluncuran (0 Rating, 0 Usia): {clf['bestModel']} (AUC = {roc_auc:.4f} · PR-AUC = {ap:.4f} · OOF Th = {opt_th:.2f})",
+        fontsize=11.0, fontweight="bold", color=C_INK, y=0.99,
     )
 
     ax = axes[0]
@@ -559,19 +564,19 @@ def fig_4_09_timeseries_forecast(report: dict) -> None:
     x_hist = np.arange(len(hist)); y_hist = np.array([h["orders"] for h in hist], dtype=float)
     x_hold = np.arange(len(hist) - len(hold), len(hist)); x_fut = np.arange(len(hist), len(hist) + len(fut))
 
-    ax.plot(x_hist, y_hist, color=C_INK, linewidth=2.0, marker="o", markersize=3.5, label="Aktual Transaksi Terverifikasi (38 Bln)")
+    ax.plot(x_hist, y_hist, color=C_INK, linewidth=2.0, marker="o", markersize=3.5, label="Ulasan Terverifikasi Makro (38 Bln · Overlap ASIN 6,09%)")
     ax.axvspan(x_hold[0] - 0.3, x_hold[-1] + 0.3, color="#FEF3C7", alpha=0.45, label="Jendela Validasi Hold-Out (6 Bln)")
-    ax.plot(x_hold, [h["holtWintersAdd"] for h in hold], color=C_EMERALD, linestyle="--", linewidth=2.2, marker="s", markersize=4.8, label="Holt-Winters Seasonal Add (Hold-Out 6.76%)")
+    ax.plot(x_hold, [h["holtWintersAdd"] for h in hold], color=C_EMERALD, linestyle="--", linewidth=2.2, marker="s", markersize=4.8, label="Holt-Winters Seasonal Add (Hold-Out 6.76% · MASE 0.235)")
     ax.plot(x_hold, [h["sarima"] for h in hold], color=C_SLATE, linestyle=":", linewidth=1.7, marker="^", markersize=4.3, label="SARIMA (Hold-Out 27.41%)")
 
     xf_conn = np.concatenate([[x_hist[-1]], x_fut])
     yf_conn = np.concatenate([[y_hist[-1]], [f["predictedOrders"] for f in fut]])
     ax.plot(xf_conn, yf_conn, color=C_TERRACOTTA, linewidth=2.3, marker="D", markersize=5.0, label="Proyeksi 6 Bln (Holt-Winters Seasonal Add)")
-    ax.fill_between(x_fut, [f["lowerBound"] for f in fut], [f["upperBound"] for f in fut], color=C_TERRACOTTA, alpha=0.16, label="Interval Ketidakpastian (Rolling CV 6.93%)")
+    ax.fill_between(x_fut, [f["lowerBound"] for f in fut], [f["upperBound"] for f in fut], color=C_TERRACOTTA, alpha=0.16, label="95% Empirical Residual Prediction Interval")
 
     tick_idx = list(range(0, len(months_all), 3))
     ax.set_xticks(tick_idx); ax.set_xticklabels([months_all[i] for i in tick_idx], rotation=28, ha="right", fontsize=8)
-    ax.set_ylabel("Volume Transaksi / Bulan"); ax.set_ylim(150, 825)
+    ax.set_ylabel("Ulasan Terverifikasi / Bulan"); ax.set_ylim(150, 880)
     ax.set_title("A. Historis 38 Bulan, Validasi Hold-Out (Holt-Winters Seasonal vs SARIMA) & Proyeksi 6 Bulan", loc="left", pad=8)
     ax.legend(loc="upper left", ncol=3, fontsize=7.6)
 
@@ -691,38 +696,31 @@ def main() -> None:
 
     all_idx = np.arange(len(prod_df))
     train_idx, test_idx = train_test_split(all_idx, test_size=0.20, random_state=42, stratify=prod_df["looku_category"])
-    train_q75 = prod_df.iloc[train_idx].groupby("cohort_year")["rating_number"].quantile(0.75).to_dict()
-    fb_q75 = float(prod_df.iloc[train_idx]["rating_number"].quantile(0.75))
-    prod_df["cohort_high_demand_strict"] = (
-        prod_df["rating_number"] >= prod_df["cohort_year"].map(lambda yr: train_q75.get(yr, fb_q75))
-    ).astype(int)
+    train_vel_q75 = float(prod_df.iloc[train_idx]["demand_velocity_per_year"].quantile(0.75))
+    prod_df["velocity_high_demand_strict"] = (prod_df["demand_velocity_per_year"] >= train_vel_q75).astype(int)
 
     reg_pipe = joblib.load(MODELS_DIR / "demand_regressor_best.joblib")
     tree_pipe = joblib.load(MODELS_DIR / "demand_tree_shap.joblib")
     clf_pipe = joblib.load(MODELS_DIR / "high_demand_classifier_best.joblib")
 
     rich_num = [
-        "log_price_usd", "log_product_age_days", "average_rating", "num_images", "num_features",
+        "log_price_usd", "num_images", "num_features",
         "title_word_count", "log_title_char_len", "log_description_len", "has_description", "has_hi_res",
         "has_manufacturer", "cat_depth", "release_month_sin", "release_month_cos",
-        "rating_sq", "rating_dist_45", "rating_is_exact_int", "rating_is_perfect_5",
-        "rating_x_log_age", "price_per_image", "desc_per_feature", "avg_word_len", "has_brand_in_title",
+        "price_per_image", "desc_per_feature", "avg_word_len", "has_brand_in_title",
     ]
-    grp_cols = ["store", "subgroup", "cat_l4", "price_usd", "average_rating", "product_age_days"]
+    grp_cols = ["store", "subgroup", "cat_l4", "price_usd"]
     cat_ohe = ["looku_category", "subgroup", "gender", "cat_l3", "main_category"]
     cat_te = ["store", "cat_l4", "subgroup"]
     reg_cols = list(dict.fromkeys(rich_num + grp_cols + cat_ohe + cat_te + ["rich_text"]))
-
-    clf_num = [c for c in rich_num if "product_age" not in c and "log_age" not in c]
-    clf_grp = ["store", "subgroup", "cat_l4", "price_usd", "average_rating"]
-    clf_cols = list(dict.fromkeys(clf_num + clf_grp + cat_ohe + cat_te + ["rich_text"]))
+    clf_cols = reg_cols
 
     X_test_reg = prod_df[reg_cols].iloc[test_idx]
-    y_test_reg = prod_df["log_rating_number"].astype(float).iloc[test_idx]
+    y_test_reg = prod_df["log_demand_velocity"].astype(float).iloc[test_idx]
     preds_reg = reg_pipe.predict(X_test_reg)
 
     X_test_clf = prod_df[clf_cols].iloc[test_idx]
-    y_test_clf = prod_df["cohort_high_demand_strict"].astype(int).iloc[test_idx]
+    y_test_clf = prod_df["velocity_high_demand_strict"].astype(int).iloc[test_idx]
     probs_clf = clf_pipe.predict_proba(X_test_clf)[:, 1]
 
     exp_r2 = report["demandRegression"]["modelComparison"][0]["r2"]
