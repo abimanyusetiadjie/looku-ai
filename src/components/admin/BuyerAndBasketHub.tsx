@@ -223,7 +223,7 @@ export default function BuyerAndBasketHub({ report }: BuyerAndBasketHubProps) {
             <div className="xl:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div>
                 <h3 className="font-semibold text-[13.5px] text-slate-900">
-                  Donut Kontribusi Ulasan 4 Segmen RFE
+                  Persentase Kontribusi Ulasan per Segmen RFE
                 </h3>
                 <p className="text-[11px] text-slate-500">
                   13% Power Reviewers menyumbang 52,2% dari total 16.326 ulasan.

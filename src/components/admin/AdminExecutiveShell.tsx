@@ -1254,10 +1254,10 @@ export default function AdminExecutiveShell({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h2 className="font-semibold text-[13.5px] text-slate-900 leading-snug">
-                          Donut 4 Klaster Portofolio
+                          Persentase Klasterisasi Portofolio Produk
                         </h2>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          K-Means k=4 (Sil {report.portfolioSegmentation?.silhouetteScore ?? "0.2824"}) · Klik untuk filter
+                          4 klaster K-Means (Sil {report.portfolioSegmentation?.silhouetteScore ?? "0.2824"}) · Klik untuk filter
                         </p>
                       </div>
                     </div>
@@ -1274,10 +1274,10 @@ export default function AdminExecutiveShell({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h2 className="font-semibold text-[13.5px] text-slate-900 leading-snug">
-                          Donut 5 Kategori Fesyen
+                          Persentase Distribusi Jenis Produk
                         </h2>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          Proporsi SKU &amp; kecepatan ulasan/thn · Klik untuk filter
+                          5 kategori fesyen &amp; kecepatan ulasan/thn · Klik untuk filter
                         </p>
                       </div>
                     </div>
@@ -1697,7 +1697,7 @@ export default function AdminExecutiveShell({
                         <div className="xl:col-span-5 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                           <div>
                             <h3 className="font-semibold text-[13.5px] text-slate-900">
-                              Donut Distribusi Status Stok &amp; Cakupan
+                              Persentase Status Stok &amp; Cakupan Gudang
                             </h3>
                             <p className="text-[11px] text-slate-500">
                               Proporsi SKU Understock, Optimal, dan Overstock pada horizon {invResult.horizonDays} hari.

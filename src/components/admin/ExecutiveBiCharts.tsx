@@ -675,13 +675,15 @@ export function PortfolioDonutChart({
   if (compact) {
     return (
       <div className="space-y-2.5">
-        <div className="relative h-[176px]">
-          <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center px-2">
-            <div className="font-mono font-bold text-lg text-slate-900 tabular-nums leading-tight">
-              {activeSeg ? `${activeSeg.sharePct}%` : totalSkus.toLocaleString("id-ID")}
-            </div>
-            <div className="text-[10px] uppercase tracking-[0.06em] text-slate-500 font-medium truncate max-w-[96px]">
-              {activeSeg ? activeSeg.shortName : "SKU Bersih"}
+        <div className="relative h-[182px]">
+          <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center">
+            <div className="w-[90px] flex flex-col items-center justify-center">
+              <div className="font-mono font-bold text-[17px] text-slate-900 tabular-nums leading-tight">
+                {activeSeg ? `${activeSeg.sharePct}%` : totalSkus.toLocaleString("id-ID")}
+              </div>
+              <div className="text-[9px] uppercase tracking-[0.06em] text-slate-500 font-semibold truncate w-full mt-0.5">
+                {activeSeg ? activeSeg.shortName : "SKU Bersih"}
+              </div>
             </div>
           </div>
           <div className="relative z-10 w-full h-full">
@@ -693,8 +695,8 @@ export function PortfolioDonutChart({
                   nameKey="shortName"
                   cx="50%"
                   cy="50%"
-                  innerRadius={50}
-                  outerRadius={76}
+                  innerRadius={55}
+                  outerRadius={77}
                   paddingAngle={2.5}
                   stroke="none"
                   onClick={(entry: any) => {
@@ -1887,14 +1889,14 @@ export function CrispDmFunnelVisual({
 }
 
 /* ============================================================================
- * 13. 5-CATEGORY FASHION MIX DONUT CHART (INTERACTIVE POWER BI CROSS-FILTER)
+ * 13. 5-CATEGORY FASHION MIX DONUT CHART (DISTINCT EDITORIAL FASHION PALETTE)
  * ==========================================================================*/
 const CATEGORY_COLORS: Record<string, string> = {
-  atasan: "#2B4C7E",      // Editorial Navy-Slate
-  sepatu: "#C85A32",      // Warm Terracotta
-  outer_hijab: "#2A9D8F", // Sage Teal
-  aksesoris: "#E09F3E",   // Warm Ochre Gold
-  bawahan: "#7A5195",     // Muted Plum
+  atasan: "#27272A",      // Obsidian Charcoal (distinct from Teal/Steel)
+  sepatu: "#7E4E9C",      // Muted Royal Plum (distinct from Terracotta)
+  outer_hijab: "#5A8F58", // Botanical Sage Olive (distinct from Petrol Teal)
+  aksesoris: "#B84A6E",   // Dusty Berry Rose (distinct from Amber)
+  bawahan: "#9C7A54",     // Warm Saddle Taupe
 };
 
 const CATEGORY_SHORT: Record<string, string> = {
@@ -1947,13 +1949,15 @@ export function CategoryMixDonutChart({
 
   return (
     <div className="space-y-2.5">
-      <div className="relative h-[176px]">
-        <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center px-2">
-          <div className="font-mono font-bold text-lg text-slate-900 tabular-nums leading-tight">
-            {activeCat ? `${activeCat.sharePct}%` : "5 Kategori"}
-          </div>
-          <div className="text-[10px] uppercase tracking-[0.06em] text-slate-500 font-medium truncate max-w-[96px]">
-            {activeCat ? activeCat.shortName : "Proporsi SKU"}
+      <div className="relative h-[182px]">
+        <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center">
+          <div className="w-[90px] flex flex-col items-center justify-center">
+            <div className="font-mono font-bold text-[19px] text-slate-900 tabular-nums leading-tight">
+              {activeCat ? `${activeCat.sharePct}%` : `${data.length || 5}`}
+            </div>
+            <div className="text-[9px] uppercase tracking-[0.06em] text-slate-500 font-semibold truncate w-full mt-0.5">
+              {activeCat ? activeCat.shortName : "Jenis Produk"}
+            </div>
           </div>
         </div>
         <div className="relative z-10 w-full h-full">
@@ -1965,8 +1969,8 @@ export function CategoryMixDonutChart({
                 nameKey="shortName"
                 cx="50%"
                 cy="50%"
-                innerRadius={50}
-                outerRadius={76}
+                innerRadius={55}
+                outerRadius={77}
                 paddingAngle={2.5}
                 stroke="none"
                 onClick={(entry: any) => {
