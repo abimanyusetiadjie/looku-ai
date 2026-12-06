@@ -1325,12 +1325,12 @@ export default function AdminExecutiveShell({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h2 className="font-semibold text-[13.5px] text-slate-900">
-                          Top Sub-Kategori &amp; Brand Pendorong
+                          Peringkat Performa Subkategori &amp; Merek Unggulan
                         </h2>
                         <p className="text-[11px] text-slate-500 mt-0.5">
                           {activeCatLabel
                             ? `Tersaring khusus kategori: ${activeCatLabel}`
-                            : "Peringkat kecepatan ulasan/thn & % High-Demand."}
+                            : "Berdasarkan kecepatan ulasan/thn & porsi permintaan tinggi."}
                         </p>
                       </div>
                     </div>
@@ -1338,7 +1338,7 @@ export default function AdminExecutiveShell({
                       topBrands={report.topBrands || []}
                       subgroups={report.timeSeriesForecast?.subgroupBenchmarks || []}
                       selectedCategory={overviewCategory}
-                      height={200}
+                      height={224}
                     />
                   </div>
                 </section>
@@ -2576,10 +2576,10 @@ export default function AdminExecutiveShell({
                   <div className="xl:col-span-6 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                     <div>
                       <h2 className="font-semibold text-[15px] text-slate-900">
-                        Peringkat Sub-Kategori &amp; Brand Terkompetitif
+                        Peringkat Performa Subkategori &amp; Merek Unggulan
                       </h2>
                       <p className="text-xs text-slate-500">
-                        Kecepatan ulasan per tahun dan proporsi produk High-Velocity (Top 25% Train-P75).
+                        Kecepatan ulasan per tahun (subkategori) dan porsi produk permintaan tinggi (Top 25% Train-P75).
                       </p>
                     </div>
                     <TopBrandsAndSubgroupsChart

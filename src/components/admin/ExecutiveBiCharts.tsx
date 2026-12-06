@@ -1568,23 +1568,26 @@ export function TopBrandsAndSubgroupsChart({
 
   const shortSubgroup = (name: string) => {
     const map: Record<string, string> = {
-      "T-Shirt, Tops & Blouses": "T-Shirt & Blouses",
-      "Dresses & Jumpsuits": "Dresses & Jumpsuits",
-      "Activewear & Athleisure": "Activewear",
-      "Shirts & Polo": "Shirts & Polo",
-      "Sneakers & Athletic Shoes": "Sneakers & Athletic",
-      "Sandals, Flats & Mules": "Sandals & Flats",
+      "T-Shirt, Tops & Blouses": "Kaos & Blus",
+      "Dresses & Jumpsuits": "Gaun & Jumpsuit",
+      "Activewear & Athleisure": "Pakaian Olahraga",
+      "Shirts & Polo": "Kemeja & Polo",
+      "Sneakers & Athletic Shoes": "Sneakers & Sport",
+      "Sandals, Flats & Mules": "Sandal & Flat",
       "Formal Shoes, Loafers & Heels": "Loafers & Heels",
-      "Jackets, Coats & Blazers": "Jackets & Coats",
-      "Sweaters & Hoodies": "Sweaters & Hoodies",
-      "Scarves & Wraps": "Scarves & Wraps",
-      "Jeans & Denim": "Jeans & Denim",
-      "Pants & Trousers": "Pants & Trousers",
-      "Fashion Accessories": "Accessories",
-      "Bags & Wallets": "Bags & Wallets",
+      "Jackets, Coats & Blazers": "Jaket & Blazer",
+      "Sweaters & Hoodies": "Sweater & Hoodie",
+      "Scarves & Wraps": "Syal & Outer",
+      "Jeans & Denim": "Celana Jeans",
+      "Pants & Trousers": "Celana Panjang",
+      "Shorts": "Celana Pendek",
+      "Skirts": "Rok",
+      "Boots": "Sepatu Boots",
+      "Fashion Accessories": "Aksesori Fesyen",
+      "Bags & Wallets": "Tas & Dompet",
     };
     if (map[name]) return map[name];
-    return name.length > 18 ? name.slice(0, 17).trimEnd() + "…" : name;
+    return name.length > 17 ? name.slice(0, 16).trimEnd() + "…" : name;
   };
 
   const data = useMemo(() => {
@@ -1597,9 +1600,9 @@ export function TopBrandsAndSubgroupsChart({
         .slice(0, 8)
         .map((s) => ({
           label: shortSubgroup(s.subgroup),
-          fullLabel: s.subgroup,
+          fullLabel: `${shortSubgroup(s.subgroup)} (${s.subgroup})`,
           value: s.medianVelocityPerYear,
-          secondary: `${s.skuCount} SKU · Med $${s.medianPriceUsd} · ${s.highDemandSharePct}% High-Demand`,
+          secondary: `${s.skuCount} SKU · Median $${s.medianPriceUsd} · ${s.highDemandSharePct}% Permintaan Tinggi`,
           unit: "ulasan/thn",
         }));
     }
@@ -1610,45 +1613,45 @@ export function TopBrandsAndSubgroupsChart({
         label: b.brand.length > 16 ? b.brand.slice(0, 15).trimEnd() + "…" : b.brand,
         fullLabel: b.brand,
         value: b.highDemandSharePct,
-        secondary: `${b.skuCount} SKU · Med $${b.medianPriceUsd} · ★ ${b.avgRating}`,
-        unit: "% High-Demand",
+        secondary: `${b.skuCount} SKU · Median $${b.medianPriceUsd} · ★ ${b.avgRating}`,
+        unit: "% Permintaan Tinggi",
       }));
   }, [view, topBrands, subgroups, selectedCategory]);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-stone-100 border border-stone-200/80">
         <button
           type="button"
           onClick={() => setView("subgroups")}
-          className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+          className={`px-3 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer transition-all ${
             view === "subgroups"
               ? "bg-white text-zinc-900 font-semibold shadow-sm"
               : "text-stone-600 hover:text-zinc-900"
           }`}
         >
-          Top 8 Sub-Kategori
+          8 Subkategori Teratas
         </button>
         <button
           type="button"
           onClick={() => setView("brands")}
-          className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+          className={`px-3 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer transition-all ${
             view === "brands"
               ? "bg-white text-zinc-900 font-semibold shadow-sm"
               : "text-stone-600 hover:text-zinc-900"
           }`}
         >
-          Top 8 Brand
+          8 Merek Teratas
         </button>
       </div>
 
-      <div style={{ width: "100%", height }}>
+      <div style={{ width: "100%", height: Math.max(height, 224) }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 4, bottom: 4 }}>
+          <BarChart data={data} layout="vertical" margin={{ top: 2, right: 14, left: 2, bottom: 2 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} horizontal={false} />
             <XAxis
               type="number"
-              tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
+              tick={{ fontSize: 10, fill: BI_COLORS.axis }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(v) => (view === "brands" ? `${v}%` : `${v}`)}
@@ -1656,8 +1659,9 @@ export function TopBrandsAndSubgroupsChart({
             <YAxis
               type="category"
               dataKey="label"
-              width={126}
-              tick={{ fontSize: 10.5, fill: BI_COLORS.ink }}
+              interval={0}
+              width={118}
+              tick={{ fontSize: 10, fill: BI_COLORS.ink }}
               axisLine={false}
               tickLine={false}
             />
@@ -1667,7 +1671,7 @@ export function TopBrandsAndSubgroupsChart({
                 if (!active || !payload || !payload.length) return null;
                 const r = payload[0].payload;
                 return (
-                  <div className="rounded-xl bg-white text-zinc-900 px-3.5 py-2.5 shadow-lg border border-stone-200 text-xs max-w-[250px]">
+                  <div className="rounded-xl bg-white text-zinc-900 px-3.5 py-2.5 shadow-lg border border-stone-200 text-xs max-w-[260px]">
                     <div className="font-semibold text-zinc-900 mb-1">{r.fullLabel}</div>
                     <div className="font-mono font-semibold text-teal-700">
                       {r.value} {r.unit}
@@ -1681,7 +1685,7 @@ export function TopBrandsAndSubgroupsChart({
               dataKey="value"
               fill={view === "subgroups" ? "#0F766E" : "#D97706"}
               radius={[0, 5, 5, 0]}
-              barSize={16}
+              barSize={15}
             />
           </BarChart>
         </ResponsiveContainer>
