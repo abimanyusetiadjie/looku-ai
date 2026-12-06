@@ -88,8 +88,8 @@ def make_horizontal_flowchart(
     ax.text(0.35, 4.42, subtitle, fontsize=9.8, color=C_MUTED, va="center")
 
     n = len(steps)
-    gap = 0.34
-    margin_x = 0.35
+    gap = 0.28 if n >= 5 else 0.34
+    margin_x = 0.28 if n >= 5 else 0.35
     total_w = 12.2 - 2 * margin_x
     box_w = (total_w - gap * (n - 1)) / n
     box_y = 1.25
@@ -105,7 +105,7 @@ def make_horizontal_flowchart(
             bx + box_w / 2,
             box_y + box_h - 0.28,
             f"{num}  {title}",
-            fontsize=9.6 if n >= 5 else 10.6,
+            fontsize=9.4 if n >= 5 else 10.6,
             fontweight="bold",
             color="#FFFFFF",
             ha="center",
@@ -115,13 +115,13 @@ def make_horizontal_flowchart(
 
         # Concise bullets inside card
         by = box_y + box_h - 0.85
-        line_step = 0.52 if len(bullets) <= 3 else 0.44
+        line_step = 0.55 if len(bullets) <= 3 else 0.44
         for b in bullets:
             ax.text(
-                bx + 0.14,
+                bx + 0.12,
                 by,
-                f"•  {b}",
-                fontsize=8.6 if n >= 5 else 9.6,
+                f"• {b}",
+                fontsize=7.9 if n >= 5 else 9.6,
                 color=C_INK,
                 ha="left",
                 va="top",
@@ -289,7 +289,7 @@ def make_use_case_diagram() -> None:
 
     # Sub-boundary 2: Portal BI Executive (Protected)
     draw_box(ax, 1.95, 0.55, 4.35, 2.90, fc=C_AMBER_BG, ec=C_AMBER, lw=1.3, r=0.12, zorder=2)
-    ax.text(4.12, 3.26, "PORTAL BI EXECUTIVE  (/admin · PIN + HTTP 401)", fontsize=8.6, fontweight="bold", color=C_AMBER, ha="center", va="center", zorder=3)
+    ax.text(4.12, 3.26, "PORTAL ADMIN BI  (/admin · Login PIN)", fontsize=8.6, fontweight="bold", color=C_AMBER, ha="center", va="center", zorder=3)
 
     def draw_actor(cx, cy, label, col):
         # Stick figure
@@ -310,13 +310,13 @@ def make_use_case_diagram() -> None:
     draw_actor(0.82, 2.15, "Admin /\nOwner BI", C_AMBER)
 
     # Right Actor (External AI / ML Engine)
-    draw_actor(7.38, 3.65, "Gemini AI &\nML Engine", C_NAVY)
+    draw_actor(7.38, 3.65, "Mesin AI &\nModel ML", C_NAVY)
 
     # Public Use Cases
     uc_pub = [
-        (4.12, 5.56, "Konsultasi 3-Stage Hybrid RAG"),
-        (4.12, 4.92, "Filter Katalog & Compare Sejenis"),
-        (4.12, 4.28, "Rakit Studio Flat-Lay 4-Slot"),
+        (4.12, 5.56, "Konsultasi AI Stylist (Hybrid RAG)"),
+        (4.12, 4.92, "Filter Katalog & Compare Pintar"),
+        (4.12, 4.28, "Padu-Padan Studio 4-Slot"),
     ]
     for cx, cy, txt in uc_pub:
         draw_uc(cx, cy, txt, ec=C_TEAL)
@@ -324,10 +324,10 @@ def make_use_case_diagram() -> None:
 
     # Admin Use Cases
     uc_adm = [
-        (4.12, 2.74, "Login PIN (HMAC-SHA256)"),
-        (4.12, 2.14, "Pantau 9-Chart Power BI Cross-Filter"),
-        (4.12, 1.54, "Audit Stok CSV, CQR, EOQ & SKU A/B"),
-        (4.12, 0.94, "Validasi ML, 7-Arch RAG & Ekspor"),
+        (4.12, 2.74, "Login PIN Terproteksi"),
+        (4.12, 2.14, "Pantau 9 Grafik BI Interaktif"),
+        (4.12, 1.54, "Audit Stok CSV, EOQ & Prioritas"),
+        (4.12, 0.94, "Cek Validasi ML/RAG & Ekspor"),
     ]
     for cx, cy, txt in uc_adm:
         draw_uc(cx, cy, txt, ec=C_AMBER)
@@ -352,12 +352,12 @@ def make_tablet_gap_infographic() -> None:
     ax.axis("off")
 
     ax.text(1.7, 4.46, "look.u", fontsize=20, fontweight="bold", color="#FFFFFF", ha="center", va="center")
-    ax.text(1.7, 4.14, "3 PILAR INOVASI ZERO-LEAKAGE", fontsize=7.6, fontweight="bold", color="#5EEAD4", ha="center", va="center")
+    ax.text(1.7, 4.14, "3 PILAR SOLUSI UTAMA", fontsize=7.8, fontweight="bold", color="#5EEAD4", ha="center", va="center")
 
     cards = [
-        ("PILAR 1 · PRE-LAUNCH ML", "R² 0,359  ·  AUC 0,774", "0 Fitur Rating · CQR 78,9% · Fisher Apriori", "#0F766E"),
-        ("PILAR 2 · POWER BI & UX", "9-Chart  ·  −68,7% Klik", "Cross-Filter · WCAG 17,85:1 · HTTP 401", "#D97706"),
-        ("PILAR 3 · HYBRID RAG", "NDCG@5 0,8984", "0% Halusinasi · 94,4% Harmoni · 1,63 ms", "#C84B31"),
+        ("PILAR 1 · PREDIKSI & STOK", "R² 0,359  ·  AUC 0,774", "Tanpa Rating · CQR 78,9% · EOQ & ROP", "#0F766E"),
+        ("PILAR 2 · UI/UX & BI", "9 Grafik BI  ·  −68,7% Klik", "Dua Portal · WCAG 8/8 · Filter Interaktif", "#D97706"),
+        ("PILAR 3 · HYBRID RAG", "NDCG@5 0,8984", "0% Halusinasi · 94,4% Harmoni · 100% Budget", "#C84B31"),
     ]
     for i, (k, big, sub, col) in enumerate(cards):
         cy = 2.86 - i * 1.18
@@ -383,14 +383,14 @@ def make_scope_card() -> None:
     ax.axis("off")
 
     draw_box(ax, 0.12, 0.12, 3.56, 4.76, fc=C_PAPER, ec=C_BORDER, lw=1.4, r=0.16)
-    ax.text(1.9, 4.55, "CAKUPAN EMPIRIS DATA", fontsize=10.5, fontweight="bold", color=C_NAVY, ha="center", va="center")
-    ax.text(1.9, 4.26, "McAuley-Lab / Amazon Reviews 2023", fontsize=8.0, color=C_MUTED, ha="center", va="center")
+    ax.text(1.9, 4.55, "CAKUPAN DATA PENELITIAN", fontsize=10.5, fontweight="bold", color=C_NAVY, ha="center", va="center")
+    ax.text(1.9, 4.26, "Dataset Amazon Reviews 2023", fontsize=8.2, color=C_MUTED, ha="center", va="center")
 
     stats = [
-        ("8.156 SKU", "Katalog Bersih · 4.093 Brand", C_TEAL, C_TEAL_BG),
-        ("16.326 Ulasan", "38 Bln Makro · 2.738 Panel user_id", C_STEEL, C_NAVY_BG),
-        ("1.000 SKU", "Indeks Aktif · 256-d Live Vector", C_AMBER, C_AMBER_BG),
-        ("0% Sintetis", "0 Rating/Usia · 0 PII · 0 SUS", C_TERRA, C_TERRA_BG),
+        ("8.156 Produk", "Katalog Bersih · 4.093 Merek", C_TEAL, C_TEAL_BG),
+        ("16.326 Ulasan", "Triwulan 2020–2023 · 2.738 Pengulas", C_STEEL, C_NAVY_BG),
+        ("1.000 Produk", "Katalog Aktif & Indeks Hybrid RAG", C_AMBER, C_AMBER_BG),
+        ("Data Nyata", "Tanpa Rating Bocor · Tanpa Data PII", C_TERRA, C_TERRA_BG),
     ]
     for i, (val, sub, col, bg) in enumerate(stats):
         y = 3.22 - i * 0.96
@@ -419,27 +419,27 @@ def make_demo_showcase() -> None:
     draw_box(ax, 0.25, 2.72, 3.80, 1.80, fc="#1E293B", ec=C_TEAL, lw=1.6, r=0.14)
     ax.text(0.45, 4.26, "PORTAL PUBLIK  (/, /lookbook, /studio)", fontsize=8.2, fontweight="bold", color="#5EEAD4")
     pub_items = [
-        "•  Asisten 3-Stage Hybrid RAG (0% Halusinasi)",
-        "•  Katalog 1.000 SKU & Compare Apple-to-Apple",
-        "•  Studio Flat-Lay 4-Slot & Export PNG",
-        "•  Zero kebocoran API internal (HTTP 401)",
+        "•  Asisten AI Stylist (0% Halusinasi)",
+        "•  Katalog 1.000 Produk & Compare Pintar",
+        "•  Studio Padu-Padan 4-Slot & Ekspor PNG",
+        "•  Terpisah dari data analitik internal",
     ]
     for idx, line in enumerate(pub_items):
         ax.text(0.45, 3.92 - idx * 0.30, line, fontsize=8.0, color="#F8FAFC")
 
     # Portal 2 card
     draw_box(ax, 0.25, 0.65, 3.80, 1.85, fc="#1E293B", ec="#D97706", lw=1.6, r=0.14)
-    ax.text(0.45, 2.24, "PORTAL BI EXECUTIVE  (/admin · PIN)", fontsize=8.2, fontweight="bold", color="#FCD34D")
+    ax.text(0.45, 2.24, "PORTAL ADMIN BI  (/admin · Login PIN)", fontsize=8.2, fontweight="bold", color="#FCD34D")
     bi_items = [
-        "•  9-Chart Power BI Canvas + Slicer Cross-Filter",
-        "•  Audit Stok CSV, Donut Status, EOQ & CQR",
-        "•  Panel 2.738 Pengulas & Fisher Apriori",
-        "•  Audit Leakage ML, 7-Arch RAG & WCAG",
+        "•  9 Grafik BI Interaktif & Tren Triwulan",
+        "•  Peta Prioritas Stok & Audit Gudang CSV",
+        "•  Segmentasi Pengulas & Bundling Produk",
+        "•  Validasi 15 Model ML, Hybrid RAG & UX",
     ]
     for idx, line in enumerate(bi_items):
         ax.text(0.45, 1.90 - idx * 0.30, line, fontsize=8.0, color="#F8FAFC")
 
-    ax.text(2.15, 0.28, "Next.js 14 · TypeScript · Recharts · 39/39 CI PASS", fontsize=7.6, color="#94A3B8", ha="center")
+    ax.text(2.15, 0.28, "Next.js 14 · TypeScript · Recharts · 39/39 Uji Lulus", fontsize=7.6, color="#94A3B8", ha="center")
     plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
     fig.savefig(OUT_DIR / "PPT_Demo_App_Showcase.png", dpi=240, facecolor=C_INK)
     plt.close(fig)
@@ -473,103 +473,103 @@ def main() -> None:
     make_horizontal_flowchart(
         "PPT_Tahapan_Capstone.png",
         "Tahapan Pengembangan Capstone Project — look.u (16 Minggu)",
-        "Integrasi 3 Pilar Riset (ML Pra-Peluncuran, Power BI & UI/UX Dua Portal, Hybrid RAG RRF) di atas Satu Dataset",
+        "Kolaborasi 3 Bidang Riset (Machine Learning, UI/UX & Dashboard BI, dan Hybrid RAG) dalam Satu Platform Web",
         [
-            ("01", "Data & CRISP-DM", ["30K → 8.156 SKU bersih", "50K → 16.326 ulasan", "Audit leakage & PII"], C_NAVY, C_NAVY_BG),
-            ("02", "ML & Hybrid RAG", ["15 Model (0 rating/usia)", "Split CQR & Fisher Apriori", "3-Stage RRF (1.000 SKU)"], C_TEAL, C_TEAL_BG),
-            ("03", "Dua Portal & BI", ["Publik: Chat, Katalog, Studio", "Admin: 9-Chart Power BI", "PIN HMAC & HTTP 401"], C_AMBER, C_AMBER_BG),
-            ("04", "Audit & Produksi", ["39/39 CI & Security PASS", "WCAG 17,85:1 & KLM", "Deploy Live looku.site"], C_TERRA, C_TERRA_BG),
+            ("01", "Pengolahan Data", ["30K → 8.156 produk bersih", "50K → 16.326 ulasan 2020–2023", "Pembersihan & cek data bocor"], C_NAVY, C_NAVY_BG),
+            ("02", "ML & Hybrid RAG", ["15 model prediksi tanpa rating", "Interval stok CQR, EOQ & ROP", "Mesin Hybrid RAG (1.000 SKU)"], C_TEAL, C_TEAL_BG),
+            ("03", "Web Dua Portal", ["Publik: AI Chat, Katalog, Studio", "Admin: 9 Grafik BI & Stok CSV", "Login PIN & isolasi API admin"], C_AMBER, C_AMBER_BG),
+            ("04", "Uji & Publikasi", ["Uji fungsional & CI (39/39)", "Uji kontras WCAG & klik KLM", "Publikasi online di looku.site"], C_TERRA, C_TERRA_BG),
         ],
         [
-            ("Dataset Bersih", "8.156 SKU · 4.093 Brand", C_NAVY),
-            ("Model ML & CQR", "R² 0,359 · CQR 78,92%", C_TEAL),
-            ("Hybrid RAG RRF", "NDCG@5 0,8984 · 0% Halus.", C_AMBER),
-            ("Produksi Live", "looku.site · 39/39 PASS", C_TERRA),
+            ("Dataset Bersih", "8.156 SKU · 4.093 Merek", C_NAVY),
+            ("Prediksi & Stok", "R² 0,359 · CQR 78,92%", C_TEAL),
+            ("Hybrid RAG", "NDCG@5 0,8984 · 0% Halus.", C_AMBER),
+            ("Status Web Live", "looku.site · 39/39 Lulus", C_TERRA),
         ],
     )
 
     # 2. Tahapan Penelitian TA 1 — Abimanyu (Slide 9: 6-Stage Standard CRISP-DM ML Pipeline)
     make_crisp_dm_6stage_flowchart(
         "PPT_Tahapan_TA1_Abimanyu.png",
-        "Tahapan Penelitian TA 1 — Siklus 6 Tahap Standar ML (CRISP-DM Zero-Leakage)",
-        "Abimanyu Setiadjie (41823010115) · Business Understanding → Data → Preparation → Modeling & Tuning → Evaluation & XAI → Deployment",
+        "Tahapan Penelitian TA 1 — 6 Tahap Standar Machine Learning (CRISP-DM)",
+        "Abimanyu Setiadjie (41823010115) · Business Understanding → Data Understanding → Data Preparation → Modeling → Evaluation → Deployment",
         [
             ("01", "Business Understanding", [
-                "Rumusan 4 tugas ML pra-peluncuran",
-                "Target: kecepatan ulasan/tahun (0 rating)",
-                "Keputusan stok: CQR, ABC–XYZ, EOQ & ROP",
+                "Rumusan 4 tugas prediksi produk baru",
+                "Target: kecepatan ulasan per tahun",
+                "Tujuan stok: CQR, EOQ, ROP & prioritas",
             ], C_NAVY, C_NAVY_BG),
-            ("02", "Data Understanding (EDA)", [
-                "Akuisisi 30K SKU & 50K ulasan (Amazon '23)",
-                "EDA distribusi harga, kategori & musiman",
-                "Audit leakage rating CLT & left-censoring",
+            ("02", "Data Understanding", [
+                "Dataset Amazon 2023 (30K SKU, 50K ulasan)",
+                "Eksplorasi harga, kategori & musiman",
+                "Identifikasi kebocoran fitur rating",
             ], C_TEAL, C_TEAL_BG),
-            ("03", "Data Preparation & Split", [
-                "Cleaning funnel → 8.156 SKU & 16.326 ulasan",
-                "Split 80/20 Stratified & GroupKFold (0% brand)",
-                "Pipeline: Scaler, OneHot, OOF TE, TF-IDF+SVD",
+            ("03", "Data Preparation", [
+                "Pembersihan → 8.156 SKU & 16.326 ulasan",
+                "Bagi data 80/20 & uji merek baru",
+                "Scaling, encoding & ekstraksi teks",
             ], C_STEEL, C_NAVY_BG),
             ("04", "Modeling & Tuning", [
-                "15 model (Stacking, XGB, LGB, RF, HW, KM)",
-                "Hyperparameter Tuning (RandomizedSearchCV)",
-                "LightGBM Quantile CQR, RFE & Fisher Apriori",
+                "15 model (Stacking, XGB, LGB, HW, KM)",
+                "Penyetelan parameter (RandomizedSearch)",
+                "Interval stok CQR & pola beli (Apriori)",
             ], C_AMBER, C_AMBER_BG),
-            ("05", "Evaluation & XAI", [
-                "10-Fold p<0,05 & Cold-Brand R² 0,2197",
-                "CQR 78,92% · MAPE 6,76% · MASE 0,235",
-                "TreeSHAP, Permutation & Error Analysis",
+            ("05", "Evaluation", [
+                "Uji 10-Fold CV (p < 0,05) & merek baru",
+                "Cakupan CQR 78,92% · MAPE 6,76%",
+                "Analisis faktor penentu (SHAP)",
             ], C_TERRA, C_TERRA_BG),
-            ("06", "Deployment & Portal BI", [
-                "Serialisasi 7 artefak .joblib (SHA-256)",
-                "Sinkronisasi skor OOF ke API /api/b2b/*",
-                "Portal BI /admin (9-Chart & Audit Stok CSV)",
+            ("06", "Deployment", [
+                "Simpan 7 file model terlatih (.joblib)",
+                "Hubungkan prediksi ke API /api/b2b/*",
+                "Tampilkan di Dashboard BI & Audit CSV",
             ], C_PLUM, C_PLUM_BG),
         ],
         [
-            ("Regresi Pre-Launch", "R² 0,3590 (Cold 0,2197)", C_TEAL),
-            ("Klasifikasi Top-25%", "AUC 0,7736 · PR 0,5814", C_NAVY),
-            ("Split CQR (Target 80%)", "71,14% → 78,92%", C_AMBER),
-            ("Time-Series 38 Bln", "MAPE 6,76% · MASE 0,235", C_TERRA),
+            ("Regresi Produk Baru", "R² 0,3590 (Merek Baru 0,2197)", C_TEAL),
+            ("Klasifikasi Populer", "ROC-AUC 0,7736", C_NAVY),
+            ("Interval Stok CQR", "Cakupan 78,92% (Target 80%)", C_AMBER),
+            ("Peramalan Tren", "MAPE 6,76% (Sangat Akurat)", C_TERRA),
         ],
     )
 
     # 3. Tahapan Penelitian TA 2 — Rafly (Slide 10)
     make_horizontal_flowchart(
         "PPT_Tahapan_TA2_Rafly.png",
-        "Tahapan Penelitian TA 2 — UI/UX Dua Portal & Dashboard Executive BI",
-        "Rafly Yogtavia Ramadhan (41823010057) · User-Centered Design (UCD), Power BI Canvas, KLM-GOMS & WCAG 2.1",
+        "Tahapan Penelitian TA 2 — Perancangan UI/UX Dua Portal & Dashboard BI",
+        "Rafly Yogtavia Ramadhan (41823010057) · User-Centered Design (UCD), Dashboard BI Interaktif, KLM-GOMS & WCAG 2.1",
         [
-            ("1", "Audit Awal", ["Evaluasi UI monolitik", "43 klik pada 6 tugas", "Pemetaan 2 persona"], C_NAVY, C_NAVY_BG),
-            ("2", "Dua Portal", ["Publik: /, /lookbook, /studio", "Admin: /admin (5 Menu)", "Isolasi API HTTP 401"], C_TEAL, C_TEAL_BG),
-            ("3", "Design System", ["Editorial Semantic Palette", "Zero-Overlay Packshot", "Apple-to-Apple Compare"], C_AMBER, C_AMBER_BG),
-            ("4", "Power BI 9-Chart", ["Global Slicer & Cross-Filter", "Donut, Area, Heatmap", "Code-split Recharts"], C_STEEL, C_NAVY_BG),
-            ("5", "Evaluasi HCI", ["Analytical KLM-GOMS", "W3C WCAG 2.1 (8/8)", "10 Heuristik Nielsen"], C_TERRA, C_TERRA_BG),
+            ("1", "Analisis UI Awal", ["Evaluasi UI monolitik", "Temuan 43 klik (6 tugas)", "Pemetaan Pembeli & Admin"], C_NAVY, C_NAVY_BG),
+            ("2", "Dua Portal", ["Publik: Chat, Katalog, Studio", "Admin: 5 Menu BI Executive", "Login PIN & isolasi API"], C_TEAL, C_TEAL_BG),
+            ("3", "Sistem Desain", ["Palet tenang & kontras", "Kartu & Compare Pintar", "Tata letak responsif"], C_AMBER, C_AMBER_BG),
+            ("4", "Dashboard BI", ["9 Grafik + Filter Lintas", "Tren Triwulan & Prioritas", "Optimasi muat grafik"], C_STEEL, C_NAVY_BG),
+            ("5", "Evaluasi UI/UX", ["Efisiensi klik (KLM-GOMS)", "Uji kontras WCAG (8/8)", "Audit 10 Heuristik Nielsen"], C_TERRA, C_TERRA_BG),
         ],
         [
-            ("Efisiensi Klik (KLM)", "−68,7% (43 → 13 klik)", C_TEAL),
+            ("Efisiensi Klik (KLM)", "Hemat 68,7% (43 → 13 klik)", C_TEAL),
             ("Kontras WCAG 2.1", "8/8 Lulus · Maks 17,85:1", C_NAVY),
-            ("10 Heuristik Nielsen", "Severity 0,20 / 4,00", C_AMBER),
-            ("Isolasi Portal", "0 Kebocoran · 121 ARIA", C_TERRA),
+            ("10 Heuristik Nielsen", "Skor Masalah 0,20 / 4,00", C_AMBER),
+            ("Isolasi Portal", "0 Kebocoran Akses Publik", C_TERRA),
         ],
     )
 
     # 4. Tahapan Penelitian TA 3 — Fauzan (Slide 11)
     make_horizontal_flowchart(
         "PPT_Tahapan_TA3_Fauzan.png",
-        "Tahapan Penelitian TA 3 — 3-Stage Hybrid RAG (RRF k=60) & Mitigasi Halusinasi",
-        "Fauzan Nur Hidayat (41823010032) · Query-Only Parser, RRF Fusion, Budget Knapsack & Zero-Oracle Benchmark",
+        "Tahapan Penelitian TA 3 — Asisten Rekomendasi Outfit Hybrid RAG 3-Tahap",
+        "Fauzan Nur Hidayat (41823010032) · Pemahaman Prompt, Penggabungan Peringkat RRF, Optimasi Anggaran & Uji Halusinasi",
         [
-            ("1", "Indeks 1.000 SKU", ["Stratified 732 brand", "256-d int8 Embeddings", "Indeks Sparse BM25"], C_NAVY, C_NAVY_BG),
-            ("2", "Stage-1 Parser", ["Query-Only NLP Bahasa ID", "Ekstrak gender & budget", "100% akurat (36/36)"], C_TEAL, C_TEAL_BG),
-            ("3", "Stage-2 & 3", ["RRF k=60 (Dense+BM25)", "Multi-Slot Knapsack", "Color Harmony & Sync"], C_AMBER, C_AMBER_BG),
-            ("4", "Ablation 7-Arch", ["Zero-Oracle (36 live vec)", "Paired Permutation Test", "Alpha Sweep (α = 0,5)"], C_STEEL, C_NAVY_BG),
-            ("5", "Faithfulness QA", ["Live Gemini 2.5 Flash", "100% ASIN & Harga", "Black-Box 10/10 PASS"], C_TERRA, C_TERRA_BG),
+            ("1", "Indeks Produk", ["1.000 SKU (732 merek)", "Vektor makna (256-d)", "Indeks kata kunci BM25"], C_NAVY, C_NAVY_BG),
+            ("2", "Analisis Prompt", ["Baca prompt bahasa ID", "Ekstrak gender & budget", "Akurasi 100% (36/36 uji)"], C_TEAL, C_TEAL_BG),
+            ("3", "Susun Outfit", ["Gabung RRF (Vektor+BM25)", "Optimasi batas anggaran", "Cek keserasian warna"], C_AMBER, C_AMBER_BG),
+            ("4", "Uji 7 Metode", ["Banding 7 arsitektur RAG", "Ukur NDCG, budget, warna", "36 skenario seimbang"], C_STEEL, C_NAVY_BG),
+            ("5", "Uji Halusinasi", ["Audit Gemini 2.5 Flash", "Cek 100% ID & harga", "Black-Box 10/10 lulus"], C_TERRA, C_TERRA_BG),
         ],
         [
-            ("Ranking Quality", "NDCG@5 0,8984 · P@5 98,5%", C_TEAL),
-            ("Kendala Domain", "Budget 100% · Harmoni 94,4%", C_AMBER),
-            ("Anti-Halusinasi", "0,0% Halusinasi (18/18)", C_TERRA),
-            ("Latensi Lokal / LLM", "1,63 ms / 849,2 ms", C_NAVY),
+            ("Kualitas Peringkat", "NDCG@5 0,8984 · P@5 98,5%", C_TEAL),
+            ("Budget & Warna", "Budget 100% · Harmoni 94,4%", C_AMBER),
+            ("Anti-Halusinasi", "0,0% Halusinasi (18/18 item)", C_TERRA),
+            ("Waktu Respon", "1,63 ms Lokal · 0,85 dtk AI", C_NAVY),
         ],
     )
 

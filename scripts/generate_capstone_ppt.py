@@ -192,7 +192,7 @@ def build_deck() -> None:
     set_ph_text(
         s1,
         17,
-        "Rancang Bangun Platform E-Commerce Fashion Intelligence Berbasis ML, Hybrid RAG, dan UI/UX Terapan (look.u)",
+        "Rancang Bangun Platform E-Commerce Fashion Berbasis Machine Learning, Hybrid RAG, dan UI/UX Terapan (look.u)",
         size=19,
         bold=True,
         color=C_WHITE,
@@ -201,19 +201,19 @@ def build_deck() -> None:
 
     # Row 1 — Abimanyu (idx 15 pic, 19 title, 22 NIM, 23 Name)
     insert_ph_pic(s1, 15, AST_DIR / "avatar_abimanyu.png")
-    set_ph_text(s1, 19, "Prediksi Permintaan Pra-Peluncuran, Segmentasi Pengulas & Optimasi Inventori (Stacking, CQR, Apriori)", size=13, bold=True, color=C_WHITE)
+    set_ph_text(s1, 19, "Prediksi Permintaan Produk Baru dan Optimasi Stok Berbasis Machine Learning (CRISP-DM & Stacking)", size=13, bold=True, color=C_WHITE)
     set_ph_text(s1, 22, "41823010115", size=12, bold=True, color=RGBColor(0xA7, 0xF3, 0xD0))
     set_ph_text(s1, 23, "Abimanyu Setiadjie", size=13, bold=True, color=C_WHITE)
 
     # Row 2 — Rafly (idx 13 pic, 20 title, 24 NIM, 25 Name)
     insert_ph_pic(s1, 13, AST_DIR / "avatar_rafly.png")
-    set_ph_text(s1, 20, "Perancangan UI/UX Dua Portal & Dashboard Executive BI (UCD, KLM-GOMS, WCAG 2.1, Heuristic)", size=13, bold=True, color=C_WHITE)
+    set_ph_text(s1, 20, "Perancangan UI/UX Dua Portal dan Dashboard Business Intelligence Interaktif Berbasis UCD", size=13, bold=True, color=C_WHITE)
     set_ph_text(s1, 24, "41823010057", size=12, bold=True, color=RGBColor(0xA7, 0xF3, 0xD0))
     set_ph_text(s1, 25, "Rafly Yogtavia Ramadhan", size=13, bold=True, color=C_WHITE)
 
     # Row 3 — Fauzan (idx 14 pic, 21 title, 26 NIM, 27 Name)
     insert_ph_pic(s1, 14, AST_DIR / "avatar_fauzan.png")
-    set_ph_text(s1, 21, "Optimasi Retrieval & Mitigasi Halusinasi LLM Berbasis 3-Stage Hybrid RAG (RRF k=60 & Knapsack)", size=13, bold=True, color=C_WHITE)
+    set_ph_text(s1, 21, "Pengembangan Asisten Rekomendasi Outfit Bebas Halusinasi Menggunakan Hybrid RAG 3-Tahap", size=13, bold=True, color=C_WHITE)
     set_ph_text(s1, 26, "41823010032", size=12, bold=True, color=RGBColor(0xA7, 0xF3, 0xD0))
     set_ph_text(s1, 27, "Fauzan Nur Hidayat", size=13, bold=True, color=C_WHITE)
     add_note(s1, "Cover resmi Fasilkom UMB. Avatar inisial (DR/AS/RY/FN) bisa diganti foto asli via klik kanan -> Change Picture.")
@@ -227,9 +227,9 @@ def build_deck() -> None:
     add_img_fit(s2, FIG_DIR / "Fig_4_01_CRISP_DM_Cleaning_Funnel.png", 0.35, 1.02, 6.75, 5.10, frame=True)
 
     phenom_cards = [
-        ("01 · Bias & Stok Buta", "8.156 SKU (4.093 brand) tanpa prediksi pra-peluncuran bebas leakage & interval stok CQR.", C_TEAL, C_TEAL_BG),
-        ("02 · Halusinasi AI (100%)", "Vanilla LLM mengarang produk/URL fiktif & gagal menghitung anggaran multi-slot.", C_TERRA, C_TERRA_BG),
-        ("03 · Antarmuka Monolitik", "Katalog publik bercampur analitik internal → 43 klik pada 6 alur kerja inti.", C_AMBER, C_AMBER_BG),
+        ("01 · Sulit Memprediksi Stok Produk Baru", "Dari 8.156 produk (4.093 merek), toko sering salah menentukan stok awal karena belum ada riwayat ulasan.", C_TEAL, C_TEAL_BG),
+        ("02 · Risiko Halusinasi AI Chat Biasa", "Chatbot AI konvensional kerap mengarang produk/harga fiktif serta gagal mematuhi batas anggaran pembeli.", C_TERRA, C_TERRA_BG),
+        ("03 · Antarmuka Bercampur & Boros Klik", "Katalog publik yang digabung laporan admin membuat navigasi rumit hingga membutuhkan 43 klik pada 6 tugas inti.", C_AMBER, C_AMBER_BG),
     ]
     for i, (head, desc, col, bg) in enumerate(phenom_cards):
         cy = 1.32 + i * 1.66
@@ -250,9 +250,9 @@ def build_deck() -> None:
     insert_ph_pic(s3, 14, AST_DIR / "avatar_fauzan.png")
 
     id_rows = [
-        (2.25, 1.15, "Abimanyu · ML & Inventori", "Model lama bocor rating CLT (R² semu 0,5389), bias left-censoring (−87,2 pp), & stok tanpa interval CQR.", C_NAVY, C_PAPER),
-        (4.10, 3.22, "Rafly · UI/UX & Power BI", "Portal publik/admin bercampur, click-depth tinggi (43 klik), & ringkasan BI belum visual-interaktif.", C_TEAL, C_TEAL_BG),
-        (5.45, 5.26, "Fauzan · Hybrid RAG RRF", "Vanilla LLM 100% halusinasi, Pure Dense RAG 0% budget fit, & Linear Hybrid hanya 50% harmoni warna.", C_AMBER, C_AMBER_BG),
+        (2.25, 1.15, "Abimanyu · Prediksi Permintaan & Stok", "Model lama masih memakai data rating setelah barang terjual (kebocoran data) dan belum menyediakan batas aman stok gudang.", C_NAVY, C_PAPER),
+        (4.10, 3.22, "Rafly · UI/UX & Dashboard BI", "Halaman publik dan admin masih tercampur, jumlah langkah terlalu panjang (43 klik), serta laporan BI belum berbasis grafik interaktif.", C_TEAL, C_TEAL_BG),
+        (5.45, 5.26, "Fauzan · Asisten AI & Hybrid RAG", "AI biasa mengalami 100% halusinasi produk, sedangkan pencarian standar belum menggabungkan batas anggaran dan keserasian warna.", C_AMBER, C_AMBER_BG),
     ]
     for rx, ry, title_r, body_r, col, bg in id_rows:
         sh_r = add_rect(s3, rx, ry, 7.35, 1.68, bg, col, radius=True)
@@ -274,16 +274,16 @@ def build_deck() -> None:
     sota_items = [
         # Card 1 (White bg -> dark text)
         (16, "Hou et al. (2024)\nDataset Amazon Reviews 2023", C_INK),
-        (17, "Chen & Guestrin (2016) · Ke (2017)\nXGBoost & LightGBM Boosting", C_INK),
-        (18, "Romano et al. (2019)\nSplit Conformal Quantile (CQR)", C_INK),
-        # Card 2 (Bright green bg -> crisp dark navy/ink bold text!)
-        (19, "Nielsen (1994)\n10 Heuristik & Severity Rating", C_INK),
-        (20, "Card, Moran & Newell (1983)\nPemodelan Analitis KLM-GOMS", C_INK),
-        (21, "W3C (2018)\nStandar Kontras WCAG 2.1 AA/AAA", C_INK),
+        (17, "Chen & Guestrin (2016) · Ke (2017)\nAlgoritma XGBoost & LightGBM", C_INK),
+        (18, "Romano et al. (2019)\nPrediksi Interval Kuantil (CQR)", C_INK),
+        # Card 2 (Bright green bg -> crisp dark ink bold text)
+        (19, "Nielsen (1994)\n10 Prinsip Evaluasi Heuristik UI", C_INK),
+        (20, "Card, Moran & Newell (1983)\nAnalisis Efisiensi Klik (KLM-GOMS)", C_INK),
+        (21, "W3C (2018)\nStandar Kontras Warna WCAG 2.1", C_INK),
         # Card 3 (White bg -> dark text)
         (22, "Lewis et al. (2020)\nRetrieval-Augmented Generation", C_INK),
-        (23, "Ji et al. (2023)\nTaksonomi & Audit Halusinasi LLM", C_INK),
-        (24, "Cormack et al. (2009)\nReciprocal Rank Fusion (RRF k=60)", C_INK),
+        (23, "Ji et al. (2023)\nStudi & Pencegahan Halusinasi AI", C_INK),
+        (24, "Cormack et al. (2009)\nPenggabungan Peringkat (RRF)", C_INK),
     ]
     for idx, txt, col in sota_items:
         set_ph_text(s4, idx, txt, size=12, bold=(idx in (19, 20, 21)), color=col, align=PP_ALIGN.LEFT)
@@ -297,14 +297,14 @@ def build_deck() -> None:
 
     insert_ph_pic(s5, 10, AST_DIR / "PPT_Tablet_Gap_Summary.png")
 
-    set_ph_text(s5, 19, "GAP 1 · Abimanyu (Pre-Launch ML & Stok)", size=14.5, bold=True, color=C_NAVY)
-    set_ph_text(s5, 20, "Studi lama memakai rating pasca-jual (leakage) & point forecast.\n→ look.u: Stacking 0 Rating (R² 0,359), Split CQR (78,92%), & Fisher Apriori.", size=12.5, color=C_INK)
+    set_ph_text(s5, 19, "GAP 1 · Abimanyu (Machine Learning & Stok)", size=14.5, bold=True, color=C_NAVY)
+    set_ph_text(s5, 20, "Studi lama memakai rating setelah terjual sehingga kurang tepat untuk produk baru.\n→ look.u: Prediksi tanpa rating (R² 0,359), interval CQR (78,92%), & hitung stok EOQ/ROP.", size=12.2, color=C_INK)
 
-    set_ph_text(s5, 21, "GAP 2 · Rafly (UI/UX Dua Portal & Power BI)", size=14.5, bold=True, color=C_TEAL)
-    set_ph_text(s5, 22, "Dasbor e-commerce kerap mencampur peran & minim visualisasi lintas-filter.\n→ look.u: Dua Portal (HTTP 401), 9-Chart Power BI Cross-Filter, & KLM −68,7%.", size=12.5, color=C_INK)
+    set_ph_text(s5, 21, "GAP 2 · Rafly (UI/UX & Dashboard BI)", size=14.5, bold=True, color=C_TEAL)
+    set_ph_text(s5, 22, "Web e-commerce kerap mencampur menu pembeli & admin dengan laporan angka kaku.\n→ look.u: Pemisahan Dua Portal aman, 9 Grafik BI interaktif, & hemat 68,7% jumlah klik.", size=12.2, color=C_INK)
 
-    set_ph_text(s5, 23, "GAP 3 · Fauzan (Zero-Oracle Hybrid RAG)", size=14.5, bold=True, color=C_AMBER)
-    set_ph_text(s5, 24, "Pure Dense gagal di budget (0%) & Linear Hybrid lemah di harmoni (50%).\n→ look.u: 3-Stage RRF + Knapsack + Harmony (NDCG@5 0,8984 · 94,4% Harmoni).", size=12.5, color=C_INK)
+    set_ph_text(s5, 23, "GAP 3 · Fauzan (Hybrid RAG & Kualitas AI)", size=14.5, bold=True, color=C_AMBER)
+    set_ph_text(s5, 24, "Pencarian AI standar sering meleset di anggaran (0%) dan kurang serasi secara warna.\n→ look.u: Hybrid RAG 3-Tahap (NDCG@5 0,8984, 0% halusinasi, & 94,4% harmoni warna).", size=12.2, color=C_INK)
     add_note(s5, "Setiap GAP menggunakan format kontras singkat: Keterbatasan Lama -> Solusi Terukur look.u.")
 
     # ==========================================================================
@@ -318,7 +318,7 @@ def build_deck() -> None:
     set_ph_text(
         s6,
         17,
-        "RM 1 · Bagaimana memprediksi permintaan pra-peluncuran bebas leakage, mengkalibrasi interval CQR, dan mengoptimalkan stok?",
+        "RM 1 · Bagaimana membangun model prediksi permintaan produk baru bebas kebocoran data serta rekomendasi stok yang terukur?",
         size=15,
         bold=True,
         color=C_WHITE,
@@ -330,7 +330,7 @@ def build_deck() -> None:
     set_ph_text(
         s6,
         19,
-        "RM 2 · Bagaimana merancang Dua Portal & Dashboard Executive BI visual-interaktif yang efisien (KLM-GOMS) dan aksesibel WCAG 2.1?",
+        "RM 2 · Bagaimana merancang antarmuka Dua Portal dan Dashboard BI interaktif yang efisien secara klik serta mudah diakses?",
         size=15,
         bold=True,
         color=C_INK,
@@ -342,7 +342,7 @@ def build_deck() -> None:
     set_ph_text(
         s6,
         15,
-        "RM 3 · Bagaimana mengoptimalkan 3-Stage Hybrid RAG (RRF k=60) bebas oracle agar halusinasi 0% & budget fit 100%?",
+        "RM 3 · Bagaimana menerapkan Hybrid RAG 3-Tahap agar asisten AI bebas halusinasi, sesuai anggaran, dan serasi secara warna?",
         size=15,
         bold=True,
         color=C_WHITE,
@@ -359,10 +359,10 @@ def build_deck() -> None:
     insert_ph_pic(s7, 16, AST_DIR / "PPT_Scope_Card.png")
 
     scopes = [
-        ("Dataset Tunggal", "Amazon Reviews 2023 (8.156 SKU bersih, 16.326 ulasan 38 bln, 1.000 SKU katalog aktif).", C_NAVY),
-        ("Proksi & Anti-Leakage", "Target kecepatan ulasan/thn (0 fitur rating/usia); stok gudang via input/CSV (0 data fiktif).", C_TEAL),
-        ("Evaluasi Hybrid RAG", "Indeks 1.000 SKU vektor 256-d, 36 skenario Zero-Oracle, & 8 audit live Gemini 2.5 Flash.", C_AMBER),
-        ("Evaluasi UI/UX", "Analytical KLM-GOMS, verifikasi WCAG 2.1 matematis, & self-audit 10 Heuristik (tanpa SUS/PII).", C_TERRA),
+        ("Sumber Dataset", "Dataset publik Amazon Reviews 2023: 8.156 produk bersih, 16.326 ulasan (2020–2023), & 1.000 produk katalog aktif.", C_NAVY),
+        ("Lingkup Prediksi & Stok", "Kecepatan ulasan/tahun dipakai sebagai proksi permintaan tanpa fitur rating; stok gudang diinput via formulir/CSV.", C_TEAL),
+        ("Lingkup Asisten Hybrid RAG", "Pencarian pada 1.000 produk terindeks vektor & kata kunci, diuji pada 36 skenario serta audit langsung Gemini 2.5 Flash.", C_AMBER),
+        ("Lingkup Evaluasi UI/UX", "Evaluasi menggunakan analisis klik KLM-GOMS, uji kontras warna WCAG 2.1, & audit 10 Heuristik Nielsen (tanpa data PII).", C_TERRA),
     ]
     for i, (st, sb, col) in enumerate(scopes):
         sy = 1.15 + i * 1.04
@@ -416,9 +416,9 @@ def build_deck() -> None:
     # Crisp compact Actor & Use Case Table on left (below header, above bottom-left footer!)
     uc_rows = [
         ("Aktor", "Use Case Utama"),
-        ("Pengunjung\n& Pembeli", "• Chat Hybrid RAG (0% Halusinasi)\n• Filter Katalog & Compare Sejenis\n• Rakit Studio Flat-Lay 4-Slot"),
-        ("Admin /\nOwner BI", "• Login PIN (HMAC-SHA256)\n• 9-Chart Power BI Cross-Filter\n• Audit Stok CSV, CQR & EOQ\n• Ekspor Laporan & Audit ML/RAG"),
-        ("Gemini AI &\nML Engine", "• Embedding 256-d & RRF Fusion\n• Stacking Pre-Launch & CQR"),
+        ("Pengunjung\n& Pembeli", "• Konsultasi AI Stylist (0% Halusinasi)\n• Filter Katalog & Compare Pintar\n• Padu-Padan Studio 4-Slot"),
+        ("Admin /\nPemilik Toko", "• Login PIN Terproteksi\n• Pantau 9 Grafik BI Interaktif\n• Audit Stok CSV, EOQ & Prioritas\n• Cek Validasi ML/RAG & Ekspor"),
+        ("Mesin AI &\nModel ML", "• Pencarian Hybrid RAG (RRF)\n• Prediksi Permintaan & Stok CQR"),
     ]
     tbl_sh = s12.shapes.add_table(len(uc_rows), 2, Inches(0.32), Inches(1.02), Inches(4.78), Inches(4.95))
     tbl = tbl_sh.table
@@ -449,28 +449,28 @@ def build_deck() -> None:
     s13 = prs.slides.add_slide(L[7])
     strip_placeholders(s13, set())
 
-    # Replace top-left static header cleanly so it reads "Hasil Empiris Kunci" (exact UMB blue)
+    # Replace top-left static header cleanly so it reads "Hasil Utama Penelitian" (exact UMB blue)
     add_rect(s13, 0.48, 0.12, 6.20, 0.68, C_WHITE, radius=False)
-    add_text(s13, 0.55, 0.14, 6.00, 0.62, "Hasil Empiris Kunci", size=28, bold=True, color=RGBColor(0x00, 0x22, 0xCC))
+    add_text(s13, 0.55, 0.14, 6.00, 0.62, "Hasil Utama Penelitian", size=28, bold=True, color=RGBColor(0x00, 0x22, 0xCC))
 
     # Replace bottom-right blue tag cleanly with custom dark pill overlay
     add_rect(s13, 9.18, 6.68, 4.00, 0.56, C_NAVY, radius=False)
-    add_text(s13, 9.25, 6.76, 3.85, 0.40, "HASIL EMPIRIS ZERO-LEAKAGE", size=11, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
+    add_text(s13, 9.25, 6.76, 3.85, 0.40, "RINGKASAN HASIL PENGUJIAN", size=11, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
 
     # 3 verified publication charts side-by-side (ZERO text walls!)
     charts_row = [
-        (FIG_DIR / "Fig_4_04_Regression_Ablation_and_5Models.png", "ML PRA-PELUNCURAN (0 RATING)", "R² 0,3590 · Cold-Brand 0,2197 · CQR 78,92%", C_TEAL),
-        (FIG_DIR / "Fig_4_13_Hybrid_RAG_6Architectures_RRF_and_AlphaSweep.png", "HYBRID RAG ZERO-ORACLE (7-ARCH)", "NDCG@5 0,8984 · Harmoni 94,4% · 0% Halus.", C_AMBER),
-        (FIG_DIR / "Fig_4_14_Applied_UIUX_KLM_GOMS_and_WCAG_Audit.png", "UI/UX & POWER BI 9-CHART", "KLM −68,7% Klik · WCAG 17,85:1 · 0 Leak", C_TERRA),
+        (FIG_DIR / "Fig_4_04_Regression_Ablation_and_5Models.png", "PREDIKSI ML & STOK (ABIMANYU)", "R² 0,359 · AUC 0,774 · MAPE 6,76%\nInterval Stok CQR 78,92%", C_TEAL),
+        (FIG_DIR / "Fig_4_13_Hybrid_RAG_6Architectures_RRF_and_AlphaSweep.png", "HYBRID RAG & AI (FAUZAN)", "NDCG@5 0,898 · 0% Halusinasi\nBudget 100% · Harmoni 94,4%", C_AMBER),
+        (FIG_DIR / "Fig_4_14_Applied_UIUX_KLM_GOMS_and_WCAG_Audit.png", "UI/UX & DASHBOARD BI (RAFLY)", "Hemat 68,7% Klik (43 → 13)\nWCAG 8/8 Lulus · 9 Grafik BI", C_TERRA),
     ]
     for i, (img_p, k_lbl, k_val, col) in enumerate(charts_row):
         cx = 0.52 + i * 4.16
         add_img_fit(s13, img_p, cx, 1.15, 3.98, 3.85, frame=True)
-        sh_k = add_rect(s13, cx, 5.15, 3.98, 1.12, C_WHITE, col, radius=True)
+        sh_k = add_rect(s13, cx, 5.12, 3.98, 1.18, C_WHITE, col, radius=True)
         sh_k.line.width = Pt(1.8)
-        add_text(s13, cx + 0.14, 5.26, 3.70, 0.30, k_lbl, size=9.5, bold=True, color=col, align=PP_ALIGN.CENTER)
-        add_text(s13, cx + 0.12, 5.60, 3.74, 0.55, k_val, size=11.5, bold=True, color=C_INK, align=PP_ALIGN.CENTER)
-    add_note(s13, "Ringkasan visual 3 hasil empiris utama tanpa tembok teks: ML zero-leakage, Hybrid RAG 7 arsitektur, dan Audit UI/UX.")
+        add_text(s13, cx + 0.14, 5.20, 3.70, 0.28, k_lbl, size=9.5, bold=True, color=col, align=PP_ALIGN.CENTER)
+        add_text(s13, cx + 0.12, 5.50, 3.74, 0.72, k_val, size=11.0, bold=True, color=C_INK, align=PP_ALIGN.CENTER)
+    add_note(s13, "Ringkasan visual 3 hasil pengujian utama per anggota — singkat, terukur, dan mudah dijelaskan saat sidang S1.")
 
     # ==========================================================================
     # SLIDE 14 — DEMO APLIKASI (Layout 10)
@@ -481,9 +481,9 @@ def build_deck() -> None:
     set_ph_text(
         s14,
         10,
-        "•  Portal Publik: Chat Hybrid RAG (0% halusinasi), Katalog 1.000 SKU & Compare Apple-to-Apple, Studio 4-Slot.\n"
-        "•  Portal BI Admin: 9-Chart Power BI Cross-Filter, Audit Stok CSV + Donut Status, Panel Pengulas & Validasi ML/RAG.\n"
-        "•  Produksi Aman: PIN HMAC-SHA256, API HTTP 401, & 39/39 CI PASS.",
+        "•  Portal Publik: Chat AI Stylist bebas halusinasi, Katalog 1.000 produk & Compare Pintar, serta Studio 4-Slot.\n"
+        "•  Portal Admin BI: 9 Grafik BI interaktif (tren triwulan & prioritas stok), Audit Stok CSV, & Validasi ML/RAG.\n"
+        "•  Siap Pakai & Aman: Login PIN terproteksi, isolasi akses API admin, & 39/39 pengujian sistem lulus.",
         size=11.5,
         color=C_INK,
         valign=MSO_ANCHOR.TOP,
@@ -509,7 +509,7 @@ def build_deck() -> None:
     set_ph_text(
         s15,
         17,
-        "Platform E-Commerce Fashion Intelligence\nBerbasis ML, Hybrid RAG, dan UI/UX Terapan (look.u)",
+        "Platform E-Commerce Fashion Berbasis Machine Learning,\nHybrid RAG, dan UI/UX Terapan (look.u)",
         size=20,
         bold=True,
         color=C_WHITE,
@@ -527,26 +527,15 @@ def build_deck() -> None:
     add_note(s15, "Penutup resmi Fasilkom UMB — lanjutkan ke sesi tanya jawab dewan penguji.")
 
     OUT_TPL.parent.mkdir(parents=True, exist_ok=True)
-    OUT_FALLBACK = OUT_TPL.with_name("Presentasi_Sidang_Capstone_look.u_Template_UMB_2026_CRISP6.pptx")
-    saved_primary = None
-    try:
-        prs.save(OUT_TPL)
-        saved_primary = OUT_TPL
-        print(f"SUCCESS PPTX (UMB TEMPLATE): {OUT_TPL.name} ({OUT_TPL.stat().st_size:,} bytes, {len(prs.slides)} slides)")
-    except PermissionError:
-        prs.save(OUT_FALLBACK)
-        saved_primary = OUT_FALLBACK
-        print(f"NOTE: {OUT_TPL.name} sedang dibuka di PowerPoint — versi terbaru disimpan di {OUT_FALLBACK.name} ({OUT_FALLBACK.stat().st_size:,} bytes, {len(prs.slides)} slides).")
-    try:
-        prs.save(OUT_MAIN)
-        print(f"UPDATED MAIN COPY          : {OUT_MAIN.name} ({OUT_MAIN.stat().st_size:,} bytes)")
-    except PermissionError:
-        print(f"NOTE: {OUT_MAIN.name} sedang dibuka di PowerPoint — gunakan {saved_primary.name} atau {OUT_ROOT.name}.")
-    try:
-        prs.save(OUT_ROOT)
-        print(f"ROOT COPY                  : {OUT_ROOT.name} ({OUT_ROOT.stat().st_size:,} bytes)")
-    except PermissionError:
-        print(f"NOTE: {OUT_ROOT.name} sedang dibuka di PowerPoint.")
+    OUT_S1 = OUT_TPL.with_name("Presentasi_Sidang_Capstone_look.u_Standar_S1_UMB_2026.pptx")
+    prs.save(OUT_S1)
+    print(f"SUCCESS PPTX (STANDAR S1)  : {OUT_S1.name} ({OUT_S1.stat().st_size:,} bytes, {len(prs.slides)} slides)")
+    for extra in (OUT_TPL, OUT_MAIN, OUT_ROOT):
+        try:
+            prs.save(extra)
+            print(f"SYNCED COPY                : {extra.name} ({extra.stat().st_size:,} bytes)")
+        except PermissionError:
+            print(f"NOTE: {extra.name} sedang dibuka di PowerPoint — gunakan {OUT_S1.name}.")
 
 
 if __name__ == "__main__":
