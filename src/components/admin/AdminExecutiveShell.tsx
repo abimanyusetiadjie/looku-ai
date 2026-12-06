@@ -1349,10 +1349,10 @@ export default function AdminExecutiveShell({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h2 className="font-semibold text-[13.5px] text-slate-900">
-                          Matriks Heatmap ABC × XYZ (8.156 SKU)
+                          Peta Prioritas Stok Berdasarkan Nilai &amp; Stabilitas
                         </h2>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          Indeks potensi nilai (proksi) × stabilitas CQR pra-peluncuran.
+                          Pemetaan 8.156 SKU menurut kontribusi nilai &amp; kestabilan permintaan · Klik sel untuk arahan.
                         </p>
                       </div>
                       <button

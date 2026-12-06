@@ -2095,102 +2095,224 @@ export function AbcXyzMiniHeatmapChart({
     policyTitle: string;
   }>;
 }) {
+  const [activeCell, setActiveCell] = useState<string>("AX");
+
   const byCell = useMemo(() => {
     const map: Record<string, (typeof matrixCells)[number]> = {};
     for (const c of matrixCells || []) map[c.cell] = c;
     return map;
   }, [matrixCells]);
 
-  const rows = ["A", "B", "C"] as const;
-  const cols = ["X", "Y", "Z"] as const;
+  const rows: Array<{ code: "A" | "B" | "C"; label: string; sub: string; color: string }> = [
+    { code: "A", label: "Nilai Tinggi", sub: "80% nilai", color: "#0F766E" },
+    { code: "B", label: "Menengah", sub: "15% nilai", color: "#D97706" },
+    { code: "C", label: "Rendah", sub: "5% nilai", color: "#A8A29E" },
+  ];
 
-  const cellStyle = (cellName: string, revPct: number) => {
-    if (cellName === "AX") return "bg-teal-700 text-white border-teal-800";
-    if (revPct >= 10) return "bg-teal-100/90 text-zinc-900 border-teal-200";
-    if (revPct >= 4) return "bg-amber-50/90 text-zinc-900 border-amber-200/80";
-    if (cellName === "CZ") return "bg-red-50/80 text-zinc-900 border-red-200";
-    return "bg-stone-50 text-zinc-800 border-stone-200/80";
+  const cols: Array<{ code: "X" | "Y" | "Z"; label: string }> = [
+    { code: "X", label: "Stabil" },
+    { code: "Y", label: "Musiman" },
+    { code: "Z", label: "Fluktuatif" },
+  ];
+
+  const PRIORITY_META: Record<
+    string,
+    {
+      tag: string;
+      title: string;
+      action: string;
+      cellClass: string;
+      badgeClass: string;
+      valueClass: string;
+      skuClass: string;
+    }
+  > = {
+    AX: {
+      tag: "P1 · Utama",
+      title: "Prioritas 1 — Nilai Tinggi & Stabil",
+      action: "Restok rutin otomatis (EOQ + Safety Stock tinggi) agar produk penopang utama tidak pernah kosong.",
+      cellClass: "bg-[#0F766E] border-[#0D5F59] text-white",
+      badgeClass: "bg-white/20 text-white",
+      valueClass: "text-white",
+      skuClass: "text-teal-100",
+    },
+    AY: {
+      tag: "P2 · Musiman",
+      title: "Prioritas 2 — Nilai Tinggi & Musiman",
+      action: "Tambah stok pengaman menjelang puncak musim (Januari, Juli, Desember) lalu turunkan saat off-peak.",
+      cellClass: "bg-teal-100/90 border-teal-400/80 text-teal-950",
+      badgeClass: "bg-teal-700/15 text-teal-900",
+      valueClass: "text-teal-950",
+      skuClass: "text-teal-800/80",
+    },
+    AZ: {
+      tag: "P2 · Waspada",
+      title: "Prioritas 2 — Nilai Tinggi & Fluktuatif",
+      action: "Pantau ketat per minggu dengan buffer CQR terkalibrasi; hindari pemesanan borongan sekaligus.",
+      cellClass: "bg-amber-100/80 border-amber-400/80 text-amber-950",
+      badgeClass: "bg-amber-700/15 text-amber-900",
+      valueClass: "text-amber-950",
+      skuClass: "text-amber-900/75",
+    },
+    BX: {
+      tag: "P3 · Rutin",
+      title: "Prioritas 3 — Nilai Menengah & Stabil",
+      action: "Kelola dengan jadwal isi ulang berkala dan batas ROP standar secara efisien.",
+      cellClass: "bg-[#EEF4FA] border-[#4E79A7]/50 text-slate-900",
+      badgeClass: "bg-[#4E79A7]/15 text-[#2B4C7E]",
+      valueClass: "text-slate-900",
+      skuClass: "text-slate-600",
+    },
+    BY: {
+      tag: "P3 · Buffer",
+      title: "Prioritas 3 — Nilai Menengah & Musiman",
+      action: "Sesuaikan kuantitas order mengikuti indeks musiman bulanan agar modal kerja tetap efisien.",
+      cellClass: "bg-amber-50 border-amber-300/80 text-amber-950",
+      badgeClass: "bg-amber-500/15 text-amber-800",
+      valueClass: "text-zinc-900",
+      skuClass: "text-stone-600",
+    },
+    BZ: {
+      tag: "Selektif",
+      title: "Pantau Selektif — Nilai Menengah & Fluktuatif",
+      action: "Batasi stok gudang di level konservatif dan evaluasi ulang performa per triwulan.",
+      cellClass: "bg-stone-100/90 border-stone-300 text-zinc-900",
+      badgeClass: "bg-stone-300/60 text-stone-700",
+      valueClass: "text-zinc-900",
+      skuClass: "text-stone-500",
+    },
+    CX: {
+      tag: "Minimum",
+      title: "Stok Minimum — Nilai Rendah & Stabil",
+      action: "Simpan persediaan minimum saja dengan pemesanan jarang agar biaya simpan tetap rendah.",
+      cellClass: "bg-slate-50 border-slate-200 text-slate-800",
+      badgeClass: "bg-slate-200/70 text-slate-600",
+      valueClass: "text-slate-800",
+      skuClass: "text-slate-500",
+    },
+    CY: {
+      tag: "Terbatas",
+      title: "Stok Terbatas — Nilai Rendah & Musiman",
+      action: "Sediakan stok terbatas khusus periode puncak musim; hindari restok di luar musim ramai.",
+      cellClass: "bg-stone-50 border-stone-200/90 text-stone-800",
+      badgeClass: "bg-stone-200/70 text-stone-600",
+      valueClass: "text-stone-800",
+      skuClass: "text-stone-500",
+    },
+    CZ: {
+      tag: "Deadstock",
+      title: "Risiko Deadstock — Nilai Rendah & Fluktuatif",
+      action: "Hindari penumpukan gudang; terapkan beli sesuai pesanan (make-to-order) atau promo clearance.",
+      cellClass: "bg-red-50/90 border-red-300 text-red-900",
+      badgeClass: "bg-red-600/15 text-red-700",
+      valueClass: "text-red-700",
+      skuClass: "text-red-700/80",
+    },
   };
+
+  const activeMeta = PRIORITY_META[activeCell] || PRIORITY_META.AX;
+  const activeData = byCell[activeCell];
 
   return (
     <div className="space-y-3">
-      {/* Pareto ABC Value Proportion Stacked Bar */}
+      {/* Kontribusi Nilai Portofolio (Tanpa Jargon A/B/C) */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] text-stone-500">
-          <span>Proporsi Pareto Indeks Nilai</span>
-          <span className="font-mono text-zinc-700">80% · 15% · 5%</span>
+        <div className="flex items-center justify-between text-[11px] text-stone-600">
+          <span className="font-medium">Kontribusi Nilai Portofolio</span>
+          <span className="font-mono text-[10.5px] text-zinc-700">Tinggi 80% · Menengah 15% · Rendah 5%</span>
         </div>
-        <div className="h-3 w-full rounded-full overflow-hidden flex bg-stone-100">
-          {(abcSummary || []).map((a) => (
-            <div
-              key={a.abcClass}
-              style={{
-                width: `${a.revenueSharePct}%`,
-                backgroundColor:
-                  a.abcClass === "A" ? "#0F766E" : a.abcClass === "B" ? "#E09F3E" : "#D6D3D1",
-              }}
-              title={`Kelas ${a.abcClass}: ${a.skuSharePct}% SKU → ${a.revenueSharePct}% Indeks Nilai`}
-              className="h-full transition-all"
-            />
-          ))}
-        </div>
-        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-stone-500">
-          {(abcSummary || []).map((a) => (
-            <span key={a.abcClass} className="inline-flex items-center gap-1">
-              <span
-                className="w-2 h-2 rounded-full"
+        <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-stone-100">
+          {(abcSummary || []).map((a) => {
+            const tier = rows.find((r) => r.code === a.abcClass);
+            return (
+              <div
+                key={a.abcClass}
                 style={{
-                  backgroundColor:
-                    a.abcClass === "A" ? "#0F766E" : a.abcClass === "B" ? "#E09F3E" : "#D6D3D1",
+                  width: `${a.revenueSharePct}%`,
+                  backgroundColor: tier?.color || "#D6D3D1",
                 }}
+                title={`${tier?.label || a.abcClass}: ${a.skuSharePct}% SKU → ${a.revenueSharePct}% kontribusi nilai`}
+                className="h-full transition-all"
               />
-              {a.abcClass}: {a.skuSharePct}% SKU
-            </span>
-          ))}
+            );
+          })}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-stone-500">
+          {(abcSummary || []).map((a) => {
+            const tier = rows.find((r) => r.code === a.abcClass);
+            return (
+              <span key={a.abcClass} className="inline-flex items-center gap-1">
+                <span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: tier?.color || "#D6D3D1" }}
+                />
+                <span>{tier?.label}:</span>
+                <b className="font-mono text-zinc-700">{a.skuSharePct}% SKU</b>
+              </span>
+            );
+          })}
         </div>
       </div>
 
-      {/* 3x3 Matrix Visual Heatmap */}
+      {/* 3x3 Peta Prioritas Heatmap Interaktif */}
       <div className="space-y-1.5">
-        <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-mono font-semibold text-stone-400">
-          <div className="text-left pl-1">ABC\XYZ</div>
-          <div>X (Stabil)</div>
-          <div>Y (Musiman)</div>
-          <div>Z (Volatil)</div>
+        <div className="grid grid-cols-12 gap-1.5 text-center text-[10px] font-semibold text-stone-500">
+          <div className="col-span-3 text-left pl-1 text-stone-400">Nilai \ Pola</div>
+          {cols.map((col) => (
+            <div key={col.code} className="col-span-3">
+              {col.label}
+            </div>
+          ))}
         </div>
+
         {rows.map((r) => (
-          <div key={r} className="grid grid-cols-4 gap-1.5 items-stretch">
-            <div className="flex items-center pl-1 text-[11px] font-mono font-semibold text-stone-600">
-              Kelas {r}
+          <div key={r.code} className="grid grid-cols-12 gap-1.5 items-stretch">
+            <div className="col-span-3 flex flex-col justify-center pl-1 pr-0.5 leading-tight">
+              <span className="text-[10.5px] font-semibold text-zinc-800">{r.label}</span>
+              <span className="text-[9.5px] font-mono text-stone-400">{r.sub}</span>
             </div>
             {cols.map((col) => {
-              const key = `${r}${col}`;
+              const key = `${r.code}${col.code}`;
               const c = byCell[key];
-              const isAx = key === "AX";
+              const meta = PRIORITY_META[key];
+              const isSelected = activeCell === key;
               return (
-                <div
+                <button
                   key={key}
-                  title={
-                    c
-                      ? `${key} (${c.policyTitle}): ${c.skuCount.toLocaleString("id-ID")} SKU (${c.skuSharePct}%), ${c.revenueSharePct}% Indeks Nilai, SL ${c.recommendedServiceLevel}`
-                      : key
-                  }
-                  className={`rounded-lg border p-2 text-center flex flex-col justify-center ${cellStyle(
-                    key,
-                    c?.revenueSharePct ?? 0
-                  )}`}
+                  type="button"
+                  onClick={() => setActiveCell(key)}
+                  onMouseEnter={() => setActiveCell(key)}
+                  className={`col-span-3 rounded-lg border px-1.5 py-2 text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
+                    meta.cellClass
+                  } ${isSelected ? "ring-2 ring-zinc-900/75 ring-offset-1 shadow-sm" : "hover:brightness-[0.97]"}`}
                 >
-                  <div className={`font-mono font-bold text-xs tabular-nums leading-tight ${isAx ? "text-white" : key === "CZ" ? "text-red-700" : "text-zinc-900"}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-[8.5px] font-semibold leading-none ${meta.badgeClass}`}>
+                    {meta.tag}
+                  </span>
+                  <div className={`font-mono font-bold text-xs tabular-nums leading-tight mt-1 ${meta.valueClass}`}>
                     {c ? `${c.revenueSharePct}%` : "—"}
                   </div>
-                  <div className={`text-[9.5px] font-mono tabular-nums mt-0.5 ${isAx ? "text-teal-100" : "text-stone-500"}`}>
+                  <div className={`text-[9px] font-mono tabular-nums mt-0.5 ${meta.skuClass}`}>
                     {c ? `${c.skuCount.toLocaleString("id-ID")} SKU` : ""}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
         ))}
+      </div>
+
+      {/* Panel Keterangan & Arahan Prioritas Interaktif */}
+      <div className="rounded-lg bg-[#FAF9F7] border border-stone-200/90 px-3 py-2 text-[11px] space-y-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <span className="font-semibold text-zinc-900">{activeMeta.title}</span>
+          {activeData && (
+            <span className="font-mono text-[10px] font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 rounded">
+              {activeData.skuCount.toLocaleString("id-ID")} SKU · SL {activeData.recommendedServiceLevel}
+            </span>
+          )}
+        </div>
+        <p className="text-[10.5px] text-stone-600 leading-snug">{activeMeta.action}</p>
       </div>
     </div>
   );
