@@ -1309,10 +1309,10 @@ export default function AdminExecutiveShell({
                   <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                     <div>
                       <h2 className="font-semibold text-[13.5px] text-slate-900">
-                        Rentang Harga ($5–$250) vs High-Demand
+                        Rentang Harga Berdasarkan Tingkat Permintaan
                       </h2>
                       <p className="text-[11px] text-slate-500 mt-0.5">
-                        Volume SKU (batang) disandingkan dengan porsi SKU High-Demand (garis amber).
+                        Sebaran volume SKU ($5–$250) vs porsi permintaan tinggi · Puncak permintaan di $25–$40.
                       </p>
                     </div>
                     <PriceBandComposedChart
@@ -2561,7 +2561,7 @@ export default function AdminExecutiveShell({
                   <div className="xl:col-span-6 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                     <div>
                       <h2 className="font-semibold text-[15px] text-slate-900">
-                        Distribusi Band Harga USD vs Porsi High-Velocity (%)
+                        Rentang Harga Berdasarkan Tingkat Permintaan (USD)
                       </h2>
                       <p className="text-xs text-slate-500">
                         Slope observasional cross-sectional log-linear β = {report.demandRegression?.logPriceElasticityBeta ?? "—"} (asosiasi katalog, bukan uji kausal A/B).

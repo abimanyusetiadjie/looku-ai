@@ -1033,72 +1033,84 @@ export function PriceBandComposedChart({
   height?: number;
 }) {
   return (
-    <div style={{ width: "100%", height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={priceBands} margin={{ top: 12, right: 8, left: -14, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} vertical={false} />
-          <XAxis
-            dataKey="band"
-            interval={0}
-            tick={{ fontSize: 9.5, fill: BI_COLORS.axis }}
-            axisLine={{ stroke: BI_COLORS.grid }}
-            tickLine={false}
-          />
-          <YAxis
-            yAxisId="left"
-            tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
-            axisLine={false}
-            tickLine={false}
-          />
-          <YAxis
-            yAxisId="right"
-            orientation="right"
-            domain={[0, 36]}
-            tick={{ fontSize: 10.5, fill: "#D97706" }}
-            axisLine={false}
-            tickLine={false}
-            tickFormatter={(v) => `${v}%`}
-          />
-          <Tooltip
-            wrapperStyle={TOOLTIP_WRAPPER_STYLE}
-            content={
-              <CustomDarkTooltip
-                titleFormatter={(l) => `Segmen Harga ${l} USD`}
-                valueFormatter={(name, val) =>
-                  name.includes("High-Demand")
-                    ? `${val}%`
-                    : `${Number(val).toLocaleString("id-ID")} SKU`
-                }
-              />
-            }
-          />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
-          <Bar
-            yAxisId="left"
-            dataKey="skuCount"
-            name="Jumlah SKU"
-            fill="#D6D3D1"
-            radius={[5, 5, 0, 0]}
-            maxBarSize={36}
-          >
-            {priceBands.map((b) => (
-              <Cell
-                key={b.band}
-                fill={b.band === "$25–$40" ? "#4E79A7" : "#D6D3D1"}
-              />
-            ))}
-          </Bar>
-          <Line
-            yAxisId="right"
-            type="monotone"
-            dataKey="highDemandSharePct"
-            name="Porsi High-Demand (%)"
-            stroke="#D97706"
-            strokeWidth={2.4}
-            dot={{ r: 3.5, fill: "#D97706", strokeWidth: 2, stroke: "#fff" }}
-          />
-        </ComposedChart>
-      </ResponsiveContainer>
+    <div className="space-y-1.5">
+      <div style={{ width: "100%", height: Math.max(180, height - 22) }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={priceBands} margin={{ top: 10, right: 6, left: -14, bottom: 2 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} vertical={false} />
+            <XAxis
+              dataKey="band"
+              interval={0}
+              tick={{ fontSize: 9.5, fill: BI_COLORS.axis }}
+              tickFormatter={(v) => String(v).replace(/–\$/g, "–")}
+              axisLine={{ stroke: BI_COLORS.grid }}
+              tickLine={false}
+            />
+            <YAxis
+              yAxisId="left"
+              tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              yAxisId="right"
+              orientation="right"
+              domain={[0, 36]}
+              tick={{ fontSize: 10.5, fill: "#D97706" }}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(v) => `${v}%`}
+            />
+            <Tooltip
+              wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+              content={
+                <CustomDarkTooltip
+                  titleFormatter={(l) => `Rentang Harga ${l} USD`}
+                  valueFormatter={(name, val) =>
+                    name.includes("Permintaan") || name.includes("%")
+                      ? `${val}%`
+                      : `${Number(val).toLocaleString("id-ID")} SKU`
+                  }
+                />
+              }
+            />
+            <Bar
+              yAxisId="left"
+              dataKey="skuCount"
+              name="Jumlah SKU"
+              fill="#D6D3D1"
+              radius={[5, 5, 0, 0]}
+              maxBarSize={36}
+            >
+              {priceBands.map((b) => (
+                <Cell
+                  key={b.band}
+                  fill={b.band === "$25–$40" ? "#4E79A7" : "#D6D3D1"}
+                />
+              ))}
+            </Bar>
+            <Line
+              yAxisId="right"
+              type="monotone"
+              dataKey="highDemandSharePct"
+              name="Permintaan Tinggi (%)"
+              stroke="#D97706"
+              strokeWidth={2.4}
+              dot={{ r: 3.5, fill: "#D97706", strokeWidth: 2, stroke: "#fff" }}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-sm bg-[#4E79A7]" />
+          Jumlah SKU (Titik Puncak $25–$40)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-3 h-0.5 rounded-full bg-amber-600" />
+          Permintaan Tinggi (%)
+        </span>
+      </div>
     </div>
   );
 }
