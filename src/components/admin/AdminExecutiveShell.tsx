@@ -120,7 +120,7 @@ const SECTION_META: Record<
 > = {
   overview: {
     title: "Ringkasan",
-    subtitle: "Ikhtisar portofolio 8.156 SKU, tren makro 38 bulan ulasan terverifikasi, & validasi ML Pra-Peluncuran.",
+    subtitle: "Ikhtisar portofolio 8.156 SKU, tren permintaan per triwulan 2020–2023 (16.326 ulasan), & validasi ML Pra-Peluncuran.",
     icon: LayoutDashboard,
   },
   inventory: {
@@ -193,6 +193,7 @@ export default function AdminExecutiveShell({
   const [overviewCategory, setOverviewCategory] = useState<string | null>(null);
   const [overviewSegment, setOverviewSegment] = useState<string | null>(null);
   const [overviewPeriod, setOverviewPeriod] = useState<"all" | "2020" | "2021" | "2022_2023">("all");
+  const [trendGranularity, setTrendGranularity] = useState<"quarterly" | "monthly">("quarterly");
   const [invSubTab, setInvSubTab] = useState<"audit" | "compare">("audit");
   const [invResultTab, setInvResultTab] = useState<"table" | "abcxyz">("table");
   const [showAdvancedInv, setShowAdvancedInv] = useState(false);
@@ -1128,10 +1129,10 @@ export default function AdminExecutiveShell({
                         onChange={(e) => setOverviewPeriod(e.target.value as "all" | "2020" | "2021" | "2022_2023")}
                         className="h-7 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer"
                       >
-                        <option value="all">Periode: 38 Bln + Forecast (+6 Bln)</option>
-                        <option value="2020">Tahun 2020 (12 Bln)</option>
-                        <option value="2021">Tahun 2021 (12 Bln)</option>
-                        <option value="2022_2023">2022–2023 + Forecast</option>
+                        <option value="all">Periode: 2020–2023 (Triwulan + Proyeksi)</option>
+                        <option value="2020">Tahun 2020 (Q1–Q4)</option>
+                        <option value="2021">Tahun 2021 (Q1–Q4)</option>
+                        <option value="2022_2023">Tahun 2022–2023 + Proyeksi</option>
                       </select>
 
                       {hasActiveSlicer && (
@@ -1199,22 +1200,52 @@ export default function AdminExecutiveShell({
                 {/* ROW 1 (ABOVE-THE-FOLD HERO VISUALS): LINE FORECAST + DONUT KLASTER + DONUT KATEGORI */}
                 <section className="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
                   <div className="xl:col-span-6 rounded-xl bg-white border border-slate-200/80 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <h2 className="font-semibold text-[13.5px] text-slate-900 leading-snug">
-                          Tren Ulasan Makro 38 Bulan &amp; Proyeksi Holt-Winters (+6 Bln)
+                          {trendGranularity === "quarterly"
+                            ? "Tren Permintaan Fesyen per Triwulan (2020–2023) & Proyeksi"
+                            : "Tren Permintaan Fesyen Bulanan (2020–2023) & Proyeksi (+6 Bln)"}
                         </h2>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          Proksi aktivitas musiman kategori (16.326 ulasan; 95% Empirical PI · MAPE {bestTs?.mapePct ?? "6.76"}% · MASE {bestTs?.mase ?? "0.235"}).
+                          {trendGranularity === "quarterly"
+                            ? `Agregasi triwulanan Q1 '20–Q2 '23 (16.326 ulasan terverifikasi) · Holt-Winters 95% PI (MAPE ${bestTs?.mapePct ?? "6.76"}% · MASE ${bestTs?.mase ?? "0.235"}).`
+                            : `Rincian 38 bulan aktual + 6 bulan proyeksi Holt-Winters · 95% Empirical PI (MAPE ${bestTs?.mapePct ?? "6.76"}% · MASE ${bestTs?.mase ?? "0.235"}).`}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 font-mono text-[10px] font-semibold shrink-0">
-                        Line + Area
-                      </span>
+                      <div
+                        className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 shrink-0"
+                        role="group"
+                        aria-label="Granularitas grafik tren"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setTrendGranularity("quarterly")}
+                          className={`px-2 py-0.5 rounded-md text-[10.5px] font-medium transition-all cursor-pointer ${
+                            trendGranularity === "quarterly"
+                              ? "bg-white text-teal-700 font-semibold shadow-sm"
+                              : "text-slate-500 hover:text-slate-900"
+                          }`}
+                        >
+                          Triwulan
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTrendGranularity("monthly")}
+                          className={`px-2 py-0.5 rounded-md text-[10.5px] font-medium transition-all cursor-pointer ${
+                            trendGranularity === "monthly"
+                              ? "bg-white text-teal-700 font-semibold shadow-sm"
+                              : "text-slate-500 hover:text-slate-900"
+                          }`}
+                        >
+                          Bulanan
+                        </button>
+                      </div>
                     </div>
                     <SalesForecastAreaChart
                       historical={filteredHistorical}
                       forecast={filteredForecast}
+                      granularity={trendGranularity}
                       height={275}
                     />
                   </div>

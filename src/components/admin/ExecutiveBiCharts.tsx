@@ -115,55 +115,219 @@ function CustomDarkTooltip({
 const TOOLTIP_WRAPPER_STYLE: React.CSSProperties = { zIndex: 45, pointerEvents: "none" };
 
 /* ============================================================================
- * 1. HISTORICAL 38M + 6M HOLT-WINTERS FORECAST AREA & CONFIDENCE BAND CHART
+ * 1. QUARTERLY (2020-2023) & MONTHLY HOLT-WINTERS FORECAST AREA & PI CHART
  * ==========================================================================*/
+const QUARTER_MONTH_NAMES: Record<number, string> = {
+  1: "Jan–Mar",
+  2: "Apr–Jun",
+  3: "Jul–Sep",
+  4: "Okt–Des",
+};
+
 export function SalesForecastAreaChart({
   historical,
   forecast,
+  granularity = "quarterly",
   height = 300,
 }: {
   historical: Array<{ month: string; orders: number; uniqueProducts?: number; avgRating?: number }>;
   forecast: Array<{ month: string; predictedOrders: number; lowerBound: number; upperBound: number }>;
+  granularity?: "quarterly" | "monthly";
   height?: number;
 }) {
-  const data = useMemo(() => {
-    const lastHist = historical[historical.length - 1];
-    const histRows = historical.map((h) => {
-      const isBridge = Boolean(lastHist && h.month === lastHist.month);
+  const { data, splitLabel, avgHistorical } = useMemo(() => {
+    if (granularity === "monthly") {
+      const lastHist = historical[historical.length - 1];
+      const histRows = historical.map((h, idx) => {
+        const prev = idx > 0 ? historical[idx - 1].orders : null;
+        const momPct = prev && prev > 0 ? ((h.orders - prev) / prev) * 100 : null;
+        const isBridge = Boolean(lastHist && forecast.length > 0 && h.month === lastHist.month);
+        return {
+          key: h.month,
+          label: shortMonth(h.month),
+          periodDetail: `${shortMonth(h.month)} (${h.month})`,
+          actual: h.orders,
+          forecast: isBridge ? h.orders : null,
+          ciRange: isBridge ? ([h.orders, h.orders] as [number, number]) : null,
+          lower: null as number | null,
+          upper: null as number | null,
+          avgRating: h.avgRating ?? null,
+          avgPerMonth: h.orders,
+          qoqPct: momPct,
+          yoyPct: null as number | null,
+          compositionNote: "1 bulan aktual",
+          isMixed: false,
+        };
+      });
+      const futRows = forecast.map((f) => ({
+        key: f.month,
+        label: shortMonth(f.month),
+        periodDetail: `${shortMonth(f.month)} (${f.month})`,
+        actual: null as number | null,
+        forecast: Math.round(f.predictedOrders),
+        ciRange: [Math.round(f.lowerBound), Math.round(f.upperBound)] as [number, number],
+        lower: Math.round(f.lowerBound),
+        upper: Math.round(f.upperBound),
+        avgRating: null as number | null,
+        avgPerMonth: Math.round(f.predictedOrders),
+        qoqPct: null as number | null,
+        yoyPct: null as number | null,
+        compositionNote: "Proyeksi Holt-Winters",
+        isMixed: false,
+      }));
+      const avg =
+        historical.length > 0
+          ? Math.round(historical.reduce((s, h) => s + h.orders, 0) / historical.length)
+          : null;
       return {
-        month: h.month,
-        label: shortMonth(h.month),
-        actual: h.orders,
-        forecast: isBridge ? h.orders : null,
-        ciRange: isBridge ? ([h.orders, h.orders] as [number, number]) : null,
-        lower: null as number | null,
-        upper: null as number | null,
-        avgRating: h.avgRating ?? null,
+        data: [...histRows, ...futRows],
+        splitLabel: lastHist && forecast.length > 0 ? shortMonth(lastHist.month) : "",
+        avgHistorical: avg,
+      };
+    }
+
+    // Quarterly (Triwulan Q1-Q4) Aggregation — strictly full 3-month quarters (zero partial-quarter cliff!)
+    type QBucket = {
+      year: number;
+      q: number;
+      histSum: number;
+      histCount: number;
+      fcSum: number;
+      fcLower: number;
+      fcUpper: number;
+      fcCount: number;
+      ratingWeightedSum: number;
+      ratingWeight: number;
+    };
+
+    const buckets = new Map<string, QBucket>();
+    const getBucket = (monthStr: string): QBucket => {
+      const [yStr, mStr] = monthStr.split("-");
+      const year = Number(yStr);
+      const q = Math.floor((Number(mStr) - 1) / 3) + 1;
+      const key = `${year}-Q${q}`;
+      let b = buckets.get(key);
+      if (!b) {
+        b = {
+          year,
+          q,
+          histSum: 0,
+          histCount: 0,
+          fcSum: 0,
+          fcLower: 0,
+          fcUpper: 0,
+          fcCount: 0,
+          ratingWeightedSum: 0,
+          ratingWeight: 0,
+        };
+        buckets.set(key, b);
+      }
+      return b;
+    };
+
+    for (const h of historical) {
+      const b = getBucket(h.month);
+      b.histSum += h.orders;
+      b.histCount += 1;
+      if (typeof h.avgRating === "number" && h.avgRating > 0) {
+        b.ratingWeightedSum += h.avgRating * h.orders;
+        b.ratingWeight += h.orders;
+      }
+    }
+    for (const f of forecast) {
+      const b = getBucket(f.month);
+      b.fcSum += f.predictedOrders;
+      b.fcLower += f.lowerBound;
+      b.fcUpper += f.upperBound;
+      b.fcCount += 1;
+    }
+
+    // Keep only complete 3-month quarters (avoids misleading drop from 2-month partial Q3 '23)
+    const sortedBuckets = Array.from(buckets.values())
+      .filter((b) => b.histCount + b.fcCount === 3)
+      .sort((a, b) => a.year - b.year || a.q - b.q);
+
+    const valueByKey = new Map<string, number>();
+    for (const b of sortedBuckets) {
+      valueByKey.set(`${b.year}-Q${b.q}`, Math.round(b.histSum + b.fcSum));
+    }
+
+    const lastPureHistIdx = (() => {
+      let idx = -1;
+      sortedBuckets.forEach((b, i) => {
+        if (b.fcCount === 0) idx = i;
+      });
+      return idx;
+    })();
+    const hasForecastQuarters = sortedBuckets.some((b) => b.fcCount > 0);
+
+    const rows = sortedBuckets.map((b, i) => {
+      const qKey = `${b.year}-Q${b.q}`;
+      const isPureHist = b.fcCount === 0;
+      const isMixed = b.histCount > 0 && b.fcCount > 0;
+      const isBridge = hasForecastQuarters && i === lastPureHistIdx;
+      const totalVal = Math.round(b.histSum + b.fcSum);
+      const prevVal = i > 0 ? Math.round(sortedBuckets[i - 1].histSum + sortedBuckets[i - 1].fcSum) : null;
+      const yoyVal = valueByKey.get(`${b.year - 1}-Q${b.q}`) ?? null;
+      const qoqPct = prevVal && prevVal > 0 ? ((totalVal - prevVal) / prevVal) * 100 : null;
+      const yoyPct = yoyVal && yoyVal > 0 ? ((totalVal - yoyVal) / yoyVal) * 100 : null;
+      const label = `Q${b.q} '${String(b.year).slice(2)}${isMixed ? "*" : ""}`;
+
+      const lower = isPureHist ? null : Math.round(b.histSum + b.fcLower);
+      const upper = isPureHist ? null : Math.round(b.histSum + b.fcUpper);
+
+      const compositionNote = isPureHist
+        ? `${QUARTER_MONTH_NAMES[b.q]} ${b.year} (3 bln aktual)`
+        : isMixed
+        ? `Jan–Feb aktual (${Math.round(b.histSum).toLocaleString("id-ID")}) + Mar proyeksi (${Math.round(b.fcSum).toLocaleString("id-ID")})`
+        : `${QUARTER_MONTH_NAMES[b.q]} ${b.year} (Proyeksi 3 bln penuh)`;
+
+      return {
+        key: qKey,
+        label,
+        periodDetail: `Triwulan ${b.q} ${b.year} (${QUARTER_MONTH_NAMES[b.q]})`,
+        actual: isPureHist ? totalVal : null,
+        forecast: isBridge ? totalVal : isPureHist ? null : totalVal,
+        ciRange: isBridge
+          ? ([totalVal, totalVal] as [number, number])
+          : lower !== null && upper !== null
+          ? ([lower, upper] as [number, number])
+          : null,
+        lower,
+        upper,
+        avgRating: b.ratingWeight > 0 ? Number((b.ratingWeightedSum / b.ratingWeight).toFixed(2)) : null,
+        avgPerMonth: Math.round(totalVal / 3),
+        qoqPct,
+        yoyPct,
+        compositionNote,
+        isMixed,
       };
     });
-    const futRows = forecast.map((f) => ({
-      month: f.month,
-      label: shortMonth(f.month),
-      actual: null,
-      forecast: Math.round(f.predictedOrders),
-      ciRange: [Math.round(f.lowerBound), Math.round(f.upperBound)] as [number, number],
-      lower: Math.round(f.lowerBound),
-      upper: Math.round(f.upperBound),
-      avgRating: null,
-    }));
-    return [...histRows, ...futRows];
-  }, [historical, forecast]);
 
-  const splitLabel = historical.length > 0 ? shortMonth(historical[historical.length - 1].month) : "";
+    const pureHistRows = rows.filter((r) => r.actual !== null);
+    const avg =
+      pureHistRows.length > 0
+        ? Math.round(pureHistRows.reduce((s, r) => s + (r.actual || 0), 0) / pureHistRows.length)
+        : null;
+
+    return {
+      data: rows,
+      splitLabel: hasForecastQuarters && lastPureHistIdx >= 0 ? rows[lastPureHistIdx].label : "",
+      avgHistorical: avg,
+    };
+  }, [historical, forecast, granularity]);
+
+  const isQuarterly = granularity === "quarterly";
+  const hasMixedQuarter = isQuarterly && data.some((d) => d.isMixed);
 
   return (
     <div className="space-y-2">
       <div style={{ width: "100%", height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ top: 20, right: 16, left: -12, bottom: 4 }}>
+          <ComposedChart data={data} margin={{ top: 20, right: 16, left: -8, bottom: 4 }}>
             <defs>
               <linearGradient id="histAreaFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0F766E" stopOpacity={0.14} />
+                <stop offset="5%" stopColor="#0F766E" stopOpacity={0.16} />
                 <stop offset="95%" stopColor="#0F766E" stopOpacity={0.01} />
               </linearGradient>
               <linearGradient id="forecastBandFill" x1="0" y1="0" x2="0" y2="1">
@@ -177,12 +341,13 @@ export function SalesForecastAreaChart({
               tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
               axisLine={{ stroke: BI_COLORS.grid }}
               tickLine={false}
-              interval={data.length <= 16 ? 1 : 4}
+              interval={isQuarterly ? 0 : data.length <= 16 ? 1 : 4}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: BI_COLORS.axis }}
+              tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
               axisLine={false}
               tickLine={false}
+              tickFormatter={(v) => Number(v).toLocaleString("id-ID")}
             />
             <Tooltip
               wrapperStyle={TOOLTIP_WRAPPER_STYLE}
@@ -190,34 +355,84 @@ export function SalesForecastAreaChart({
                 if (!active || !payload || payload.length === 0) return null;
                 const row = payload[0]?.payload;
                 return (
-                  <div className="rounded-xl bg-white text-zinc-900 px-3.5 py-2.5 shadow-lg border border-stone-200 text-xs min-w-[205px]">
-                    <div className="font-semibold text-zinc-900 mb-1">
-                      {shortMonth(row.month)} <span className="font-mono font-normal text-stone-400">({row.month})</span>
+                  <div className="rounded-xl bg-white text-zinc-900 px-3.5 py-2.5 shadow-lg border border-stone-200 text-xs min-w-[235px] space-y-1">
+                    <div>
+                      <div className="font-semibold text-zinc-900">{row.periodDetail}</div>
+                      <div className="text-[10.5px] text-stone-500">{row.compositionNote}</div>
                     </div>
+
                     {row.actual !== null && (
-                      <div className="flex items-center justify-between gap-4">
-                        <span className="text-stone-500">Ulasan Terverifikasi</span>
-                        <span className="font-mono font-semibold text-teal-700">{row.actual.toLocaleString("id-ID")}</span>
+                      <div className="flex items-center justify-between gap-4 pt-1 border-t border-stone-100">
+                        <span className="text-stone-500">
+                          {isQuarterly ? "Total Volume Triwulan" : "Ulasan Terverifikasi"}
+                        </span>
+                        <span className="font-mono font-bold text-teal-700">
+                          {row.actual.toLocaleString("id-ID")}
+                        </span>
                       </div>
                     )}
+
                     {row.forecast !== null && row.actual === null && (
-                      <>
+                      <div className="space-y-0.5 pt-1 border-t border-stone-100">
                         <div className="flex items-center justify-between gap-4">
-                          <span className="text-stone-500">Proyeksi Holt-Winters</span>
-                          <span className="font-mono font-semibold text-amber-700">{row.forecast.toLocaleString("id-ID")}</span>
+                          <span className="text-stone-500">
+                            {row.isMixed ? "Total Q1 '23 (Aktual+Proyeksi)" : "Proyeksi Holt-Winters"}
+                          </span>
+                          <span className="font-mono font-bold text-amber-700">
+                            {row.forecast.toLocaleString("id-ID")}
+                          </span>
                         </div>
                         {row.lower !== null && row.upper !== null && (
-                          <div className="flex items-center justify-between gap-4 text-[11px] text-stone-500 mt-0.5">
+                          <div className="flex items-center justify-between gap-4 text-[11px] text-stone-500">
                             <span>95% Prediction Interval</span>
                             <span className="font-mono">
-                              {row.lower} – {row.upper}
+                              {row.lower.toLocaleString("id-ID")} – {row.upper.toLocaleString("id-ID")}
                             </span>
                           </div>
                         )}
-                      </>
+                      </div>
                     )}
+
+                    {isQuarterly && (
+                      <div className="flex items-center justify-between gap-4 text-[11px] text-stone-500">
+                        <span>Rata-rata per Bulan</span>
+                        <span className="font-mono font-medium text-zinc-800">
+                          {row.avgPerMonth.toLocaleString("id-ID")} / bln
+                        </span>
+                      </div>
+                    )}
+
+                    {(row.qoqPct !== null || row.yoyPct !== null) && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100 text-[10.5px] font-mono">
+                        {row.qoqPct !== null && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded font-semibold ${
+                              row.qoqPct >= 0
+                                ? "bg-teal-50 text-teal-700"
+                                : "bg-red-50 text-red-700"
+                            }`}
+                          >
+                            {row.qoqPct >= 0 ? "+" : ""}
+                            {row.qoqPct.toFixed(1)}% {isQuarterly ? "QoQ" : "MoM"}
+                          </span>
+                        )}
+                        {row.yoyPct !== null && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded font-semibold ${
+                              row.yoyPct >= 0
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-amber-50 text-amber-800"
+                            }`}
+                          >
+                            {row.yoyPct >= 0 ? "+" : ""}
+                            {row.yoyPct.toFixed(1)}% YoY
+                          </span>
+                        )}
+                      </div>
+                    )}
+
                     {row.avgRating && (
-                      <div className="flex items-center justify-between gap-4 text-[11px] text-stone-500 mt-0.5">
+                      <div className="flex items-center justify-between gap-4 text-[11px] text-stone-500">
                         <span>Rating Rata-Rata</span>
                         <span className="font-mono">★ {row.avgRating}</span>
                       </div>
@@ -226,6 +441,21 @@ export function SalesForecastAreaChart({
                 );
               }}
             />
+            {avgHistorical !== null && (
+              <ReferenceLine
+                y={avgHistorical}
+                stroke="#D6D3D1"
+                strokeDasharray="3 3"
+                strokeWidth={1.1}
+                label={{
+                  value: `Rata-rata ${avgHistorical.toLocaleString("id-ID")}`,
+                  position: "insideTopRight",
+                  fill: "#78716C",
+                  fontSize: 9.5,
+                  fontWeight: 500,
+                }}
+              />
+            )}
             {splitLabel && (
               <ReferenceLine
                 x={splitLabel}
@@ -233,7 +463,7 @@ export function SalesForecastAreaChart({
                 strokeDasharray="4 4"
                 strokeWidth={1.25}
                 label={{
-                  value: "Forecast +6 Bln",
+                  value: isQuarterly ? "Proyeksi 2023" : "Forecast +6 Bln",
                   position: "top",
                   fill: "#57534E",
                   fontSize: 10,
@@ -254,37 +484,42 @@ export function SalesForecastAreaChart({
               dataKey="actual"
               name="Historis Aktual"
               stroke="#0F766E"
-              strokeWidth={2.2}
+              strokeWidth={2.4}
               fill="url(#histAreaFill)"
-              dot={false}
-              activeDot={{ r: 4, fill: "#0F766E" }}
+              dot={isQuarterly ? { r: 3.5, fill: "#0F766E", stroke: "#FFFFFF", strokeWidth: 1.5 } : false}
+              activeDot={{ r: 5, fill: "#0F766E" }}
             />
             <Line
               type="monotone"
               dataKey="forecast"
               name="Proyeksi Holt-Winters"
               stroke="#D97706"
-              strokeWidth={2.2}
+              strokeWidth={2.3}
               strokeDasharray="5 4"
-              dot={{ r: 3, fill: "#D97706", strokeWidth: 0 }}
+              dot={{ r: 3.5, fill: "#D97706", stroke: "#FFFFFF", strokeWidth: 1.2 }}
               activeDot={{ r: 5, fill: "#D97706" }}
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] text-stone-500">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-stone-500">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-0.5 rounded-full bg-teal-700" />
-          Ulasan Terverifikasi (38 bln)
+          {isQuarterly ? "Aktual Triwulan (2020–2022)" : "Ulasan Terverifikasi (38 bln)"}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-0.5 border-t-2 border-dashed border-amber-600" />
-          Proyeksi Holt-Winters (+6 bln)
+          {isQuarterly ? "Proyeksi Holt-Winters (2023)" : "Proyeksi Holt-Winters (+6 bln)"}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-2.5 rounded-sm bg-amber-200/70 border border-amber-400/60" />
-          95% Prediction Interval (PI)
+          95% PI
         </span>
+        {hasMixedQuarter && (
+          <span className="text-[10px] text-stone-400">
+            *Q1 &apos;23 = Jan–Feb aktual + Mar proyeksi
+          </span>
+        )}
       </div>
     </div>
   );
