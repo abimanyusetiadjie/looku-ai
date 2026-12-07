@@ -912,7 +912,7 @@ function isOutfitGenderCoherent(combo: RagScoredSku[]): boolean {
 }
 
 const UNIVERSAL_NON_OUTFIT_RE =
-  /\b(socks?|underwear|boxers?|briefs?|panties|pantyhose|lingerie|thong|shapewear|pajamas?|sleepwear|nightgowns?|bathrobes?|insole|insoles|shoelaces?|slippers?|house shoes?|balaclava|neck gaiter|neck warmer|face cover|ski mask|earmuffs?|arm sleeves?|wristbands?|costume|cosplay|halloween|santa|disney|pixar)\b/i;
+  /\b(socks?|smartwool|darn tough|vitalsox|foxriver|yuedge|paplus|mirmaru|full cushion crew|light cushion crew|targeted cushion|hike.*crew|cushion.*crew|no-?show.*cushion|underwear|boxers?|briefs?|panties|pantyhose|lingerie|thong|shapewear|pajamas?|sleepwear|nightgowns?|bathrobes?|insole|insoles|shoelaces?|slippers?|house shoes?|balaclava|neck gaiter|neck warmer|face cover|ski mask|earmuffs?|arm sleeves?|wristbands?|costume|cosplay|halloween|santa|disney|pixar)\b/i;
 
 const BEACH_SWIM_RE = /\b(swimsuits?|bikinis?|swimwear|swim trunks|boardshorts?|water shoes?|aqua shoes?|beach water)\b/i;
 
@@ -921,7 +921,8 @@ export function passesUniversalHygiene(sku: RagCatalogSku, intent: Pick<RagQuery
     return !/\b(underwear|boxers?|briefs?|panties|lingerie|costume|cosplay)\b/i.test(sku.name);
   }
   const name = sku.name || "";
-  if (UNIVERSAL_NON_OUTFIT_RE.test(name)) return false;
+  const brandAndName = `${sku.brand || ""} ${name}`;
+  if (UNIVERSAL_NON_OUTFIT_RE.test(brandAndName)) return false;
 
   const asksBeach = /\b(pantai|beach|renang|swim|kolam|water)\b/i.test(intent.rawQuery);
   const asksSport = intent.occasions.includes("olahraga") || intent.occasions.includes("sport");
