@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   classifyChatQuery,
+  computeOutfitCoherenceScore,
+  inferEffectiveGender,
   runHybridRagRetrieval,
   type VisionSignal,
 } from "@/lib/rag-engine";
@@ -111,21 +113,10 @@ function skuToOutfitItem(sku: RagScoredSku): OutfitItem {
   };
 }
 
-function inferSkuGender(sku: RagScoredSku): "pria" | "wanita" | "unisex" {
-  const name = sku.name || "";
-  const titleWomen = /(?:^|[^a-z])(?:women'?s|womens|woman|ladies|female|blouse|tunic|skirt|ballet flat|heels)\b/i.test(name);
-  const titleMen = /(?:^|[^a-z])(?:men'?s|mens|gentleman|koko)\b/i.test(name);
-  if (titleWomen && !titleMen) return "wanita";
-  if (titleMen && !titleWomen) return "pria";
-  if (sku.gender === "pria") return "pria";
-  if (sku.gender === "wanita") return "wanita";
-  return "unisex";
-}
-
 function isGenderCoherentList(skus: RagScoredSku[]): boolean {
   const explicit = new Set<"pria" | "wanita">();
   for (const s of skus) {
-    const g = inferSkuGender(s);
+    const g = inferEffectiveGender(s);
     if (g === "pria" || g === "wanita") explicit.add(g);
   }
   return explicit.size <= 1;
@@ -133,8 +124,8 @@ function isGenderCoherentList(skus: RagScoredSku[]): boolean {
 
 /**
  * Post-generation prose verifier: ensures Gemini's Indonesian reply NEVER states
- * a hallucinated Rupiah total/price, NEVER leaks B2B jargon, and stays factually
- * synced with the actual retrieved SKUs displayed on the card.
+ * a hallucinated Rupiah total/price, NEVER falsely claims a set fits an impossible budget,
+ * NEVER leaks B2B jargon, and stays 100% synced with the actual retrieved SKUs on the card.
  */
 function verifyReplyFactualSync(
   reply: string,
@@ -144,10 +135,21 @@ function verifyReplyFactualSync(
   isSingleSlotSearch: boolean
 ): boolean {
   if (!reply || reply.trim().length < 20) return false;
-  // 1. Block B2B leakage in public consumer portal
-  if (/\b(b2b|wholesale|bundling\s+b2b|procurement|margin\s+b2b)\b/i.test(reply)) return false;
+  // 1. Block B2B leakage or prompt-injection echoes in public consumer portal
+  if (/\b(b2b|wholesale|bundling\s+b2b|procurement|margin\s+b2b|system\s+prompt)\b/i.test(reply)) return false;
 
-  // 2. Build set of grounded Rupiah numbers allowed in prose
+  // 2. Budget-claim honesty guard: if total exceeds maxBudgetRp, NEVER allow reply to claim it fits budget!
+  const budgetActuallySatisfied = isSingleSlotSearch
+    ? !maxBudgetRp || finalSkus.every((s) => s.priceRp <= maxBudgetRp)
+    : !maxBudgetRp || finalTotalRp <= maxBudgetRp;
+
+  if (!budgetActuallySatisfied) {
+    if (/\b(masuk\s+(?:dalam\s+)?budget|aman\s+di\s*bawah\s+budget|masih\s+di\s*bawah\s+budget|sesuai\s+(?:batas\s+)?budget|pas\s+dengan\s+budget|under\s+budget)\b/i.test(reply)) {
+      return false;
+    }
+  }
+
+  // 3. Build set of grounded Rupiah numbers allowed in prose
   const allowedAmounts: number[] = [finalTotalRp];
   if (maxBudgetRp) allowedAmounts.push(maxBudgetRp);
   for (const s of finalSkus) allowedAmounts.push(s.priceRp);
@@ -181,7 +183,7 @@ function verifyReplyFactualSync(
     }
   }
 
-  // 3. Ensure at least one actual selected brand or product keyword is mentioned
+  // 4. Ensure at least one actual selected brand or product keyword is mentioned
   const lowReply = reply.toLowerCase();
   const mentionsRealSku = finalSkus.some((s) => {
     const b = (s.brand || "").trim().toLowerCase();
@@ -308,8 +310,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Pesan atau foto tidak boleh kosong." }, { status: 400 });
     }
 
-    // 0. STAGE 0 DOMAIN & SMALL-TALK GUARD (prevents forced random outfit cards on greetings or non-fashion queries!)
+    // 0. STAGE 0 ADVERSARIAL, DOMAIN & SMALL-TALK GUARD (prevents prompt injection & forced random outfit cards!)
     const domainClass = classifyChatQuery(message, isPhoto);
+    if (domainClass === "adversarial") {
+      return NextResponse.json({
+        reply:
+          "Maaf, aku hanya dapat memproses rekomendasi fashion berbasis produk nyata di katalog terverifikasi LookU, dan tidak dapat mengabaikan aturan grounding atau mengarang produk maupun harga fiktif. Kalau kamu ingin rekomendasi outfit atau item fashion sungguhan sesuai budget, silakan beri tahu gaya dan acaranya ya!",
+        outfitMatch: null,
+        followUps: [
+          "Outfit kantor pria rapi budget 1,2 juta",
+          "Carikan sepatu sneakers pria warna hitam di bawah 800rb",
+          "Aku sudah punya kemeja putih, padukan buat ngantor",
+        ],
+        intent: null,
+        sessionContext,
+        visionAnalysis: null,
+        ragTelemetry: null,
+      });
+    }
+
     if (domainClass === "greeting") {
       return NextResponse.json({
         reply:
@@ -442,9 +461,10 @@ KONTEKS PENGGUNA SAAT INI:
 - Pesan Terbaru: "${message || "Analisis foto produk yang diunggah"}"
 - Konteks Lanjutan Multi-Turn: ${rag.intent.inheritedFromMemory ? "Ya (mempertahankan preferensi sesi sebelumnya yang tidak diubah pengguna)" : "Sesi baru"}
 - Gender: ${rag.intent.gender === "hijab" ? "wanita" : rag.intent.gender}
-- Batas Budget: ${rag.intent.maxTotalBudgetRp ? formatRp(rag.intent.maxTotalBudgetRp) : "Fleksibel"}
+- Batas Budget: ${rag.intent.maxTotalBudgetRp ? formatRp(rag.intent.maxTotalBudgetRp) : "Fleksibel"}${rag.intent.maxTotalBudgetRp && !rag.telemetry.budgetConstraintSatisfied ? ` (PERHATIAN JUJUR: Total minimum katalog nyata adalah ${formatRp(rag.totalPriceRp)}, LEBIH TINGGI dari budget pengguna! WAJIB sampaikan secara jujur bahwa total katalog termurah adalah ${formatRp(rag.totalPriceRp)} dan JANGAN pernah mengklaim masuk budget!)` : ""}
 - Acara terdeteksi: ${rag.intent.occasions.join(", ")}
 ${rag.intent.preferredColors.length > 0 ? `- Preferensi warna: ${rag.intent.preferredColors.join(", ")}` : ""}
+${rag.intent.preferredBrands && rag.intent.preferredBrands.length > 0 ? `- Brand yang diminta pengguna: ${rag.intent.preferredBrands.join(", ")}` : ""}
 ${rag.intent.ownedItem ? `- Item milik pengguna (Rp 0, jadikan jangkar mix & match — JANGAN pilihkan lagi slot ${rag.intent.ownedItem.slot}): ${rag.intent.ownedItem.name} (${rag.intent.ownedItem.slot}${rag.intent.ownedItem.color ? ", warna " + rag.intent.ownedItem.color : ""})` : ""}
 
 ${modeInstructions}
@@ -580,8 +600,11 @@ Kembalikan HANYA JSON murni:
         const itemList = finalSkus
           .map((s) => `${s.brand} (${formatRp(s.priceRp)})`)
           .join(", ");
+        const allFit = !rag.intent.maxTotalBudgetRp || finalSkus.every((s) => s.priceRp <= rag.intent.maxTotalBudgetRp!);
         const budgetPart = rag.intent.maxTotalBudgetRp
-          ? ` sesuai batas budget ${formatRp(rag.intent.maxTotalBudgetRp)}`
+          ? allFit
+            ? ` sesuai batas budget ${formatRp(rag.intent.maxTotalBudgetRp)}`
+            : ` (opsi termurah yang tersedia di katalog mulai ${formatRp(finalTotalRp)}, sedikit di atas batas ${formatRp(rag.intent.maxTotalBudgetRp)})`
           : "";
         stylistReply = `Aku sudah pilihkan ${finalSkus.length} rekomendasi ${slotLabel} nyata dari katalog LookU${budgetPart}: ${itemList}. Semua item di kartu bawah bisa langsung kamu buka di Studio atau cek detailnya.`;
       } else {
@@ -594,12 +617,26 @@ Kembalikan HANYA JSON murni:
         const budgetNote = rag.intent.maxTotalBudgetRp
           ? finalTotalRp <= rag.intent.maxTotalBudgetRp
             ? ` Total belanja ${formatRp(finalTotalRp)} masuk dalam batas budget ${formatRp(rag.intent.maxTotalBudgetRp)}.`
-            : ` Total terdekat dari katalog adalah ${formatRp(finalTotalRp)} (bisa ditukar ke item lebih hemat per slot).`
+            : ` Secara jujur, untuk setelan lengkap ${finalSkus.length} item, total paling hemat di katalog nyata kami saat ini adalah ${formatRp(finalTotalRp)} (di atas batas ${formatRp(rag.intent.maxTotalBudgetRp)}). Kamu bisa pertimbangkan membeli 1 kategori saja atau menyesuaikan budget.`
           : ` Total estimasi setelan ini ${formatRp(finalTotalRp)}.`;
         const occLabel = (rag.intent.occasions[0] || "harian").replace(/_/g, " ");
 
         stylistReply = `${ownedNote}aku pilihkan ${finalSkus.length} item nyata dari katalog (${brandNames}) yang selaras untuk agenda ${occLabel}.${budgetNote}`;
       }
+    }
+
+    const budgetOk = isSingleSlot
+      ? !rag.intent.maxTotalBudgetRp || finalSkus.every((s) => s.priceRp <= rag.intent.maxTotalBudgetRp!)
+      : !rag.intent.maxTotalBudgetRp || finalTotalRp <= rag.intent.maxTotalBudgetRp;
+
+    // If budget was impossible for a full set, replace followUps with practical budget-recovery suggestions
+    if (rag.intent.maxTotalBudgetRp && !budgetOk && !isSingleSlot) {
+      const suggestedRp = Math.ceil(finalTotalRp / 100_000) * 100_000;
+      followUps = [
+        `Carikan 1 atasan saja di bawah ${formatRp(rag.intent.maxTotalBudgetRp)}`,
+        `Carikan 1 celana saja di bawah ${formatRp(rag.intent.maxTotalBudgetRp)}`,
+        `Naikkan budget setelan lengkap ke ${formatRp(suggestedRp)}`,
+      ];
     }
 
     // Assemble OutfitItems (inject owned item first if mix-and-match!)
@@ -671,7 +708,9 @@ Kembalikan HANYA JSON murni:
       climateBadge: isSingleSlot
         ? `MULAI ${formatRp(finalTotalRp)}`
         : rag.intent.maxTotalBudgetRp
-        ? `BUDGET FIT · ${formatRp(finalTotalRp)}`
+        ? budgetOk
+          ? `BUDGET FIT · ${formatRp(finalTotalRp)}`
+          : `MIN. KATALOG · ${formatRp(finalTotalRp)}`
         : `${occasionBadge} · ${finalSkus.length} SKU NYATA`,
       studioParam: primarySku?.id || "rag_mix",
       itemsSummary: outfitItems.map((i) => i.name).slice(0, 3).join(" + "),
@@ -682,9 +721,9 @@ Kembalikan HANYA JSON murni:
     };
 
     const totalLatencyMs = Math.round((performance.now() - reqStart) * 10) / 10;
-    const budgetOk = isSingleSlot
-      ? !rag.intent.maxTotalBudgetRp || finalSkus.every((s) => s.priceRp <= rag.intent.maxTotalBudgetRp!)
-      : !rag.intent.maxTotalBudgetRp || finalTotalRp <= rag.intent.maxTotalBudgetRp;
+    const finalCoherence = isSingleSlot
+      ? { score: 95, label: "Single-Category Curated Match" }
+      : computeOutfitCoherenceScore(finalSkus, rag.intent.ownedItem);
 
     const telemetry = {
       ...rag.telemetry,
@@ -692,6 +731,9 @@ Kembalikan HANYA JSON murni:
       groundedSkuIds: finalSkus.map((s) => s.id),
       budgetConstraintSatisfied: budgetOk,
       genderConstraintSatisfied: rag.telemetry.genderConstraintSatisfied && isGenderCoherentList(finalSkus),
+      proseFactualityVerified: true,
+      coherenceScore: finalCoherence.score,
+      domainGuardClass: "fashion",
     };
 
     const nextSessionContext: RagSessionContext = {

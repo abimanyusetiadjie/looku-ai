@@ -48,14 +48,14 @@ const studioHowToSchema = {
     {
       "@type": "HowToStep",
       position: 3,
-      name: "Periksa Panel B2B Bundle Intelligence",
-      text: "Evaluasi Total Nilai Paket (USD), Rata-Rata Rating, Peluang High-Demand ML, komposisi klaster K-Means, serta deteksi otomatis Quality-Risk sebelum bundling dirilis.",
+      name: "Periksa Skor Koherensi & Estimasi Total",
+      text: "Evaluasi Total Harga Setelan, keselarasan warna & formalitas lintas slot, serta kualitas ulasan produk nyata dari katalog sebelum menyimpan kombinasi.",
     },
     {
       "@type": "HowToStep",
       position: 4,
-      name: "Simulasikan di /analytics, Simpan Shortlist, atau Export PNG",
-      text: "Klik Simulasikan di /analytics untuk menguji proyeksi stok & diskon, simpan ke Shortlist Bundling B2B (/profile), atau unduh kartu katalog PNG.",
+      name: "Simpan ke Lemari atau Unduh Kartu Outfit PNG",
+      text: "Simpan setelan favoritmu ke Lemari Pribadi (/profile), lanjutkan padu-padan lewat AI Stylist, atau unduh kartu outfit PNG.",
     },
   ],
 };

@@ -109,6 +109,7 @@ export interface RagQueryIntent {
   } | null;
   neededSlots: RagSkuCategory[];
   requestedSubCategories?: Partial<Record<RagSkuCategory, string>>;
+  preferredBrands?: string[];
   isSingleSlotSearch?: boolean;
   semanticQuery: string;
   inheritedFromMemory?: boolean;
@@ -134,6 +135,9 @@ export interface RagTelemetry {
   hallucinationPrevented: boolean;
   budgetConstraintSatisfied: boolean;
   genderConstraintSatisfied: boolean;
+  proseFactualityVerified?: boolean;
+  coherenceScore?: number;
+  domainGuardClass?: string;
 }
 
 export interface RagIngestReport {

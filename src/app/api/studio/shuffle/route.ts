@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { loadRagStore } from "@/lib/rag-engine";
+import {
+  computeOutfitCoherenceScore,
+  getCanonicalHonestColor,
+  getGarmentFormalityLevel,
+  inferEffectiveGender,
+  loadRagStore,
+  passesOccasionFilter,
+  passesUniversalHygiene,
+} from "@/lib/rag-engine";
 import type { RagCatalogSku, RagColorFamily, RagSkuCategory } from "@/lib/rag-types";
 
 export const dynamic = "force-dynamic";
@@ -13,54 +21,34 @@ interface ShuffleRequestBody {
   preferredColorFamily?: RagColorFamily | null;
 }
 
-const PROMO_NOISE_RE = /\b(wancoy|dennis\s*lim|tank\b|singlet|running|lari|sandal|slide)\b/i;
-
-function computeHarmonyScore(items: RagCatalogSku[]): { score: number; label: string } {
-  if (items.length <= 1) return { score: 95, label: "Single Anchor Clean" };
-
-  const families = items.map((i) => i.colorFamily);
-  const familyCounts = new Map<string, number>();
-  for (const f of families) familyCounts.set(f, (familyCounts.get(f) || 0) + 1);
-
-  const uniqueColors = new Set(items.map((i) => i.colorName)).size;
-  const hasNeutralOrDark = families.some((f) => f === "neutral" || f === "dark");
-  const accentCount = familyCounts.get("accent") || 0;
-  const earthCount = familyCounts.get("earth") || 0;
-  const pastelCount = familyCounts.get("pastel") || 0;
-
-  let score = 84;
-  if (hasNeutralOrDark) score += 8;
-  if (uniqueColors >= 2 && uniqueColors <= 3) score += 6;
-  else if (uniqueColors === 1) score += 2;
-  else if (uniqueColors >= 4) score -= 4;
-
-  if (accentCount <= 1) score += 2;
-  else score -= 12;
-
-  if (earthCount > 0 && pastelCount > 0 && accentCount > 0) score -= 8;
-
-  const clamped = Math.max(72, Math.min(99, score));
-  let label = "Balanced Neutral Harmony";
-  if (earthCount >= 2) label = "Earthy Warm Minimalist";
-  else if (families.every((f) => f === "dark" || f === "neutral")) label = "Monochrome Editorial";
-  else if (pastelCount >= 1 && hasNeutralOrDark) label = "Soft Contemporary Contrast";
-  else if (accentCount === 1 && hasNeutralOrDark) label = "Accent Focal Balance";
-
-  return { score: clamped, label };
+function pairHonestColorCompatibility(a: RagCatalogSku, b: RagCatalogSku): number {
+  const ca = getCanonicalHonestColor(a).canonical;
+  const cb = getCanonicalHonestColor(b).canonical;
+  if (!ca || !cb) return 0.85;
+  const neutrals = new Set(["Black", "White / Ivory", "Beige / Sand", "Charcoal / Gray", "Navy", "Brown / Earth"]);
+  if (neutrals.has(ca) || neutrals.has(cb)) {
+    return ca === cb ? 0.78 : 1.0;
+  }
+  if (ca === cb) return 0.72;
+  return 0.65;
 }
 
-function pairColorCompatibility(a: RagColorFamily, b: RagColorFamily): number {
-  if (a === "neutral" || b === "neutral") return 1.0;
-  if (a === "dark" || b === "dark") return 0.94;
-  if (a === b) return 0.88;
-  if ((a === "earth" && b === "pastel") || (a === "pastel" && b === "earth")) return 0.78;
-  if (a === "accent" && b === "accent") return 0.35;
-  return 0.72;
-}
-
-function genderMatches(sku: RagCatalogSku, gender: "pria" | "wanita"): boolean {
-  if (gender === "pria") return sku.gender === "pria" || sku.gender === "unisex";
-  return sku.gender === "wanita" || sku.gender === "unisex";
+function passesStrictGender(sku: RagCatalogSku, gender: "pria" | "wanita"): boolean {
+  const eff = inferEffectiveGender(sku);
+  const name = sku.name || "";
+  if (gender === "pria") {
+    if (eff === "wanita" || sku.gender === "wanita") return false;
+    if (
+      /\b(hijab|pashmina|voal|bergo|mules|heels|stiletto|ballet flat|blouse|tunik|tunic|rok|kulot|skirt|camisole|spaghetti strap|leggings?|maternity)\b/i.test(name) ||
+      /\bdress(?!\s+(?:shirt|pant|pants|shoe|shoes|trouser|trousers|belt|boot|boots|ankle|loafer|oxford|vest|jacket|coat|suit|casual))\b/i.test(name)
+    ) {
+      return false;
+    }
+    return true;
+  }
+  if (eff === "pria" || sku.gender === "pria") return false;
+  if (/(?:^|[^a-z])(?:men'?s|mens|gentleman|koko|boxers?)\b/i.test(name)) return false;
+  return true;
 }
 
 export async function POST(req: NextRequest) {
@@ -76,9 +64,6 @@ export async function POST(req: NextRequest) {
 
     const store = loadRagStore();
 
-    // Stage 1: Hard Metadata Filter (Gender + Hijab Compliance)
-    const eligiblePool = store.skus.filter((sku) => genderMatches(sku, gender));
-
     // Resolve locked SKUs first
     const chosen: Partial<Record<RagSkuCategory, RagCatalogSku>> = {};
     for (const [slotKey, skuId] of Object.entries(lockedSlots)) {
@@ -89,19 +74,40 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Determine whether anchor top is a dress (if dress -> skip bawahan and add aksesoris bag!)
+    // Determine whether anchor top is a dress/one-piece (if dress -> skip bawahan and add aksesoris!)
     const lockedTop = chosen.atasan;
-    const isDressLocked = lockedTop?.subCategory === "dress";
+    const isDressLocked =
+      lockedTop?.subCategory === "dress" ||
+      Boolean(lockedTop && /\b(jumpsuits?|rompers?|maxi dress|midi dress|sundress|gown)\b/i.test(lockedTop.name));
 
-    // Decide initial active slot sequence
     let slotOrder: RagSkuCategory[] = isDressLocked
       ? ["atasan", "outer_hijab", "sepatu", "aksesoris"]
       : ["atasan", "bawahan", "outer_hijab", "sepatu"];
 
-    // For non-hijab pria/wanita, if a locked aksesoris exists, include it cleanly
     if (chosen.aksesoris && !slotOrder.includes("aksesoris")) {
       slotOrder = ["atasan", "bawahan", "sepatu", "aksesoris"];
     }
+
+    const mappedOccasions =
+      occasion === "kantor"
+        ? ["kantor", "smart_casual"]
+        : occasion === "kondangan"
+        ? ["kondangan", "formal"]
+        : occasion === "bebas"
+        ? ["daily", "hangout"]
+        : [occasion];
+
+    const hygieneCtx = {
+      rawQuery: occasion === "bebas" ? "outfit harian" : `outfit ${occasion}`,
+      occasions: mappedOccasions,
+      neededSlots: slotOrder,
+      requestedSubCategories: undefined,
+    };
+
+    // Stage 1: Shared Universal Garment Hygiene + Bilingual Gender Purity
+    const eligiblePool = store.skus.filter(
+      (sku) => passesStrictGender(sku, gender) && passesUniversalHygiene(sku, hygieneCtx)
+    );
 
     const slotBudgetWeights: Record<RagSkuCategory, number> = {
       atasan: 0.28,
@@ -111,31 +117,30 @@ export async function POST(req: NextRequest) {
       aksesoris: 0.20,
     };
 
-    const pickSlot = (slot: RagSkuCategory, remainingBudget: number | null, remainingWeight: number) => {
+    const getOccasionSafeSlotPool = (slot: RagSkuCategory) => {
       let pool = eligiblePool.filter((sku) => sku.category === slot);
-
-      // Clean aesthetic guard: avoid promo cover / running shoes / tank tops unless no alternative
-      const cleanPool = pool.filter((sku) => !PROMO_NOISE_RE.test(sku.name));
-      if (cleanPool.length >= 4) pool = cleanPool;
-
-      // Outer & Knitwear slot prioritizes real outerwear/knitwear items
       if (slot === "outer_hijab") {
         const outerItems = pool.filter((sku) => sku.subCategory !== "hijab");
         if (outerItems.length >= 3) pool = outerItems;
       }
-
-      // If bawahan is already locked, avoid picking a dress in atasan
-      if (slot === "atasan" && chosen.bawahan) {
-        const nonDress = pool.filter((sku) => sku.subCategory !== "dress");
-        if (nonDress.length >= 4) pool = nonDress;
+      if (occasion !== "bebas") {
+        const occPool = pool.filter((sku) => passesOccasionFilter(sku, { occasions: mappedOccasions }));
+        if (occPool.length >= 2) pool = occPool;
       }
+      return pool;
+    };
 
-      // For formal/kantor occasion, prefer clean formal/smart silhouettes
-      if (occasion === "kantor" && slot === "outer_hijab") {
-        const smartOuter = pool.filter(
-          (sku) => !/\b(hoodie|tracksuit|windbreaker|coach)\b/i.test(sku.name)
+    const pickSlot = (slot: RagSkuCategory, remainingBudget: number | null, remainingWeight: number) => {
+      let pool = getOccasionSafeSlotPool(slot);
+
+      // If bawahan is active/locked, avoid picking a dress/jumpsuit in atasan
+      if (slot === "atasan" && (chosen.bawahan || slotOrder.includes("bawahan"))) {
+        const nonDress = pool.filter(
+          (sku) =>
+            sku.subCategory !== "dress" &&
+            !/\b(jumpsuits?|rompers?|maxi dress|midi dress|sundress|gown)\b/i.test(sku.name)
         );
-        if (smartOuter.length >= 3) pool = smartOuter;
+        if (nonDress.length >= 4) pool = nonDress;
       }
 
       const anchors = Object.values(chosen).filter(Boolean) as RagCatalogSku[];
@@ -147,21 +152,36 @@ export async function POST(req: NextRequest) {
       const scored = pool.map((sku) => {
         let score = 0.5;
 
-        // Occasion alignment
+        // Occasion alignment + formal silhouette bonus
         if (occasion !== "bebas") {
-          score += sku.occasions.includes(occasion) ? 0.32 : -0.06;
+          score += mappedOccasions.some((o) => sku.occasions.includes(o)) ? 0.30 : -0.05;
+          if (occasion === "kantor" || occasion === "kondangan") {
+            const fLevel = getGarmentFormalityLevel(sku);
+            if (fLevel >= 2) score += 0.20;
+            else if (fLevel === 0) score -= 0.35;
+          }
         }
 
-        // Cross-slot Color Harmony against already chosen/locked items
+        // Cross-slot Honest Color Harmony & Formality Coherence against already chosen/locked items
         if (anchors.length > 0) {
           const avgCompat =
-            anchors.reduce((acc, a) => acc + pairColorCompatibility(sku.colorFamily, a.colorFamily), 0) /
+            anchors.reduce((acc, a) => acc + pairHonestColorCompatibility(sku, a), 0) /
             anchors.length;
-          score += avgCompat * 0.42;
-          // Reward slight variety in colorName when anchoring
-          if (anchors.every((a) => a.colorName !== sku.colorName)) score += 0.05;
+          score += avgCompat * 0.36;
+
+          const skuFormality = getGarmentFormalityLevel(sku);
+          const avgSpread =
+            anchors.reduce((acc, a) => acc + Math.abs(skuFormality - getGarmentFormalityLevel(a)), 0) /
+            anchors.length;
+          if (avgSpread <= 1) score += 0.18;
+          else if (avgSpread >= 2) score -= 0.25;
+
+          // Slight variety bonus for distinct brands
+          if (anchors.every((a) => a.brand.toLowerCase() !== sku.brand.toLowerCase())) {
+            score += 0.05;
+          }
         } else if (sku.colorFamily === "neutral" || sku.colorFamily === "earth" || sku.colorFamily === "dark") {
-          score += 0.14;
+          score += 0.12;
         }
 
         // Budget-Aware RAG scoring
@@ -178,14 +198,13 @@ export async function POST(req: NextRequest) {
         // Novelty penalty for previously rolled SKUs so every shuffle feels genuinely fresh
         if (excludeSet.has(sku.id)) score -= 0.48;
 
-        // Small controlled stochastic jitter inside top tier for genuine Smart Shuffle variety
-        score += Math.random() * 0.22;
+        // Controlled stochastic jitter inside top tier for genuine Smart Shuffle variety
+        score += Math.random() * 0.20;
 
         return { sku, score };
       });
 
       scored.sort((a, b) => b.score - a.score);
-      // Sample randomly among top 5 highest-scoring harmonious candidates
       const topPool = scored.slice(0, Math.min(5, scored.length));
       if (topPool.length === 0) return null;
       return topPool[Math.floor(Math.random() * topPool.length)].sku;
@@ -193,7 +212,7 @@ export async function POST(req: NextRequest) {
 
     // Run Stage 2 & 3 assembly across active slots
     let spentLocked = Object.values(chosen).reduce((acc, item) => acc + (item?.priceRp || 0), 0);
-    let remainingSlots = slotOrder.filter((s) => !chosen[s]);
+    const remainingSlots = slotOrder.filter((s) => !chosen[s]);
 
     for (let idx = 0; idx < remainingSlots.length; idx++) {
       const slot = remainingSlots[idx];
@@ -206,17 +225,10 @@ export async function POST(req: NextRequest) {
       if (picked) {
         chosen[slot] = picked;
         spentLocked += picked.priceRp;
-
-        // If atasan picked a dress dynamically, swap bawahan out for aksesoris bag!
-        if (slot === "atasan" && picked.subCategory === "dress" && !chosen.bawahan) {
-          slotOrder = ["atasan", "outer_hijab", "sepatu", "aksesoris"];
-          remainingSlots = slotOrder.filter((s) => !chosen[s]);
-          idx = -1; // restart loop for updated remainingSlots cleanly
-        }
       }
     }
 
-    // Strict Budget Knapsack Repair if total exceeds maxBudgetRp (only on unlocked slots)
+    // Strict Budget Knapsack Repair if total exceeds maxBudgetRp (preserves hygiene & occasion safety!)
     if (maxBudgetRp) {
       let total = slotOrder.reduce((acc, s) => acc + (chosen[s]?.priceRp || 0), 0);
       if (total > maxBudgetRp) {
@@ -229,23 +241,12 @@ export async function POST(req: NextRequest) {
           const current = chosen[slot]!;
           const otherTotal = total - current.priceRp;
           const allowedMax = maxBudgetRp - otherTotal;
-          let cheaperPool = eligiblePool.filter(
-            (sku) =>
-              sku.category === slot &&
-              sku.priceRp <= allowedMax &&
-              !PROMO_NOISE_RE.test(sku.name) &&
-              (slot === "outer_hijab" ? sku.subCategory !== "hijab" : true)
-          );
+          const safePool = getOccasionSafeSlotPool(slot);
+          let cheaperPool = safePool.filter((sku) => sku.priceRp <= allowedMax);
           if (cheaperPool.length === 0) {
-            cheaperPool = eligiblePool
-              .filter(
-                (sku) =>
-                  sku.category === slot &&
-                  (slot === "outer_hijab" ? sku.subCategory !== "hijab" : true)
-              )
-              .sort((a, b) => a.priceRp - b.priceRp);
+            cheaperPool = [...safePool].sort((a, b) => a.priceRp - b.priceRp);
           } else {
-            cheaperPool.sort((a, b) => b.priceRp - a.priceRp); // best quality within budget
+            cheaperPool.sort((a, b) => b.priceRp - a.priceRp);
           }
           if (cheaperPool[0]) {
             chosen[slot] = cheaperPool[0];
@@ -257,15 +258,15 @@ export async function POST(req: NextRequest) {
 
     const finalItems = slotOrder.map((s) => chosen[s]).filter(Boolean) as RagCatalogSku[];
     const totalPriceRp = finalItems.reduce((sum, it) => sum + it.priceRp, 0);
-    const harmony = computeHarmonyScore(finalItems);
+    const coherence = computeOutfitCoherenceScore(finalItems);
     const ragLatencyMs = Number((performance.now() - t0).toFixed(2));
 
     return NextResponse.json({
       activeSlots: slotOrder,
       items: chosen,
       totalPriceRp,
-      colorHarmonyScore: harmony.score,
-      colorHarmonyLabel: harmony.label,
+      colorHarmonyScore: coherence.score,
+      colorHarmonyLabel: coherence.label,
       budgetSatisfied: maxBudgetRp ? totalPriceRp <= maxBudgetRp : true,
       ragLatencyMs,
       poolSize: eligiblePool.length,

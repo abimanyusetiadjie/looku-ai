@@ -1308,14 +1308,28 @@ export default function FashionAssistantWorkspace({
                           <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80">
                             {tel.retrievalLatencyMs ?? 0} ms
                           </span>
-                          {tel.budgetConstraintSatisfied && (
+                          {tel.budgetConstraintSatisfied ? (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
                               ✓ Budget Fit
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                              ⚠ Min. Katalog
                             </span>
                           )}
                           {tel.genderConstraintSatisfied && (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
                               ✓ Filter Sesuai
+                            </span>
+                          )}
+                          {tel.proseFactualityVerified && (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                              ✓ Prosa &amp; Harga Sinkron
+                            </span>
+                          )}
+                          {typeof tel.coherenceScore === "number" && tel.coherenceScore > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80 font-semibold">
+                              Koherensi {tel.coherenceScore}%
                             </span>
                           )}
                           {msg.inheritedFromMemory && (
@@ -1402,10 +1416,12 @@ export default function FashionAssistantWorkspace({
 
                                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#181A18]/60">
                                     <span className="inline-flex items-center gap-1">
-                                      <span
-                                        className="w-2.5 h-2.5 rounded-full ring-1 ring-black/15 shrink-0"
-                                        style={{ backgroundColor: item.colorHex || "#D5C7B7" }}
-                                      />
+                                      {item.color !== "Sesuai Foto Produk" && item.color !== "Sesuai Item Kamu" && (
+                                        <span
+                                          className="w-2.5 h-2.5 rounded-full ring-1 ring-black/15 shrink-0"
+                                          style={{ backgroundColor: item.colorHex || "#94A3B8" }}
+                                        />
+                                      )}
                                       <span>{item.color}</span>
                                     </span>
                                     <span>·</span>

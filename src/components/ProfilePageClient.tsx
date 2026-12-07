@@ -207,11 +207,11 @@ function ProfileContent() {
                 Workspace Penyimpanan Lokal · Sinkron Studio &amp; Hybrid RAG
               </div>
               <h1 className="font-semibold tracking-[-0.025em] text-3xl sm:text-4xl text-[#141414]">
-                Shortlist &amp; Koleksi Bundling B2B
+                Lemari &amp; Koleksi Outfit Tersimpan
               </h1>
               <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
-                Kelola paket bundling 4-slot dan rekomendasi Hybrid RAG yang Anda simpan, bandingkan
-                kombinasi secara berdampingan, atau ekspor cadangan JSON untuk tim merchandising.
+                Kelola setelan 4-slot dari Studio dan rekomendasi AI Stylist yang kamu simpan,
+                bandingkan kombinasi secara berdampingan, atau ekspor cadangan JSON koleksimu.
               </p>
             </div>
 
