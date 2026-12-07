@@ -392,7 +392,7 @@ export default function FashionAssistantWorkspace({
       // Apply optional quick-constraint modifiers naturally if not already mentioned
       let enrichedQuery = textToSend;
       if (genderPill !== "auto" && !/\b(pria|cowok|wanita|cewek)\b/i.test(enrichedQuery)) {
-        enrichedQuery = enrichedQuery ? `${enrichedQuery} (${genderPill})` : `Rekomendasi paket bundling ${genderPill}`;
+        enrichedQuery = enrichedQuery ? `${enrichedQuery} (${genderPill})` : `Rekomendasi outfit ${genderPill}`;
       }
       if (budgetPill && !/\b(\d+\s*(?:rb|ribu|k|jt|juta)|budget|rp)\b/i.test(enrichedQuery)) {
         enrichedQuery = `${enrichedQuery} budget maksimal ${budgetPill / 1000}rb`.trim();
@@ -413,7 +413,7 @@ export default function FashionAssistantWorkspace({
         sender: "user",
         text:
           textToSend ||
-          "Tolong analisis foto pakaian ini dan carikan pasangan bundling dari katalog.",
+          "Tolong analisis foto pakaian ini dan carikan pasangan outfitnya dari katalog.",
         userImage: imageToSend || undefined,
         timestamp: nowStr,
       };
@@ -1230,10 +1230,20 @@ export default function FashionAssistantWorkspace({
 
             // Assistant Turn + Interactive RAG Outfit Card
             const activeItems = msg.activeItems || msg.outfitCard?.items || [];
-            const liveTotalRp = activeItems.reduce(
-              (sum, it) => sum + parsePriceRp(it.estimatedPrice),
-              0
-            );
+            const isSingleList = msg.outfitCard?.displayMode === "single_item_list";
+            const liveTotalRp = isSingleList
+              ? activeItems.reduce(
+                  (min, it) => {
+                    const p = parsePriceRp(it.estimatedPrice);
+                    return p > 0 && p < min ? p : min;
+                  },
+                  Infinity
+                )
+              : activeItems.reduce(
+                  (sum, it) => sum + parsePriceRp(it.estimatedPrice),
+                  0
+                );
+            const displayPriceRp = Number.isFinite(liveTotalRp) ? liveTotalRp : 0;
             const tel = msg.ragTelemetry;
 
             return (
@@ -1332,10 +1342,10 @@ export default function FashionAssistantWorkspace({
                           </div>
                           <div className="text-right">
                             <div className="text-[10px] font-mono uppercase text-[#181A18]/50">
-                              Total Belanja Aktif
+                              {isSingleList ? "Harga Mulai" : "Total Belanja Aktif"}
                             </div>
                             <div className="font-mono text-base font-bold text-[#181A18]">
-                              {formatRp(liveTotalRp)}
+                              {formatRp(displayPriceRp)}
                             </div>
                           </div>
                         </div>
@@ -1467,7 +1477,7 @@ export default function FashionAssistantWorkspace({
                               const ids = activeItems
                                 .filter((i) => !i.isOwnedItem && Boolean(i.skuId))
                                 .map((i) => i.skuId as string);
-                              if (ids.length > 1) {
+                              if (!isSingleList && ids.length > 1) {
                                 const g = msg.intentGender === "pria" ? "&gender=pria" : "";
                                 return `/studio?skus=${encodeURIComponent(ids.join(","))}${g}`;
                               }
@@ -1478,7 +1488,7 @@ export default function FashionAssistantWorkspace({
                             className="flex-1 min-w-[160px] h-10 px-4 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors"
                           >
                             <Shuffle className="w-4 h-4 text-[#E6B39A]" aria-hidden="true" />
-                            <span>Rakit Setelan di Studio</span>
+                            <span>{isSingleList ? "Coba di Studio Mix & Match" : "Rakit Setelan di Studio"}</span>
                           </Link>
 
                           <button

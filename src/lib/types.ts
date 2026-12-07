@@ -171,5 +171,6 @@ export interface ChatOutfitCard {
   itemsSummary: string;
   items: OutfitItem[];
   ragGrounded?: boolean;
+  displayMode?: "outfit" | "single_item_list";
   slotAlternatives?: Record<string, OutfitItem[]>;
 }

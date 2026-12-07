@@ -108,6 +108,8 @@ export interface RagQueryIntent {
     vibe?: string;
   } | null;
   neededSlots: RagSkuCategory[];
+  requestedSubCategories?: Partial<Record<RagSkuCategory, string>>;
+  isSingleSlotSearch?: boolean;
   semanticQuery: string;
   inheritedFromMemory?: boolean;
 }
