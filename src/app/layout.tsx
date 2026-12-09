@@ -13,6 +13,7 @@ import {
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -153,7 +154,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${inter.variable} ${plusJakarta.variable} ${playfair.variable} ${jetbrainsMono.variable} scroll-smooth`}>
+    <html
+      lang="id"
+      className={`${inter.variable} ${plusJakarta.variable} ${playfair.variable} ${jetbrainsMono.variable} scroll-smooth`}
+      style={
+        {
+          "--font-inter": inter.style.fontFamily,
+          "--font-jakarta": plusJakarta.style.fontFamily,
+          "--font-playfair": playfair.style.fontFamily,
+          "--font-jetbrains-mono": jetbrainsMono.style.fontFamily,
+        } as React.CSSProperties
+      }
+    >
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
         <link
