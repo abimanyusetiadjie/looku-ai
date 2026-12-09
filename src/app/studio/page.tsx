@@ -7,13 +7,13 @@ import {
 } from "@/lib/seo-config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Studio Padu Padan Flat-Lay 4-Slot & Bundle Intelligence",
+  title: "Studio Padu Padan Flat-Lay 4-Slot",
   description:
-    "Racik paket padu padan 4-slot dari 1.000 SKU produk fashion terkurasi (atasan, bawahan, outer & knitwear, sepatu, tas) bersumber McAuley-Lab/Amazon-Reviews-2023 (UCSD) di Studio look.u. Kunci slot favorit, klik Acak Serasi AI, cek kecocokan budget & gaya, lalu export kartu PNG.",
+    "Racik padu padan 4-slot dari 1.000 produk fashion nyata lintas 732 merek resmi (atasan, bawahan, outer, sepatu, tas) di Studio Look.u. Kunci item favorit, klik Acak Serasi, cek kecocokan budget & gaya, lalu ekspor kartu PNG.",
   path: "/studio",
-  ogTitle: "Studio Padu Padan Flat-Lay 4-Slot look.u",
-  ogVibe: "1.000 SKU UCSD Amazon 2023 · Kunci Slot · Acak Serasi AI",
-  ogTone: "Studio Padu Padan AI · Hybrid RAG",
+  ogTitle: "Studio Padu Padan Flat-Lay 4-Slot Look.u",
+  ogVibe: "1.000 Produk Nyata · Kunci Slot · Acak Serasi",
+  ogTone: "Studio Padu Padan Look.u",
   keywords: [
     "studio padu padan fashion ai",
     "look.u studio",
@@ -27,9 +27,9 @@ export const metadata: Metadata = buildPageMetadata({
 const studioHowToSchema = {
   "@context": "https://schema.org",
   "@type": "HowTo",
-  name: "Cara Merakit Paket Bundling 4-Slot di look.u (LookU) Studio",
+  name: "Cara Merakit Setelan Outfit 4-Slot di Look.u Studio",
   description:
-    "Panduan langkah demi langkah meracik paket bundling Flat-Lay 4 slot dari 1.000 SKU terkurasi McAuley-Lab/Amazon-Reviews-2023 (UCSD), mengunci item favorit, klik Acak Serasi AI, memeriksa B2B Bundle Intelligence, dan mengekspor kartu katalog PNG di looku.site.",
+    "Panduan langkah demi langkah meracik padu padan Flat-Lay 4 slot dari 1.000 produk terkurasi, mengunci item favorit, klik Acak Serasi, dan mengekspor kartu PNG di looku.site.",
   inLanguage: "id-ID",
   totalTime: "PT2M",
   step: [

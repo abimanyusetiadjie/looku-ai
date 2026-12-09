@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
   Shuffle,
   Lock,
   Unlock,
@@ -576,7 +575,7 @@ export default function MixMatchStudio({
     if (activeOrderedSkus.length === 0) return "";
     const top = boardItems.atasan;
     const base = top
-      ? `Aku sedang memasang ${top.brand} ${top.name} (${top.colorName}) di Studio, buatkan alternatif paket bundling lengkap untuk ${gender}`
+      ? `Aku sedang memasang ${top.brand} ${top.name} (${top.colorName}) di Studio, buatkan alternatif padu padan setelan lengkap untuk ${gender}`
       : `Buatkan rekomendasi setelan outfit lengkap untuk ${gender}`;
     return encodeURIComponent(
       maxBudget > 0 ? `${base} budget maksimal ${maxBudget / 1000}rb` : base

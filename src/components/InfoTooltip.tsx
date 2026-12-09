@@ -99,7 +99,7 @@ export default function InfoTooltip({
         className={`inline-flex items-center justify-center w-4 h-4 rounded-full transition-colors cursor-pointer ${
           dark
             ? "text-white/60 hover:text-white"
-            : "text-slate-400 hover:text-blue-600"
+            : "text-[#A8A29E] hover:text-[#BA5D38]"
         }`}
       >
         <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
@@ -118,10 +118,10 @@ export default function InfoTooltip({
               width: "min(288px, calc(100vw - 24px))",
               zIndex: 9999,
             }}
-            className="p-3 rounded-xl bg-white text-slate-800 text-[11px] leading-relaxed font-normal normal-case tracking-normal shadow-xl border border-slate-200 pointer-events-none"
+            className="p-3 rounded-xl bg-white text-[#181A18] text-[11px] leading-relaxed font-normal normal-case tracking-normal shadow-xl border border-[#E8DFD1] pointer-events-none"
           >
-            <span className="block font-semibold text-blue-700 mb-1">{term}</span>
-            <span className="block text-slate-600">{explanation}</span>
+            <span className="block font-semibold text-[#BA5D38] mb-1">{term}</span>
+            <span className="block text-[#57534E]">{explanation}</span>
           </span>,
           document.body
         )}

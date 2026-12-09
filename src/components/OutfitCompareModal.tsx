@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Sparkles, Scale, ArrowRight, Check, Droplets, Wallet, ShieldCheck } from "lucide-react";
+import { X, Scale, ArrowRight, Check, Droplets, Wallet, ShieldCheck } from "lucide-react";
 import { OOTDRecommendation } from "@/lib/types";
 
 interface OutfitCompareModalProps {
@@ -188,9 +188,9 @@ export default function OutfitCompareModal({
                           if (onSelectOutfitToStudio) onSelectOutfitToStudio(outfitA);
                           onClose();
                         }}
-                        className="w-full py-2.5 rounded-xl bg-charcoal-900 hover:bg-terracotta-500 text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                        className="w-full py-2.5 rounded-xl bg-charcoal-900 hover:bg-terracotta-500 text-white font-semibold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-sm"
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <Check className="w-3.5 h-3.5" />
                         <span>Pilih & Pakai Look A</span>
                       </button>
                     </div>
@@ -256,9 +256,9 @@ export default function OutfitCompareModal({
                           if (onSelectOutfitToStudio) onSelectOutfitToStudio(outfitB);
                           onClose();
                         }}
-                        className="w-full py-2.5 rounded-xl bg-sand-100 hover:bg-charcoal-900 hover:text-white text-charcoal-900 font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 border border-sand-300 shadow-2xs"
+                        className="w-full py-2.5 rounded-xl bg-sand-100 hover:bg-charcoal-900 hover:text-white text-charcoal-900 font-semibold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 border border-sand-300"
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <Check className="w-3.5 h-3.5" />
                         <span>Pilih & Pakai Look B</span>
                       </button>
                     </div>
@@ -268,7 +268,7 @@ export default function OutfitCompareModal({
                 {/* AI Stylist Verdict Callout */}
                 <div className="p-4 rounded-2xl bg-sand-100 border border-sand-300 text-xs space-y-1">
                   <div className="flex items-center gap-1.5 font-semibold text-charcoal-900 tracking-tight">
-                    <Sparkles className="w-3.5 h-3.5 text-terracotta-500" />
+                    <Scale className="w-3.5 h-3.5 text-terracotta-500" />
                     <span>Panduan Cepat Stylist:</span>
                   </div>
                   <p className="text-sand-500 leading-relaxed">
