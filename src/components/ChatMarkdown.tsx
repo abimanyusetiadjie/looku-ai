@@ -14,8 +14,8 @@ interface ChatMarkdownProps {
  */
 function renderInline(text: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
-  // Tokenize **bold**, *italic*, `code`
-  const tokenRe = /(\*\*[^*\n]+?\*\*|\*[^*\n]+?\*|`[^`\n]+?`)/g;
+  // Tokenize **bold**, *italic* (strict CommonMark: no leading/trailing space inside *...*), and `code`
+  const tokenRe = /(\*\*[^*\n]+?\*\*|\*(?!\s)[^*\n]+?(?<!\s)\*|`[^`\n]+?`)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let keyIdx = 0;

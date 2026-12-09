@@ -2093,8 +2093,8 @@ export default function FashionAssistantWorkspace({
             <div ref={bottomAnchorRef} />
           </div>
 
-          {/* Sticky Prompt Composer for Active Chat Mode */}
-          <div className="sticky bottom-[60px] md:bottom-4 z-30 mt-auto pt-3 bg-gradient-to-t from-[#FAF9F7] via-[#FAF9F7]/95 to-transparent">
+          {/* Sticky Prompt Composer for Active Chat Mode (flush bottom mask like ChatGPT / Claude) */}
+          <div className="sticky bottom-[56px] md:bottom-0 z-30 mt-auto pt-3 pb-4 bg-[#FAF9F7] shadow-[0_-14px_24px_#FAF9F7]">
             {composerCard}
           </div>
         </div>
