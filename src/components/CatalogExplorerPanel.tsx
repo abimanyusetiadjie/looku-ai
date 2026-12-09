@@ -352,14 +352,14 @@ export default function CatalogExplorerPanel() {
 
   return (
     <section className={`w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 space-y-6 ${compareList.length > 0 ? "pb-32" : "pb-16"}`}>
-      {/* Calm Editorial Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-black/[0.08]">
+      {/* Luxury Editorial Archive Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#E8DFD1]">
         <div className="space-y-1.5">
-          <div className="text-xs font-medium text-[#66635E]">
-            732 Brand Resmi · 100% Packshot Murni (McAuley-Lab/Amazon-Reviews-2023)
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
+            732 Brand Resmi · 100% Packshot Murni · Amazon Reviews 2023
           </div>
-          <h1 className="font-semibold tracking-[-0.025em] text-3xl sm:text-4xl text-[#141414]">
-            Katalog Fashion ({totalCatalog.toLocaleString("id-ID")} SKU)
+          <h1 className="font-serif font-medium tracking-tight text-3xl sm:text-4xl text-[#181A18]">
+            Lookbook &amp; Katalog <span className="italic font-normal">({totalCatalog.toLocaleString("id-ID")} SKU)</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
             Saring produk secara presisi menurut kategori &amp; jenis item, lalu klik <b>Bandingkan</b> untuk
@@ -371,7 +371,7 @@ export default function CatalogExplorerPanel() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
           <div className="relative w-full sm:w-72">
             <Search
-              className="w-3.5 h-3.5 text-[#8E8A84] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-3.5 h-3.5 text-[#8A7A68] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -381,14 +381,14 @@ export default function CatalogExplorerPanel() {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Cari produk, bahan, brand, ASIN..."
               aria-label="Cari produk katalog (tekan garis miring untuk fokus)"
-              className="w-full h-9 pl-9 pr-12 rounded-lg bg-white border border-black/12 focus:border-[#141414] text-xs text-[#141414] outline-none transition-colors"
+              className="w-full h-9 pl-9 pr-12 rounded-lg bg-white border border-[#D7CABC] focus:border-[#181A18] text-xs text-[#181A18] outline-none transition-colors"
             />
             {q ? (
               <button
                 type="button"
                 onClick={() => setQ("")}
                 aria-label="Hapus pencarian"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8E8A84] hover:text-[#141414] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A7A68] hover:text-[#181A18] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -396,7 +396,7 @@ export default function CatalogExplorerPanel() {
               <kbd
                 aria-hidden="true"
                 title="Tekan / untuk langsung mencari"
-                className="hidden sm:inline-flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#FAF9F7] border border-black/12 text-[10px] font-mono text-[#66635E] pointer-events-none"
+                className="hidden sm:inline-flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#E8DFD1] text-[10px] font-mono text-[#66635E] pointer-events-none"
               >
                 /
               </kbd>
@@ -405,7 +405,7 @@ export default function CatalogExplorerPanel() {
 
           <Link
             href="/studio"
-            className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center justify-center transition-colors whitespace-nowrap"
+            className="h-9 px-5 bg-[#181A18] hover:bg-[#BA5D38] text-white text-[11px] font-semibold uppercase tracking-[0.12em] inline-flex items-center justify-center transition-colors whitespace-nowrap"
           >
             Buka Studio 4-Slot
           </Link>

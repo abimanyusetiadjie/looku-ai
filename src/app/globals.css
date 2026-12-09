@@ -121,6 +121,25 @@ h4 {
   }
 }
 
+@keyframes lookuMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-looku-marquee {
+  display: flex;
+  width: max-content;
+  animation: lookuMarquee 36s linear infinite;
+}
+
+.animate-looku-marquee:hover {
+  animation-play-state: paused;
+}
+
 /* Executive BI Print / Save-to-PDF Stylesheet */
 @media print {
   @page {

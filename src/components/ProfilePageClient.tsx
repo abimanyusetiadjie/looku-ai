@@ -199,15 +199,15 @@ function ProfileContent() {
       <Navbar />
 
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-8 sm:py-10 space-y-8">
-        {/* Header & B2B Shortlist KPI Strip */}
-        <header className="space-y-6 pb-6 border-b border-black/[0.08]">
+        {/* Editorial Wardrobe Header */}
+        <header className="space-y-6 pb-6 border-b border-[#E8DFD1]">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="text-xs font-medium text-[#66635E]">
-                Workspace Penyimpanan Lokal · Sinkron Studio &amp; Hybrid RAG
+              <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
+                Wardrobe Pribadi · Sinkron Studio &amp; AI Stylist
               </div>
-              <h1 className="font-semibold tracking-[-0.025em] text-3xl sm:text-4xl text-[#141414]">
-                Lemari &amp; Koleksi Outfit Tersimpan
+              <h1 className="font-serif font-medium tracking-tight text-3xl sm:text-4xl text-[#181A18]">
+                Lemari &amp; Koleksi <span className="italic font-normal">Outfit Tersimpan</span>
               </h1>
               <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
                 Kelola setelan 4-slot dari Studio dan rekomendasi AI Stylist yang kamu simpan,
@@ -237,39 +237,39 @@ function ProfileContent() {
               </button>
               <Link
                 href="/studio"
-                className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                className="h-9 px-5 bg-[#181A18] hover:bg-[#BA5D38] text-white text-[11px] font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-colors"
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span>Buat Bundling Baru</span>
+                <span>Racik Setelan Baru</span>
               </Link>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl bg-white border border-black/[0.08] p-4">
-              <div className="text-xs text-[#66635E]">Paket Bundling Tersimpan</div>
-              <div className="font-mono font-semibold text-2xl text-[#141414] tabular-nums mt-1">
+            <div className="rounded-xl bg-white border border-[#E8DFD1] p-4">
+              <div className="text-xs text-[#66635E]">Setelan Outfit Tersimpan</div>
+              <div className="font-mono font-semibold text-2xl text-[#181A18] tabular-nums mt-1">
                 {savedOutfits.length}
               </div>
-              <div className="text-[11px] text-[#8E8A84] mt-0.5">
-                Tersimpan otomatis dari Studio &amp; Hybrid RAG
+              <div className="text-[11px] text-[#8A7A68] mt-0.5">
+                Tersimpan otomatis dari Studio &amp; AI Stylist
               </div>
             </div>
-            <div className="rounded-xl bg-white border border-black/[0.08] p-4">
-              <div className="text-xs text-[#66635E]">Total SKU Unik dalam Shortlist</div>
-              <div className="font-mono font-semibold text-2xl text-[#1F5E3B] tabular-nums mt-1">
+            <div className="rounded-xl bg-white border border-[#E8DFD1] p-4">
+              <div className="text-xs text-[#66635E]">Total Produk Unik di Lemari</div>
+              <div className="font-mono font-semibold text-2xl text-[#445C42] tabular-nums mt-1">
                 {uniqueItems.length}
               </div>
-              <div className="text-[11px] text-[#8E8A84] mt-0.5">
-                Siap diuji pada Simulator Permintaan ML
+              <div className="text-[11px] text-[#8A7A68] mt-0.5">
+                Produk nyata dari katalog 1.000 SKU Amazon 2023
               </div>
             </div>
-            <div className="rounded-xl bg-white border border-black/[0.08] p-4">
-              <div className="text-xs text-[#66635E]">Estimasi Nilai Portofolio Unik</div>
-              <div className="font-mono font-semibold text-2xl text-[#141414] tabular-nums mt-1">
+            <div className="rounded-xl bg-white border border-[#E8DFD1] p-4">
+              <div className="text-xs text-[#66635E]">Estimasi Nilai Koleksi</div>
+              <div className="font-mono font-semibold text-2xl text-[#181A18] tabular-nums mt-1">
                 ${(totalPortfolioRp / 16000).toFixed(2)}
               </div>
-              <div className="text-[11px] font-mono text-[#8E8A84] tabular-nums mt-0.5">
+              <div className="text-[11px] font-mono text-[#8A7A68] tabular-nums mt-0.5">
                 ≈ {formatRp(totalPortfolioRp)}
               </div>
             </div>

@@ -95,7 +95,7 @@ export default function AboutPage() {
   const liveFaith = evalReport?.endToEndFaithfulnessAudit;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#141414]">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#181A18]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
@@ -109,12 +109,13 @@ export default function AboutPage() {
 
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-10 sm:py-12 space-y-12">
         {/* 1. Unified Editorial Hero */}
-        <header className="space-y-4 border-b border-black/[0.08] pb-8 max-w-3xl">
-          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
+        <header className="space-y-4 border-b border-[#E8DFD1] pb-8 max-w-3xl">
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
             Peta Riset Capstone &amp; Tugas Akhir · Tim 3 Divisi · Audit Bebas Leakage
           </p>
-          <h1 className="font-semibold tracking-tight text-3xl sm:text-5xl text-[#141414] leading-[1.12]">
-            Platform Fashion AI &amp; Analitik Ritel Berbasis Prediksi ML, Hybrid RAG, &amp; UI/UX Terapan.
+          <h1 className="font-serif font-medium tracking-tight text-3xl sm:text-5xl text-[#181A18] leading-[1.12]">
+            Platform Fashion AI &amp; Analitik Ritel Berbasis{" "}
+            <span className="italic font-normal">Prediksi ML, Hybrid RAG, &amp; UI/UX Terapan.</span>
           </h1>
           <p className="text-sm sm:text-base text-[#66635E] leading-relaxed">
             <strong>Look.u</strong> di <span className="font-mono text-[#141414]">looku.site</span> menggunakan satu sumber dataset riset publik resmi{" "}
@@ -127,10 +128,12 @@ export default function AboutPage() {
         {/* 2. Three Capstone / TA Division Hubs */}
         <section className="space-y-4">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8E8A84]">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
               Pembagian Kerja &amp; Pendalaman 3 Anggota
             </p>
-            <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl text-[#141414]">Tiga Pilar Utama Ekosistem Look.u</h2>
+            <h2 className="font-serif font-medium tracking-tight text-2xl sm:text-3xl text-[#181A18]">
+              Tiga Pilar Utama Ekosistem Look.u
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

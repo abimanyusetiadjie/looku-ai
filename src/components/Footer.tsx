@@ -5,16 +5,16 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="bg-white text-[#141414] border-t border-black/[0.08] mt-auto pb-24 md:pb-0">
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-12 space-y-10">
+    <footer className="bg-white text-[#181A18] border-t border-[#E8DFD1] mt-auto pb-24 md:pb-0">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-14 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           {/* Brand Summary */}
           <div className="md:col-span-5 space-y-3">
             <Link
               href="/"
-              className="font-sans font-semibold text-2xl tracking-[-0.04em] text-[#141414] inline-flex items-baseline"
+              className="font-serif font-medium text-3xl tracking-[0.04em] text-[#181A18] inline-flex items-baseline"
             >
-              look<span className="text-[#B85D3B]">.</span>u
+              Look<span className="text-[#BA5D38] font-bold">.</span>u
             </Link>
             <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed max-w-sm">
               Platform AI Fashion Assistant, Studio Flat-Lay, &amp; Katalog 1.000 Produk Nyata
@@ -25,25 +25,25 @@ export default function Footer() {
           {/* 3 Structured Navigation Columns */}
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div className="space-y-3">
-              <div className="text-xs font-semibold text-[#141414]">Portal Publik</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18]">Portal Publik</div>
               <ul className="space-y-2 text-[13px] text-[#66635E]">
                 <li>
-                  <Link href="/" className="hover:text-[#141414] transition-colors">
+                  <Link href="/" className="hover:text-[#BA5D38] transition-colors">
                     Asisten Gaya AI
                   </Link>
                 </li>
                 <li>
-                  <Link href="/lookbook" className="hover:text-[#141414] transition-colors">
+                  <Link href="/lookbook" className="hover:text-[#BA5D38] transition-colors">
                     Katalog 1.000 SKU
                   </Link>
                 </li>
                 <li>
-                  <Link href="/studio" className="hover:text-[#141414] transition-colors">
+                  <Link href="/studio" className="hover:text-[#BA5D38] transition-colors">
                     Studio Flat-Lay
                   </Link>
                 </li>
                 <li>
-                  <Link href="/profile" className="hover:text-[#141414] transition-colors">
+                  <Link href="/profile" className="hover:text-[#BA5D38] transition-colors">
                     Shortlist Tersimpan
                   </Link>
                 </li>
@@ -51,15 +51,15 @@ export default function Footer() {
             </div>
 
             <div className="space-y-3">
-              <div className="text-xs font-semibold text-[#141414]">Informasi &amp; Akses</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18]">Informasi &amp; Akses</div>
               <ul className="space-y-2 text-[13px] text-[#66635E]">
                 <li>
-                  <Link href="/about" className="hover:text-[#141414] transition-colors">
+                  <Link href="/about" className="hover:text-[#BA5D38] transition-colors">
                     Tentang &amp; 3 Pilar Sistem
                   </Link>
                 </li>
                 <li>
-                  <Link href="/admin" className="hover:text-[#141414] transition-colors font-medium text-[#141414]">
+                  <Link href="/admin" className="hover:text-[#BA5D38] transition-colors font-medium text-[#181A18]">
                     Portal Admin (Internal)
                   </Link>
                 </li>
@@ -67,15 +67,15 @@ export default function Footer() {
             </div>
 
             <div className="space-y-3">
-              <div className="text-xs font-semibold text-[#141414]">Legal</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18]">Legal</div>
               <ul className="space-y-2 text-[13px] text-[#66635E]">
                 <li>
-                  <Link href="/privacy" className="hover:text-[#141414] transition-colors">
+                  <Link href="/privacy" className="hover:text-[#BA5D38] transition-colors">
                     Kebijakan Privasi
                   </Link>
                 </li>
                 <li>
-                  <Link href="/terms" className="hover:text-[#141414] transition-colors">
+                  <Link href="/terms" className="hover:text-[#BA5D38] transition-colors">
                     Syarat &amp; Ketentuan
                   </Link>
                 </li>
@@ -85,14 +85,14 @@ export default function Footer() {
         </div>
 
         {/* Bottom Legal & Attribution Bar */}
-        <div className="pt-6 border-t border-black/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#787570]">
+        <div className="pt-6 border-t border-[#E8DFD1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#787570]">
           <p className="max-w-2xl leading-relaxed">
             Safe Harbor Style Aggregator — Seluruh foto packshot produk dan merek dagang pada
             katalog adalah milik masing-masing pemegang merek dengan tautan langsung ke sumber
             produk resmi.
           </p>
           <span className="shrink-0 tabular-nums font-medium text-[#66635E]">
-            © {new Date().getFullYear()} look.u
+            © {new Date().getFullYear()} Look.u
           </span>
         </div>
       </div>

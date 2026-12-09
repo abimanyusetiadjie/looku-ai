@@ -591,14 +591,14 @@ export default function MixMatchStudio({
       {/* ================================================================ */}
       {/* 1. CLEAN SINGLE-ROW STUDIO TOOLBAR (INDYX × COS)                 */}
       {/* ================================================================ */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-black/[0.08]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#E8DFD1]">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <h1 className="font-semibold tracking-tight text-2xl sm:text-[28px] text-[#141414]">
-            Studio Flat-Lay
+          <h1 className="font-serif font-medium tracking-tight text-3xl sm:text-[34px] text-[#181A18]">
+            Studio <span className="italic font-normal">Flat-Lay</span>
           </h1>
 
           {/* Clean Underline Gender Tabs */}
-          <div className="flex items-center gap-5 border-l border-black/10 pl-6">
+          <div className="flex items-center gap-5 border-l border-[#E8DFD1] pl-6">
             {(
               [
                 { id: "wanita", label: "Wanita" },
@@ -609,10 +609,10 @@ export default function MixMatchStudio({
                 key={g.id}
                 type="button"
                 onClick={() => handleChangeGender(g.id)}
-                className={`py-1 text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer border-b-[1.5px] ${
+                className={`py-1 text-xs uppercase tracking-[0.14em] font-semibold transition-colors cursor-pointer border-b-[1.5px] ${
                   gender === g.id
-                    ? "text-[#141414] border-[#141414]"
-                    : "text-[#8E8A84] border-transparent hover:text-[#141414]"
+                    ? "text-[#181A18] border-[#181A18]"
+                    : "text-[#8A7A68] border-transparent hover:text-[#BA5D38]"
                 }`}
               >
                 {g.label}

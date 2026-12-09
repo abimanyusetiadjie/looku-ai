@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { Bookmark, Menu, X, Lock, ChevronDown, ArrowRight, Scale } from "lucide-react";
+import { Bookmark, Menu, X, Lock, ChevronDown, ArrowRight, Scale, Search } from "lucide-react";
 
 interface NavbarProps {
   onOpenSavedDrawer?: () => void;
@@ -126,43 +126,44 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
   };
 
   const navLinkCls = (active: boolean) =>
-    "inline-flex items-center h-9 px-3.5 rounded-lg text-[13px] font-medium transition-colors whitespace-nowrap " +
+    "inline-flex items-center h-9 text-[11px] font-sans font-semibold tracking-[0.14em] uppercase transition-colors whitespace-nowrap border-b-[1.5px] " +
     (active
-      ? "text-[#141414] bg-blue-50/90 text-blue-700 font-semibold"
-      : "text-slate-600 hover:text-[#141414] hover:bg-slate-100/80");
+      ? "text-[#181A18] border-[#181A18]"
+      : "text-[#66635E] border-transparent hover:text-[#BA5D38]");
 
   return (
     <header
       className={
-        "sticky top-0 z-40 w-full transition-colors duration-200 bg-white/95 backdrop-blur-md " +
+        "sticky top-0 z-40 w-full transition-all duration-200 bg-white/95 backdrop-blur-md " +
         (scrolled
-          ? "border-b border-slate-200/90 shadow-[0_1px_12px_rgba(15,23,42,0.04)]"
-          : "border-b border-slate-200/60")
+          ? "border-b border-[#E8DFD1] shadow-[0_2px_16px_rgba(24,26,24,0.05)]"
+          : "border-b border-[#F0EBE1]")
       }
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-10">
-        <div className="flex items-center justify-between h-14 sm:h-16 gap-4">
-          {/* Left: Clean Brand Wordmark (Editorial Ink + Royal Blue Dot) */}
-          <Link href="/" className="inline-flex items-center gap-2 select-none shrink-0">
-            <span className="font-sans font-semibold text-[22px] sm:text-2xl tracking-[-0.04em] text-[#141414] flex items-baseline">
-              look<span className="text-[#2563EB]">.</span>u
-            </span>
-          </Link>
-
-          {/* Center: Clean Public Navigation + 5-Category Katalog Dropdown */}
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-4">
+          {/* Left: Desktop Editorial Uppercase Navigation (Exact Luxury 3-Part Layout) */}
           <nav
             aria-label="Navigasi Publik"
-            className="hidden lg:flex items-center justify-center gap-1"
+            className="hidden lg:flex items-center gap-7 flex-1"
           >
             <Link
               href="/"
               aria-current={pathname === "/" ? "page" : undefined}
               className={navLinkCls(pathname === "/")}
             >
-              Beranda
+              Home
             </Link>
 
-            {/* Katalog Interactive 5-Category Dropdown */}
+            <Link
+              href="/studio"
+              aria-current={pathname === "/studio" ? "page" : undefined}
+              className={navLinkCls(pathname === "/studio")}
+            >
+              Studio
+            </Link>
+
+            {/* Lookbook / Katalog Interactive 5-Category Dropdown */}
             <div
               ref={dropdownRef}
               className="relative"
@@ -175,16 +176,16 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                   aria-current={pathname === "/lookbook" ? "page" : undefined}
                   onClick={() => setCatalogDropdownOpen(false)}
                   className={
-                    "inline-flex items-center gap-1 h-9 pl-3.5 pr-2.5 rounded-lg text-[13px] font-medium transition-colors whitespace-nowrap " +
+                    "inline-flex items-center gap-1 h-9 text-[11px] font-sans font-semibold tracking-[0.14em] uppercase transition-colors whitespace-nowrap border-b-[1.5px] " +
                     (pathname === "/lookbook" || catalogDropdownOpen
-                      ? "bg-blue-50/90 text-blue-700 font-semibold"
-                      : "text-slate-600 hover:text-[#141414] hover:bg-slate-100/80")
+                      ? "text-[#181A18] border-[#181A18]"
+                      : "text-[#66635E] border-transparent hover:text-[#BA5D38]")
                   }
                 >
-                  <span>Katalog</span>
+                  <span>Lookbook</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                      catalogDropdownOpen ? "rotate-180 text-blue-600" : "text-slate-400"
+                    className={`w-3 h-3 transition-transform duration-150 ${
+                      catalogDropdownOpen ? "rotate-180 text-[#BA5D38]" : "text-[#8A7A68]"
                     }`}
                     aria-hidden="true"
                   />
@@ -195,17 +196,17 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                 <div
                   role="menu"
                   aria-label="Pilih kategori katalog"
-                  className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-[460px] z-50"
+                  className="absolute left-0 top-full pt-3 w-[460px] z-50"
                 >
-                  <div className="rounded-2xl bg-white border border-slate-200 shadow-xl p-3 space-y-2.5">
-                    <div className="flex items-center justify-between px-2.5 pt-1 pb-2 border-b border-slate-100">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                  <div className="rounded-xl bg-white border border-[#E8DFD1] shadow-[0_14px_40px_rgba(24,26,24,0.08)] p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between px-2.5 pt-1 pb-2 border-b border-[#F0EBE1]">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7A68]">
                         5 Kategori Katalog (1.000 SKU)
                       </span>
                       <Link
                         href="/lookbook"
                         onClick={() => setCatalogDropdownOpen(false)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#BA5D38] hover:text-[#181A18]"
                       >
                         <span>Lihat Semua</span>
                         <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -219,17 +220,17 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                           href={cat.href}
                           role="menuitem"
                           onClick={() => setCatalogDropdownOpen(false)}
-                          className="group rounded-xl p-2.5 hover:bg-slate-50 border border-transparent hover:border-slate-200/80 transition-all flex items-start justify-between gap-2"
+                          className="group rounded-lg p-2.5 hover:bg-[#FAF8F5] border border-transparent hover:border-[#E8DFD1] transition-all flex items-start justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">
+                            <div className="text-xs font-semibold text-[#181A18] group-hover:text-[#BA5D38] transition-colors">
                               {cat.label}
                             </div>
-                            <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                            <div className="text-[11px] text-[#66635E] truncate mt-0.5">
                               {cat.desc}
                             </div>
                           </div>
-                          <span className="shrink-0 font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 group-hover:bg-blue-50 group-hover:text-blue-700">
+                          <span className="shrink-0 font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FAF8F5] text-[#66635E] group-hover:bg-[#F6E4DC] group-hover:text-[#863E21]">
                             {cat.count}
                           </span>
                         </Link>
@@ -239,10 +240,10 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                     <Link
                       href="/lookbook"
                       onClick={() => setCatalogDropdownOpen(false)}
-                      className="flex items-center justify-between px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-100 hover:bg-blue-50 text-[11px] text-blue-700 transition-colors"
+                      className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#FAF8F5] border border-[#E8DFD1] hover:border-[#181A18] text-[11px] text-[#181A18] transition-colors"
                     >
                       <span className="inline-flex items-center gap-1.5 font-medium">
-                        <Scale className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <Scale className="w-3.5 h-3.5 text-[#BA5D38] shrink-0" aria-hidden="true" />
                         <span>Bandingkan 2–3 produk sejenis (Apple-to-Apple)</span>
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -253,35 +254,63 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
             </div>
 
             <Link
-              href="/studio"
-              aria-current={pathname === "/studio" ? "page" : undefined}
-              className={navLinkCls(pathname === "/studio")}
-            >
-              Studio 4-Slot
-            </Link>
-
-            <Link
               href="/about"
               aria-current={pathname === "/about" ? "page" : undefined}
               className={navLinkCls(pathname === "/about")}
             >
-              Tentang
+              About
             </Link>
           </nav>
 
-          {/* Right: Shortlist + Subtle Compact Admin Gate + Mobile Menu */}
-          <div className="flex items-center gap-1.5 sm:gap-2 text-[#141414]">
+          {/* Mobile Left Hamburger */}
+          <div className="flex lg:hidden flex-1">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? "Tutup Menu" : "Buka Menu"}
+              aria-expanded={mobileMenuOpen}
+              className="inline-flex items-center justify-center w-9 h-9 -ml-1 rounded-lg hover:bg-[#FAF8F5] text-[#181A18] active:scale-95 transition-all cursor-pointer"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5 stroke-[1.6]" />
+              ) : (
+                <Menu className="w-5 h-5 stroke-[1.6]" />
+              )}
+            </button>
+          </div>
+
+          {/* Center: Iconic Editorial Serif Wordmark (Exact YouTube Video Identity) */}
+          <div className="flex justify-center shrink-0">
+            <Link
+              href="/"
+              className="font-serif font-medium text-3xl sm:text-[34px] tracking-[0.04em] text-[#181A18] flex items-baseline select-none leading-none"
+            >
+              Look<span className="text-[#BA5D38] font-bold">.</span>u
+            </Link>
+          </div>
+
+          {/* Right: Editorial Utilities (Search + Shortlist + Compact Admin Gate) */}
+          <div className="flex items-center justify-end gap-2 sm:gap-4 flex-1 text-[#181A18]">
+            <Link
+              href="/lookbook"
+              aria-label="Cari di Katalog 1.000 SKU"
+              title="Cari Produk Katalog"
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-[#FAF8F5] text-[#181A18] hover:text-[#BA5D38] transition-colors"
+            >
+              <Search className="w-[18px] h-[18px] stroke-[1.6]" />
+            </Link>
+
             <button
               type="button"
               onClick={() => (onOpenSavedDrawer ? onOpenSavedDrawer() : router.push("/profile"))}
-              className="relative inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg hover:bg-slate-100 transition-colors text-xs font-medium text-slate-700 hover:text-[#141414] cursor-pointer"
+              className="relative inline-flex items-center gap-1.5 h-9 px-2.5 rounded-full hover:bg-[#FAF8F5] transition-colors text-[11px] font-semibold uppercase tracking-[0.1em] text-[#181A18] hover:text-[#BA5D38] cursor-pointer"
               aria-label="Buka Shortlist Tersimpan"
-              title="Outfit & Shortlist Tersimpan"
+              title="Wardrobe & Shortlist Tersimpan"
             >
-              <Bookmark className="w-4 h-4 stroke-[1.75]" />
-              <span className="hidden sm:inline">Shortlist</span>
+              <Bookmark className="w-[18px] h-[18px] stroke-[1.6]" />
+              <span className="hidden md:inline">Wardrobe</span>
               {savedCount > 0 && (
-                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-semibold tabular-nums flex items-center justify-center leading-none">
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#181A18] text-white text-[10px] font-semibold tabular-nums flex items-center justify-center leading-none">
                   {savedCount}
                 </span>
               )}
@@ -290,42 +319,28 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
             <Link
               href="/admin"
               title="Masuk ke Portal Eksekutif BI (Khusus Manajemen)"
-              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:border-slate-400 hover:text-[#141414] text-xs font-medium text-slate-500 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[#D7CABC] bg-[#FAF8F5] hover:border-[#181A18] hover:bg-[#181A18] hover:text-white text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#2B2620] transition-colors whitespace-nowrap"
             >
               <Lock className="w-3 h-3" aria-hidden="true" />
               <span>Admin</span>
             </Link>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? "Tutup Menu" : "Buka Menu"}
-              aria-expanded={mobileMenuOpen}
-              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg hover:bg-slate-100 text-[#141414] active:scale-95 transition-all cursor-pointer"
-            >
-              {mobileMenuOpen ? (
-                <X className="w-5 h-5 stroke-[1.75]" />
-              ) : (
-                <Menu className="w-5 h-5 stroke-[1.75]" />
-              )}
-            </button>
           </div>
         </div>
       </div>
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-slate-200/80 shadow-lg">
-          <div className="px-5 py-4 space-y-4 max-h-[calc(100dvh-64px)] overflow-y-auto">
+        <div className="lg:hidden bg-white border-t border-[#E8DFD1] shadow-lg">
+          <div className="px-5 py-5 space-y-4 max-h-[calc(100dvh-64px)] overflow-y-auto">
             <div className="space-y-1">
-              <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7A68]">
                 Menu Utama
               </div>
               {[
-                { name: "Beranda", href: "/" },
-                { name: "Katalog (1.000 SKU)", href: "/lookbook" },
-                { name: "Studio 4-Slot", href: "/studio" },
-                { name: "Tentang", href: "/about" },
+                { name: "Home · AI Stylist", href: "/" },
+                { name: "Lookbook · Katalog (1.000 SKU)", href: "/lookbook" },
+                { name: "Studio · Padu Padan 4-Slot", href: "/studio" },
+                { name: "About · Riset & Arsitektur", href: "/about" },
               ].map((item) => {
                 const isActive = pathname === item.href;
                 return (
@@ -334,20 +349,20 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={
-                      "flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors " +
+                      "flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-[0.1em] transition-colors " +
                       (isActive
-                        ? "bg-blue-50 text-blue-700 font-semibold"
-                        : "text-slate-700 hover:bg-slate-50")
+                        ? "bg-[#FAF8F5] text-[#181A18] border border-[#E8DFD1]"
+                        : "text-[#66635E] hover:bg-[#FAF8F5] hover:text-[#181A18]")
                     }
                   >
                     <span>{item.name}</span>
-                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />}
+                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#BA5D38]" />}
                   </Link>
                 );
               })}
 
               {/* Mobile 5-Category Quick Links */}
-              <div className="pt-2 pb-1 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              <div className="pt-2.5 pb-1 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7A68]">
                 Kategori Katalog Cepat
               </div>
               <div className="grid grid-cols-2 gap-1.5 px-1">
@@ -356,10 +371,10 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                     key={cat.id}
                     href={cat.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="px-3 py-2 rounded-lg bg-slate-50 hover:bg-blue-50 text-xs font-medium text-slate-700 hover:text-blue-700 flex items-center justify-between"
+                    className="px-3 py-2 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#E8DFD1]/70 text-xs font-medium text-[#181A18] flex items-center justify-between"
                   >
                     <span className="truncate">{cat.label}</span>
-                    <span className="font-mono text-[10px] text-slate-400">{cat.count}</span>
+                    <span className="font-mono text-[10px] text-[#8A7A68]">{cat.count}</span>
                   </Link>
                 ))}
               </div>
@@ -368,32 +383,32 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                 href="/profile"
                 onClick={() => setMobileMenuOpen(false)}
                 className={
-                  "flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors mt-1 " +
+                  "flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-[0.1em] transition-colors mt-1 " +
                   (pathname === "/profile"
-                    ? "bg-blue-50 text-blue-700 font-semibold"
-                    : "text-slate-700 hover:bg-slate-50")
+                    ? "bg-[#FAF8F5] text-[#181A18] border border-[#E8DFD1]"
+                    : "text-[#66635E] hover:bg-[#FAF8F5]")
                 }
               >
-                <span>Shortlist Tersimpan</span>
+                <span>Wardrobe &amp; Shortlist</span>
                 {savedCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-semibold tabular-nums">
+                  <span className="px-2 py-0.5 rounded-full bg-[#181A18] text-white text-[11px] font-semibold tabular-nums">
                     {savedCount}
                   </span>
                 )}
               </Link>
             </div>
 
-            <div className="pt-3 border-t border-slate-200/80">
+            <div className="pt-3 border-t border-[#E8DFD1]">
               <Link
                 href="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium"
+                className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-[#FAF8F5] border border-[#D7CABC] hover:border-[#181A18] text-[#181A18] text-xs font-medium"
               >
                 <span className="inline-flex items-center gap-2">
-                  <Lock className="w-3.5 h-3.5 text-slate-500" />
+                  <Lock className="w-3.5 h-3.5 text-[#8A7A68]" />
                   <span>Portal Admin &amp; BI Eksekutif</span>
                 </span>
-                <span className="text-[10px] font-mono uppercase text-slate-400">Internal</span>
+                <span className="text-[10px] font-mono uppercase text-[#8A7A68]">Internal</span>
               </Link>
             </div>
           </div>
