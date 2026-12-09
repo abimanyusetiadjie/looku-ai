@@ -60,6 +60,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
+        jakarta: ["var(--font-jakarta)", "var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
         display: ["var(--font-playfair)", "Georgia", "serif"],
         serif: ["var(--font-playfair)", "Georgia", "serif"],
         mono: ["var(--font-jetbrains-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],

@@ -889,21 +889,21 @@ export default function AdminExecutiveShell({
   }));
 
   const SidebarContent = (
-    <div className="flex flex-col h-full bg-white text-slate-900 border-r border-slate-200 select-none">
-      {/* Brand Header */}
-      <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200/80 shrink-0">
+    <div className="flex flex-col h-full bg-white text-[#181A18] border-r border-[#EAE3D8] select-none">
+      {/* Brand Header — SSENSE x ZARA Editorial Wordmark */}
+      <div className="h-16 px-5 flex items-center justify-between border-b border-[#EFEAE0] shrink-0">
         <div className="flex items-center gap-2.5">
-          <span className="font-sans font-semibold text-xl tracking-[-0.04em] text-slate-900">
-            look<span className="text-teal-700">.</span>u
+          <span className="font-serif font-medium text-[22px] tracking-[-0.02em] text-[#181A18]">
+            Look<span className="text-[#BA5D38]">.</span>u
           </span>
-          <span className="px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200/80 text-[10px] font-mono font-semibold uppercase tracking-wider text-teal-700">
+          <span className="px-2 py-0.5 rounded bg-[#F4EFE6] border border-[#E5DDD0] text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#66635E]">
             Exec BI
           </span>
         </div>
         <button
           type="button"
           onClick={() => setMobileSidebarOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+          className="lg:hidden p-1.5 rounded-lg hover:bg-[#F4EFE6] text-[#66635E] cursor-pointer"
           aria-label="Tutup Navigasi"
         >
           <X className="w-4 h-4" />
@@ -912,7 +912,7 @@ export default function AdminExecutiveShell({
 
       {/* 5 Clean Business Menus (Zero Jargon Clutter) */}
       <nav aria-label="Navigasi Portal Eksekutif" className="flex-1 overflow-y-auto px-3 py-5">
-        <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+        <div className="px-3 pb-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9A9186]">
           Menu Utama
         </div>
         <div className="space-y-1">
@@ -928,13 +928,13 @@ export default function AdminExecutiveShell({
                   setMobileSidebarOpen(false);
                 }}
                 aria-current={active ? "page" : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition-colors cursor-pointer text-left ${
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors cursor-pointer text-left ${
                   active
-                    ? "bg-zinc-900 text-white font-semibold"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
+                    ? "bg-[#181A18] text-white font-medium"
+                    : "text-[#5C5750] hover:text-[#181A18] hover:bg-[#FAF8F4] font-normal"
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? "text-white" : "text-slate-400"}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#D99B78]" : "text-[#9A9186]"}`} />
                 <span className="truncate">{item.title}</span>
               </button>
             );
@@ -943,18 +943,18 @@ export default function AdminExecutiveShell({
       </nav>
 
       {/* Clean Bottom Actions */}
-      <div className="p-3 border-t border-slate-200/80 space-y-1 shrink-0">
+      <div className="p-3 border-t border-[#EFEAE0] space-y-1 shrink-0">
         <Link
           href="/"
-          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+          className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-[#5C5750] hover:text-[#181A18] hover:bg-[#FAF8F4] transition-colors"
         >
           <span>Lihat Portal Publik</span>
-          <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+          <ExternalLink className="w-3.5 h-3.5 text-[#9A9186]" />
         </Link>
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#66635E] hover:text-[#BA5D38] hover:bg-[#FBF3EF] transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Keluar Sesi</span>
@@ -966,7 +966,7 @@ export default function AdminExecutiveShell({
   const meta = SECTION_META[activeSection];
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-slate-900 flex">
+    <div className="admin-editorial-theme min-h-screen bg-[#FAF9F7] text-[#181A18] flex">
       {/* Desktop Fixed Light Sidebar */}
       <aside className="hidden lg:block w-60 shrink-0 sticky top-0 h-screen z-30 print:hidden">
         {SidebarContent}
@@ -978,7 +978,7 @@ export default function AdminExecutiveShell({
           <div className="w-72 max-w-[82vw] h-full shadow-2xl">{SidebarContent}</div>
           <button
             type="button"
-            className="flex-1 bg-slate-900/35 backdrop-blur-sm"
+            className="flex-1 bg-[#181A18]/35 backdrop-blur-sm"
             onClick={() => setMobileSidebarOpen(false)}
             aria-label="Tutup Overlay"
           />
@@ -988,22 +988,22 @@ export default function AdminExecutiveShell({
       {/* Main Calm Executive Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Clean Sticky Top Header */}
-        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/90 print:static print:border-b-2">
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#EAE3D8] print:static print:border-b-2">
           <div className="px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
-                className="lg:hidden p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer print:hidden"
+                className="lg:hidden p-2 rounded-lg border border-[#E5DDD0] bg-white hover:bg-[#FAF8F4] text-[#181A18] cursor-pointer print:hidden"
                 aria-label="Buka Menu Sidebar"
               >
                 <Menu className="w-4 h-4" />
               </button>
               <div className="min-w-0">
-                <h1 className="font-semibold tracking-tight text-base sm:text-lg text-slate-900 truncate leading-tight">
+                <h1 className="font-serif font-normal tracking-[-0.02em] text-xl sm:text-[23px] text-[#181A18] truncate leading-tight">
                   {meta.title}
                 </h1>
-                <p className="text-[11px] text-slate-500 truncate hidden sm:block">
+                <p className="text-[11.5px] text-[#7A7267] truncate hidden sm:block mt-0.5">
                   {meta.subtitle}
                 </p>
               </div>
@@ -1013,7 +1013,7 @@ export default function AdminExecutiveShell({
               <button
                 type="button"
                 onClick={() => void loadExecutiveData()}
-                className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="h-9 px-3 rounded-lg border border-[#E5DDD0] bg-white hover:bg-[#FAF8F4] text-[#4A453E] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 title="Muat Ulang Data BI"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingBi ? "animate-spin" : ""}`} />
@@ -1022,7 +1022,7 @@ export default function AdminExecutiveShell({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="h-9 px-3 rounded-lg border border-[#E5DDD0] bg-white hover:bg-[#FAF8F4] text-[#4A453E] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 title="Cetak atau Simpan PDF ringkasan tab aktif"
                 aria-label="Cetak atau simpan PDF laporan eksekutif"
               >
@@ -1033,7 +1033,7 @@ export default function AdminExecutiveShell({
                 type="button"
                 onClick={handleDownloadExecutiveReportMd}
                 disabled={!report}
-                className="h-9 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="h-9 px-3.5 rounded-lg bg-[#181A18] hover:bg-[#BA5D38] disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Laporan (.md)</span>

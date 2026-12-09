@@ -101,6 +101,44 @@ h4 {
   }
 }
 
+/* Portal Admin BI — Paket A (SSENSE x ZARA Editorial Fashion-Tech Typography)
+   Uses Plus Jakarta Sans + tabular-nums for all UI, KPIs, tables & 9 Recharts graphs,
+   replacing harsh developer monospace while preserving Playfair Display solely for
+   brand wordmark & top page headings. Scoped strictly to Admin Portal. */
+.admin-editorial-theme {
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "cv02" 0, "ss01" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+.admin-editorial-theme .font-mono {
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.admin-editorial-theme .admin-code-id {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace !important;
+}
+
+.admin-editorial-theme .font-serif {
+  font-family: var(--font-playfair), Georgia, serif !important;
+}
+
+.admin-editorial-theme .recharts-wrapper,
+.admin-editorial-theme .recharts-wrapper text,
+.admin-editorial-theme .recharts-surface text,
+.admin-editorial-theme .recharts-default-tooltip {
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-editorial-theme h2,
+.admin-editorial-theme h3 {
+  letter-spacing: -0.018em;
+}
+
 @keyframes lookuFadeIn {
   from {
     opacity: 0;
