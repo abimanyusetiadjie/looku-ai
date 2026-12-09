@@ -12,10 +12,10 @@ interface ChatMarkdownProps {
  * Supports headings (## / ###), bold (**), italic (*), inline code (`), bullet & numbered lists,
  * blockquotes (>), and clean paragraph rhythm — matching Claude / ChatGPT / Gemini readability.
  */
-function renderInline(text: string): React.ReactNode[] {
+function renderInline(text: string, depth = 0): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
-  // Tokenize **bold**, *italic* (strict CommonMark: no leading/trailing space inside *...*), and `code`
-  const tokenRe = /(\*\*[^*\n]+?\*\*|\*(?!\s)[^*\n]+?(?<!\s)\*|`[^`\n]+?`)/g;
+  // Tokenize **bold** (allowing nested *italic* inside!), *italic* (strict CommonMark boundaries), and `code`
+  const tokenRe = /(\*\*(?:(?!\*\*).)+?\*\*|\*(?!\s)[^*\n]+?(?<!\s)\*|`[^`\n]+?`)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let keyIdx = 0;
@@ -26,21 +26,22 @@ function renderInline(text: string): React.ReactNode[] {
     }
     const token = match[0];
     if (token.startsWith("**") && token.endsWith("**")) {
+      const inner = token.slice(2, -2);
       nodes.push(
-        <strong key={`b_${keyIdx++}`} className="font-semibold text-[#181A18]">
-          {token.slice(2, -2)}
+        <strong key={`b_${depth}_${keyIdx++}`} className="font-semibold text-[#181A18]">
+          {depth < 2 ? renderInline(inner, depth + 1) : inner}
         </strong>
       );
     } else if (token.startsWith("*") && token.endsWith("*")) {
       nodes.push(
-        <em key={`i_${keyIdx++}`} className="italic text-[#2B2620]">
+        <em key={`i_${depth}_${keyIdx++}`} className="italic text-[#2B2620]">
           {token.slice(1, -1)}
         </em>
       );
     } else if (token.startsWith("`") && token.endsWith("`")) {
       nodes.push(
         <code
-          key={`c_${keyIdx++}`}
+          key={`c_${depth}_${keyIdx++}`}
           className="px-1.5 py-0.5 bg-[#F4F0E8] border border-[#E5DDD0] font-mono text-[11.5px] text-[#181A18]"
         >
           {token.slice(1, -1)}
