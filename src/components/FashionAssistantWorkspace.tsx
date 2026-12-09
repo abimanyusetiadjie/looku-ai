@@ -80,7 +80,7 @@ const HERO_OUTFIT_SETS = [
   {
     code: "01",
     title: "Quiet Luxury · Pria",
-    vibe: "Kantor & Smart Editorial",
+    vibe: "Smart Editorial",
     tiles: [
       {
         id: "B0BCKNM33Q",
@@ -698,6 +698,10 @@ export default function FashionAssistantWorkspace({
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          if (!input.trim() && !attachedImage) {
+            promptInputRef.current?.focus();
+            return;
+          }
           void sendMessage();
         }}
         className="flex items-center gap-2 p-2 sm:p-2.5"
@@ -724,9 +728,9 @@ export default function FashionAssistantWorkspace({
 
         <button
           type="submit"
-          disabled={isSending || (!input.trim() && !attachedImage)}
+          disabled={isSending}
           aria-label="Kirim pesan"
-          className="h-11 px-5 sm:px-6 rounded-none bg-[#181A18] hover:bg-[#BA5D38] disabled:opacity-40 text-white text-[11px] font-semibold uppercase tracking-[0.15em] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
+          className="h-11 px-5 sm:px-6 rounded-none bg-[#181A18] hover:bg-[#BA5D38] disabled:opacity-50 text-white text-[11px] font-semibold uppercase tracking-[0.15em] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
         >
           <span className="hidden sm:inline">Racik OOTD</span>
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -820,10 +824,10 @@ export default function FashionAssistantWorkspace({
                 </div>
 
                 <div className="space-y-4">
-                  <h1 className="font-serif text-[42px] sm:text-[54px] lg:text-[60px] font-normal text-[#181A18] tracking-[-0.025em] leading-[1.06]">
+                  <h1 className="font-serif text-[40px] sm:text-[50px] lg:text-[48px] xl:text-[54px] font-normal text-[#181A18] tracking-[-0.025em] leading-[1.08]">
                     Personal Stylist AI.
                     <br />
-                    <span className="italic font-normal text-[#2B2620]">
+                    <span className="italic font-normal text-[#2B2620] lg:whitespace-nowrap">
                       Padu Padan Produk Nyata.
                     </span>
                   </h1>
@@ -856,7 +860,7 @@ export default function FashionAssistantWorkspace({
                 </div>
 
                 {/* Signature Underlined Editorial Links (Breathable YouTube Luxury Rhythm) */}
-                <div className="pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#66635E]">
+                <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[#66635E]">
                   <Link
                     href="/lookbook"
                     className="text-[#181A18] font-medium underline underline-offset-[6px] decoration-[#181A18]/45 hover:decoration-[#BA5D38] hover:text-[#BA5D38] transition-colors"
@@ -876,7 +880,7 @@ export default function FashionAssistantWorkspace({
                     |
                   </span>
                   <span className="text-[11px] uppercase tracking-[0.12em] text-[#8A7A68] hidden sm:inline">
-                    0% Halusinasi · 3-Stage Hybrid RAG
+                    0% Halusinasi · Hybrid RAG
                   </span>
                 </div>
               </div>
@@ -897,7 +901,7 @@ export default function FashionAssistantWorkspace({
                               role="tab"
                               aria-selected={active}
                               onClick={() => setHeroLookIdx(idx)}
-                              className={`pb-1 text-[11px] font-mono tracking-[0.12em] border-b transition-colors cursor-pointer ${
+                              className={`pb-1 text-[11px] font-mono tracking-[0.12em] border-b transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#181A18] ${
                                 active
                                   ? "border-[#181A18] text-[#181A18] font-semibold"
                                   : "border-transparent text-[#9A9186] hover:text-[#181A18]"
@@ -917,7 +921,7 @@ export default function FashionAssistantWorkspace({
                       type="button"
                       onClick={() => setHeroLookIdx((i) => (i + 1) % HERO_OUTFIT_SETS.length)}
                       aria-label="Acak tampilan set outfit editorial"
-                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#66635E] hover:text-[#BA5D38] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#66635E] hover:text-[#BA5D38] transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#181A18]"
                     >
                       <Shuffle className="w-3.5 h-3.5 text-[#BA5D38]" aria-hidden="true" />
                       <span>Acak Look</span>
@@ -931,9 +935,9 @@ export default function FashionAssistantWorkspace({
                       href={`/studio?sku=${encodeURIComponent(activeFocalTile.id)}`}
                       className="group sm:col-span-7 bg-[#EFEAE0] border border-[#E5DDD0] hover:border-[#181A18]/40 p-5 sm:p-6 flex flex-col justify-between min-h-[340px] sm:min-h-[420px] transition-colors"
                     >
-                      <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7D7265]">
-                        <span>Hero Piece · {activeFocalTile.slot}</span>
-                        <span className="text-[#BA5D38]">{activeHeroLook.vibe}</span>
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7D7265]">
+                        <span className="whitespace-nowrap">Hero · {activeFocalTile.slot}</span>
+                        <span className="text-[#BA5D38] whitespace-nowrap">{activeHeroLook.vibe}</span>
                       </div>
 
                       <div className="relative flex-1 flex items-center justify-center py-4 min-h-[240px]">
@@ -948,12 +952,12 @@ export default function FashionAssistantWorkspace({
                         />
                       </div>
 
-                      <div className="pt-3 border-t border-[#DED5C6] flex items-end justify-between gap-3">
+                      <div className="pt-3 border-t border-[#DED5C6] flex items-end justify-between gap-2.5">
                         <div className="min-w-0">
                           <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7A68] truncate">
                             {activeFocalTile.brand}
                           </div>
-                          <div className="font-serif text-[16px] text-[#181A18] group-hover:text-[#BA5D38] truncate transition-colors">
+                          <div className="font-serif text-[15px] text-[#181A18] group-hover:text-[#BA5D38] truncate transition-colors">
                             {activeFocalTile.name}
                           </div>
                         </div>
