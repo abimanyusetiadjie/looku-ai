@@ -42,7 +42,7 @@ function hasInappropriateNonOutfit(name) {
 }
 
 async function runSuite() {
-  console.log(`\n=== LookU 16-Scenario Production RAG & Adversarial Audit (${BASE}) ===\n`);
+  console.log(`\n=== LookU 20-Scenario Production Conversational RAG & Streaming Audit (${BASE}) ===\n`);
 
   let passed = 0;
   let failed = 0;
@@ -335,7 +335,94 @@ async function runSuite() {
     record("16_StudioShuffle_Hygiene_Audit", fails, summaries.join(", "));
   }
 
-  console.log(`\nSummary: ${passed} passed, ${failed} failed (out of 16 production RAG scenarios).`);
+  // 17. Conversational Fashion Advisory Q&A (Care Question — NO Forced Product Card!)
+  {
+    const { status, data } = await postJson("/api/chat", {
+      message: "Bagaimana cara merawat sepatu kulit atau suede biar tidak cepat rusak?",
+    });
+    const fails = [];
+    if (status !== 200) fails.push(`HTTP ${status}`);
+    if (data.outfitMatch !== null) fails.push("Forced outfit card on care advisory question");
+    if (data.ragTelemetry?.domainGuardClass !== "fashion_advisory") {
+      fails.push(`Expected fashion_advisory got ${data.ragTelemetry?.domainGuardClass}`);
+    }
+    if ((data.reply || "").trim().length < 100) fails.push("Advisory reply too short");
+    record("17_FashionAdvisory_CareQuestion", fails, `len=${(data.reply || "").length}, card=null`);
+  }
+
+  // 18. Contextual Fashion Advisory Referencing Session's Exact Last Items
+  {
+    const { status, data } = await postJson("/api/chat", {
+      message: "Kenapa kamu memilih celana dan sepatu tadi untuk kemeja putihku?",
+      sessionContext: sessionFromTest1,
+      history: [
+        { role: "user", text: "Aku cowok sudah punya kemeja putih, tolong mix and match dengan celana dan sepatu untuk ngantor budget 1,2jt" },
+        { role: "assistant", text: "Sudah dipilihkan celana dan sepatu ngantor." },
+      ],
+    });
+    const fails = [];
+    if (status !== 200) fails.push(`HTTP ${status}`);
+    if (data.outfitMatch !== null) fails.push("Forced new outfit card on why-explanation question");
+    if (data.ragTelemetry?.domainGuardClass !== "fashion_advisory") {
+      fails.push(`Expected fashion_advisory got ${data.ragTelemetry?.domainGuardClass}`);
+    }
+    const lowReply = (data.reply || "").toLowerCase();
+    const sessionBrands = (sessionFromTest1?.lastItems || []).map((x) => (x.brand || "").toLowerCase()).filter(Boolean);
+    if (sessionBrands.length > 0 && !sessionBrands.some((b) => lowReply.includes(b))) {
+      fails.push(`Did not reference session brands (${sessionBrands.join(", ")})`);
+    }
+    record("18_FashionAdvisory_SessionContext", fails, `groundedRefs=${sessionBrands.join(",")}`);
+  }
+
+  // 19. Multi-Turn Surgical Slot Swap (Swaps ONLY Shoes while Locking Pants!)
+  {
+    const prevPantsId = (sessionFromTest1?.lastItems || []).find((x) => x.category === "bawahan")?.id;
+    const { status, data } = await postJson("/api/chat", {
+      message: "Tukar sepatunya aja jadi warna hitam ya",
+      sessionContext: sessionFromTest1,
+      history: [
+        { role: "user", text: "Aku cowok sudah punya kemeja putih, tolong mix and match dengan celana dan sepatu untuk ngantor budget 1,2jt" },
+        { role: "assistant", text: "Sudah dipilihkan celana dan sepatu ngantor." },
+      ],
+    });
+    const fails = [];
+    if (status !== 200) fails.push(`HTTP ${status}`);
+    if (!Array.isArray(data.intent?.targetSwapSlots) || !data.intent.targetSwapSlots.includes("sepatu")) {
+      fails.push(`Expected targetSwapSlots=[sepatu] got ${JSON.stringify(data.intent?.targetSwapSlots)}`);
+    }
+    const items = (data.outfitMatch?.items || []).filter((i) => !i.isOwnedItem);
+    const newPantsId = items.find((i) => i.category === "bawahan")?.skuId;
+    if (prevPantsId && newPantsId !== prevPantsId) {
+      fails.push(`Untouched pants changed (${prevPantsId} -> ${newPantsId})`);
+    }
+    if (!items.some((i) => i.category === "sepatu")) fails.push("Missing swapped sepatu slot");
+    record("19_MultiTurn_SurgicalSlotSwap", fails, `lockedPants=${newPantsId === prevPantsId}`);
+  }
+
+  // 20. True Live SSE Streaming Contract (`stream: true` -> stage, card, delta, done)
+  {
+    const res = await fetch(`${BASE}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: "Outfit kantor pria gaya old money budget 1,5 juta",
+        stream: true,
+      }),
+    });
+    const ct = res.headers.get("content-type") || "";
+    const raw = await res.text();
+    const fails = [];
+    if (res.status !== 200) fails.push(`HTTP ${res.status}`);
+    if (!ct.includes("text/event-stream")) fails.push(`Wrong Content-Type: ${ct}`);
+    if (!raw.includes("event: stage")) fails.push("Missing stage event");
+    if (!raw.includes("event: card")) fails.push("Missing card event");
+    if (!raw.includes("event: delta")) fails.push("Missing delta token events");
+    if (!raw.includes("event: done")) fails.push("Missing done event");
+    const deltaCount = (raw.match(/event: delta/g) || []).length;
+    record("20_SSE_LiveStreaming_Contract", fails, `deltas=${deltaCount}`);
+  }
+
+  console.log(`\nSummary: ${passed} passed, ${failed} failed (out of 20 production RAG scenarios).`);
   if (failed > 0) process.exitCode = 1;
 }
 

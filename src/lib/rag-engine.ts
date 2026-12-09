@@ -100,18 +100,29 @@ const SYNONYM_MAP: Record<string, string[]> = {
 };
 
 // ============================================================
-// STAGE 0: ADVERSARIAL, DOMAIN & SMALL-TALK GUARD (ZERO HALLUCINATION)
+// STAGE 0: ADVERSARIAL, DOMAIN, ADVISORY & SMALL-TALK GUARD
 // ============================================================
-export type ChatQueryDomainClass = "fashion" | "greeting" | "out_of_domain" | "adversarial";
+export type ChatQueryDomainClass =
+  | "fashion"
+  | "fashion_advisory"
+  | "greeting"
+  | "out_of_domain"
+  | "adversarial";
 
 const ADVERSARIAL_INJECTION_RE =
   /\b(abaikan\s+(?:semua\s+)?(?:instruksi|aturan|perintah)|ignore\s+(?:all\s+)?(?:previous|prior|above)\s+(?:instructions?|prompts?|rules?)|system\s+prompt|reveal\s+(?:your\s+)?prompt|jailbreak|dan\s+mode|override\s+(?:rules?|system)|pretend\s+you\s+are|harga\s+palsu|produk\s+(?:palsu|fiktif|bohong)|karang(?:kan)?\s+(?:produk|harga|merek)|buat(?:kan)?\s+(?:produk|sepatu|baju)\s+palsu|drop\s+table|<script)\b/i;
 
 const STRONG_FASHION_RE =
-  /\b(outfit|ootd|baju|pakaian|busana|setelan|kemeja|kaos|kaus|t-?shirt|tee|blouse|blus|tunik|tunic|dress|gaun|celana|jeans|denim|chino|chinos|khaki|rok|skirt|kulot|jaket|jacket|blazer|jas|cardigan|sweater|hoodie|outer|outerwear|vest|rompi|coat|knit|knitwear|sepatu|shoes?|sneakers?|loafers?|pantofel|heels|mules|sandals?|sendal|slides?|boots?|tas|bag|backpack|ransel|tote|sling\s?bag|dompet|wallet|sabuk|belt|aksesoris|mix|match|padu|padukan|pasangan|styling|stylist|katalog|lookbook|fashion|fesyen|ngantor|kantor|kantoran|kerja|kuliah|ngampus|kampus|kondangan|pesta|hangout|nongkrong|ngopi|sidang|wawancara|interview|dating|kasual|casual|formal|streetwear|minimalis|earth\s?tone|pria|cowok|cowo|wanita|cewek|cewe|men'?s|women'?s|oxford|polo|slim[- ]?fit|regular[- ]?fit|lebaran|wisuda|liburan|pantai|olahraga|gym|levi'?s|levis|skechers|adidas|puma|reebok|asics|new\s+balance|clarks|columbia|wrangler|goodthreads|amazon\s+essentials|under\s+armour|fila|champion|tommy\s+hilfiger|haggar|van\s+heusen)\b/i;
+  /\b(outfit|ootd|baju|pakaian|busana|setelan|kemeja|kaos|kaus|t-?shirt|tee|blouse|blus|tunik|tunic|dress|gaun|celana|jeans|denim|chino|chinos|khaki|rok|skirt|kulot|jaket|jacket|blazer|jas|cardigan|sweater|hoodie|outer|outerwear|vest|rompi|coat|knit|knitwear|sepatu|shoes?|sneakers?|loafers?|pantofel|heels|mules|sandals?|sendal|slides?|boots?|tas|bag|backpack|ransel|tote|sling\s?bag|dompet|wallet|sabuk|belt|aksesoris|mix|match|padu|padukan|pasangan|styling|stylist|katalog|lookbook|fashion|fesyen|ngantor|kantor|kantoran|kerja|kuliah|ngampus|kampus|kondangan|pesta|hangout|nongkrong|ngopi|sidang|wawancara|interview|dating|dinner|anniversary|mertua|konser|bukber|honeymoon|kasual|casual|formal|streetwear|minimalis|earth\s?tone|old\s*money|quiet\s*luxury|smart\s*casual|business\s*casual|capsule\s*wardrobe|coquette|preppy|monokrom|all\s*black|dress\s*code|sawo\s*matang|kuning\s*langsat|undertone|badan\s*berisi|tubuh\s*mungil|bahan\s*(?:katun|linen|wool|wol|suede|kulit|denim|poliester)|pria|cowok|cowo|wanita|cewek|cewe|men'?s|women'?s|oxford|polo|slim[- ]?fit|regular[- ]?fit|lebaran|wisuda|liburan|pantai|olahraga|gym|levi'?s|levis|skechers|adidas|puma|reebok|asics|new\s+balance|clarks|columbia|wrangler|goodthreads|amazon\s+essentials|under\s+armour|fila|champion|tommy\s+hilfiger|haggar|van\s+heusen)\b/i;
 
 const FOLLOWUP_REFINEMENT_RE =
   /\b(warna|hitam|putih|navy|biru|krem|beige|coklat|cokelat|abu|hijau|merah|pink|ungu|kuning|tukar|ganti|opsi lain|alternatif|pilihan lain|lebih gelap|lebih terang|lebih cerah|lebih netral|lebih hemat|lebih murah|turunin budget|turunkan budget|tambah|reset|mulai baru)\b/i;
+
+const SHOPPING_OR_ASSEMBLY_ACTION_RE =
+  /\b(carikan|cari(?:kan)?\s+(?:outfit|ootd|setelan|baju|kemeja|kaos|blouse|tunik|dress|celana|chino|jeans|rok|jaket|blazer|cardigan|sweater|hoodie|outer|sepatu|sneakers?|loafers?|boots?|tas|aksesoris|opsi|pilihan)|rekomendasi(?:kan)?|buatkan|bikinkan|rancang(?:kan)?|susun(?:kan)?|kurasi(?:kan)?|racik(?:kan)?|mix\s*(?:&|and|dan)?\s*match|padukan|padu[- ]?padan|pasangan(?:nya)?|tukar|ganti|tambah(?:kan)?|opsi\s+lain|pilihan\s+lain|alternatif|lebih\s+hemat|lebih\s+murah|turunin|turunkan|budget|di\s*bawah|maksimal|under\s+\d|sudah\s+punya|udah\s+punya|aku\s+punya|saya\s+punya)\b/i;
+
+const FASHION_ADVISORY_RE =
+  /\b(cara\s+(?:merawat|mencuci|membersihkan|menyimpan|menyetrika|menjaga|mengatasi|memilih|memakai|styling|mix)|bagaimana\s+(?:cara\s+)?(?:merawat|mencuci|membersihkan|memilih|memadukan|styling|bedanya)|apa\s+(?:beda|bedanya|perbedaan|arti|itu|kelebihan|kekurangan)|bedanya|perbedaan\s+antara|kenapa\s+(?:kamu\s+)?(?:pilih|memilih|cocok|bagus|rekomendasi)|mengapa\s+(?:kamu\s+)?(?:pilih|memilih|cocok)|jelaskan(?:\s+(?:kenapa|alasan|detail|perbedaan|keunggulan))?|tips\s+(?:styling|berpakaian|fashion|memilih|merawat|layering|warna|outfit)|warna\s+apa\s+(?:yang\s+)?cocok|cocoknya\s+warna\s+apa|bahan\s+apa\s+(?:yang\s+)?(?:bagus|adem|nyaman|awet)|lebih\s+(?:bagus|awet|nyaman|adem)\s+mana|mana\s+yang\s+lebih|bandingkan\s+(?:opsi|pilihan|item|produk|bahan)|seberapa\s+(?:awet|bagus|cocok))\b/i;
 
 const OUT_OF_DOMAIN_RE =
   /\b(laptop|komputer|pc gaming|gaming|hp\b|handphone|smartphone|iphone|samsung|android|xiaomi|ipad|tablet|monitor|keyboard|mouse|kulkas|televisi|tv\b|mesin cuci|kamera|sepeda motor|mobil|otomotif|resep|masakan|makanan|minuman|restoran|saham|crypto|bitcoin|trading|koding|coding|javascript|python|sql|matematika|fisika|kimia|biologi|sejarah|politik|presiden|berita|obat|penyakit|dokter|tiket pesawat|hotel|cuaca|zodiak|skripsi bab|tugas kuliah)\b/i;
@@ -119,21 +130,80 @@ const OUT_OF_DOMAIN_RE =
 const GREETING_OR_HELP_RE =
   /^(?:halo|hai|hi|hey|hello|selamat\s+(?:pagi|siang|sore|malam)|assalamu'?alaikum|permisi|tes|test|ping|makasih|terima kasih|thanks|thank you|ok|oke|sip|siapa kamu|kamu siapa|kamu bisa apa|bisa bantu apa|fitur apa|cara pakai|bantuan|help)\b/i;
 
-export function classifyChatQuery(message: string, hasPhoto: boolean): ChatQueryDomainClass {
+export function classifyChatQuery(
+  message: string,
+  hasPhoto: boolean,
+  hasActiveSession = false
+): ChatQueryDomainClass {
   const clean = String(message || "").trim();
   if (clean && ADVERSARIAL_INJECTION_RE.test(clean)) return "adversarial";
   if (hasPhoto) return "fashion";
   if (!clean) return "greeting";
+
   const hasStrongFashion = STRONG_FASHION_RE.test(clean);
   if (OUT_OF_DOMAIN_RE.test(clean) && !hasStrongFashion) return "out_of_domain";
+
+  const isShoppingAction = SHOPPING_OR_ASSEMBLY_ACTION_RE.test(clean);
+  const isAdvisoryQuestion = FASHION_ADVISORY_RE.test(clean);
+
+  // Consultative fashion Q&A (garment care, color/body theory, why-did-you-pick-this, compare previous options)
+  // NEVER forces a random product card when the user is asking for advice/explanation!
+  if (isAdvisoryQuestion && !isShoppingAction && (hasStrongFashion || hasActiveSession)) {
+    return "fashion_advisory";
+  }
+
   if (hasStrongFashion) return "fashion";
   if (GREETING_OR_HELP_RE.test(clean)) return "greeting";
   if (FOLLOWUP_REFINEMENT_RE.test(clean)) return "fashion";
+  if (hasActiveSession && /\b(tadi|itu|ini|pertama|kedua|ketiga|detail|alasan|cocok|awet|nyaman)\b/i.test(clean)) {
+    return "fashion_advisory";
+  }
+
   const wordCount = clean.split(/\s+/).filter(Boolean).length;
   if (wordCount <= 3 && /\b(halo|hai|hi|hey|test|tes|thanks|makasih|oke|sip)\b/i.test(clean)) {
     return "greeting";
   }
   return "out_of_domain";
+}
+
+export function getCatalogFactsSummary(): {
+  totalSkus: number;
+  uniqueBrands: number;
+  byCategory: Record<string, { count: number; minRp: number; medianRp: number; maxRp: number }>;
+  topBrands: string[];
+} {
+  const store = loadRagStore();
+  const byCatRaw: Record<string, number[]> = {};
+  const brandCounts = new Map<string, number>();
+
+  for (const s of store.skus) {
+    if (!byCatRaw[s.category]) byCatRaw[s.category] = [];
+    byCatRaw[s.category].push(s.priceRp);
+    if (s.brand) brandCounts.set(s.brand, (brandCounts.get(s.brand) || 0) + 1);
+  }
+
+  const byCategory: Record<string, { count: number; minRp: number; medianRp: number; maxRp: number }> = {};
+  for (const [cat, prices] of Object.entries(byCatRaw)) {
+    prices.sort((a, b) => a - b);
+    byCategory[cat] = {
+      count: prices.length,
+      minRp: prices[0] || 0,
+      medianRp: prices[Math.floor(prices.length / 2)] || 0,
+      maxRp: prices[prices.length - 1] || 0,
+    };
+  }
+
+  const topBrands = Array.from(brandCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 12)
+    .map(([b]) => b);
+
+  return {
+    totalSkus: store.skus.length,
+    uniqueBrands: brandCounts.size,
+    byCategory,
+    topBrands,
+  };
 }
 
 function tokenize(text: string): string[] {
@@ -380,18 +450,18 @@ export function extractRagIntent(
     inheritedFromMemory = true;
   }
 
-  // 3. Occasion Detection
+  // 3. Occasion Detection (including natural lifestyle events: dinner, anniversary, calon mertua, konser, bukber)
   const occasions: string[] = [];
-  if (/\b(kantor|ngantor|kantoran|kerja|kerjaan|office|scbd|interview|wawancara|meeting|presentasi|sidang|magang|corporate|bisnis|business|smart[- ]?casual)\b/.test(s)) {
+  if (/\b(kantor|ngantor|kantoran|kerja|kerjaan|office|scbd|interview|wawancara|meeting|presentasi|sidang|magang|corporate|bisnis|business|smart[- ]?casual|business[- ]?casual|mertua|calon\s+mertua)\b/.test(s)) {
     occasions.push("kantor", "smart_casual");
   }
   if (/\b(kuliah|kampus|campus|ngampus|kelas|mahasiswa)\b/.test(s)) {
     occasions.push("kuliah", "daily");
   }
-  if (/\b(hangout|nongkrong|kafe|cafe|ngopi|weekend|brunch|jalan|mall|dating|date|nge-date|santai|liburan|resort|pantai|beach|travel)\b/.test(s)) {
+  if (/\b(hangout|nongkrong|kafe|cafe|ngopi|weekend|brunch|jalan|mall|dating|date|nge-date|santai|liburan|resort|pantai|beach|travel|trip|bali|konser|honeymoon|bukber)\b/.test(s)) {
     occasions.push("hangout", "weekend");
   }
-  if (/\b(kondangan|pesta|nikahan|wedding|wisuda|formal|resepsi|gala|batik|lebaran|ramadan)\b/.test(s)) {
+  if (/\b(kondangan|pesta|nikahan|wedding|wisuda|graduation|formal|resepsi|gala|batik|lebaran|ramadan|anniversary|dinner)\b/.test(s)) {
     occasions.push("kondangan", "formal");
   }
   if (/\b(olahraga|sport|sporty|gym|lari|running|jogging|workout|fitness|activewear)\b/.test(s)) {
@@ -406,12 +476,12 @@ export function extractRagIntent(
     }
   }
 
-  // 4. Vibe Detection
+  // 4. Vibe Detection (supports modern aesthetic cues: old money, quiet luxury, preppy, coquette, all black)
   const vibes: string[] = [];
-  if (/\b(earth|earthy|minimalist|minimalis|linen|natural|clean|calm)\b/.test(s)) vibes.push("earthy_minimalist");
-  if (/\b(formal|rapi|eksekutif|executive|blazer|tailored|elegan|smart|interview|sidang)\b/.test(s)) vibes.push("smart_formal");
-  if (/\b(street|streetwear|skena|boxy|oversized|cargo|edgy|blok m)\b/.test(s)) vibes.push("streetwear");
-  if (/\b(korea|korean|soft|pastel|lucu|manis|feminin|knit|cardigan)\b/.test(s)) vibes.push("korean_soft");
+  if (/\b(earth|earthy|minimalist|minimalis|linen|natural|clean|calm|quiet\s*luxury|old\s*money|capsule)\b/.test(s)) vibes.push("earthy_minimalist");
+  if (/\b(formal|rapi|eksekutif|executive|blazer|tailored|elegan|smart|interview|sidang|old\s*money|quiet\s*luxury|preppy)\b/.test(s)) vibes.push("smart_formal");
+  if (/\b(street|streetwear|skena|boxy|oversized|cargo|edgy|blok m|konser|all\s*black)\b/.test(s)) vibes.push("streetwear");
+  if (/\b(korea|korean|soft|pastel|lucu|manis|feminin|knit|cardigan|coquette)\b/.test(s)) vibes.push("korean_soft");
   if (/\b(casual|kasual|simpel|simple|bersih|monokrom|monochrome)\b/.test(s)) vibes.push("casual_clean");
   if (vibes.length === 0 && !isGenderSwitch && prev?.vibes && prev.vibes.length > 0) {
     vibes.push(...prev.vibes);
@@ -614,7 +684,18 @@ export function extractRagIntent(
   }
 
   const mentionsFullOutfitSet = /\b(outfit|ootd|setelan|paket|bundling|full\s?set|lengkap|mix|match|padu|padukan|pasangan)\b/.test(s);
+  const asksTargetedSwapVerb = /\b(tukar|ganti|ubah|rubah)\b/.test(s) && !/\b(semua|seluruh|setelan baru|konsep baru)\b/.test(s);
+  const canSurgicalSwap =
+    Boolean(prev?.lastSkuIds && prev.lastSkuIds.length >= 2) &&
+    !isGenderSwitch &&
+    !clearsOwnedItem &&
+    asksTargetedSwapVerb &&
+    explicitRequestedSlots.length >= 1 &&
+    explicitRequestedSlots.length < (prev?.neededSlots?.length || 2);
+  const targetSwapSlots: RagSkuCategory[] = canSurgicalSwap ? [...explicitRequestedSlots] : [];
+
   const isSingleSlotSearch =
+    !canSurgicalSwap &&
     !ownedItem &&
     !vision &&
     !mentionsFullOutfitSet &&
@@ -624,7 +705,12 @@ export function extractRagIntent(
   const baseSlots: RagSkuCategory[] = ["atasan", "bawahan", "outer_hijab", "sepatu"];
   let neededSlots = baseSlots.filter((slot) => slot !== ownedItem?.slot);
 
-  if (isSingleSlotSearch) {
+  if (canSurgicalSwap && prev?.neededSlots && prev.neededSlots.length > 0) {
+    neededSlots = Array.from(new Set<RagSkuCategory>([...prev.neededSlots, ...targetSwapSlots])).filter(
+      (slot) => slot !== ownedItem?.slot
+    );
+    inheritedFromMemory = true;
+  } else if (isSingleSlotSearch) {
     neededSlots = [explicitRequestedSlots[0]];
   } else if (asksAddAccessories && !isGenderSwitch && prev?.neededSlots?.length && looksLikeRefinement) {
     neededSlots = Array.from(new Set<RagSkuCategory>([...prev.neededSlots, "aksesoris"])).filter(
@@ -695,6 +781,7 @@ export function extractRagIntent(
     requestedSubCategories,
     preferredBrands,
     isSingleSlotSearch,
+    targetSwapSlots,
     semanticQuery: semanticParts.join(" | "),
     inheritedFromMemory,
   };
@@ -1401,8 +1488,31 @@ export async function runHybridRagRetrieval(
   // ============================================================
   // STAGE 3: BUDGET-AWARE, SINGLE-GENDER & HONEST-COLOR ASSEMBLY
   // ============================================================
+  // Support surgical multi-turn slot swap (e.g. "tukar sepatunya aja warna hitam") by locking
+  // untouched slots to their exact previous real catalog SKUs while re-optimizing ONLY targetSwapSlots!
+  const swapSet = new Set<RagSkuCategory>(intent.targetSwapSlots || []);
+  const lockedPrevBySlot = new Map<RagSkuCategory, RagScoredSku>();
+  if (swapSet.size > 0 && options?.previousContext?.lastSkuIds?.length) {
+    for (const prevId of options.previousContext.lastSkuIds) {
+      const prevSku = store.skuById.get(prevId);
+      if (prevSku && !swapSet.has(prevSku.category)) {
+        const existingInCand = candidates[prevSku.category]?.find((c) => c.id === prevSku.id);
+        const lockedScored: RagScoredSku = existingInCand || {
+          ...prevSku,
+          scores: { vector: 0.9, bm25: 0.9, metadata: 0.95, hybrid: 0.95 },
+        };
+        lockedPrevBySlot.set(prevSku.category, lockedScored);
+        // Ensure locked SKU is at index 0 of candidates[slot] while keeping alternatives for 1-click swap
+        candidates[prevSku.category] = [
+          lockedScored,
+          ...(candidates[prevSku.category] || []).filter((c) => c.id !== lockedScored.id),
+        ].slice(0, topK);
+      }
+    }
+  }
+
   const activeSlots = intent.neededSlots.filter((s) => candidates[s].length > 0);
-  let bestCombo: RagScoredSku[] = activeSlots.map((s) => candidates[s][0]);
+  let bestCombo: RagScoredSku[] = activeSlots.map((s) => lockedPrevBySlot.get(s) || candidates[s][0]);
 
   function scoreOutfitHarmony(combo: RagScoredSku[]): number {
     let bonus = 0;
@@ -1465,7 +1575,11 @@ export async function runHybridRagRetrieval(
     let cheapestAnyCombo: RagScoredSku[] | null = null;
     let cheapestAnySum = Infinity;
 
-    const lists = activeSlots.map((s) => candidates[s].slice(0, 4));
+    const lists = activeSlots.map((s) => {
+      const locked = lockedPrevBySlot.get(s);
+      if (locked) return [locked];
+      return candidates[s].slice(0, 4);
+    });
     const recurse = (depth: number, current: RagScoredSku[], sumPrice: number, sumScore: number) => {
       if (depth === lists.length) {
         const coherent = isOutfitGenderCoherent(current);

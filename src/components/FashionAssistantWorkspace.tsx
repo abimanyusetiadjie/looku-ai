@@ -4,7 +4,6 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   Sparkles,
-  Send,
   ImagePlus,
   X,
   RefreshCw,
@@ -19,8 +18,16 @@ import {
   ShieldCheck,
   Layers,
   Scale,
+  Copy,
+  Check,
+  Square,
+  ChevronDown,
+  ChevronUp,
+  Pencil,
+  Plus,
 } from "lucide-react";
 import Footer from "@/components/Footer";
+import ChatMarkdown from "@/components/ChatMarkdown";
 import type { ChatOutfitCard, OutfitItem, OOTDRecommendation } from "@/lib/types";
 import type {
   RagCatalogSku,
@@ -42,6 +49,12 @@ interface VisionAnalysisPayload {
   recommendedColors?: string[];
 }
 
+interface RagReasoningStage {
+  step: number;
+  title: string;
+  detail: string;
+}
+
 interface AssistantMessage {
   id: string;
   sender: "user" | "assistant";
@@ -55,6 +68,9 @@ interface AssistantMessage {
   visionAnalysis?: VisionAnalysisPayload | null;
   intentGender?: "pria" | "wanita" | "hijab" | "any";
   inheritedFromMemory?: boolean;
+  reasoningStages?: RagReasoningStage[];
+  isStreaming?: boolean;
+  sourcePrompt?: string;
   saved?: boolean;
   isError?: boolean;
   retryPrompt?: string;
@@ -259,8 +275,19 @@ export default function FashionAssistantWorkspace({
   const [hydratedStorage, setHydratedStorage] = useState(false);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
-  const [sendingStage, setSendingStage] = useState(0);
-  const promptInputRef = useRef<HTMLInputElement | null>(null);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+  const [expandedReasoning, setExpandedReasoning] = useState<Record<string, boolean>>({});
+  const promptInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const streamAbortRef = useRef<AbortController | null>(null);
+  const userStoppedRef = useRef<boolean>(false);
+
+  // Auto-resize multi-line editorial textarea like ChatGPT / Claude
+  useEffect(() => {
+    const el = promptInputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
+  }, [input, messages.length]);
 
   // Global '/' keyboard shortcut to focus AI prompt composer + hydrate optional ?prompt= handoff from Catalog Compare
   useEffect(() => {
@@ -324,10 +351,14 @@ export default function FashionAssistantWorkspace({
         localStorage.removeItem(CHAT_STORAGE_KEY);
         return;
       }
-      const compactMsgs = messages.slice(-20).map((m) => ({
-        ...m,
-        userImage: m.userImage && m.userImage.length > 50_000 ? undefined : m.userImage,
-      }));
+      const compactMsgs = messages
+        .filter((m) => !m.isStreaming)
+        .slice(-20)
+        .map((m) => ({
+          ...m,
+          isStreaming: false,
+          userImage: m.userImage && m.userImage.length > 50_000 ? undefined : m.userImage,
+        }));
       localStorage.setItem(
         CHAT_STORAGE_KEY,
         JSON.stringify({ messages: compactMsgs, sessionContext })
@@ -335,19 +366,38 @@ export default function FashionAssistantWorkspace({
     } catch {}
   }, [messages, sessionContext, hydratedStorage]);
 
-  // Animate 3-stage Hybrid RAG progress label while waiting for API
-  useEffect(() => {
-    if (!isSending) {
-      setSendingStage(0);
-      return;
-    }
-    const t1 = setTimeout(() => setSendingStage(1), 450);
-    const t2 = setTimeout(() => setSendingStage(2), 1100);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [isSending]);
+  const stopStreaming = useCallback(() => {
+    userStoppedRef.current = true;
+    streamAbortRef.current?.abort();
+  }, []);
+
+  const handleCopyReply = useCallback(
+    async (msgId: string, text: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        setCopiedMsgId(msgId);
+        setTimeout(() => setCopiedMsgId((curr) => (curr === msgId ? null : curr)), 1800);
+      } catch {
+        onNotify?.({
+          title: "Gagal menyalin",
+          description: "Browser membatasi akses clipboard otomatis.",
+          type: "info",
+        });
+      }
+    },
+    [onNotify]
+  );
+
+  const handleEditPrompt = useCallback((promptText: string) => {
+    setInput(promptText);
+    setTimeout(() => {
+      const el = promptInputRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(promptText.length, promptText.length);
+      }
+    }, 60);
+  }, []);
 
   // Quick constraint pills (optional user shortcuts)
   const [genderPill, setGenderPill] = useState<"auto" | "wanita" | "pria">("auto");
@@ -397,10 +447,13 @@ export default function FashionAssistantWorkspace({
         enrichedQuery = `${enrichedQuery} budget maksimal ${budgetPill / 1000}rb`.trim();
       }
 
-      const historyPayload: RagConversationTurn[] = messages.slice(-6).map((m) => ({
-        role: m.sender,
-        text: m.text.slice(0, 260),
-      }));
+      const historyPayload: RagConversationTurn[] = messages
+        .filter((m) => !m.isStreaming && !m.isError)
+        .slice(-8)
+        .map((m) => ({
+          role: m.sender,
+          text: m.text.slice(0, 620),
+        }));
 
       const nowStr = new Date().toLocaleTimeString("id-ID", {
         hour: "2-digit",
@@ -417,14 +470,39 @@ export default function FashionAssistantWorkspace({
         timestamp: nowStr,
       };
 
-      setMessages((prev) => [...prev, userMsg]);
+      const assistantId = `a_${Date.now() + 1}`;
+      const streamingPlaceholder: AssistantMessage = {
+        id: assistantId,
+        sender: "assistant",
+        text: "",
+        isStreaming: true,
+        sourcePrompt: textToSend,
+        reasoningStages: [
+          {
+            step: 1,
+            title: "Memahami niat & konteks percakapan",
+            detail: "Menganalisis gaya, acara, memori sesi & batasan budget...",
+          },
+        ],
+        timestamp: nowStr,
+      };
+
+      setMessages((prev) => [...prev, userMsg, streamingPlaceholder]);
       if (customText === undefined) setInput("");
       setAttachedImage(null);
       setAttachedName("");
       setIsSending(true);
+      userStoppedRef.current = false;
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 22000);
+      streamAbortRef.current = controller;
+      const timeoutId = setTimeout(() => controller.abort(), 28000);
+
+      const updateAssistant = (updater: (msg: AssistantMessage) => AssistantMessage) => {
+        setMessages((prev) =>
+          prev.map((m) => (m.id === assistantId ? updater(m) : m))
+        );
+      };
 
       try {
         const res = await fetch("/api/chat", {
@@ -436,51 +514,184 @@ export default function FashionAssistantWorkspace({
             imageBase64: imageToSend || undefined,
             history: historyPayload,
             sessionContext,
+            stream: true,
           }),
         });
-        const contentType = res.headers.get("content-type") || "";
-        const data = contentType.includes("application/json") ? await res.json() : null;
 
-        if (!res.ok || !data) {
+        const contentType = res.headers.get("content-type") || "";
+
+        if (!res.ok) {
+          const errData = contentType.includes("application/json")
+            ? await res.json().catch(() => null)
+            : null;
           const errText =
-            data?.reply ||
-            data?.error ||
+            errData?.reply ||
+            errData?.error ||
             (res.status === 429
               ? "Permintaan terlalu cepat. Tunggu sebentar lalu coba kirim ulang."
               : "Server RAG sedang sibuk atau baru selesai deploy. Silakan klik Coba Ulang.");
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `err_${Date.now()}`,
-              sender: "assistant",
-              text: errText,
-              isError: true,
-              retryPrompt: textToSend,
-              timestamp: new Date().toLocaleTimeString("id-ID", {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
-            },
-          ]);
+          updateAssistant((m) => ({
+            ...m,
+            text: errText,
+            isStreaming: false,
+            isError: true,
+            retryPrompt: textToSend,
+          }));
           return;
         }
 
-        const card: ChatOutfitCard | undefined = data.outfitMatch;
+        // Branch 1: True Real-Time SSE Streaming (ChatGPT / Claude / Gemini mode)
+        if (contentType.includes("text/event-stream") && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let sseBuffer = "";
+          let receivedDone = false;
+
+          const processBlock = (rawBlock: string) => {
+            const lines = rawBlock.split("\n");
+            let eventName = "message";
+            const dataLines: string[] = [];
+            for (const line of lines) {
+              if (line.startsWith("event:")) eventName = line.slice(6).trim();
+              else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
+            }
+            if (dataLines.length === 0) return;
+            let payload: any = null;
+            try {
+              payload = JSON.parse(dataLines.join("\n"));
+            } catch {
+              return;
+            }
+
+            if (eventName === "stage") {
+              updateAssistant((m) => {
+                const existing = m.reasoningStages || [];
+                const filtered = existing.filter((s) => s.step !== payload.step);
+                return {
+                  ...m,
+                  reasoningStages: [...filtered, payload].sort((a, b) => a.step - b.step),
+                };
+              });
+            } else if (eventName === "card") {
+              const card: ChatOutfitCard | undefined = payload.outfitMatch || undefined;
+              const initialCursor: Record<string, number> = {};
+              if (Array.isArray(card?.items)) {
+                card.items.forEach((it) => {
+                  initialCursor[it.category] = 0;
+                });
+              }
+              updateAssistant((m) => ({
+                ...m,
+                outfitCard: card,
+                activeItems: Array.isArray(card?.items) ? [...card.items] : undefined,
+                slotCursor: initialCursor,
+                visionAnalysis: payload.visionAnalysis || null,
+                ragTelemetry: payload.ragTelemetry || m.ragTelemetry,
+                intentGender: payload.intent?.gender || "any",
+                inheritedFromMemory: Boolean(payload.intent?.inheritedFromMemory),
+              }));
+            } else if (eventName === "delta") {
+              const chunk = typeof payload?.text === "string" ? payload.text : "";
+              if (chunk) {
+                updateAssistant((m) => ({
+                  ...m,
+                  text: (m.text || "") + chunk,
+                }));
+              }
+            } else if (eventName === "done") {
+              receivedDone = true;
+              const card: ChatOutfitCard | undefined = payload.outfitMatch || undefined;
+              const initialCursor: Record<string, number> = {};
+              if (Array.isArray(card?.items)) {
+                card.items.forEach((it) => {
+                  initialCursor[it.category] = 0;
+                });
+              }
+              if (payload.sessionContext) {
+                setSessionContext(payload.sessionContext as RagSessionContext);
+              }
+              updateAssistant((m) => ({
+                ...m,
+                text:
+                  payload.reply ||
+                  m.text ||
+                  "Berikut rekomendasi yang paling sesuai dari katalog Look.u.",
+                outfitCard: card ?? m.outfitCard,
+                activeItems: Array.isArray(card?.items) ? [...card.items] : m.activeItems,
+                slotCursor: Array.isArray(card?.items) ? initialCursor : m.slotCursor,
+                followUps: Array.isArray(payload.followUps) ? payload.followUps : [],
+                ragTelemetry: payload.ragTelemetry ?? m.ragTelemetry,
+                visionAnalysis: payload.visionAnalysis ?? m.visionAnalysis ?? null,
+                intentGender: payload.intent?.gender || m.intentGender || "any",
+                inheritedFromMemory: Boolean(payload.intent?.inheritedFromMemory),
+                isStreaming: false,
+                timestamp: new Date().toLocaleTimeString("id-ID", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+              }));
+            } else if (eventName === "error") {
+              receivedDone = true;
+              updateAssistant((m) => ({
+                ...m,
+                text:
+                  payload?.reply ||
+                  "Maaf, sistem asisten fashion sedang memproses ulang. Klik Coba Ulang ya.",
+                isStreaming: false,
+                isError: true,
+                retryPrompt: textToSend,
+              }));
+            }
+          };
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            sseBuffer += decoder.decode(value, { stream: true });
+            const blocks = sseBuffer.split("\n\n");
+            sseBuffer = blocks.pop() ?? "";
+            for (const blk of blocks) {
+              if (blk.trim()) processBlock(blk);
+            }
+          }
+          if (sseBuffer.trim()) processBlock(sseBuffer);
+
+          if (!receivedDone) {
+            updateAssistant((m) => ({
+              ...m,
+              isStreaming: false,
+              text: m.text || "Sesi respons selesai.",
+            }));
+          }
+          return;
+        }
+
+        // Branch 2: Graceful JSON fallback
+        const data = contentType.includes("application/json") ? await res.json() : null;
+        if (!data) {
+          updateAssistant((m) => ({
+            ...m,
+            text: "Server RAG sedang sibuk. Silakan klik Coba Ulang.",
+            isStreaming: false,
+            isError: true,
+            retryPrompt: textToSend,
+          }));
+          return;
+        }
+
+        const card: ChatOutfitCard | undefined = data.outfitMatch || undefined;
         const initialCursor: Record<string, number> = {};
         if (Array.isArray(card?.items)) {
           card.items.forEach((it) => {
             initialCursor[it.category] = 0;
           });
         }
-
         if (data.sessionContext) {
           setSessionContext(data.sessionContext as RagSessionContext);
         }
-
-        const assistantMsg: AssistantMessage = {
-          id: `a_${Date.now()}`,
-          sender: "assistant",
-          text: data.reply || "Berikut rekomendasi setelan yang paling sesuai dari katalog LookU.",
+        updateAssistant((m) => ({
+          ...m,
+          text: data.reply || "Berikut rekomendasi yang paling sesuai dari katalog Look.u.",
           outfitCard: card,
           activeItems: Array.isArray(card?.items) ? [...card.items] : undefined,
           slotCursor: initialCursor,
@@ -489,34 +700,47 @@ export default function FashionAssistantWorkspace({
           visionAnalysis: data.visionAnalysis || null,
           intentGender: data.intent?.gender || "any",
           inheritedFromMemory: Boolean(data.intent?.inheritedFromMemory),
-          timestamp: new Date().toLocaleTimeString("id-ID", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-        };
-
-        setMessages((prev) => [...prev, assistantMsg]);
+          isStreaming: false,
+        }));
       } catch (err: any) {
-        const isTimeout = err?.name === "AbortError";
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `err_${Date.now()}`,
-            sender: "assistant",
-            text: isTimeout
+        const isAbort = err?.name === "AbortError";
+        if (isAbort && userStoppedRef.current) {
+          updateAssistant((m) => ({
+            ...m,
+            isStreaming: false,
+            text: m.text
+              ? `${m.text}\n\n*(Generasi dihentikan oleh pengguna)*`
+              : "Generasi dihentikan. Silakan ketik atau ubah pertanyaanmu.",
+          }));
+        } else {
+          updateAssistant((m) => ({
+            ...m,
+            text: isAbort
               ? "Respon AI melebihi batas waktu koneksi. Klik Coba Ulang di bawah agar server RAG langsung merakit rekomendasi."
               : "Maaf, koneksi ke server RAG sedang terganggu. Klik Coba Ulang untuk mengirim ulang pesanmu.",
+            isStreaming: false,
             isError: true,
             retryPrompt: textToSend,
-            timestamp: nowStr,
-          },
-        ]);
+          }));
+        }
       } finally {
         clearTimeout(timeoutId);
+        streamAbortRef.current = null;
         setIsSending(false);
       }
     },
     [input, attachedImage, isSending, genderPill, budgetPill, messages, sessionContext]
+  );
+
+  const handleRegenerate = useCallback(
+    (sourcePrompt?: string) => {
+      if (!sourcePrompt || isSending) return;
+      const altPrompt = /\b(opsi lain|alternatif)\b/i.test(sourcePrompt)
+        ? sourcePrompt
+        : `${sourcePrompt} (carikan opsi alternatif lain)`;
+      void sendMessage(altPrompt, null);
+    },
+    [isSending, sendMessage]
   );
 
   // Auto-trigger prompt when coming from Catalog Explorer (`/?q=...`)
@@ -694,47 +918,72 @@ export default function FashionAssistantWorkspace({
         </div>
       )}
 
-      {/* Main Clean Editorial Prompt Row */}
+      {/* Main Clean Editorial Prompt Row (Multi-line Enter to Send, Shift+Enter for Newline, Stop Button when Streaming) */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          if (isSending) {
+            stopStreaming();
+            return;
+          }
           if (!input.trim() && !attachedImage) {
             promptInputRef.current?.focus();
             return;
           }
           void sendMessage();
         }}
-        className="flex items-center gap-2 p-2 sm:p-2.5"
+        className="flex items-end gap-2 p-2 sm:p-2.5"
       >
-        <input
+        <textarea
           ref={promptInputRef}
-          type="text"
+          rows={1}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Tanya outfit kantor, kasual, budget, atau padukan bajumu..."
-          aria-label="Ketik permintaan outfit ke AI Stylist (tekan garis miring untuk fokus)"
-          className="flex-1 h-11 px-2.5 text-sm text-[#181A18] placeholder:text-[#968E84] bg-transparent outline-none"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              if (!isSending && (input.trim() || attachedImage)) {
+                void sendMessage();
+              }
+            }
+          }}
+          placeholder="Tanya outfit kantor, kasual, tips styling, perawatan, atau padukan bajumu..."
+          aria-label="Ketik pertanyaan fashion atau permintaan outfit ke AI Stylist (tekan garis miring untuk fokus)"
+          className="flex-1 min-h-[44px] max-h-[150px] py-2.5 px-2.5 text-sm text-[#181A18] placeholder:text-[#968E84] bg-transparent outline-none resize-none leading-[1.45]"
         />
 
-        {!input && (
+        {!input && !isSending && (
           <kbd
             aria-hidden="true"
             title="Tekan / untuk langsung mengetik prompt"
-            className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 bg-[#FAF9F7] border border-[#E5DDD0] text-[10px] font-mono text-[#8A7A68] shrink-0"
+            className="hidden sm:inline-flex items-center justify-center mb-2.5 px-1.5 py-0.5 bg-[#FAF9F7] border border-[#E5DDD0] text-[10px] font-mono text-[#8A7A68] shrink-0"
           >
             /
           </kbd>
         )}
 
-        <button
-          type="submit"
-          disabled={isSending}
-          aria-label="Kirim pesan"
-          className="h-11 px-5 sm:px-6 rounded-none bg-[#181A18] hover:bg-[#BA5D38] disabled:opacity-50 text-white text-[11px] font-semibold uppercase tracking-[0.15em] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
-        >
-          <span className="hidden sm:inline">Racik OOTD</span>
-          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
+        {isSending ? (
+          <button
+            type="button"
+            onClick={stopStreaming}
+            aria-label="Hentikan generasi respons"
+            className="h-11 px-5 rounded-none bg-[#BA5D38] hover:bg-[#181A18] text-white text-[11px] font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
+          >
+            <Square className="w-3 h-3 fill-current" aria-hidden="true" />
+            <span className="hidden sm:inline">Hentikan</span>
+          </button>
+        ) : (
+          <button
+            type="submit"
+            aria-label="Kirim pesan"
+            className="h-11 px-5 sm:px-6 rounded-none bg-[#181A18] hover:bg-[#BA5D38] text-white text-[11px] font-semibold uppercase tracking-[0.15em] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
+          >
+            <span className="hidden sm:inline">
+              {messages.length > 0 ? "Kirim" : "Racik OOTD"}
+            </span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        )}
       </form>
 
       {/* Whisper-Quiet Editorial Toolbar: Upload + Gender + Budget */}
@@ -1313,210 +1562,315 @@ export default function FashionAssistantWorkspace({
         </div>
       ) : (
         /* ============================================================ */
-        /* ACTIVE CONVERSATION THREAD                                   */
+        /* ACTIVE CONVERSATION THREAD — CLAUDE / CHATGPT EDITORIAL UX   */
         /* ============================================================ */
-        <div className="flex-1 flex flex-col w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 pb-24 md:pb-10">
-        <div className="flex-1 flex flex-col gap-5 pb-6">
-          {/* Top Thread Utility Bar */}
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#181A18]/10">
-            <div className="flex items-center gap-2 text-xs font-mono text-[#181A18]/70">
-              <Sparkles className="w-3.5 h-3.5 text-[#8C5A3C]" />
-              <span className="font-semibold text-[#181A18]">Sesi Konsultasi AI Fashion</span>
-              <span className="hidden sm:inline text-[#181A18]/40">
-                · {catalogStats.total.toLocaleString("id-ID")} SKU Terkurasi Amazon 2023
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setMessages([]);
-                setSessionContext(null);
-              }}
-              className="text-[11px] font-mono font-semibold text-[#181A18]/75 hover:text-[#181A18] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EFECE6] hover:bg-[#E5DED4] transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-3 h-3" />
-              <span>Kembali ke Beranda</span>
-            </button>
-          </div>
-
-          {messages.map((msg) => {
-            if (msg.sender === "user") {
-              return (
-                <div key={msg.id} className="flex justify-end">
-                  <div className="max-w-[85%] sm:max-w-[72%] rounded-2xl rounded-tr-sm bg-[#181A18] text-[#FAF8F5] px-4 py-3 shadow-xs space-y-2">
-                    {msg.userImage && (
-                      <div className="w-40 aspect-[4/5] rounded-xl overflow-hidden border border-white/15 bg-black/20">
-                        <img
-                          src={msg.userImage}
-                          alt="Foto unggahan pengguna"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    )}
-                    <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
-                    <div className="text-[10px] font-mono text-white/45 text-right">{msg.timestamp}</div>
-                  </div>
+        <div className="flex-1 flex flex-col w-full max-w-3xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-24 md:pb-10">
+          <div className="flex-1 flex flex-col gap-6 pb-8">
+            {/* Top Thread Utility Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5DDD0]">
+              <div className="flex items-center gap-2.5">
+                <Sparkles className="w-4 h-4 text-[#BA5D38]" aria-hidden="true" />
+                <div>
+                  <span className="font-serif text-[16px] font-medium text-[#181A18]">
+                    Look.u AI Stylist
+                  </span>
+                  <span className="hidden sm:inline text-[11px] font-mono text-[#8A7A68] ml-2">
+                    · Hybrid RAG · {catalogStats.total.toLocaleString("id-ID")} SKU Nyata
+                  </span>
                 </div>
-              );
-            }
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopStreaming();
+                    setMessages([]);
+                    setSessionContext(null);
+                    setExpandedReasoning({});
+                  }}
+                  className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#181A18] hover:text-[#BA5D38] inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#E4DCD0] hover:border-[#181A18] transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Obrolan Baru</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopStreaming();
+                    setMessages([]);
+                    setSessionContext(null);
+                  }}
+                  className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#66635E] hover:text-[#181A18] inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F4F0E8] hover:bg-[#E8DFD1] transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Kembali ke Beranda</span>
+                </button>
+              </div>
+            </div>
 
-            // Assistant Turn + Interactive RAG Outfit Card
-            const activeItems = msg.activeItems || msg.outfitCard?.items || [];
-            const isSingleList = msg.outfitCard?.displayMode === "single_item_list";
-            const liveTotalRp = isSingleList
-              ? activeItems.reduce(
-                  (min, it) => {
+            {messages.map((msg, msgIdx) => {
+              if (msg.sender === "user") {
+                return (
+                  <div key={msg.id} className="group flex justify-end">
+                    <div className="flex flex-col items-end gap-1.5 max-w-[88%] sm:max-w-[78%]">
+                      <div className="bg-[#181A18] text-[#FAF9F7] px-4 py-3 space-y-2">
+                        {msg.userImage && (
+                          <div className="w-40 aspect-[4/5] overflow-hidden border border-white/15 bg-black/20">
+                            <img
+                              src={msg.userImage}
+                              alt="Foto unggahan pengguna"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
+                        <p className="text-[13.5px] sm:text-sm leading-relaxed whitespace-pre-wrap">
+                          {msg.text}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2.5 px-0.5 text-[10.5px] font-mono text-[#968E84]">
+                        <span>{msg.timestamp}</span>
+                        {!isSending && (
+                          <button
+                            type="button"
+                            onClick={() => handleEditPrompt(msg.text)}
+                            title="Sunting & kirim ulang prompt ini"
+                            className="inline-flex items-center gap-1 text-[#8A7A68] hover:text-[#181A18] transition-colors cursor-pointer"
+                          >
+                            <Pencil className="w-3 h-3" aria-hidden="true" />
+                            <span>Edit</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              // Assistant Turn (Claude / ChatGPT Editorial Style + Collapsible RAG Reasoning + Grounded Card)
+              const activeItems = msg.activeItems || msg.outfitCard?.items || [];
+              const isSingleList = msg.outfitCard?.displayMode === "single_item_list";
+              const liveTotalRp = isSingleList
+                ? activeItems.reduce((min, it) => {
                     const p = parsePriceRp(it.estimatedPrice);
                     return p > 0 && p < min ? p : min;
-                  },
-                  Infinity
-                )
-              : activeItems.reduce(
-                  (sum, it) => sum + parsePriceRp(it.estimatedPrice),
-                  0
-                );
-            const displayPriceRp = Number.isFinite(liveTotalRp) ? liveTotalRp : 0;
-            const tel = msg.ragTelemetry;
+                  }, Infinity)
+                : activeItems.reduce((sum, it) => sum + parsePriceRp(it.estimatedPrice), 0);
+              const displayPriceRp = Number.isFinite(liveTotalRp) ? liveTotalRp : 0;
+              const tel = msg.ragTelemetry;
+              const isLatestAssistant = msgIdx === messages.length - 1;
+              const stages = msg.reasoningStages || [];
+              const showReasoningOpen = Boolean(msg.isStreaming || expandedReasoning[msg.id]);
+              const isAdvisory = tel?.domainGuardClass === "fashion_advisory";
 
-            return (
-              <div key={msg.id} className="flex flex-col gap-3 max-w-full">
-                {/* Stylist Explanation Bubble */}
-                <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#181A18] text-[#FAF8F5] flex items-center justify-center shrink-0 mt-0.5">
-                    <Sparkles className="w-4 h-4 text-[#E6B39A]" />
+              return (
+                <div key={msg.id} className="flex items-start gap-3 max-w-full">
+                  <div className="w-8 h-8 bg-[#181A18] text-[#FAF9F7] flex items-center justify-center shrink-0 mt-0.5">
+                    <Sparkles
+                      className={`w-4 h-4 text-[#D99B78] ${msg.isStreaming ? "animate-pulse" : ""}`}
+                      aria-hidden="true"
+                    />
                   </div>
-                  <div className="flex-1 min-w-0 space-y-2.5">
-                    <div className="bg-white border border-[#181A18]/10 rounded-2xl rounded-tl-sm px-4 py-3 shadow-2xs space-y-2">
-                      {/* Vision Detection Summary if user uploaded a photo */}
-                      {msg.visionAnalysis && (
-                        <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#8C5A3C]/20 text-[11px] flex flex-wrap items-center gap-2">
-                          <span className="font-mono font-bold uppercase text-[#8C5A3C]">
-                            📸 Vision AI:
-                          </span>
-                          {msg.visionAnalysis.mode === "garment" ? (
-                            <span className="text-[#181A18]">
-                              Terdeteksi <strong>{msg.visionAnalysis.garmentName}</strong> (
-                              {msg.visionAnalysis.dominantColor || "Netral"} ·{" "}
-                              {msg.visionAnalysis.material || "Katun"}) — dijadikan jangkar Mix &amp; Match.
-                            </span>
-                          ) : (
-                            <span className="text-[#181A18]">
-                              Skin tone <strong>{msg.visionAnalysis.skinTone || "medium"}</strong> ·
-                              Rekomendasi warna:{" "}
-                              {(msg.visionAnalysis.recommendedColors || []).join(", ")}.
-                            </span>
-                          )}
-                        </div>
-                      )}
 
-                      <p className="text-xs sm:text-sm text-[#181A18] leading-relaxed">{msg.text}</p>
+                  <div className="flex-1 min-w-0 space-y-3.5">
+                    {/* Collapsible Claude-Style RAG Reasoning & Verification Drawer */}
+                    {(stages.length > 0 || tel) && (
+                      <div className="border border-[#E5DDD0] bg-[#FAF8F4]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedReasoning((prev) => ({
+                              ...prev,
+                              [msg.id]: !prev[msg.id],
+                            }))
+                          }
+                          aria-expanded={showReasoningOpen}
+                          className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left hover:bg-[#F3EEE5] transition-colors cursor-pointer"
+                        >
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#5E5850]">
+                            {msg.isStreaming ? (
+                              <>
+                                <span className="w-3 h-3 border-2 border-[#181A18]/20 border-t-[#BA5D38] rounded-full animate-spin shrink-0" />
+                                <span className="font-semibold text-[#181A18]">
+                                  {stages[stages.length - 1]?.title || "Menyusun respons..."}
+                                </span>
+                              </>
+                            ) : isAdvisory ? (
+                              <>
+                                <ShieldCheck className="w-3.5 h-3.5 text-[#445C42] shrink-0" />
+                                <span className="font-semibold text-[#181A18]">
+                                  Mode Konsultasi Fashion
+                                </span>
+                                <span>
+                                  ·{" "}
+                                  {(tel?.groundedSkuIds || []).length > 0
+                                    ? `Merujuk ${tel!.groundedSkuIds.length} SKU Sesi`
+                                    : "Edukasi & Tips Styling"}
+                                </span>
+                              </>
+                            ) : tel ? (
+                              <>
+                                <ShieldCheck className="w-3.5 h-3.5 text-[#445C42] shrink-0" />
+                                <span className="font-semibold text-[#181A18]">
+                                  0% Halusinasi · {(tel.groundedSkuIds || []).length} SKU Nyata
+                                </span>
+                                <span className="hidden sm:inline text-[#8A7A68]">
+                                  · {tel.embeddingUsed ? "RRF 256-d + BM25" : "BM25 Hybrid"} ·{" "}
+                                  {tel.retrievalLatencyMs ?? 0} ms
+                                </span>
+                                {tel.budgetConstraintSatisfied ? (
+                                  <span className="text-[#2F6B48] font-semibold">· ✓ Budget Fit</span>
+                                ) : (
+                                  <span className="text-[#BA5D38] font-semibold">· ⚠ Min. Katalog</span>
+                                )}
+                              </>
+                            ) : (
+                              <span className="font-semibold text-[#181A18]">
+                                Proses Penalaran Look.u
+                              </span>
+                            )}
+                          </div>
+                          {showReasoningOpen ? (
+                            <ChevronUp className="w-3.5 h-3.5 text-[#8A7A68] shrink-0" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5 text-[#8A7A68] shrink-0" />
+                          )}
+                        </button>
+
+                        {showReasoningOpen && (
+                          <div className="px-3.5 py-2.5 border-t border-[#E8DFD1] space-y-2 text-[11px] font-mono text-[#5E5850]">
+                            {stages.map((st) => (
+                              <div key={st.step} className="flex items-start gap-2">
+                                <span className="text-[#BA5D38] font-bold shrink-0">0{st.step}</span>
+                                <div className="min-w-0">
+                                  <div className="font-semibold text-[#181A18]">{st.title}</div>
+                                  <div className="text-[10.5px] text-[#7A7267]">{st.detail}</div>
+                                </div>
+                              </div>
+                            ))}
+
+                            {tel && !isAdvisory && (
+                              <div className="pt-2 border-t border-[#EAE2D6] flex flex-wrap items-center gap-1.5 text-[10px]">
+                                <span className="px-2 py-0.5 bg-white border border-[#E5DDD0] text-[#181A18]">
+                                  Pool {tel.filteredPoolSize ?? 0}/{tel.catalogSize ?? 1000} SKU
+                                </span>
+                                {typeof tel.coherenceScore === "number" && tel.coherenceScore > 0 && (
+                                  <span className="px-2 py-0.5 bg-white border border-[#E5DDD0] text-[#181A18]">
+                                    Koherensi {tel.coherenceScore}%
+                                  </span>
+                                )}
+                                {tel.genderConstraintSatisfied && (
+                                  <span className="px-2 py-0.5 bg-[#EDF5F0] text-[#1F5E3B]">
+                                    ✓ Gender Sesuai
+                                  </span>
+                                )}
+                                {tel.proseFactualityVerified && (
+                                  <span className="px-2 py-0.5 bg-[#EDF5F0] text-[#1F5E3B]">
+                                    ✓ Prosa &amp; Harga Sinkron
+                                  </span>
+                                )}
+                                {msg.inheritedFromMemory && (
+                                  <span className="px-2 py-0.5 bg-[#FBF4EC] text-[#9A4D2B] border border-[#E6CBB3]">
+                                    ↺ Memori Multi-Turn
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Vision AI Detection Banner */}
+                    {msg.visionAnalysis && (
+                      <div className="p-3 bg-[#F4F0E8] border border-[#E4DCD0] text-[12px] flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold uppercase text-[#BA5D38] text-[10.5px] tracking-wider">
+                          Vision AI:
+                        </span>
+                        {msg.visionAnalysis.mode === "garment" ? (
+                          <span className="text-[#181A18]">
+                            Terdeteksi <strong>{msg.visionAnalysis.garmentName}</strong> (
+                            {msg.visionAnalysis.dominantColor || "Netral"} ·{" "}
+                            {msg.visionAnalysis.material || "Katun"}) — dijadikan jangkar Mix &amp; Match.
+                          </span>
+                        ) : (
+                          <span className="text-[#181A18]">
+                            Skin tone <strong>{msg.visionAnalysis.skinTone || "medium"}</strong> ·
+                            Rekomendasi warna:{" "}
+                            {(msg.visionAnalysis.recommendedColors || []).join(", ")}.
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Rich Editorial Markdown Assistant Prose (Live Streaming!) */}
+                    <div className="bg-white border border-[#E5DDD0] px-5 py-4 space-y-2.5">
+                      {msg.text ? (
+                        <ChatMarkdown content={msg.text} isStreaming={Boolean(msg.isStreaming)} />
+                      ) : msg.isStreaming ? (
+                        <div className="flex items-center gap-2 text-xs text-[#8A7A68] py-1">
+                          <span className="w-2 h-2 rounded-full bg-[#BA5D38] animate-pulse" />
+                          <span>Menulis rekomendasi gaya personal untukmu...</span>
+                        </div>
+                      ) : null}
 
                       {msg.isError && msg.retryPrompt && (
-                        <div className="pt-1">
+                        <div className="pt-1.5">
                           <button
                             type="button"
                             onClick={() => void sendMessage(msg.retryPrompt, null)}
-                            className="px-3 py-1.5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-4 py-2 bg-[#181A18] hover:bg-[#BA5D38] text-white text-[11px] font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>Coba Kirim Ulang</span>
                           </button>
                         </div>
                       )}
-
-                      {/* Transparent Hybrid RAG Telemetry Strip */}
-                      {tel && (
-                        <div className="pt-2 border-t border-[#181A18]/8 flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-[#181A18]/65">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
-                            <ShieldCheck className="w-3 h-3" />
-                            <span>0% Halusinasi · {(tel.groundedSkuIds || []).length} SKU Nyata</span>
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80">
-                            {tel.embeddingUsed ? `RRF k=60 · ${tel.embeddingDims || 256}-d + BM25` : "BM25 Hybrid"}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80">
-                            Pool {tel.filteredPoolSize ?? 0}/{tel.catalogSize ?? 1000} SKU
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80">
-                            {tel.retrievalLatencyMs ?? 0} ms
-                          </span>
-                          {tel.budgetConstraintSatisfied ? (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                              ✓ Budget Fit
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
-                              ⚠ Min. Katalog
-                            </span>
-                          )}
-                          {tel.genderConstraintSatisfied && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                              ✓ Filter Sesuai
-                            </span>
-                          )}
-                          {tel.proseFactualityVerified && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                              ✓ Prosa &amp; Harga Sinkron
-                            </span>
-                          )}
-                          {typeof tel.coherenceScore === "number" && tel.coherenceScore > 0 && (
-                            <span className="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[#181A18]/80 font-semibold">
-                              Koherensi {tel.coherenceScore}%
-                            </span>
-                          )}
-                          {msg.inheritedFromMemory && (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
-                              ↺ Memori Multi-Turn
-                            </span>
-                          )}
-                        </div>
-                      )}
                     </div>
 
-                    {/* INTERACTIVE RAG OUTFIT CARD + 1-CLICK SLOT SWAPPER */}
+                    {/* INTERACTIVE GROUNDED OUTFIT CARD (Luxury Editorial Style) */}
                     {msg.outfitCard && activeItems.length > 0 && (
-                      <div className="bg-white border border-[#181A18]/15 rounded-2xl overflow-hidden shadow-xs">
+                      <div className="bg-white border border-[#DED5C6] overflow-hidden">
                         {/* Card Header */}
-                        <div className="px-4 py-3 bg-[#FAF8F5] border-b border-[#181A18]/10 flex flex-wrap items-center justify-between gap-2">
+                        <div className="px-5 py-3.5 bg-[#FAF8F4] border-b border-[#E5DDD0] flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#8C5A3C]">
+                            <div className="text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
                               {msg.outfitCard.subtitle}
                             </div>
-                            <h3 className="font-semibold tracking-tight text-base sm:text-lg text-[#181A18] leading-snug">
+                            <h3 className="font-serif font-medium text-[18px] sm:text-[20px] text-[#181A18] leading-snug mt-0.5">
                               {msg.outfitCard.title}
                             </h3>
                           </div>
                           <div className="text-right">
-                            <div className="text-[10px] font-mono uppercase text-[#181A18]/50">
+                            <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#8A7A68]">
                               {isSingleList ? "Harga Mulai" : "Total Belanja Aktif"}
                             </div>
-                            <div className="font-mono text-base font-bold text-[#181A18]">
+                            <div className="font-mono text-base font-bold text-[#181A18] tabular-nums">
                               {formatRp(displayPriceRp)}
                             </div>
                           </div>
                         </div>
 
                         {/* Interactive Slot List */}
-                        <div className="divide-y divide-[#181A18]/8">
+                        <div className="divide-y divide-[#ECE5D9]">
                           {activeItems.map((item, idx) => {
                             const alts = msg.outfitCard?.slotAlternatives?.[item.category] || [];
                             const canSwap = !item.isOwnedItem && alts.length > 1;
                             const altPos =
-                              (alts.findIndex((a) => a.skuId && a.skuId === item.skuId) + 1) || 1;
+                              alts.findIndex((a) => a.skuId && a.skuId === item.skuId) + 1 || 1;
 
                             return (
                               <div
                                 key={`${item.category}_${idx}`}
-                                className="p-3 sm:px-4 flex items-center gap-3 hover:bg-[#FAF8F5]/60 transition-colors"
+                                className="p-3.5 sm:px-5 flex items-center gap-3.5 hover:bg-[#FAF8F4]/70 transition-colors"
                               >
-                                {/* Packshot Thumbnail */}
-                                <div className="w-14 h-16 rounded-xl bg-white border border-[#181A18]/12 overflow-hidden shrink-0 flex items-center justify-center p-1">
+                                {/* Zero-Overlay Packshot Thumbnail blended on warm parchment */}
+                                <div className="w-16 h-[74px] bg-[#F4F0E8] border border-[#E6DFD3] overflow-hidden shrink-0 flex items-center justify-center p-1.5">
                                   <img
                                     src={item.imageUrl || "/fallback-garment.svg"}
                                     alt={item.name}
                                     loading="lazy"
                                     decoding="async"
-                                    className="w-full h-full object-contain bg-white"
+                                    className="max-w-full max-h-full object-contain mix-blend-multiply"
                                     onError={(e) => {
                                       e.currentTarget.onerror = null;
                                       e.currentTarget.src = "/fallback-garment.svg";
@@ -1527,33 +1881,34 @@ export default function FashionAssistantWorkspace({
                                 {/* SKU Details */}
                                 <div className="flex-1 min-w-0 space-y-0.5">
                                   <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#8C5A3C]">
+                                    <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#BA5D38]">
                                       {CATEGORY_LABELS[item.category] || item.category}
                                     </span>
                                     {item.brand && (
-                                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#EFECE6] text-[#181A18]/80 font-semibold">
+                                      <span className="text-[10px] font-mono px-1.5 py-0.5 bg-[#F4F0E8] text-[#181A18] font-semibold">
                                         {item.brand}
                                       </span>
                                     )}
                                     {item.isOwnedItem && (
-                                      <span className="text-[11px] font-mono px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold uppercase">
+                                      <span className="text-[10px] font-mono px-1.5 py-0.5 bg-[#EDF5F0] text-[#1F5E3B] font-bold uppercase">
                                         Milik Pribadi
                                       </span>
                                     )}
                                   </div>
 
-                                  <div className="text-xs sm:text-sm font-semibold text-[#181A18] line-clamp-1">
+                                  <div className="font-serif text-[14.5px] sm:text-[15.5px] font-medium text-[#181A18] line-clamp-1">
                                     {item.name}
                                   </div>
 
-                                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#181A18]/60">
+                                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#7A7267]">
                                     <span className="inline-flex items-center gap-1">
-                                      {item.color !== "Sesuai Foto Produk" && item.color !== "Sesuai Item Kamu" && (
-                                        <span
-                                          className="w-2.5 h-2.5 rounded-full ring-1 ring-black/15 shrink-0"
-                                          style={{ backgroundColor: item.colorHex || "#94A3B8" }}
-                                        />
-                                      )}
+                                      {item.color !== "Sesuai Foto Produk" &&
+                                        item.color !== "Sesuai Item Kamu" && (
+                                          <span
+                                            className="w-2.5 h-2.5 rounded-full ring-1 ring-black/15 shrink-0"
+                                            style={{ backgroundColor: item.colorHex || "#94A3B8" }}
+                                          />
+                                        )}
                                       <span>{item.color}</span>
                                     </span>
                                     <span>·</span>
@@ -1563,9 +1918,9 @@ export default function FashionAssistantWorkspace({
                                   </div>
                                 </div>
 
-                                {/* Price + Swap + Shopee Link */}
+                                {/* Price + Swap + Studio + Amazon */}
                                 <div className="flex flex-col items-end gap-1.5 shrink-0">
-                                  <span className="font-mono text-xs font-bold text-[#181A18]">
+                                  <span className="font-mono text-xs font-bold text-[#181A18] tabular-nums">
                                     {item.estimatedPrice}
                                   </span>
 
@@ -1575,7 +1930,7 @@ export default function FashionAssistantWorkspace({
                                         type="button"
                                         onClick={() => handleSwapSlot(msg.id, idx, item.category)}
                                         title="Tukar ke alternatif SKU lain dari hasil Hybrid RAG"
-                                        className="px-2 py-1 rounded-lg bg-[#EFECE6] hover:bg-[#181A18] hover:text-white text-[#181A18] text-[10px] font-mono font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                        className="px-2 py-1 bg-[#F4F0E8] hover:bg-[#181A18] hover:text-white text-[#181A18] border border-[#E4DCD0] text-[10px] font-mono font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
                                       >
                                         <RefreshCw className="w-3 h-3" />
                                         <span>
@@ -1587,30 +1942,32 @@ export default function FashionAssistantWorkspace({
                                     {!item.isOwnedItem && item.skuId && (
                                       <Link
                                         href={`/studio?sku=${encodeURIComponent(item.skuId)}`}
-                                        className="px-2 py-1 rounded-lg bg-[#FAF9F7] hover:bg-[#141414] text-[#141414] hover:text-white border border-black/12 text-[10px] font-medium inline-flex items-center gap-0.5 transition-colors"
+                                        className="px-2 py-1 bg-white hover:bg-[#181A18] text-[#181A18] hover:text-white border border-[#DED5C6] text-[10px] font-semibold uppercase tracking-wider inline-flex items-center transition-colors"
                                       >
                                         <span>Studio</span>
                                       </Link>
                                     )}
 
-                                    {!item.isOwnedItem && item.brandUrl && !item.brandUrl.includes("shopee.co.id") && (
-                                      <a
-                                        href={item.brandUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={() =>
-                                          trackAffiliateClick(
-                                            "amazon",
-                                            item.shopeeQuery || item.name,
-                                            "outfit_card"
-                                          )
-                                        }
-                                        className="px-2 py-1 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-[10px] font-medium inline-flex items-center gap-0.5 transition-colors"
-                                      >
-                                        <span>Amazon</span>
-                                        <ArrowUpRight className="w-3 h-3" />
-                                      </a>
-                                    )}
+                                    {!item.isOwnedItem &&
+                                      item.brandUrl &&
+                                      !item.brandUrl.includes("shopee.co.id") && (
+                                        <a
+                                          href={item.brandUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          onClick={() =>
+                                            trackAffiliateClick(
+                                              "amazon",
+                                              item.shopeeQuery || item.name,
+                                              "outfit_card"
+                                            )
+                                          }
+                                          className="px-2 py-1 bg-[#181A18] hover:bg-[#BA5D38] text-white text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-0.5 transition-colors"
+                                        >
+                                          <span>Amazon</span>
+                                          <ArrowUpRight className="w-3 h-3" />
+                                        </a>
+                                      )}
                                   </div>
                                 </div>
                               </div>
@@ -1618,8 +1975,8 @@ export default function FashionAssistantWorkspace({
                           })}
                         </div>
 
-                        {/* Action Bar: Open Full Outfit in Studio + Save to Wardrobe + Catalog */}
-                        <div className="p-3 sm:px-4 bg-[#FAF8F5] border-t border-[#181A18]/10 flex flex-wrap items-center gap-2">
+                        {/* Action Bar: Studio + Save Wardrobe + Catalog */}
+                        <div className="p-3.5 sm:px-5 bg-[#FAF8F4] border-t border-[#E5DDD0] flex flex-wrap items-center gap-2">
                           <Link
                             href={(() => {
                               const ids = activeItems
@@ -1633,19 +1990,21 @@ export default function FashionAssistantWorkspace({
                                 ? `/studio?sku=${encodeURIComponent(ids[0])}`
                                 : "/studio";
                             })()}
-                            className="flex-1 min-w-[160px] h-10 px-4 rounded-xl bg-[#181A18] hover:bg-[#8C5A3C] text-[#FAF8F5] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors"
+                            className="flex-1 min-w-[160px] h-10 px-4 bg-[#181A18] hover:bg-[#BA5D38] text-white text-[11px] font-semibold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 transition-colors"
                           >
-                            <Shuffle className="w-4 h-4 text-[#E6B39A]" aria-hidden="true" />
-                            <span>{isSingleList ? "Coba di Studio Mix & Match" : "Rakit Setelan di Studio"}</span>
+                            <Shuffle className="w-3.5 h-3.5 text-[#D99B78]" aria-hidden="true" />
+                            <span>
+                              {isSingleList ? "Coba di Studio Mix & Match" : "Rakit Setelan di Studio"}
+                            </span>
                           </Link>
 
                           <button
                             type="button"
                             onClick={() => handleSaveOutfit(msg)}
-                            className={`h-10 px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                            className={`h-10 px-4 border text-[11px] font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                               msg.saved
-                                ? "bg-emerald-50 border-emerald-300 text-emerald-800"
-                                : "bg-white hover:bg-[#EFECE6] border-[#181A18]/20 text-[#181A18]"
+                                ? "bg-[#EDF5F0] border-[#1F5E3B]/30 text-[#1F5E3B]"
+                                : "bg-white hover:bg-[#F4F0E8] border-[#DED5C6] text-[#181A18]"
                             }`}
                           >
                             {msg.saved ? (
@@ -1663,25 +2022,63 @@ export default function FashionAssistantWorkspace({
 
                           <Link
                             href="/lookbook"
-                            className="h-10 px-3.5 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#181A18]/20 text-[#181A18] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                            className="h-10 px-4 bg-white hover:bg-[#F4F0E8] border border-[#DED5C6] text-[#181A18] text-[11px] font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-colors"
                           >
                             <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span className="hidden sm:inline">Katalog {catalogStats.total} SKU</span>
+                            <span className="hidden sm:inline">Katalog {catalogStats.total}</span>
                             <span className="sm:hidden">Katalog</span>
                           </Link>
                         </div>
                       </div>
                     )}
 
-                    {/* Follow-Up Suggestion Chips */}
-                    {msg.followUps && msg.followUps.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {/* ChatGPT / Claude-Style Message Action Row (Copy + Regenerate + Timestamp) */}
+                    {!msg.isStreaming && msg.text && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-[#8A7A68]">
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyReply(msg.id, msg.text)}
+                            className="inline-flex items-center gap-1.5 hover:text-[#181A18] transition-colors cursor-pointer"
+                          >
+                            {copiedMsgId === msg.id ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-[#1F5E3B]" />
+                                <span className="text-[#1F5E3B] font-medium">Tersalin</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>Salin</span>
+                              </>
+                            )}
+                          </button>
+
+                          {isLatestAssistant && msg.sourcePrompt && !msg.isError && (
+                            <button
+                              type="button"
+                              onClick={() => handleRegenerate(msg.sourcePrompt)}
+                              disabled={isSending}
+                              className="inline-flex items-center gap-1.5 hover:text-[#181A18] disabled:opacity-40 transition-colors cursor-pointer"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>Racik Ulang</span>
+                            </button>
+                          )}
+                        </div>
+                        <span className="font-mono text-[10px] text-[#9A9186]">{msg.timestamp}</span>
+                      </div>
+                    )}
+
+                    {/* Contextual Follow-Up Suggestion Chips */}
+                    {!msg.isStreaming && msg.followUps && msg.followUps.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-0.5">
                         {msg.followUps.map((fu, i) => (
                           <button
                             key={i}
                             type="button"
                             onClick={() => void sendMessage(fu, null)}
-                            className="px-3 py-1.5 rounded-full bg-white hover:bg-[#181A18] hover:text-white border border-[#181A18]/15 text-[11px] font-medium text-[#181A18]/80 transition-colors cursor-pointer"
+                            className="px-3.5 py-1.5 bg-white hover:bg-[#181A18] hover:text-white border border-[#E4DCD0] hover:border-[#181A18] text-[11.5px] text-[#4A453E] transition-colors cursor-pointer"
                           >
                             {fu}
                           </button>
@@ -1690,64 +2087,16 @@ export default function FashionAssistantWorkspace({
                     )}
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
 
-          {isSending && (
-            <div role="status" aria-live="polite" className="flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#181A18] text-[#FAF8F5] flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4 text-[#E6B39A] animate-pulse" aria-hidden="true" />
-              </div>
-              <div className="bg-white border border-[#181A18]/10 rounded-2xl rounded-tl-sm px-4 py-3 text-xs text-[#181A18]/80 space-y-2 shadow-2xs max-w-lg w-full">
-                {/* Visual 3-Stage Hybrid RAG Progress Stepper */}
-                <div className="flex items-center gap-1.5 text-[10px] font-mono">
-                  {[
-                    { idx: 0, label: "1. Intent & Filter" },
-                    { idx: 1, label: "2. RRF k=60" },
-                    { idx: 2, label: "3. Budget & Grounding" },
-                  ].map((st) => {
-                    const done = sendingStage > st.idx;
-                    const active = sendingStage === st.idx;
-                    return (
-                      <span
-                        key={st.idx}
-                        className={`px-2 py-0.5 rounded-full border transition-colors ${
-                          done
-                            ? "bg-[#EDF5F0] text-[#1F5E3B] border-[#1F5E3B]/25 font-semibold"
-                            : active
-                            ? "bg-[#141414] text-white border-[#141414] font-semibold"
-                            : "bg-[#FAF9F7] text-[#8E8A84] border-black/10"
-                        }`}
-                      >
-                        {done ? "✓ " : ""}
-                        {st.label}
-                      </span>
-                    );
-                  })}
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <span className="w-3.5 h-3.5 border-2 border-[#181A18]/20 border-t-[#B85D3B] rounded-full animate-spin shrink-0" aria-hidden="true" />
-                  <span>
-                    {sendingStage === 0 &&
-                      "Memahami gaya, gender, warna & batas budget dari prompt Anda..."}
-                    {sendingStage === 1 &&
-                      `Menyaring ${catalogStats.total} SKU nyata via Reciprocal Rank Fusion (256-d + BM25)...`}
-                    {sendingStage >= 2 &&
-                      "Mengoptimasi kombinasi Budget Knapsack, harmoni warna & verifikasi ASIN..."}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
+            <div ref={bottomAnchorRef} />
+          </div>
 
-          <div ref={bottomAnchorRef} />
-        </div>
-
-        {/* Sticky Prompt Composer for Active Chat Mode */}
-        <div className="sticky bottom-[60px] md:bottom-4 z-30 mt-auto pt-2 bg-gradient-to-t from-[#FAF8F5] via-[#FAF8F5] to-transparent">
-          {composerCard}
-        </div>
+          {/* Sticky Prompt Composer for Active Chat Mode */}
+          <div className="sticky bottom-[60px] md:bottom-4 z-30 mt-auto pt-3 bg-gradient-to-t from-[#FAF9F7] via-[#FAF9F7]/95 to-transparent">
+            {composerCard}
+          </div>
         </div>
       )}
     </div>

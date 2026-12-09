@@ -76,6 +76,18 @@ export interface RagConversationTurn {
   text: string;
 }
 
+export interface RagSessionSkuSnapshot {
+  id: string;
+  category: RagSkuCategory;
+  name: string;
+  brand: string;
+  color: string;
+  material: string;
+  priceRp: number;
+  rating: number;
+  soldCount: number;
+}
+
 export interface RagSessionContext {
   gender?: "pria" | "wanita" | "hijab" | "any";
   hijabRequired?: boolean;
@@ -87,6 +99,7 @@ export interface RagSessionContext {
   ownedItem?: RagQueryIntent["ownedItem"];
   neededSlots?: RagSkuCategory[];
   lastSkuIds?: string[];
+  lastItems?: RagSessionSkuSnapshot[];
 }
 
 export interface RagQueryIntent {
@@ -111,6 +124,7 @@ export interface RagQueryIntent {
   requestedSubCategories?: Partial<Record<RagSkuCategory, string>>;
   preferredBrands?: string[];
   isSingleSlotSearch?: boolean;
+  targetSwapSlots?: RagSkuCategory[];
   semanticQuery: string;
   inheritedFromMemory?: boolean;
 }
