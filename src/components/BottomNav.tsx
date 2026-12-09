@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Sparkles, Search, Layers, ShoppingBag } from "lucide-react";
+import { Home, Search, Layers, Bookmark } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 export default function BottomNav() {
@@ -43,10 +43,10 @@ export default function BottomNav() {
   }
 
   const navItems = [
-    { id: "home", label: "Beranda", icon: Sparkles, href: "/" },
+    { id: "home", label: "Beranda", icon: Home, href: "/" },
     { id: "lookbook", label: "Katalog", icon: Search, href: "/lookbook" },
     { id: "studio", label: "Studio", icon: Layers, href: "/studio" },
-    { id: "profile", label: "Shortlist", icon: ShoppingBag, href: "/profile", badge: savedCount },
+    { id: "profile", label: "Lemari", icon: Bookmark, href: "/profile", badge: savedCount },
   ];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {

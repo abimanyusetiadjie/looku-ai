@@ -59,7 +59,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter, system-ui, -apple-system, sans-serif)", "system-ui", "sans-serif"],
+        sans: ["var(--font-jakarta, system-ui, -apple-system, sans-serif)", "system-ui", "sans-serif"],
         jakarta: ["var(--font-jakarta, system-ui, -apple-system, sans-serif)", "system-ui", "sans-serif"],
         display: ["var(--font-playfair, Georgia, serif)", "Georgia", "serif"],
         serif: ["var(--font-playfair, Georgia, serif)", "Georgia", "serif"],

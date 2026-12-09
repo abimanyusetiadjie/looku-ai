@@ -81,19 +81,19 @@ function FlatLaySlotTile({
           onFocus();
         }
       }}
-      className={`group rounded-xl bg-white border transition-colors overflow-hidden flex flex-col cursor-pointer ${
+      className={`group bg-white border transition-colors overflow-hidden flex flex-col cursor-pointer ${
         isFocused
-          ? "border-[#141414] ring-1 ring-[#141414]/15"
-          : "border-black/[0.07] hover:border-black/25"
+          ? "border-[#181A18]"
+          : "border-[#E5DDD0] hover:border-[#181A18]/40"
       }`}
     >
       {/* Pure Uncluttered Packshot Stage — ZERO text badges over the garment */}
-      <div className={`relative w-full ${heightClass} bg-white overflow-hidden`}>
+      <div className={`relative w-full ${heightClass} bg-[#F5F1E9] overflow-hidden`}>
         {sku ? (
           <img
             src={sku.imageUrl}
             alt={sku.name}
-            className="absolute inset-0 w-full h-full object-contain p-3 bg-white transition-transform duration-500 group-hover:scale-[1.03]"
+            className="absolute inset-0 w-full h-full object-contain p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.03]"
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = "/fallback-garment.svg";
@@ -136,7 +136,7 @@ function FlatLaySlotTile({
             {sku ? ` · ${sku.brand}` : ""}
           </span>
           {sku && (
-            <span className="font-mono text-[#141414] font-medium normal-case shrink-0">
+            <span className="text-[#181A18] font-semibold tabular-nums normal-case shrink-0">
               {formatRp(sku.priceRp)}
             </span>
           )}
@@ -577,7 +577,7 @@ export default function MixMatchStudio({
     const top = boardItems.atasan;
     const base = top
       ? `Aku sedang memasang ${top.brand} ${top.name} (${top.colorName}) di Studio, buatkan alternatif paket bundling lengkap untuk ${gender}`
-      : `Buatkan rekomendasi paket bundling lengkap untuk ${gender}`;
+      : `Buatkan rekomendasi setelan outfit lengkap untuk ${gender}`;
     return encodeURIComponent(
       maxBudget > 0 ? `${base} budget maksimal ${maxBudget / 1000}rb` : base
     );
@@ -593,8 +593,8 @@ export default function MixMatchStudio({
       {/* ================================================================ */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#E8DFD1]">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <h1 className="font-serif font-medium tracking-tight text-3xl sm:text-[34px] text-[#181A18]">
-            Studio <span className="italic font-normal">Flat-Lay</span>
+          <h1 className="font-serif font-normal tracking-tight text-3xl sm:text-[34px] text-[#181A18]">
+            Studio <span className="italic">Flat-Lay</span>
           </h1>
 
           {/* Clean Underline Gender Tabs */}
@@ -672,10 +672,10 @@ export default function MixMatchStudio({
             type="button"
             disabled={isShuffling}
             onClick={() => void runSmartShuffle()}
-            className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] disabled:opacity-50 text-white text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="h-9 px-4 bg-[#181A18] hover:bg-[#BA5D38] disabled:opacity-50 text-white text-[11px] font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Shuffle className={`w-3.5 h-3.5 ${isShuffling ? "animate-spin" : ""}`} />
-            <span>{isShuffling ? "Meracik..." : "Acak Serasi AI"}</span>
+            <span>{isShuffling ? "Meracik..." : "Acak Serasi"}</span>
           </button>
         </div>
       </div>
@@ -687,7 +687,7 @@ export default function MixMatchStudio({
         {/* LEFT COLUMN (7 cols): SINGLE FLAT-LAY CANVAS + SUMMARY + B2B BUNDLE INTELLIGENCE */}
         <div className="lg:col-span-7 space-y-4">
           {/* THE SINGLE UNIFIED FLAT-LAY BOARD */}
-          <div className="rounded-2xl bg-[#FAF9F7] border border-black/[0.08] p-4 sm:p-5">
+          <div className="bg-[#FAF8F4] border border-[#E5DDD0] p-4 sm:p-5">
             <div className="grid grid-cols-12 gap-3.5 items-stretch">
               {/* Main Silhouette Column (Left 7 cols): Top directly over Bottom (or Full Dress) */}
               <div className="col-span-12 sm:col-span-7 flex flex-col gap-3.5">
@@ -767,14 +767,14 @@ export default function MixMatchStudio({
           </div>
 
           {/* CLEAN SUMMARY & ACTION STRIP */}
-          <div className="rounded-2xl bg-white border border-black/[0.08] px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-white border border-[#E5DDD0] px-5 py-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-5">
               <div>
-                <div className="text-[10px] uppercase tracking-[0.14em] text-[#8E8A84]">
+                <div className="text-[10px] uppercase tracking-[0.14em] text-[#8A7A68]">
                   Total ({activeOrderedSkus.length} item)
                 </div>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="font-mono text-lg font-semibold text-[#141414]">
+                  <span className="text-lg font-semibold text-[#181A18] tabular-nums">
                     {formatRp(totalPriceRp)}
                   </span>
                   {maxBudget > 0 && (
@@ -808,7 +808,7 @@ export default function MixMatchStudio({
                 type="button"
                 disabled={activeOrderedSkus.length === 0}
                 onClick={handleExportCard}
-                className="h-9 px-3.5 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-9 px-4 bg-[#181A18] hover:bg-[#BA5D38] text-white text-[11px] font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export PNG</span>
@@ -817,10 +817,10 @@ export default function MixMatchStudio({
               <button
                 type="button"
                 onClick={handleSaveCurrentOutfit}
-                className={`h-9 px-3.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                className={`h-9 px-4 border text-[11px] font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                   savedFlag
-                    ? "border-[#141414] bg-[#141414]/5 text-[#141414]"
-                    : "border-black/15 bg-white hover:border-black/40 text-[#141414]"
+                    ? "border-[#1F5E3B]/30 bg-[#EDF5F0] text-[#1F5E3B]"
+                    : "border-[#DED5C6] bg-white hover:border-[#181A18] text-[#181A18]"
                 }`}
               >
                 {savedFlag ? (
@@ -838,10 +838,10 @@ export default function MixMatchStudio({
 
               <Link
                 href={`/?q=${askAiPrompt}`}
-                className="h-9 px-3.5 rounded-lg border border-black/15 bg-white hover:border-black/40 text-xs font-medium text-[#141414] inline-flex items-center gap-1.5 transition-colors"
+                className="h-9 px-4 border border-[#DED5C6] bg-white hover:border-[#181A18] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#181A18] inline-flex items-center gap-1.5 transition-colors"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#8C5A3C]" />
-                <span>Tanya AI</span>
+                <span>Tanya Stylist</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#BA5D38]" />
               </Link>
             </div>
           </div>

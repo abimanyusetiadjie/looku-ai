@@ -1129,7 +1129,7 @@ export default function FashionAssistantWorkspace({
                     |
                   </span>
                   <span className="text-[11px] uppercase tracking-[0.12em] text-[#8A7A68] hidden sm:inline">
-                    0% Halusinasi · Hybrid RAG
+                    732 Merek Resmi · 100% Produk Nyata
                   </span>
                 </div>
               </div>
@@ -1150,7 +1150,7 @@ export default function FashionAssistantWorkspace({
                               role="tab"
                               aria-selected={active}
                               onClick={() => setHeroLookIdx(idx)}
-                              className={`pb-1 text-[11px] font-mono tracking-[0.12em] border-b transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#181A18] ${
+                              className={`pb-1 text-[11px] font-medium tabular-nums tracking-[0.14em] border-b transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#181A18] ${
                                 active
                                   ? "border-[#181A18] text-[#181A18] font-semibold"
                                   : "border-transparent text-[#9A9186] hover:text-[#181A18]"
@@ -1210,7 +1210,7 @@ export default function FashionAssistantWorkspace({
                             {activeFocalTile.name}
                           </div>
                         </div>
-                        <div className="font-mono text-xs font-semibold text-[#181A18] tabular-nums shrink-0">
+                        <div className="text-xs font-semibold text-[#181A18] tabular-nums shrink-0">
                           {formatRp(activeFocalTile.priceRp)}
                         </div>
                       </div>
@@ -1242,7 +1242,7 @@ export default function FashionAssistantWorkspace({
                             <div className="font-serif text-[14px] leading-snug text-[#181A18] group-hover:text-[#BA5D38] line-clamp-2 transition-colors">
                               {tile.name}
                             </div>
-                            <div className="font-mono text-[11px] font-semibold text-[#5E5850] tabular-nums">
+                            <div className="text-[11.5px] font-semibold text-[#5E5850] tabular-nums">
                               {formatRp(tile.priceRp)}
                             </div>
                           </div>
@@ -1251,17 +1251,22 @@ export default function FashionAssistantWorkspace({
                     </div>
                   </div>
 
-                  {/* Signature Matte-Charcoal Editorial Concierge Bar (Inspired by Video Look.u Concierge) */}
+                  {/* Signature Matte-Charcoal Editorial Concierge Bar */}
                   <div className="bg-[#181A18] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <Sparkles className="w-4 h-4 text-[#D99B78] shrink-0" aria-hidden="true" />
+                      <span
+                        aria-hidden="true"
+                        className="w-7 h-7 border border-white/20 text-[#D99B78] font-serif italic text-[14px] flex items-center justify-center shrink-0"
+                      >
+                        L.
+                      </span>
                       <div className="min-w-0">
                         <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#D99B78]">
-                          Look.u Editorial Set · 4 SKU Nyata
+                          Look.u Curated Set · 4 Item
                         </div>
                         <div className="text-xs sm:text-[13px] text-white/90 truncate">
                           {activeHeroLook.title} ·{" "}
-                          <span className="font-mono font-semibold text-white tabular-nums">
+                          <span className="font-semibold text-white tabular-nums">
                             {formatRp(activeHeroTotalRp)}
                           </span>
                         </div>
@@ -1324,9 +1329,9 @@ export default function FashionAssistantWorkspace({
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E8DFD1] pb-5">
                 <div className="space-y-1.5">
                   <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#BA5D38]">
-                    Hybrid RAG · Compare Pintar · Flat-Lay Studio
+                    Pengalaman Look.u
                   </div>
-                  <h2 className="font-serif font-medium text-3xl sm:text-4xl text-[#181A18] tracking-tight">
+                  <h2 className="font-serif font-normal text-3xl sm:text-4xl text-[#181A18] tracking-tight">
                     The Logic Behind the <span className="italic">Looks</span>
                   </h2>
                 </div>
@@ -1334,7 +1339,7 @@ export default function FashionAssistantWorkspace({
                   href="/about"
                   className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] hover:text-[#BA5D38] inline-flex items-center gap-1.5 transition-colors"
                 >
-                  <span>Tentang Riset &amp; Arsitektur</span>
+                  <span>Tentang Look.u</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -1342,31 +1347,31 @@ export default function FashionAssistantWorkspace({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <Link
                   href="/lookbook"
-                  className="group rounded-2xl bg-white border border-[#E8DFD1] hover:border-[#181A18] p-7 flex flex-col justify-between gap-6 transition-all shadow-[0_2px_12px_rgba(24,26,24,0.03)]"
+                  className="group bg-white border border-[#E5DDD0] hover:border-[#181A18] p-7 flex flex-col justify-between gap-6 transition-colors"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
-                        01 · Katalog &amp; Compare
+                        01 · Katalog &amp; Perbandingan
                       </span>
                       <Scale className="w-4 h-4 text-[#181A18]" />
                     </div>
-                    <h3 className="font-serif font-medium text-xl sm:text-2xl text-[#181A18] group-hover:text-[#BA5D38] transition-colors">
-                      Compare Pintar Apple-to-Apple
+                    <h3 className="font-serif font-normal text-xl sm:text-2xl text-[#181A18] group-hover:text-[#BA5D38] transition-colors">
+                      Bandingkan Produk Sejenis
                     </h3>
                     <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed">
-                      Saring 1.000 packshot murni dari 732 merek menurut 16 sub-kategori spesifik lalu bandingkan 2–3 produk sejenis lengkap dengan Indeks Nilai Bayesian.
+                      Saring 1.000 produk murni dari 732 merek menurut kategori spesifik lalu bandingkan 2–3 pilihan secara setara berdasarkan harga, bahan, dan ulasan pembeli.
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-[#F0EBE1] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] group-hover:text-[#BA5D38]">
-                    <span>Buka Lookbook Katalog</span>
+                  <div className="flex items-center justify-between pt-4 border-t border-[#EFEAE0] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] group-hover:text-[#BA5D38]">
+                    <span>Buka Lookbook</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>
 
                 <Link
                   href="/studio"
-                  className="group rounded-2xl bg-white border border-[#E8DFD1] hover:border-[#181A18] p-7 flex flex-col justify-between gap-6 transition-all shadow-[0_2px_12px_rgba(24,26,24,0.03)]"
+                  className="group bg-white border border-[#E5DDD0] hover:border-[#181A18] p-7 flex flex-col justify-between gap-6 transition-colors"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -1375,39 +1380,39 @@ export default function FashionAssistantWorkspace({
                       </span>
                       <Layers className="w-4 h-4 text-[#181A18]" />
                     </div>
-                    <h3 className="font-serif font-medium text-xl sm:text-2xl text-[#181A18] group-hover:text-[#BA5D38] transition-colors">
-                      Flat-Lay Studio &amp; Acak Serasi AI
+                    <h3 className="font-serif font-normal text-xl sm:text-2xl text-[#181A18] group-hover:text-[#BA5D38] transition-colors">
+                      Studio Padu Padan Flat-Lay
                     </h3>
                     <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed">
-                      Kunci pakaian favorit lalu biarkan AI melengkapi sisa slot sesuai harmoni warna dan batas anggaran, simpan ke Wardrobe, atau ekspor kartu PNG.
+                      Kunci pakaian favoritmu lalu biarkan asisten melengkapi sisa slot sesuai harmoni warna dan batas anggaran, simpan ke Lemari, atau ekspor kartu PNG.
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-[#F0EBE1] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] group-hover:text-[#BA5D38]">
-                    <span>Masuk ke Studio 4-Slot</span>
+                  <div className="flex items-center justify-between pt-4 border-t border-[#EFEAE0] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] group-hover:text-[#BA5D38]">
+                    <span>Masuk ke Studio</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>
 
                 <Link
                   href="/about"
-                  className="group rounded-2xl bg-white border border-[#E8DFD1] hover:border-[#181A18] p-7 flex flex-col justify-between gap-6 transition-all shadow-[0_2px_12px_rgba(24,26,24,0.03)]"
+                  className="group bg-white border border-[#E5DDD0] hover:border-[#181A18] p-7 flex flex-col justify-between gap-6 transition-colors"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
-                        03 · Transparansi AI &amp; ML
+                        03 · Kurasi Terverifikasi
                       </span>
                       <ShieldCheck className="w-4 h-4 text-[#181A18]" />
                     </div>
-                    <h3 className="font-serif font-medium text-xl sm:text-2xl text-[#181A18] group-hover:text-[#BA5D38] transition-colors">
-                      3-Stage Hybrid RAG &amp; 15 Model ML
+                    <h3 className="font-serif font-normal text-xl sm:text-2xl text-[#181A18] group-hover:text-[#BA5D38] transition-colors">
+                      Rekomendasi Nyata &amp; Jujur
                     </h3>
                     <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed">
-                      Reciprocal Rank Fusion (0,0% halusinasi, retrieval indeks lokal ~1,6 ms) berpadu prediksi ML pra-peluncuran bebas leakage atas 8.156 SKU Amazon 2023.
+                      Setiap rekomendasi diracik dari produk katalog nyata yang selaras warna, acara, dan batas anggaran—lengkap dengan harga asli tanpa produk fiktif.
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-[#F0EBE1] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] group-hover:text-[#BA5D38]">
-                    <span>Pelajari Metodologi</span>
+                  <div className="flex items-center justify-between pt-4 border-t border-[#EFEAE0] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] group-hover:text-[#BA5D38]">
+                    <span>Pelajari Lebih Lanjut</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>
@@ -1421,9 +1426,9 @@ export default function FashionAssistantWorkspace({
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
                 <div className="space-y-1.5">
                   <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#BA5D38]">
-                    McAuley-Lab/Amazon-Reviews-2023 · 732 Brand Resmi
+                    Koleksi Pilihan · 732 Merek Resmi
                   </div>
-                  <h2 className="font-serif font-medium text-3xl sm:text-4xl text-[#181A18] tracking-tight">
+                  <h2 className="font-serif font-normal text-3xl sm:text-4xl text-[#181A18] tracking-tight">
                     Curated Collection
                   </h2>
                 </div>
@@ -1476,23 +1481,23 @@ export default function FashionAssistantWorkspace({
                   {previewSkus.slice(0, 4).map((sku) => (
                     <article key={sku.id} className="group flex flex-col justify-between space-y-3">
                       <Link href={`/studio?sku=${encodeURIComponent(sku.id)}`} className="space-y-3">
-                        <div className="relative aspect-[4/5] w-full rounded-xl bg-white border border-[#E8DFD1] group-hover:border-[#181A18] overflow-hidden transition-colors">
+                        <div className="relative aspect-[4/5] w-full bg-[#F5F1E9] border border-[#EAE2D6] group-hover:border-[#181A18]/40 overflow-hidden transition-colors">
                           <img
                             src={sku.imageUrl}
                             alt={sku.name}
                             loading="lazy"
-                            className="absolute inset-0 w-full h-full object-contain p-4 bg-white group-hover:scale-[1.04] transition-transform duration-500"
+                            className="absolute inset-0 w-full h-full object-contain p-5 mix-blend-multiply group-hover:scale-[1.04] transition-transform duration-500"
                           />
                         </div>
                         <div className="space-y-1 px-0.5">
                           <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.12em] text-[#8A7A68]">
                             <span className="truncate font-semibold">{sku.brand}</span>
-                            <span className="shrink-0 text-[#66635E]">★ {sku.rating}</span>
+                            <span className="shrink-0 text-[#66635E] tabular-nums">★ {sku.rating}</span>
                           </div>
-                          <h3 className="font-serif text-[15px] font-medium text-[#181A18] group-hover:text-[#BA5D38] line-clamp-1 transition-colors">
+                          <h3 className="font-serif text-[15px] font-normal text-[#181A18] group-hover:text-[#BA5D38] line-clamp-1 transition-colors">
                             {sku.name}
                           </h3>
-                          <div className="flex items-center justify-between text-xs font-mono text-[#181A18] tabular-nums">
+                          <div className="flex items-center justify-between text-xs text-[#181A18] tabular-nums">
                             <span className="font-semibold">
                               {sku.priceUsd ? `$${sku.priceUsd.toFixed(2)}` : formatRp(sku.priceRp)}
                             </span>
@@ -1535,11 +1540,11 @@ export default function FashionAssistantWorkspace({
               <div className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#BA5D38]">
                 Look.u Fashion Intelligence
               </div>
-              <h2 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#181A18]">
+              <h2 className="font-serif text-4xl sm:text-5xl font-normal tracking-tight text-[#181A18]">
                 Elevate Your <span className="italic">Everyday.</span>
               </h2>
               <p className="text-sm sm:text-[15px] text-[#57534E] max-w-xl mx-auto leading-relaxed">
-                Susun padu padan nyata dari 1.000 SKU terkurasi Amazon Reviews 2023 dengan kepatuhan anggaran 100%, harmoni warna 94,4%, dan 0% halusinasi.
+                Padukan gaya harianmu dari 1.000 koleksi terkurasi—selaras warna, proporsi rapi, dan pas dengan anggaranmu.
               </p>
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                 <Link
@@ -1569,13 +1574,18 @@ export default function FashionAssistantWorkspace({
             {/* Top Thread Utility Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5DDD0]">
               <div className="flex items-center gap-2.5">
-                <Sparkles className="w-4 h-4 text-[#BA5D38]" aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="w-7 h-7 bg-[#181A18] text-[#D99B78] font-serif italic text-[14px] flex items-center justify-center shrink-0"
+                >
+                  L.
+                </span>
                 <div>
-                  <span className="font-serif text-[16px] font-medium text-[#181A18]">
-                    Look.u AI Stylist
+                  <span className="font-serif text-[17px] font-normal text-[#181A18]">
+                    Look.u Stylist
                   </span>
-                  <span className="hidden sm:inline text-[11px] font-mono text-[#8A7A68] ml-2">
-                    · Hybrid RAG · {catalogStats.total.toLocaleString("id-ID")} SKU Nyata
+                  <span className="hidden sm:inline text-[11.5px] text-[#8A7A68] ml-2">
+                    · Asisten Gaya Pribadi
                   </span>
                 </div>
               </div>
@@ -1664,15 +1674,17 @@ export default function FashionAssistantWorkspace({
 
               return (
                 <div key={msg.id} className="flex items-start gap-3 max-w-full">
-                  <div className="w-8 h-8 bg-[#181A18] text-[#FAF9F7] flex items-center justify-center shrink-0 mt-0.5">
-                    <Sparkles
-                      className={`w-4 h-4 text-[#D99B78] ${msg.isStreaming ? "animate-pulse" : ""}`}
-                      aria-hidden="true"
-                    />
+                  <div
+                    aria-hidden="true"
+                    className={`w-8 h-8 bg-[#181A18] text-[#D99B78] font-serif italic text-[15px] flex items-center justify-center shrink-0 mt-0.5 ${
+                      msg.isStreaming ? "animate-pulse" : ""
+                    }`}
+                  >
+                    L.
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-3.5">
-                    {/* Collapsible Claude-Style RAG Reasoning & Verification Drawer */}
+                    {/* Collapsible Calm Editorial Verification & Reasoning Drawer */}
                     {(stages.length > 0 || tel) && (
                       <div className="border border-[#E5DDD0] bg-[#FAF8F4]">
                         <button
@@ -1686,46 +1698,40 @@ export default function FashionAssistantWorkspace({
                           aria-expanded={showReasoningOpen}
                           className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left hover:bg-[#F3EEE5] transition-colors cursor-pointer"
                         >
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#5E5850]">
+                          <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[#5E5850]">
                             {msg.isStreaming ? (
                               <>
                                 <span className="w-3 h-3 border-2 border-[#181A18]/20 border-t-[#BA5D38] rounded-full animate-spin shrink-0" />
-                                <span className="font-semibold text-[#181A18]">
-                                  {stages[stages.length - 1]?.title || "Menyusun respons..."}
+                                <span className="font-medium text-[#181A18]">
+                                  {stages[stages.length - 1]?.title || "Menyusun rekomendasi..."}
                                 </span>
                               </>
                             ) : isAdvisory ? (
                               <>
                                 <ShieldCheck className="w-3.5 h-3.5 text-[#445C42] shrink-0" />
-                                <span className="font-semibold text-[#181A18]">
-                                  Mode Konsultasi Fashion
+                                <span className="font-medium text-[#181A18]">
+                                  Konsultasi Gaya
                                 </span>
-                                <span>
+                                <span className="text-[#8A7A68]">
                                   ·{" "}
                                   {(tel?.groundedSkuIds || []).length > 0
-                                    ? `Merujuk ${tel!.groundedSkuIds.length} SKU Sesi`
-                                    : "Edukasi & Tips Styling"}
+                                    ? `Merujuk ${tel!.groundedSkuIds.length} produk sesi ini`
+                                    : "Tips & Perawatan"}
                                 </span>
                               </>
                             ) : tel ? (
                               <>
                                 <ShieldCheck className="w-3.5 h-3.5 text-[#445C42] shrink-0" />
-                                <span className="font-semibold text-[#181A18]">
-                                  0% Halusinasi · {(tel.groundedSkuIds || []).length} SKU Nyata
+                                <span className="font-medium text-[#181A18]">
+                                  Terverifikasi · {(tel.groundedSkuIds || []).length} produk nyata
                                 </span>
-                                <span className="hidden sm:inline text-[#8A7A68]">
-                                  · {tel.embeddingUsed ? "RRF 256-d + BM25" : "BM25 Hybrid"} ·{" "}
-                                  {tel.retrievalLatencyMs ?? 0} ms
+                                <span className="text-[#8A7A68]">
+                                  · {tel.budgetConstraintSatisfied ? "Sesuai budget" : "Opsi termurah katalog"}
                                 </span>
-                                {tel.budgetConstraintSatisfied ? (
-                                  <span className="text-[#2F6B48] font-semibold">· ✓ Budget Fit</span>
-                                ) : (
-                                  <span className="text-[#BA5D38] font-semibold">· ⚠ Min. Katalog</span>
-                                )}
                               </>
                             ) : (
-                              <span className="font-semibold text-[#181A18]">
-                                Proses Penalaran Look.u
+                              <span className="font-medium text-[#181A18]">
+                                Detail Pencarian
                               </span>
                             )}
                           </div>
@@ -1737,41 +1743,43 @@ export default function FashionAssistantWorkspace({
                         </button>
 
                         {showReasoningOpen && (
-                          <div className="px-3.5 py-2.5 border-t border-[#E8DFD1] space-y-2 text-[11px] font-mono text-[#5E5850]">
+                          <div className="px-3.5 py-2.5 border-t border-[#E8DFD1] space-y-2 text-[11px] text-[#5E5850]">
                             {stages.map((st) => (
-                              <div key={st.step} className="flex items-start gap-2">
-                                <span className="text-[#BA5D38] font-bold shrink-0">0{st.step}</span>
+                              <div key={st.step} className="flex items-start gap-2.5">
+                                <span className="text-[#BA5D38] font-semibold tabular-nums shrink-0">0{st.step}</span>
                                 <div className="min-w-0">
-                                  <div className="font-semibold text-[#181A18]">{st.title}</div>
-                                  <div className="text-[10.5px] text-[#7A7267]">{st.detail}</div>
+                                  <div className="font-medium text-[#181A18]">{st.title}</div>
+                                  <div className="text-[11px] text-[#7A7267]">{st.detail}</div>
                                 </div>
                               </div>
                             ))}
 
                             {tel && !isAdvisory && (
-                              <div className="pt-2 border-t border-[#EAE2D6] flex flex-wrap items-center gap-1.5 text-[10px]">
-                                <span className="px-2 py-0.5 bg-white border border-[#E5DDD0] text-[#181A18]">
-                                  Pool {tel.filteredPoolSize ?? 0}/{tel.catalogSize ?? 1000} SKU
+                              <div className="pt-2 border-t border-[#EAE2D6] flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-[#66635E] tabular-nums">
+                                <span>
+                                  {tel.embeddingUsed ? "Hybrid RRF 256-d + BM25" : "BM25 Hybrid"} ({tel.retrievalLatencyMs ?? 0} ms)
+                                </span>
+                                <span>·</span>
+                                <span>
+                                  Kandidat {tel.filteredPoolSize ?? 0}/{tel.catalogSize ?? 1000} SKU
                                 </span>
                                 {typeof tel.coherenceScore === "number" && tel.coherenceScore > 0 && (
-                                  <span className="px-2 py-0.5 bg-white border border-[#E5DDD0] text-[#181A18]">
-                                    Koherensi {tel.coherenceScore}%
-                                  </span>
-                                )}
-                                {tel.genderConstraintSatisfied && (
-                                  <span className="px-2 py-0.5 bg-[#EDF5F0] text-[#1F5E3B]">
-                                    ✓ Gender Sesuai
-                                  </span>
+                                  <>
+                                    <span>·</span>
+                                    <span>Harmoni {tel.coherenceScore}%</span>
+                                  </>
                                 )}
                                 {tel.proseFactualityVerified && (
-                                  <span className="px-2 py-0.5 bg-[#EDF5F0] text-[#1F5E3B]">
-                                    ✓ Prosa &amp; Harga Sinkron
-                                  </span>
+                                  <>
+                                    <span>·</span>
+                                    <span className="text-[#1F5E3B] font-medium">Harga &amp; Fakta Sinkron</span>
+                                  </>
                                 )}
                                 {msg.inheritedFromMemory && (
-                                  <span className="px-2 py-0.5 bg-[#FBF4EC] text-[#9A4D2B] border border-[#E6CBB3]">
-                                    ↺ Memori Multi-Turn
-                                  </span>
+                                  <>
+                                    <span>·</span>
+                                    <span className="text-[#BA5D38] font-medium">Konteks Multi-Turn</span>
+                                  </>
                                 )}
                               </div>
                             )}
@@ -1833,18 +1841,18 @@ export default function FashionAssistantWorkspace({
                         {/* Card Header */}
                         <div className="px-5 py-3.5 bg-[#FAF8F4] border-b border-[#E5DDD0] flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <div className="text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
-                              {msg.outfitCard.subtitle}
+                            <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
+                              {isSingleList ? "Pilihan Terkurasi" : "Rekomendasi Setelan"}
                             </div>
-                            <h3 className="font-serif font-medium text-[18px] sm:text-[20px] text-[#181A18] leading-snug mt-0.5">
+                            <h3 className="font-serif font-normal text-[18px] sm:text-[20px] text-[#181A18] leading-snug mt-0.5">
                               {msg.outfitCard.title}
                             </h3>
                           </div>
                           <div className="text-right">
-                            <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#8A7A68]">
+                            <div className="text-[10px] uppercase tracking-[0.12em] text-[#8A7A68]">
                               {isSingleList ? "Harga Mulai" : "Total Belanja Aktif"}
                             </div>
-                            <div className="font-mono text-base font-bold text-[#181A18] tabular-nums">
+                            <div className="text-base font-semibold text-[#181A18] tabular-nums">
                               {formatRp(displayPriceRp)}
                             </div>
                           </div>
@@ -1878,30 +1886,36 @@ export default function FashionAssistantWorkspace({
                                   />
                                 </div>
 
-                                {/* SKU Details */}
+                                {/* SKU Details — Calm Inline Editorial Metadata (Zero Badge Clutter) */}
                                 <div className="flex-1 min-w-0 space-y-0.5">
-                                  <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#BA5D38]">
+                                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-[0.14em]">
+                                    <span className="font-semibold text-[#BA5D38]">
                                       {CATEGORY_LABELS[item.category] || item.category}
                                     </span>
                                     {item.brand && (
-                                      <span className="text-[10px] font-mono px-1.5 py-0.5 bg-[#F4F0E8] text-[#181A18] font-semibold">
-                                        {item.brand}
-                                      </span>
+                                      <>
+                                        <span className="text-[#CFC6B8]">·</span>
+                                        <span className="font-semibold text-[#5E5850]">
+                                          {item.brand}
+                                        </span>
+                                      </>
                                     )}
                                     {item.isOwnedItem && (
-                                      <span className="text-[10px] font-mono px-1.5 py-0.5 bg-[#EDF5F0] text-[#1F5E3B] font-bold uppercase">
-                                        Milik Pribadi
-                                      </span>
+                                      <>
+                                        <span className="text-[#CFC6B8]">·</span>
+                                        <span className="font-semibold text-[#445C42]">
+                                          Milik Pribadi
+                                        </span>
+                                      </>
                                     )}
                                   </div>
 
-                                  <div className="font-serif text-[14.5px] sm:text-[15.5px] font-medium text-[#181A18] line-clamp-1">
+                                  <div className="font-serif text-[14.5px] sm:text-[15.5px] font-normal text-[#181A18] line-clamp-1">
                                     {item.name}
                                   </div>
 
-                                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#7A7267]">
-                                    <span className="inline-flex items-center gap-1">
+                                  <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[#7A7267]">
+                                    <span className="inline-flex items-center gap-1.5">
                                       {item.color !== "Sesuai Foto Produk" &&
                                         item.color !== "Sesuai Item Kamu" && (
                                           <span
@@ -1920,7 +1934,7 @@ export default function FashionAssistantWorkspace({
 
                                 {/* Price + Swap + Studio + Amazon */}
                                 <div className="flex flex-col items-end gap-1.5 shrink-0">
-                                  <span className="font-mono text-xs font-bold text-[#181A18] tabular-nums">
+                                  <span className="text-xs font-semibold text-[#181A18] tabular-nums">
                                     {item.estimatedPrice}
                                   </span>
 
@@ -1929,8 +1943,8 @@ export default function FashionAssistantWorkspace({
                                       <button
                                         type="button"
                                         onClick={() => handleSwapSlot(msg.id, idx, item.category)}
-                                        title="Tukar ke alternatif SKU lain dari hasil Hybrid RAG"
-                                        className="px-2 py-1 bg-[#F4F0E8] hover:bg-[#181A18] hover:text-white text-[#181A18] border border-[#E4DCD0] text-[10px] font-mono font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                        title="Tukar ke alternatif produk lain"
+                                        className="px-2 py-1 bg-[#F4F0E8] hover:bg-[#181A18] hover:text-white text-[#181A18] border border-[#E4DCD0] text-[10.5px] font-medium tabular-nums inline-flex items-center gap-1 transition-colors cursor-pointer"
                                       >
                                         <RefreshCw className="w-3 h-3" />
                                         <span>

@@ -17,8 +17,8 @@ export default function Footer() {
               Look<span className="text-[#BA5D38] font-bold">.</span>u
             </Link>
             <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed max-w-sm">
-              Platform AI Fashion Assistant, Studio Flat-Lay, &amp; Katalog 1.000 Produk Nyata
-              berbasis dataset resmi McAuley-Lab/Amazon-Reviews-2023 (UC San Diego).
+              Asisten gaya pribadi, studio padu-padan, &amp; katalog 1.000 produk nyata lintas
+              732 merek resmi untuk inspirasi berpakaian sehari-hari.
             </p>
           </div>
 
@@ -44,7 +44,7 @@ export default function Footer() {
                 </li>
                 <li>
                   <Link href="/profile" className="hover:text-[#BA5D38] transition-colors">
-                    Shortlist Tersimpan
+                    Lemari Tersimpan
                   </Link>
                 </li>
               </ul>
@@ -55,7 +55,7 @@ export default function Footer() {
               <ul className="space-y-2 text-[13px] text-[#66635E]">
                 <li>
                   <Link href="/about" className="hover:text-[#BA5D38] transition-colors">
-                    Tentang &amp; 3 Pilar Sistem
+                    Tentang Look.u
                   </Link>
                 </li>
                 <li>

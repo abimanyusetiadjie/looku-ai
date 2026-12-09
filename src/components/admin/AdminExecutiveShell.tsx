@@ -1081,21 +1081,21 @@ export default function AdminExecutiveShell({
 
             return (
               <div className="space-y-3.5">
-                {/* POWER BI GLOBAL SLICER BAR + COMPACT EXECUTIVE TICKER (ZERO BIG TEXT BOXES) */}
-                <section className="rounded-xl bg-white border border-slate-200/80 px-4 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-2.5">
+                {/* POWER BI GLOBAL SLICER BAR + COMPACT EXECUTIVE TICKER */}
+                <section className="rounded-xl bg-white border border-[#EAE3D8] px-4 py-2.5 shadow-[0_1px_2px_rgba(24,26,24,0.03)] space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 mr-1">
-                        <Filter className="w-3.5 h-3.5 text-teal-700" />
-                        <span>Slicer BI:</span>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#7A7267] mr-1">
+                        <Filter className="w-3.5 h-3.5 text-[#BA5D38]" />
+                        <span>Filter:</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setOverviewCategory(null)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-md text-[11.5px] font-medium transition-colors cursor-pointer ${
                           overviewCategory === null
-                            ? "bg-zinc-900 text-white shadow-sm"
-                            : "bg-slate-100 text-slate-600 hover:text-slate-900"
+                            ? "bg-[#181A18] text-white"
+                            : "bg-[#FAF8F4] text-[#5C5750] hover:text-[#181A18] hover:bg-[#EFEAE0]"
                         }`}
                       >
                         Semua Kategori
@@ -1111,10 +1111,10 @@ export default function AdminExecutiveShell({
                           key={cat.id}
                           type="button"
                           onClick={() => setOverviewCategory(overviewCategory === cat.id ? null : cat.id)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-md text-[11.5px] font-medium transition-colors cursor-pointer ${
                             overviewCategory === cat.id
-                              ? "bg-zinc-900 text-white shadow-sm"
-                              : "bg-slate-100 text-slate-600 hover:text-slate-900"
+                              ? "bg-[#181A18] text-white"
+                              : "bg-[#FAF8F4] text-[#5C5750] hover:text-[#181A18] hover:bg-[#EFEAE0]"
                           }`}
                         >
                           {cat.label}
@@ -1127,7 +1127,7 @@ export default function AdminExecutiveShell({
                         aria-label="Filter Periode Tren"
                         value={overviewPeriod}
                         onChange={(e) => setOverviewPeriod(e.target.value as "all" | "2020" | "2021" | "2022_2023")}
-                        className="h-7 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer"
+                        className="h-7 px-2.5 rounded-md bg-[#FAF8F4] border border-[#E5DDD0] text-[11.5px] font-medium text-[#4A453E] cursor-pointer outline-none focus:border-[#181A18]"
                       >
                         <option value="all">Periode: 2020–2023 (Triwulan + Proyeksi)</option>
                         <option value="2020">Tahun 2020 (Q1–Q4)</option>
@@ -1143,7 +1143,7 @@ export default function AdminExecutiveShell({
                             setOverviewSegment(null);
                             setOverviewPeriod("all");
                           }}
-                          className="h-7 px-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className="h-7 px-2.5 rounded-md bg-[#FBF3EF] hover:bg-[#F4E3D9] text-[#BA5D38] border border-[#E8CFC0] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           <RotateCcw className="w-3 h-3" />
                           <span>Reset Filter</span>
@@ -1153,7 +1153,7 @@ export default function AdminExecutiveShell({
                   </div>
 
                   {/* Single Slim Telemetry Ticker Ribbon */}
-                  <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-slate-600">
+                  <div className="pt-2 border-t border-[#EFEAE0] flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11.5px] text-[#66635E]">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                       <span>
                         Katalog: <b className="font-mono text-slate-900">{(report.dataSources?.cleanProductsCount ?? 8156).toLocaleString("id-ID")} SKU</b>{" "}

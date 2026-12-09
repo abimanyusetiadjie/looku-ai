@@ -206,8 +206,8 @@ function ProfileContent() {
               <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
                 Wardrobe Pribadi · Sinkron Studio &amp; AI Stylist
               </div>
-              <h1 className="font-serif font-medium tracking-tight text-3xl sm:text-4xl text-[#181A18]">
-                Lemari &amp; Koleksi <span className="italic font-normal">Outfit Tersimpan</span>
+              <h1 className="font-serif font-normal tracking-tight text-3xl sm:text-4xl text-[#181A18]">
+                Lemari &amp; Koleksi <span className="italic">Outfit Tersimpan</span>
               </h1>
               <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
                 Kelola setelan 4-slot dari Studio dan rekomendasi AI Stylist yang kamu simpan,
@@ -246,30 +246,30 @@ function ProfileContent() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl bg-white border border-[#E8DFD1] p-4">
+            <div className="bg-white border border-[#E5DDD0] p-4">
               <div className="text-xs text-[#66635E]">Setelan Outfit Tersimpan</div>
-              <div className="font-mono font-semibold text-2xl text-[#181A18] tabular-nums mt-1">
+              <div className="font-semibold text-2xl text-[#181A18] tabular-nums mt-1">
                 {savedOutfits.length}
               </div>
               <div className="text-[11px] text-[#8A7A68] mt-0.5">
-                Tersimpan otomatis dari Studio &amp; AI Stylist
+                Tersimpan otomatis dari Studio &amp; Stylist
               </div>
             </div>
-            <div className="rounded-xl bg-white border border-[#E8DFD1] p-4">
+            <div className="bg-white border border-[#E5DDD0] p-4">
               <div className="text-xs text-[#66635E]">Total Produk Unik di Lemari</div>
-              <div className="font-mono font-semibold text-2xl text-[#445C42] tabular-nums mt-1">
+              <div className="font-semibold text-2xl text-[#445C42] tabular-nums mt-1">
                 {uniqueItems.length}
               </div>
               <div className="text-[11px] text-[#8A7A68] mt-0.5">
-                Produk nyata dari katalog 1.000 SKU Amazon 2023
+                Produk nyata dari katalog 1.000 item
               </div>
             </div>
-            <div className="rounded-xl bg-white border border-[#E8DFD1] p-4">
+            <div className="bg-white border border-[#E5DDD0] p-4">
               <div className="text-xs text-[#66635E]">Estimasi Nilai Koleksi</div>
-              <div className="font-mono font-semibold text-2xl text-[#181A18] tabular-nums mt-1">
+              <div className="font-semibold text-2xl text-[#181A18] tabular-nums mt-1">
                 ${(totalPortfolioRp / 16000).toFixed(2)}
               </div>
-              <div className="text-[11px] font-mono text-[#8A7A68] tabular-nums mt-0.5">
+              <div className="text-[11px] text-[#8A7A68] tabular-nums mt-0.5">
                 ≈ {formatRp(totalPortfolioRp)}
               </div>
             </div>
@@ -277,12 +277,12 @@ function ProfileContent() {
         </header>
 
         {/* Clean Underline Tabs */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.08] pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5DDD0] pb-3">
           <div className="flex items-center gap-6">
             {(
               [
-                { id: "bundles", label: `Paket Tersimpan (${savedOutfits.length})`, icon: Bookmark },
-                { id: "items", label: `Daftar SKU Unik (${uniqueItems.length})`, icon: Package },
+                { id: "bundles", label: `Setelan Tersimpan (${savedOutfits.length})`, icon: Bookmark },
+                { id: "items", label: `Item Unik (${uniqueItems.length})`, icon: Package },
                 { id: "settings", label: "Cadangan & Reset", icon: Settings },
               ] as const
             ).map((tab) => {
@@ -324,34 +324,34 @@ function ProfileContent() {
         {activeTab === "bundles" && (
           <>
             {filteredOutfits.length === 0 ? (
-              <div className="rounded-2xl bg-white border border-black/[0.08] p-12 text-center space-y-4">
-                <div className="w-11 h-11 rounded-xl bg-[#FAF9F7] border border-black/[0.08] flex items-center justify-center mx-auto text-[#66635E]">
+              <div className="bg-white border border-[#E5DDD0] p-12 text-center space-y-4">
+                <div className="w-11 h-11 bg-[#FAF8F4] border border-[#E5DDD0] flex items-center justify-center mx-auto text-[#66635E]">
                   <Bookmark className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="font-semibold text-lg text-[#141414]">
+                  <h2 className="font-serif font-normal text-xl text-[#181A18]">
                     {savedOutfits.length === 0
-                      ? "Belum ada paket bundling tersimpan"
-                      : "Tidak ada paket yang cocok dengan pencarian"}
+                      ? "Belum ada setelan outfit tersimpan"
+                      : "Tidak ada setelan yang cocok dengan pencarian"}
                   </h2>
                   <p className="text-xs text-[#66635E] max-w-md mx-auto">
-                    Susun paket 4-slot di Studio Bundling atau simpan hasil rekomendasi dari Asisten
-                    Hybrid RAG untuk muncul di workspace ini.
+                    Susun padu-padan 4-slot di Studio atau simpan hasil rekomendasi dari Look.u
+                    Stylist agar tersimpan rapi di lemari pribadimu.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
                   <Link
                     href="/studio"
-                    className="h-9 px-4 rounded-lg bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                    className="h-9 px-5 bg-[#181A18] hover:bg-[#BA5D38] text-white text-[11px] font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-colors"
                   >
                     <Layers className="w-3.5 h-3.5" />
-                    <span>Buka Studio Bundling</span>
+                    <span>Buka Studio</span>
                   </Link>
                   <Link
                     href="/lookbook"
-                    className="h-9 px-4 rounded-lg border border-black/15 bg-white hover:border-[#141414] text-xs font-medium text-[#141414] inline-flex items-center gap-1.5"
+                    className="h-9 px-5 border border-[#DED5C6] bg-white hover:border-[#181A18] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#181A18] inline-flex items-center gap-1.5 transition-colors"
                   >
-                    <span>Jelajahi 1.000 SKU</span>
+                    <span>Jelajahi Katalog</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>

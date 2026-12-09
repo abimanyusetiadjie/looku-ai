@@ -355,15 +355,15 @@ export default function CatalogExplorerPanel() {
       {/* Luxury Editorial Archive Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#E8DFD1]">
         <div className="space-y-1.5">
-          <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
-            732 Brand Resmi · 100% Packshot Murni · Amazon Reviews 2023
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#BA5D38]">
+            732 Merek Resmi · Koleksi Terkurasi
           </div>
-          <h1 className="font-serif font-medium tracking-tight text-3xl sm:text-4xl text-[#181A18]">
-            Lookbook &amp; Katalog <span className="italic font-normal">({totalCatalog.toLocaleString("id-ID")} SKU)</span>
+          <h1 className="font-serif font-normal tracking-tight text-3xl sm:text-4xl text-[#181A18]">
+            Lookbook &amp; Katalog <span className="italic">({totalCatalog.toLocaleString("id-ID")} Produk)</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
-            Saring produk secara presisi menurut kategori &amp; jenis item, lalu klik <b>Bandingkan</b> untuk
-            membandingkan 2–3 produk sejenis secara <b>apple-to-apple</b> (baju vs baju, celana vs celana, sepatu vs sepatu).
+            Saring produk menurut kategori &amp; jenis item, lalu pilih <b>Bandingkan</b> untuk
+            menimbang 2–3 produk sejenis secara setara sebelum memilih.
           </p>
         </div>
 
@@ -412,10 +412,10 @@ export default function CatalogExplorerPanel() {
         </div>
       </div>
 
-      {/* Unified Structured Filter Card */}
-      <div className="rounded-2xl bg-white border border-black/[0.08] p-4 sm:p-5 space-y-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      {/* Unified Structured Filter Bar (Calm Editorial Warmth — Zero SaaS Blue) */}
+      <div className="bg-white border border-[#E5DDD0] p-4 sm:p-5 space-y-4">
         {/* Row 1: Primary Categories with Live Counts + Gender Segmented Switch */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-black/[0.06]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-[#EFEAE0]">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Kategori produk">
             {CATALOG_CATEGORIES.map((c) => {
               const active = category === c.id;
@@ -427,16 +427,16 @@ export default function CatalogExplorerPanel() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleSelectCategory(c.id)}
-                  className={`shrink-0 h-8 px-3 rounded-lg text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  className={`shrink-0 h-8 px-3 text-xs transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                     active
-                      ? "bg-[#141414] text-white font-semibold shadow-sm"
-                      : "bg-[#FAF9F7] text-[#66635E] hover:text-[#141414] hover:bg-black/[0.05] font-medium"
+                      ? "bg-[#181A18] text-white font-medium"
+                      : "bg-[#FAF8F4] text-[#5C5750] hover:text-[#181A18] hover:bg-[#EFEAE0] font-normal"
                   }`}
                 >
                   <span>{c.label}</span>
                   <span
-                    className={`font-mono text-[10.5px] tabular-nums ${
-                      active ? "text-white/75" : "text-[#8E8A84]"
+                    className={`text-[11px] tabular-nums ${
+                      active ? "text-white/70" : "text-[#9A9186]"
                     }`}
                   >
                     {cnt}
@@ -446,9 +446,9 @@ export default function CatalogExplorerPanel() {
             })}
           </div>
 
-          {/* Gender Segmented Pill */}
+          {/* Gender Segmented Switch */}
           <div
-            className="inline-flex items-center p-1 rounded-lg bg-[#FAF9F7] border border-black/[0.08] self-start lg:self-auto shrink-0"
+            className="inline-flex items-center p-0.5 bg-[#FAF8F4] border border-[#E5DDD0] self-start lg:self-auto shrink-0"
             role="group"
             aria-label="Filter gender"
           >
@@ -463,10 +463,10 @@ export default function CatalogExplorerPanel() {
                 key={g.id}
                 type="button"
                 onClick={() => setGenderMode(g.id)}
-                className={`px-2.5 py-1 rounded-md text-xs transition-all cursor-pointer ${
+                className={`px-3 py-1 text-xs transition-colors cursor-pointer ${
                   genderMode === g.id
-                    ? "bg-white text-[#141414] font-semibold shadow-sm"
-                    : "text-[#66635E] hover:text-[#141414] font-medium"
+                    ? "bg-white text-[#181A18] font-medium shadow-2xs"
+                    : "text-[#7A7267] hover:text-[#181A18]"
                 }`}
               >
                 {g.label}
@@ -475,11 +475,11 @@ export default function CatalogExplorerPanel() {
           </div>
         </div>
 
-        {/* Row 2: Contextual Sub-Category Pills (Jenis Produk — Apple-to-Apple Friendly!) */}
+        {/* Row 2: Contextual Sub-Category Tags */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-medium text-[#66635E] mr-1 inline-flex items-center gap-1">
+          <span className="text-[11px] font-medium text-[#7A7267] mr-1 inline-flex items-center gap-1">
             <Filter className="w-3 h-3" aria-hidden="true" />
-            <span>{category === "all" ? "Pilih Cepat Jenis:" : "Jenis Produk:"}</span>
+            <span>{category === "all" ? "Pilih Cepat:" : "Jenis:"}</span>
           </span>
 
           {category === "all" ? (
@@ -492,7 +492,7 @@ export default function CatalogExplorerPanel() {
                   setSubCategory(sc.subCategory);
                   setBrandFilter("all");
                 }}
-                className="h-7 px-2.5 rounded-full bg-[#FAF9F7] border border-black/10 hover:border-[#141414] hover:bg-white text-[11px] font-medium text-[#141414] transition-colors cursor-pointer"
+                className="h-7 px-2.5 bg-transparent border border-[#E5DDD0] hover:border-[#181A18] hover:bg-[#FAF8F4] text-[11.5px] text-[#4A453E] hover:text-[#181A18] transition-colors cursor-pointer"
               >
                 {sc.label}
               </button>
@@ -505,10 +505,10 @@ export default function CatalogExplorerPanel() {
                   setSubCategory("all");
                   setBrandFilter("all");
                 }}
-                className={`h-7 px-3 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                className={`h-7 px-3 text-[11.5px] font-medium border transition-colors cursor-pointer ${
                   subCategory === "all"
-                    ? "bg-[#2563EB] text-white border-[#2563EB]"
-                    : "bg-white text-[#66635E] border-black/10 hover:border-black/30 hover:text-[#141414]"
+                    ? "bg-[#181A18] text-white border-[#181A18]"
+                    : "bg-white text-[#5C5750] border-[#E5DDD0] hover:border-[#181A18] hover:text-[#181A18]"
                 }`}
               >
                 Semua {getCategoryLabel(category)}
@@ -525,14 +525,14 @@ export default function CatalogExplorerPanel() {
                       setSubCategory(active ? "all" : sub.id);
                       setBrandFilter("all");
                     }}
-                    className={`h-7 px-3 rounded-full text-[11px] font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`h-7 px-3 text-[11.5px] font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
                       active
-                        ? "bg-[#2563EB] text-white border-[#2563EB]"
-                        : "bg-white text-[#141414] border-black/12 hover:border-[#2563EB] hover:text-[#2563EB]"
+                        ? "bg-[#181A18] text-white border-[#181A18]"
+                        : "bg-white text-[#4A453E] border-[#E5DDD0] hover:border-[#181A18] hover:text-[#181A18]"
                     }`}
                   >
                     <span>{sub.label}</span>
-                    <span className={`font-mono text-[10px] ${active ? "text-blue-100" : "text-[#8E8A84]"}`}>
+                    <span className={`text-[10.5px] tabular-nums ${active ? "text-white/70" : "text-[#9A9186]"}`}>
                       {count}
                     </span>
                   </button>
@@ -634,7 +634,7 @@ export default function CatalogExplorerPanel() {
               type="button"
               onClick={chip.onClear}
               aria-label={`Hapus filter ${chip.label}`}
-              className="h-7 px-2.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-600 hover:text-white text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-7 px-2.5 bg-[#F4EFE6] text-[#181A18] border border-[#DED5C6] hover:bg-[#181A18] hover:text-white text-[11.5px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>{chip.label}</span>
               <X className="w-3 h-3" aria-hidden="true" />
@@ -643,7 +643,7 @@ export default function CatalogExplorerPanel() {
           <button
             type="button"
             onClick={resetAllFilters}
-            className="h-7 px-2.5 rounded-full text-[11px] font-medium text-[#66635E] hover:text-[#141414] underline underline-offset-2 cursor-pointer"
+            className="h-7 px-2.5 text-[11.5px] font-medium text-[#7A7267] hover:text-[#181A18] underline underline-offset-4 cursor-pointer"
           >
             Hapus semua
           </button>
@@ -686,21 +686,21 @@ export default function CatalogExplorerPanel() {
 
       {/* Accessible Result Count Line + Quick Context Hint */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#66635E]">
-        <span role="status" aria-live="polite" className="font-mono text-[11px] tabular-nums text-[#66635E]">
+        <span role="status" aria-live="polite" className="text-[12px] tabular-nums text-[#66635E]">
           {loading && items.length === 0
             ? "Memuat katalog produk..."
             : `Menampilkan ${items.length} dari ${matchedCount.toLocaleString("id-ID")} produk`}
           {compareAnchor && (
-            <span className="ml-2 font-sans text-blue-700 font-medium">
-              · Mode Bandingkan aktif: {compareContextLabel} ({compareList.length}/{MAX_COMPARE})
+            <span className="ml-2 text-[#BA5D38] font-medium">
+              · Perbandingan aktif: {compareContextLabel} ({compareList.length}/{MAX_COMPARE})
             </span>
           )}
         </span>
         <Link
           href="/studio"
-          className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#141414] hover:text-[#2563EB] transition-colors"
+          className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#181A18] hover:text-[#BA5D38] transition-colors"
         >
-          <span>Susun Padu Padan di Studio Flat-Lay →</span>
+          <span>Susun Padu Padan di Studio →</span>
         </Link>
       </div>
 
@@ -749,10 +749,10 @@ export default function CatalogExplorerPanel() {
                   className="text-left space-y-3 cursor-pointer"
                 >
                   <div
-                    className={`relative aspect-[4/5] w-full rounded-xl bg-white overflow-hidden transition-all ${
+                    className={`relative aspect-[4/5] w-full bg-[#F5F1E9] overflow-hidden transition-all ${
                       selected
-                        ? "border-2 border-[#2563EB] shadow-sm"
-                        : "border border-black/[0.07] group-hover:border-black/25"
+                        ? "border-2 border-[#181A18]"
+                        : "border border-[#EAE2D6] group-hover:border-[#181A18]/40"
                     }`}
                   >
                     <img
@@ -760,7 +760,7 @@ export default function CatalogExplorerPanel() {
                       alt={sku.name}
                       loading="lazy"
                       decoding="async"
-                      className="absolute inset-0 w-full h-full object-contain p-4 bg-white group-hover:scale-[1.04] transition-transform duration-500"
+                      className="absolute inset-0 w-full h-full object-contain p-5 mix-blend-multiply group-hover:scale-[1.04] transition-transform duration-500"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = "/fallback-garment.svg";
@@ -768,26 +768,24 @@ export default function CatalogExplorerPanel() {
                     />
                   </div>
 
-                  {/* Clean Consumer-Friendly Metadata Below Photo */}
-                  <div className="space-y-1.5 px-0.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-medium uppercase tracking-wider text-[#66635E] truncate">
-                        {sku.brand}
-                      </span>
-                      <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#FAF9F7] text-[#66635E] border border-black/[0.08] truncate max-w-[115px]">
+                  {/* Clean Consumer-Friendly Editorial Metadata (Zero Boxed Badges) */}
+                  <div className="space-y-1 px-0.5">
+                    <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.12em] text-[#8A7A68]">
+                      <span className="font-semibold truncate">{sku.brand}</span>
+                      <span className="shrink-0 truncate max-w-[115px] text-[#9A9186]">
                         {subLabel}
                       </span>
                     </div>
 
-                    <h3 className="text-xs sm:text-sm font-medium text-[#141414] line-clamp-1 leading-snug group-hover:text-[#2563EB] transition-colors">
+                    <h3 className="font-serif text-[14.5px] font-normal text-[#181A18] line-clamp-1 leading-snug group-hover:text-[#BA5D38] transition-colors">
                       {sku.name}
                     </h3>
 
                     <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <span className="font-mono text-xs font-semibold text-[#141414] tabular-nums">
+                      <span className="text-xs font-semibold text-[#181A18] tabular-nums">
                         {sku.priceUsd ? `$${sku.priceUsd.toFixed(2)}` : `Rp ${sku.priceRp.toLocaleString("id-ID")}`}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#66635E] tabular-nums truncate">
+                      <span className="inline-flex items-center gap-1 text-[11px] text-[#7A7267] tabular-nums truncate">
                         <span>★ {sku.rating}</span>
                         <span>·</span>
                         <span>{sku.soldCount.toLocaleString("id-ID")}</span>
@@ -796,8 +794,8 @@ export default function CatalogExplorerPanel() {
                   </div>
                 </button>
 
-                {/* Action Footer: Apple-to-Apple Compare + Studio + Detail */}
-                <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-black/[0.06] px-0.5 text-[11px]">
+                {/* Quiet Editorial Action Footer */}
+                <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-[#EFEAE0] px-0.5 text-[11px]">
                   <button
                     type="button"
                     onClick={() => handleToggleCompare(sku)}
@@ -805,15 +803,15 @@ export default function CatalogExplorerPanel() {
                       selected
                         ? "Hapus dari perbandingan"
                         : compatible
-                        ? `Bandingkan produk ${subLabel} secara apple-to-apple`
-                        : `Sedang membandingkan ${compareContextLabel}. Klik untuk pindah konteks ke ${subLabel}.`
+                        ? `Bandingkan produk ${subLabel} secara setara`
+                        : `Sedang membandingkan ${compareContextLabel}. Klik untuk pindah ke ${subLabel}.`
                     }
-                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1 px-2 py-1 font-medium transition-colors cursor-pointer ${
                       selected
-                        ? "bg-blue-600 text-white"
+                        ? "bg-[#181A18] text-white"
                         : compatible
-                        ? "bg-blue-50 text-blue-700 hover:bg-blue-100"
-                        : "bg-[#FAF9F7] text-[#8E8A84] hover:text-[#141414]"
+                        ? "text-[#5C5750] hover:text-[#181A18] hover:bg-[#F4EFE6]"
+                        : "text-[#A0978B] hover:text-[#181A18]"
                     }`}
                   >
                     {selected ? (
@@ -837,7 +835,7 @@ export default function CatalogExplorerPanel() {
                   <div className="flex items-center gap-2.5">
                     <Link
                       href={`/studio?sku=${encodeURIComponent(sku.id)}`}
-                      className="font-medium text-[#141414] hover:text-[#2563EB] transition-colors"
+                      className="font-medium text-[#181A18] hover:text-[#BA5D38] transition-colors"
                     >
                       Studio →
                     </Link>
@@ -845,7 +843,7 @@ export default function CatalogExplorerPanel() {
                       type="button"
                       onClick={() => setQuickViewSku(sku)}
                       aria-label={`Detail ${sku.name}`}
-                      className="text-[#66635E] hover:text-[#141414] inline-flex items-center gap-0.5 transition-colors cursor-pointer"
+                      className="text-[#7A7267] hover:text-[#181A18] inline-flex items-center gap-0.5 transition-colors cursor-pointer"
                     >
                       <Eye className="w-3 h-3" aria-hidden="true" />
                       <span className="hidden sm:inline">Detail</span>
@@ -878,19 +876,19 @@ export default function CatalogExplorerPanel() {
         </div>
       )}
 
-      {/* Floating Bottom Apple-to-Apple Compare Bar */}
+      {/* Floating Bottom Editorial Compare Bar */}
       {compareList.length > 0 && (
         <div
           role="region"
-          aria-label="Tray perbandingan produk apple-to-apple"
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-4xl rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl px-4 py-3"
+          aria-label="Tray perbandingan produk setara"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-4xl bg-white/95 backdrop-blur-md border border-[#DED5C6] shadow-[0_16px_40px_rgba(24,26,24,0.12)] px-4 py-3"
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0 flex-wrap">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-semibold text-blue-700 shrink-0">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#BA5D38] shrink-0">
                 <Scale className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
-                  Apple-to-Apple · {compareContextLabel} ({compareList.length}/{MAX_COMPARE})
+                  {compareContextLabel} ({compareList.length}/{MAX_COMPARE})
                 </span>
               </div>
 
@@ -898,19 +896,19 @@ export default function CatalogExplorerPanel() {
                 {compareList.map((item) => (
                   <div
                     key={item.id}
-                    className="inline-flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] shrink-0 max-w-[175px]"
+                    className="inline-flex items-center gap-2 pl-1.5 pr-2 py-1 bg-[#FAF8F4] border border-[#E5DDD0] text-[11px] shrink-0 max-w-[175px]"
                   >
                     <img
                       src={item.imageUrl || "/fallback-garment.svg"}
                       alt={item.name}
-                      className="w-6 h-6 rounded object-contain bg-white border border-slate-200 shrink-0"
+                      className="w-6 h-6 object-contain bg-white border border-[#E5DDD0] shrink-0"
                     />
-                    <span className="truncate font-medium text-slate-800">{item.brand}</span>
+                    <span className="truncate font-medium text-[#181A18]">{item.brand}</span>
                     <button
                       type="button"
                       onClick={() => handleToggleCompare(item)}
                       aria-label={`Hapus ${item.brand} dari perbandingan`}
-                      className="text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
+                      className="text-[#8A7A68] hover:text-[#BA5D38] cursor-pointer shrink-0"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -924,20 +922,20 @@ export default function CatalogExplorerPanel() {
                 <button
                   type="button"
                   onClick={handleFilterToComparePeers}
-                  className="h-8 px-3 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-medium cursor-pointer transition-colors"
+                  className="h-8 px-3 border border-[#DED5C6] bg-[#FAF8F4] hover:border-[#181A18] text-[#181A18] text-xs font-medium cursor-pointer transition-colors"
                 >
-                  Filter Hanya {compareContextLabel}
+                  Filter {compareContextLabel}
                 </button>
               )}
               <button
                 type="button"
                 disabled={compareList.length < 2}
                 onClick={() => setCompareModalOpen(true)}
-                className="h-8 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+                className="h-8 px-4 bg-[#181A18] hover:bg-[#BA5D38] disabled:bg-[#E8DFD1] disabled:text-[#8A7A68] text-white text-[11px] font-semibold uppercase tracking-[0.12em] cursor-pointer transition-colors"
               >
                 {compareList.length < 2
                   ? `Pilih 1 ${compareContextLabel} lagi`
-                  : `Bandingkan Sekarang (${compareList.length})`}
+                  : `Bandingkan (${compareList.length})`}
               </button>
               <button
                 type="button"
@@ -945,7 +943,7 @@ export default function CatalogExplorerPanel() {
                   setCompareList([]);
                   setMismatchCandidate(null);
                 }}
-                className="h-8 px-2.5 rounded-lg text-xs text-slate-500 hover:text-slate-900 cursor-pointer"
+                className="h-8 px-2.5 text-xs text-[#7A7267] hover:text-[#181A18] cursor-pointer"
               >
                 Kosongkan
               </button>
@@ -1108,33 +1106,27 @@ export default function CatalogExplorerPanel() {
                                   <X className="w-3 h-3" />
                                 </button>
                               </div>
-                              <div className="flex flex-wrap gap-1">
+                              <div className="flex flex-wrap items-center gap-2 min-h-[20px]">
                                 {entry.isBestValue && (
-                                  <span className="px-2 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-semibold">
-                                    Nilai Terbaik
+                                  <span className="px-2 py-0.5 bg-[#181A18] text-white text-[10px] font-semibold uppercase tracking-[0.1em]">
+                                    Pilihan Terbaik
                                   </span>
                                 )}
-                                {entry.isCheapest && (
-                                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
-                                    Harga Termurah
-                                  </span>
-                                )}
-                                {entry.isTopRated && (
-                                  <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">
-                                    Rating Tertinggi
-                                  </span>
-                                )}
-                                {entry.isMostReviewed && (
-                                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">
-                                    Paling Teruji
-                                  </span>
-                                )}
+                                <span className="text-[10.5px] text-[#7A7267]">
+                                  {[
+                                    entry.isCheapest ? "Termurah" : null,
+                                    entry.isTopRated ? "Rating Tertinggi" : null,
+                                    entry.isMostReviewed ? "Terbanyak Diulas" : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </span>
                               </div>
                               <div>
-                                <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-700">
+                                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#BA5D38]">
                                   {item.brand}
                                 </div>
-                                <div className="font-semibold text-xs text-slate-900 line-clamp-2 leading-snug mt-0.5">
+                                <div className="font-serif text-[14px] text-[#181A18] line-clamp-2 leading-snug mt-0.5">
                                   {item.name}
                                 </div>
                               </div>
@@ -1148,10 +1140,10 @@ export default function CatalogExplorerPanel() {
                   <tbody className="divide-y divide-slate-100">
                     {/* Row 1: Composite Buyer Value Index (0-100) */}
                     <tr>
-                      <td className="p-3.5 bg-[#FAF9F7] font-medium text-slate-700 align-top">
-                        <div>Indeks Nilai</div>
-                        <div className="text-[10px] font-normal text-slate-500 mt-0.5">
-                          Gabungan harga, Bayesian ★ &amp; ulasan
+                      <td className="p-3.5 bg-[#FAF9F7] font-medium text-[#181A18] align-top">
+                        <div>Skor Nilai</div>
+                        <div className="text-[10.5px] font-normal text-[#7A7267] mt-0.5">
+                          Gabungan harga, rating &amp; ulasan
                         </div>
                       </td>
                       {compareAnalysis.items.map((entry) => (

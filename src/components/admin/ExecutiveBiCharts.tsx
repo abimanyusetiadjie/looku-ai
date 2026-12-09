@@ -338,10 +338,12 @@ export function SalesForecastAreaChart({
             <CartesianGrid strokeDasharray="3 3" stroke={BI_COLORS.grid} vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
+              tick={{ fontSize: 10, fill: BI_COLORS.axis }}
               axisLine={{ stroke: BI_COLORS.grid }}
               tickLine={false}
-              interval={isQuarterly ? 0 : data.length <= 16 ? 1 : 4}
+              interval={isQuarterly ? "preserveStartEnd" : data.length <= 16 ? 1 : 4}
+              minTickGap={18}
+              padding={{ left: 4, right: 8 }}
             />
             <YAxis
               tick={{ fontSize: 10.5, fill: BI_COLORS.axis }}
@@ -449,7 +451,9 @@ export function SalesForecastAreaChart({
                 strokeWidth={1.1}
                 label={{
                   value: `Rata-rata ${avgHistorical.toLocaleString("id-ID")}`,
-                  position: "insideTopRight",
+                  position: "insideTopLeft",
+                  dx: 6,
+                  dy: -4,
                   fill: "#78716C",
                   fontSize: 9.5,
                   fontWeight: 500,
@@ -575,7 +579,9 @@ export function SeasonalityBarChart({
             strokeDasharray="4 4"
             label={{
               value: "1,00×",
-              position: "insideTopLeft",
+              position: "insideTopRight",
+              dx: -26,
+              dy: -4,
               fill: "#78716C",
               fontSize: 9.5,
               fontWeight: 600,
@@ -1042,9 +1048,14 @@ export function PriceBandComposedChart({
               dataKey="band"
               interval={0}
               tick={{ fontSize: 9.5, fill: BI_COLORS.axis }}
-              tickFormatter={(v) => String(v).replace(/–\$/g, "–")}
+              tickFormatter={(v) =>
+                String(v)
+                  .replace(/–\$/g, "–")
+                  .replace("$110–250", "$110+")
+              }
               axisLine={{ stroke: BI_COLORS.grid }}
               tickLine={false}
+              padding={{ left: 6, right: 6 }}
             />
             <YAxis
               yAxisId="left"
