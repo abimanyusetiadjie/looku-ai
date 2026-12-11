@@ -70,6 +70,18 @@ const POPULAR_BRAND_SHORTCUTS = [
   "PUMA",
 ];
 
+const SORT_OPTIONS: Array<{
+  id: "high_demand" | "reviews" | "rating" | "price_asc" | "price_desc";
+  label: string;
+  shortLabel: string;
+}> = [
+  { id: "high_demand", label: "Paling Diminati", shortLabel: "Terpopuler" },
+  { id: "reviews", label: "Ulasan Terbanyak", shortLabel: "Terlaris" },
+  { id: "rating", label: "Rating Tertinggi", shortLabel: "Rating" },
+  { id: "price_asc", label: "Harga Termurah", shortLabel: "Termurah" },
+  { id: "price_desc", label: "Harga Termahal", shortLabel: "Termahal" },
+];
+
 const PAGE_LIMIT = 24;
 const MAX_COMPARE = 3;
 
@@ -127,14 +139,34 @@ export default function CatalogExplorerPanel() {
   const [compareOnlyDiffs, setCompareOnlyDiffs] = useState(true);
   const [mismatchCandidate, setMismatchCandidate] = useState<RagCatalogSku | null>(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [brandSearch, setBrandSearch] = useState("");
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const sortMenuRef = useRef<HTMLDivElement | null>(null);
+  const mobileSortMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQ(q.trim()), 220);
     return () => clearTimeout(t);
   }, [q]);
+
+  // Close sort dropdown on outside click
+  useEffect(() => {
+    if (!sortMenuOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        sortMenuRef.current?.contains(target) ||
+        mobileSortMenuRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setSortMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, [sortMenuOpen]);
 
   // Lock background scroll while filter drawer is open
   useEffect(() => {
@@ -150,6 +182,10 @@ export default function CatalogExplorerPanel() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (sortMenuOpen) {
+          setSortMenuOpen(false);
+          return;
+        }
         if (filterSheetOpen) {
           setFilterSheetOpen(false);
           return;
@@ -172,7 +208,7 @@ export default function CatalogExplorerPanel() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [quickViewSku, compareModalOpen, filterSheetOpen]);
+  }, [quickViewSku, compareModalOpen, filterSheetOpen, sortMenuOpen]);
 
   const activePriceObj = useMemo(
     () => PRICE_PRESETS.find((p) => p.id === pricePreset) || PRICE_PRESETS[0],
@@ -572,27 +608,58 @@ export default function CatalogExplorerPanel() {
             )}
           </button>
 
-          <div className="relative">
-            <ArrowUpDown
-              className="w-3.5 h-3.5 text-[#7A6A5E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+          <div ref={mobileSortMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setSortMenuOpen((v) => !v)}
               aria-label="Urutkan katalog"
-              className="w-full h-10 pl-9 pr-8 rounded-full bg-white border border-[#DFD3C1] focus:border-[#2A211C] text-[12.5px] font-medium text-[#2A211C] outline-none appearance-none cursor-pointer truncate"
+              aria-expanded={sortMenuOpen}
+              className={`w-full h-10 px-4 rounded-full border text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                sortBy !== "high_demand"
+                  ? "bg-[#FBF1EC] border-[#B8542F] text-[#B8542F]"
+                  : "bg-white border-[#DFD3C1] text-[#2A211C] hover:border-[#2A211C]"
+              }`}
             >
-              <option value="high_demand">Terpopuler</option>
-              <option value="reviews">Ulasan Terbanyak</option>
-              <option value="rating">Rating Tertinggi</option>
-              <option value="price_asc">Harga Termurah</option>
-              <option value="price_desc">Harga Termahal</option>
-            </select>
-            <ChevronDown
-              className="w-3.5 h-3.5 text-[#7A6A5E] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
+              <ArrowUpDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {SORT_OPTIONS.find((o) => o.id === sortBy)?.shortLabel || "Terpopuler"}
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 shrink-0 transition-transform ${sortMenuOpen ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {sortMenuOpen && (
+              <div
+                role="menu"
+                className="lg:hidden absolute right-0 top-full mt-1.5 w-52 rounded-2xl bg-[#FDFBF8] border border-[#DFD3C1] shadow-[0_14px_36px_rgba(42,33,28,0.16)] p-1.5 z-50"
+              >
+                {SORT_OPTIONS.map((opt) => {
+                  const active = sortBy === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={active}
+                      onClick={() => {
+                        setSortBy(opt.id);
+                        setSortMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12.5px] transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#2A211C] text-[#FAF6EE] font-medium"
+                          : "text-[#3D322B] hover:bg-[#F3ECE2]"
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {active && <Check className="w-3.5 h-3.5 text-[#E8A587] shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 
@@ -705,27 +772,56 @@ export default function CatalogExplorerPanel() {
               )}
             </button>
 
-            <div className="relative">
-              <ArrowUpDown
-                className="w-3 h-3 text-[#7A6A5E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+            <div ref={sortMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setSortMenuOpen((v) => !v)}
                 aria-label="Urutkan katalog"
-                className="h-8 pl-8 pr-7 rounded-full bg-white border border-[#DFD3C1] hover:border-[#2A211C] text-xs font-medium text-[#2A211C] outline-none appearance-none cursor-pointer"
+                aria-expanded={sortMenuOpen}
+                className={`h-8 px-3.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  sortBy !== "high_demand"
+                    ? "bg-[#FBF1EC] border-[#B8542F] text-[#B8542F]"
+                    : "bg-white border-[#DFD3C1] text-[#2A211C] hover:border-[#2A211C]"
+                }`}
               >
-                <option value="high_demand">Urut: Terpopuler</option>
-                <option value="reviews">Urut: Ulasan Terbanyak</option>
-                <option value="rating">Urut: Rating Tertinggi</option>
-                <option value="price_asc">Urut: Harga Termurah</option>
-                <option value="price_desc">Urut: Harga Termahal</option>
-              </select>
-              <ChevronDown
-                className="w-3 h-3 text-[#7A6A5E] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
+                <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                <span>Urut: {SORT_OPTIONS.find((o) => o.id === sortBy)?.shortLabel || "Terpopuler"}</span>
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform ${sortMenuOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {sortMenuOpen && (
+                <div
+                  role="menu"
+                  className="hidden lg:block absolute right-0 top-full mt-1.5 w-52 rounded-2xl bg-[#FDFBF8] border border-[#DFD3C1] shadow-[0_14px_36px_rgba(42,33,28,0.16)] p-1.5 z-50"
+                >
+                  {SORT_OPTIONS.map((opt) => {
+                    const active = sortBy === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setSortBy(opt.id);
+                          setSortMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#2A211C] text-[#FAF6EE] font-medium"
+                            : "text-[#3D322B] hover:bg-[#F3ECE2]"
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {active && <Check className="w-3.5 h-3.5 text-[#E8A587] shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {hasFilter && (
