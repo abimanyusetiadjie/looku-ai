@@ -13,6 +13,7 @@
     "rag:index": "node scripts/build-rag-index.mjs",
     "rag:eval": "node scripts/evaluate-rag.mjs",
     "rag:audit": "node scripts/audit-rag-production.mjs",
+    "rag:audit100": "node scripts/audit-rag-100.mjs",
     "ux:audit": "node scripts/audit_ux_quantitative.mjs",
     "test:ci": "node scripts/ci-verify.mjs"
   },

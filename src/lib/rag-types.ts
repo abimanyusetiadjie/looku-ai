@@ -95,10 +95,13 @@ export interface RagSessionContext {
   occasions?: string[];
   vibes?: string[];
   preferredColors?: string[];
+  avoidColors?: string[];
+  avoidSubCategories?: string[];
   skinTone?: "fair" | "light" | "medium" | "tan" | "deep" | null;
   ownedItem?: RagQueryIntent["ownedItem"];
   neededSlots?: RagSkuCategory[];
   lastSkuIds?: string[];
+  shownSkuIds?: string[];
   lastItems?: RagSessionSkuSnapshot[];
 }
 
@@ -112,6 +115,12 @@ export interface RagQueryIntent {
   vibes: string[];
   preferredColors: string[];
   avoidColors: string[];
+  avoidSubCategories?: string[];
+  avoidSlots?: RagSkuCategory[];
+  preferredMaterials?: string[];
+  monochromeRequested?: boolean;
+  styleNotes?: string[];
+  unavailableNotice?: { requestedTerm: string; reason: string } | null;
   skinTone: "fair" | "light" | "medium" | "tan" | "deep" | null;
   ownedItem: {
     slot: RagSkuCategory;
@@ -120,6 +129,7 @@ export interface RagQueryIntent {
     material?: string;
     vibe?: string;
   } | null;
+  ownedItems?: Array<NonNullable<RagQueryIntent["ownedItem"]>>;
   neededSlots: RagSkuCategory[];
   requestedSubCategories?: Partial<Record<RagSkuCategory, string>>;
   preferredBrands?: string[];
@@ -152,6 +162,7 @@ export interface RagTelemetry {
   proseFactualityVerified?: boolean;
   coherenceScore?: number;
   domainGuardClass?: string;
+  unavailableNoticeActive?: boolean;
 }
 
 export interface RagIngestReport {

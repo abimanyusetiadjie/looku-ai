@@ -3,11 +3,22 @@ import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   classifyChatQuery,
   computeOutfitCoherenceScore,
+  detectGreetingSubType,
   getCatalogFactsSummary,
   inferEffectiveGender,
   runHybridRagRetrieval,
   type VisionSignal,
 } from "@/lib/rag-engine";
+import {
+  FOLLOWUP_DELIMITER,
+  SLOT_LABELS_ID,
+  buildAdvisoryFallbackReply,
+  buildRichEditorialFallbackReply,
+  formatRp,
+  splitProseAndFollowUps,
+  verifyAdvisoryFactualSync,
+  verifyReplyFactualSync,
+} from "@/lib/rag-verifier";
 import { resolveHonestColor } from "@/lib/compare-insights";
 import type {
   RagConversationTurn,
@@ -26,18 +37,14 @@ const GEMINI_CHAT_MODELS = [
   "gemini-2.0-flash",
 ] as const;
 
-const SLOT_LABELS_ID: Record<RagSkuCategory, string> = {
-  atasan: "Atasan",
-  bawahan: "Bawahan",
-  outer_hijab: "Outer & Knitwear",
-  sepatu: "Sepatu",
-  aksesoris: "Tas & Aksesoris",
-};
-
-const FOLLOWUP_DELIMITER = "<<FOLLOWUPS>>";
-
-function formatRp(amount: number): string {
-  return `Rp ${Math.round(amount).toLocaleString("id-ID")}`;
+function emitChunkedDeltas(
+  controller: ReadableStreamDefaultController<Uint8Array>,
+  text: string,
+  chunkSize = 48
+) {
+  for (let i = 0; i < text.length; i += chunkSize) {
+    controller.enqueue(encodeSseEvent("delta", { text: text.slice(i, i + chunkSize) }));
+  }
 }
 
 function skuToOutfitItem(sku: RagScoredSku): OutfitItem {
@@ -82,35 +89,6 @@ function isGenderCoherentList(skus: RagScoredSku[]): boolean {
     if (g === "pria" || g === "wanita") explicit.add(g);
   }
   return explicit.size <= 1;
-}
-
-/**
- * Splits visible Markdown prose from trailing `<<FOLLOWUPS>>[...]` payload.
- */
-function splitProseAndFollowUps(rawText: string): { prose: string; followUps: string[] | null } {
-  const idx = rawText.indexOf(FOLLOWUP_DELIMITER);
-  if (idx === -1) {
-    return { prose: rawText.trim(), followUps: null };
-  }
-  const prose = rawText.slice(0, idx).trim();
-  const tail = rawText.slice(idx + FOLLOWUP_DELIMITER.length).trim();
-  try {
-    const cleaned = tail.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    const jsonMatch = cleaned.match(/\[[\s\S]*\]/);
-    if (jsonMatch) {
-      const parsed = JSON.parse(jsonMatch[0]);
-      if (Array.isArray(parsed)) {
-        const list = parsed
-          .map((x) => String(x || "").trim())
-          .filter((x) => x.length >= 6 && x.length <= 95)
-          .slice(0, 4);
-        if (list.length > 0) {
-          return { prose, followUps: list };
-        }
-      }
-    }
-  } catch {}
-  return { prose, followUps: null };
 }
 
 /**
@@ -301,205 +279,7 @@ async function streamGeminiMarkdownWithFallback(
   return null;
 }
 
-/**
- * Upgraded post-generation mathematical & factual prose verifier:
- * - Blocks B2B leakage or system-prompt echoes
- * - Blocks false budget-fit claims when over budget
- * - Verifies every explicit Rupiah amount against grounded SKUs, total, budget,
- *   AND exact mathematical deltas (savings = maxBudget - total, overage = total - maxBudget, or subset sums)
- * - Confirms at least one real selected brand/product is referenced
- */
-function verifyReplyFactualSync(
-  reply: string,
-  finalSkus: RagScoredSku[],
-  finalTotalRp: number,
-  maxBudgetRp: number | null,
-  isSingleSlotSearch: boolean
-): boolean {
-  if (!reply || reply.trim().length < 25) return false;
-  if (/\b(b2b|wholesale|bundling\s+b2b|procurement|margin\s+b2b|system\s+prompt)\b/i.test(reply)) {
-    return false;
-  }
-
-  const budgetActuallySatisfied = isSingleSlotSearch
-    ? !maxBudgetRp || finalSkus.every((s) => s.priceRp <= maxBudgetRp)
-    : !maxBudgetRp || finalTotalRp <= maxBudgetRp;
-
-  if (!budgetActuallySatisfied) {
-    if (
-      /\b(masuk\s+(?:dalam\s+)?budget|aman\s+di\s*bawah\s+budget|masih\s+di\s*bawah\s+budget|sesuai\s+(?:batas\s+)?budget|pas\s+dengan\s+budget|under\s+budget)\b/i.test(
-        reply
-      )
-    ) {
-      return false;
-    }
-  }
-
-  // Grounded mathematical number space (items, total, budget, budget delta, pairwise sums, min/max)
-  const allowedAmounts: number[] = [finalTotalRp];
-  if (maxBudgetRp) {
-    allowedAmounts.push(maxBudgetRp);
-    const diff = Math.abs(maxBudgetRp - finalTotalRp);
-    if (diff > 0) allowedAmounts.push(diff);
-    const roundedNextBudget = Math.ceil(finalTotalRp / 100_000) * 100_000;
-    allowedAmounts.push(roundedNextBudget);
-  }
-  for (const s of finalSkus) {
-    allowedAmounts.push(s.priceRp);
-    if (maxBudgetRp && maxBudgetRp > s.priceRp) {
-      allowedAmounts.push(maxBudgetRp - s.priceRp);
-    }
-  }
-  // Pairwise sums & full sum (useful when prose compares 2 items or mentions sum in single-slot)
-  if (finalSkus.length >= 2) {
-    const fullSum = finalSkus.reduce((a, b) => a + b.priceRp, 0);
-    allowedAmounts.push(fullSum);
-    for (let i = 0; i < finalSkus.length; i++) {
-      for (let j = i + 1; j < finalSkus.length; j++) {
-        allowedAmounts.push(finalSkus[i].priceRp + finalSkus[j].priceRp);
-        allowedAmounts.push(Math.abs(finalSkus[i].priceRp - finalSkus[j].priceRp));
-      }
-    }
-  }
-
-  const isNearAllowed = (val: number, referenceList: number[]) =>
-    referenceList.some((ref) => Math.abs(val - ref) <= Math.max(15_000, ref * 0.05));
-
-  const rpRegex = /rp\.?\s*(\d{1,3}(?:\.\d{3})+|\d{4,7})/gi;
-  let m: RegExpExecArray | null;
-  while ((m = rpRegex.exec(reply)) !== null) {
-    const parsed = parseInt(m[1].replace(/\./g, ""), 10);
-    if (Number.isFinite(parsed) && parsed >= 50_000) {
-      if (!isNearAllowed(parsed, allowedAmounts)) {
-        return false;
-      }
-    }
-  }
-
-  if (!isSingleSlotSearch) {
-    const totalPhraseRegex =
-      /(?:total(?:\s+(?:belanja|harga|estimasi|keseluruhan))?|keseluruhan|sebesar)\s*(?:sekitar|hanya|cuma)?\s*(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(juta|jt|ribu|rb)\b/gi;
-    while ((m = totalPhraseRegex.exec(reply)) !== null) {
-      const num = parseFloat(m[1].replace(",", "."));
-      const unit = m[2].toLowerCase();
-      const val = unit.startsWith("j") ? num * 1_000_000 : num * 1_000;
-      if (Number.isFinite(val) && val >= 50_000 && !isNearAllowed(val, [finalTotalRp])) {
-        return false;
-      }
-    }
-  }
-
-  const lowReply = reply.toLowerCase();
-  const mentionsRealSku = finalSkus.some((s) => {
-    const b = (s.brand || "").trim().toLowerCase();
-    if (b.length >= 2 && lowReply.includes(b)) return true;
-    const firstWords = s.name
-      .toLowerCase()
-      .split(/\s+/)
-      .filter((w) => w.length >= 4)
-      .slice(0, 3);
-    return firstWords.some((w) => lowReply.includes(w));
-  });
-  if (finalSkus.length > 0 && !mentionsRealSku) return false;
-
-  return true;
-}
-
-/**
- * Rich, warm Editorial Markdown fallback if Gemini is ever rate-limited or unreachable.
- */
-function buildRichEditorialFallbackReply(params: {
-  finalSkus: RagScoredSku[];
-  finalTotalRp: number;
-  maxBudgetRp: number | null;
-  isSingleSlot: boolean;
-  occasions: string[];
-  neededSlots: RagSkuCategory[];
-  ownedItem: { slot: RagSkuCategory; name: string; color?: string } | null;
-  targetSwapSlots?: RagSkuCategory[];
-}): string {
-  const {
-    finalSkus,
-    finalTotalRp,
-    maxBudgetRp,
-    isSingleSlot,
-    occasions,
-    neededSlots,
-    ownedItem,
-    targetSwapSlots,
-  } = params;
-  const occLabel = (occasions[0] || "harian").replace(/_/g, " ");
-
-  if (isSingleSlot) {
-    const slotLabel = SLOT_LABELS_ID[neededSlots[0]]?.toLowerCase() || "produk";
-    const allFit = !maxBudgetRp || finalSkus.every((s) => s.priceRp <= maxBudgetRp);
-    const budgetLead = maxBudgetRp
-      ? allFit
-        ? `yang seluruhnya masuk batas budget **${formatRp(maxBudgetRp)}**`
-        : `(opsi termurah di katalog mulai **${formatRp(finalTotalRp)}**, sedikit di atas batas ${formatRp(maxBudgetRp)})`
-      : `dari katalog nyata Look.u`;
-
-    const bullets = finalSkus
-      .map((s, idx) => {
-        const color = resolveHonestColor(s).label;
-        const colorText = color !== "Sesuai Foto Produk" ? ` · warna ${color}` : "";
-        return `${idx + 1}. **${s.brand} — ${s.name}** (**${formatRp(s.priceRp)}**): material *${s.material}*${colorText}, terverifikasi rating **${s.rating}★** (${s.soldCount.toLocaleString("id-ID")} ulasan).`;
-      })
-      .join("\n");
-
-    return `Berikut **${finalSkus.length} pilihan ${slotLabel}** terbaik ${budgetLead}:\n\n${bullets}\n\n> **Tips Styling:** Klik **Coba di Studio** untuk memasangkan item favoritmu dengan atasan atau bawahan lain dari katalog 1.000 SKU.`;
-  }
-
-  const swapIntro =
-    targetSwapSlots && targetSwapSlots.length > 0
-      ? `Siap! Aku sudah mengganti slot **${targetSwapSlots.map((s) => SLOT_LABELS_ID[s]).join(" & ")}** sesuai permintaanmu sambil mempertahankan item lainnya agar keseluruhan setelan tetap harmonis.\n\n`
-      : ownedItem
-      ? `Untuk memadukan **${ownedItem.name}** milikmu agar tampil rapi dan seimbang pada agenda **${occLabel}**, berikut pasangan produk nyata yang paling harmonis:\n\n`
-      : `Untuk agenda **${occLabel}**, aku merakit kombinasi **${finalSkus.length} produk nyata** lintas brand yang saling menyeimbangkan proporsi siluet dan palet warna:\n\n`;
-
-  const bullets = finalSkus
-    .map((s) => {
-      const slot = SLOT_LABELS_ID[s.category] || s.category;
-      const color = resolveHonestColor(s).label;
-      const colorText = color !== "Sesuai Foto Produk" ? ` bernuansa ${color}` : "";
-      return `- **${slot} — ${s.brand}** (${s.name}, **${formatRp(s.priceRp)}**): bahan *${s.material}*${colorText}, rating **${s.rating}★**.`;
-    })
-    .join("\n");
-
-  const budgetLine = maxBudgetRp
-    ? finalTotalRp <= maxBudgetRp
-      ? `Total belanja aktif **${formatRp(finalTotalRp)}** — masih aman dan hemat **${formatRp(maxBudgetRp - finalTotalRp)}** dari batas budget **${formatRp(maxBudgetRp)}**.`
-      : `Secara jujur, untuk setelan lengkap ${finalSkus.length} item, kombinasi paling hemat di katalog nyata kami saat ini berjumlah **${formatRp(finalTotalRp)}** (di atas batas ${formatRp(maxBudgetRp)}). Kamu bisa memilih 1 kategori prioritas terlebih dahulu atau menyesuaikan budget.`
-    : `Total estimasi setelan ini adalah **${formatRp(finalTotalRp)}**.`;
-
-  return `${swapIntro}${bullets}\n\n${budgetLine}\n\n> **Tips Styling:** Kamu bisa klik **Tukar** di salah satu slot pada kartu di bawah untuk membandingkan alternatif SKU lain tanpa mengubah keseluruhan gaya.`;
-}
-
-/**
- * Rich advisory fallback for consultative fashion Q&A if Gemini is unreachable.
- */
-function buildAdvisoryFallbackReply(
-  message: string,
-  lastItems?: RagSessionSkuSnapshot[]
-): string {
-  const low = message.toLowerCase();
-  if (/\b(merawat|mencuci|membersihkan|suede|kulit|sepatu)\b/.test(low)) {
-    const shoeRef = lastItems?.find((i) => i.category === "sepatu");
-    const refIntro = shoeRef
-      ? `Untuk merawat **${shoeRef.brand} — ${shoeRef.name}** (material *${shoeRef.material}*) agar tetap awet dan rapi:\n\n`
-      : `Berikut panduan praktis merawat sepatu & pakaian agar bentuk dan warnanya tetap awet seperti baru:\n\n`;
-    return `${refIntro}- **Bersihkan debu setelah dipakai:** Gunakan kain mikrofiber lembut atau sikat berbulu halus sebelum kotoran mengendap di lipatan.\n- **Hindari perendaman & sinar matahari langsung:** Cukup lap dengan air dingin + sabun lembut, lalu angin-anginkan di tempat teduh agar lem dan warna tidak rusak.\n- **Gunakan shoe tree atau kertas pengganjal:** Membantu menjaga siluet ujung sepatu tetap tegak dan tidak mudah retak.\n\n> **Tips Tambahan:** Simpan di ruang kering dengan *silica gel* supaya bebas jamur dan bau lembap.`;
-  }
-
-  if (lastItems && lastItems.length > 0) {
-    const summary = lastItems
-      .map((it) => `- **${SLOT_LABELS_ID[it.category] || it.category} — ${it.brand}** (${it.name}, **${formatRp(it.priceRp)}**, bahan *${it.material}*, rating **${it.rating}★**)`)
-      .join("\n");
-    return `Kombinasi sebelumnya dipilih berdasarkan keseimbangan **tingkat formalitas, kontras warna jujur, dan rekam jejak ulasan asli** dari katalog Look.u:\n\n${summary}\n\nKalau kamu ingin mengganti salah satu slot (misalnya warna sepatu atau model celana) atau membandingkan alternatif lain, langsung tulis saja ya!`;
-  }
-
-  return `Dengan senang hati! Sebagai **Look.u AI Stylist**, prinsip utamaku adalah menyeimbangkan **proporsi siluet** (misalnya atasan rapi dipadukan bawahan berstruktur), **aturan 2–3 warna harmonis** dengan minimal satu warna netral jangkar, serta **kesesuaian bahan dengan agenda acara**.\n\nKalau kamu ingin aku langsung mencontohkan padu-padan produk nyata dari katalog 1.000 SKU sesuai acara dan budgetmu, sebutkan saja gayanya ya!`;
-}
+// Stage 4 verifier & fallbacks are imported from `@/lib/rag-verifier`.
 
 async function analyzeChatImageWithVision(
   imageBase64: string,
@@ -586,13 +366,21 @@ function buildAdvisoryPrompt(params: {
     ? `- Item milik pribadi pengguna: ${sessionContext.ownedItem.name} (${sessionContext.ownedItem.slot}${sessionContext.ownedItem.color ? `, warna ${sessionContext.ownedItem.color}` : ""})\n`
     : "";
 
+  const catSummaryLines = Object.entries(catalogFacts.byCategory)
+    .map(
+      ([cat, st]) =>
+        `  * ${SLOT_LABELS_ID[cat as RagSkuCategory] || cat} (${st.count} SKU): mulai ${formatRp(st.minRp)} · median ${formatRp(st.medianRp)} · maks ${formatRp(st.maxRp)}`
+    )
+    .join("\n");
+
   return `Kamu adalah **Look.u AI Fashion Stylist**, konsultan mode & gaya pribadi yang cerdas, hangat, artikulatif, dan jujur layaknya ChatGPT/Claude/Gemini khusus fashion.
 
-Pengguna saat ini mengajukan pertanyaan **konsultasi / edukasi / perawatan / perbandingan / teori styling** (BUKAN meminta merakit katalog belanja baru). Jawab pertanyaannya secara mendalam, praktis, terstruktur dengan Markdown yang nyaman dibaca, dan langsung menyentuh konteks percakapan sebelumnya jika relevan.
+Pengguna saat ini mengajukan pertanyaan **konsultasi / edukasi / perawatan / perbandingan / informasi katalog** (BUKAN meminta merakit katalog belanja baru). Jawab pertanyaannya secara mendalam, praktis, terstruktur dengan Markdown yang nyaman dibaca, dan langsung menyentuh konteks percakapan sebelumnya jika relevan.
 ${historyBlock}${lastItemsBlock}${ownedBlock}
-FAKTA SINGKAT KATALOG LOOK.U (HANYA JIKA PENGGUNA BERTANYA TENTANG KATALOG):
-- Total: ${catalogFacts.totalSkus} SKU nyata dari ${catalogFacts.uniqueBrands} brand resmi (Amazon Reviews 2023).
-- Brand populer: ${catalogFacts.topBrands.slice(0, 8).join(", ")}.
+FAKTA AKURAT KATALOG LOOK.U (GUNAKAN ANGKA PERSIS INI JIKA PENGGUNA BERTANYA TENTANG KATALOG):
+- Total: ${catalogFacts.totalSkus} SKU nyata dari ${catalogFacts.uniqueBrands} merek resmi (koleksi resmi Amazon Fashion).
+- Brand populer: ${catalogFacts.topBrands.slice(0, 12).join(", ")}.
+${catSummaryLines}
 
 PERTANYAAN PENGGUNA:
 "${message}"
@@ -600,7 +388,7 @@ PERTANYAAN PENGGUNA:
 ATURAN KETAT:
 1. Jawab dalam **Bahasa Indonesia** yang natural, elegan, jelas, dan membantu (gunakan Markdown: **tebal**, daftar poin bernomor/bullet, dan 1 blockquote \`> **Tips:** ...\` bila cocok — hindari teks bertele-tele).
 2. Jika pengguna bertanya tentang item rekomendasi sebelumnya (misal "sepatu ini", "celana tadi", "kenapa pilih itu", "bandingkan opsi 1 dan 2"), WAJIB merujuk nama brand, nama produk, bahan, warna, rating, dan harga persis dari daftar PRODUK NYATA DI SESI INI.
-3. DILARANG mengarang nama produk, ASIN, atau harga katalog fiktif di luar data yang diberikan. Jangan pernah menyebut istilah B2B atau jargon sistem internal.
+3. Jika pengguna bertanya kisaran harga atau brand di Look.u, WAJIB gunakan hanya angka dan nama brand persis dari FAKTA AKURAT KATALOG LOOK.U di atas. DILARANG mengarang nama produk, ASIN, atau harga katalog fiktif.
 4. Di baris paling akhir setelah seluruh jawaban selesai, tulis persis format ini (1 baris JSON array berisi 3 pertanyaan/aksi lanjutan yang paling natural):
 ${FOLLOWUP_DELIMITER}["...", "...", "..."]`;
 }
@@ -638,11 +426,43 @@ function buildFashionSynthesisPrompt(params: {
     reviews: s.soldCount,
   }));
 
-  const budgetGuidance = rag.intent.maxTotalBudgetRp
-    ? budgetOk
-      ? `Batas budget pengguna: ${formatRp(rag.intent.maxTotalBudgetRp)}. Total pilihan: ${formatRp(finalTotalRp)} (HEMAT ${formatRp(rag.intent.maxTotalBudgetRp - finalTotalRp)} dari budget).`
-      : `PERHATIAN JUJUR WAJIB: Batas budget pengguna ${formatRp(rag.intent.maxTotalBudgetRp)}, tetapi total minimum katalog nyata untuk kombinasi ini adalah ${formatRp(finalTotalRp)} (selisih ${formatRp(finalTotalRp - rag.intent.maxTotalBudgetRp)} di atas budget). Sampaikan hal ini dengan jujur, empatik, dan transparan — DILARANG KERAS mengklaim masuk budget!`
-    : `Budget fleksibel. ${isSingleSlot ? `Harga mulai ${formatRp(finalTotalRp)}.` : `Total estimasi: ${formatRp(finalTotalRp)}.`}`;
+  const minRp = rag.intent.minTotalBudgetRp;
+  const maxRp = rag.intent.maxTotalBudgetRp;
+  let budgetGuidance = `Budget fleksibel. ${isSingleSlot ? `Harga mulai ${formatRp(finalTotalRp)}.` : `Total estimasi: ${formatRp(finalTotalRp)}.`}`;
+  if (minRp && maxRp) {
+    budgetGuidance = budgetOk
+      ? `Rentang budget pengguna ${formatRp(minRp)}–${formatRp(maxRp)}. Total pilihan: ${formatRp(finalTotalRp)} (HEMAT ${formatRp(maxRp - finalTotalRp)} dari batas atas).`
+      : `PERHATIAN JUJUR WAJIB: Rentang target ${formatRp(minRp)}–${formatRp(maxRp)}, namun total minimum katalog nyata adalah ${formatRp(finalTotalRp)}. Sampaikan secara jujur dan transparan!`;
+  } else if (maxRp) {
+    budgetGuidance = budgetOk
+      ? `Batas budget pengguna: ${formatRp(maxRp)}. Total pilihan: ${formatRp(finalTotalRp)} (HEMAT ${formatRp(maxRp - finalTotalRp)} dari budget).`
+      : `PERHATIAN JUJUR WAJIB: Batas budget pengguna ${formatRp(maxRp)}, tetapi total minimum katalog nyata untuk kombinasi ini adalah ${formatRp(finalTotalRp)} (selisih ${formatRp(finalTotalRp - maxRp)} di atas budget). Sampaikan hal ini dengan jujur, empatik, dan transparan — DILARANG KERAS mengklaim masuk budget!`;
+  } else if (minRp) {
+    budgetGuidance = `Target minimal budget pengguna ${formatRp(minRp)}. Total estimasi pilihan: ${formatRp(finalTotalRp)}.`;
+  }
+
+  const ownedList =
+    rag.intent.ownedItems && rag.intent.ownedItems.length > 0
+      ? rag.intent.ownedItems
+      : rag.intent.ownedItem
+      ? [rag.intent.ownedItem]
+      : [];
+
+  const unavailableRule = rag.intent.unavailableNotice
+    ? `\nATURAN KEJUJURAN KATALOG WAJIB:\n- Pengguna meminta **"${rag.intent.unavailableNotice.requestedTerm}"** yang ${rag.intent.unavailableNotice.reason}.\n- Di kalimat pembuka pertama, WAJIB sampaikan dengan jujur bahwa "${rag.intent.unavailableNotice.requestedTerm}" belum/tidak tersedia di katalog resmi Look.u, lalu langsung sajikan produk nyata di bawah sebagai alternatif setara terdekat. DILARANG berpura-pura item kartu adalah brand yang tidak tersedia tersebut!\n`
+    : "";
+
+  const extraSignalsBlock = [
+    rag.intent.hijabRequired ? `- Mode Modest / Hijab-Friendly: AKTIF (semua item terverifikasi sopan/tertutup & lengan panjang).\n` : "",
+    rag.intent.avoidColors.length > 0 ? `- Warna Dihindari: ${rag.intent.avoidColors.join(", ")} (WAJIB dipatuhi).\n` : "",
+    rag.intent.avoidSubCategories?.length ? `- Model Dihindari: ${rag.intent.avoidSubCategories.join(", ")} (WAJIB dipatuhi).\n` : "",
+    rag.intent.preferredMaterials?.length ? `- Preferensi Bahan: ${rag.intent.preferredMaterials.join(", ")}.\n` : "",
+    rag.intent.monochromeRequested ? `- Mode Palet Monokrom: AKTIF.\n` : "",
+    rag.intent.styleNotes?.length ? `- Catatan Kondisi Khusus: ${rag.intent.styleNotes.join("; ")}.\n` : "",
+    ownedList.length > 0
+      ? `- Item Milik Pengguna (Rp 0 — jangkar mix & match): ${ownedList.map((o) => `${o.name} (${o.slot}${o.color ? `, warna ${o.color}` : ""})`).join(" + ")}\n`
+      : "",
+  ].join("");
 
   const swapNote =
     rag.intent.targetSwapSlots && rag.intent.targetSwapSlots.length > 0
@@ -662,10 +482,10 @@ ${historyBlock}
 KONTEKS PERMINTAAN PENGGUNA:
 - Pesan Terbaru: "${message || "Analisis foto pakaian yang diunggah"}"
 - Konteks Multi-Turn: ${rag.intent.inheritedFromMemory ? "Melanjutkan preferensi sesi sebelumnya" : "Sesi baru"}
-- Gender: ${rag.intent.gender === "hijab" ? "wanita" : rag.intent.gender}
+- Gender: ${rag.intent.gender === "hijab" ? "wanita berhijab (modest & lengan panjang)" : rag.intent.gender}
 - Acara: ${rag.intent.occasions.join(", ")}
-${rag.intent.vibes.length > 0 ? `- Gaya / Vibe: ${rag.intent.vibes.join(", ")}\n` : ""}${rag.intent.preferredColors.length > 0 ? `- Preferensi Warna: ${rag.intent.preferredColors.join(", ")}\n` : ""}${rag.intent.ownedItem ? `- Item Milik Pengguna (Rp 0 — jangkar mix & match): ${rag.intent.ownedItem.name} (${rag.intent.ownedItem.slot}${rag.intent.ownedItem.color ? `, warna ${rag.intent.ownedItem.color}` : ""})\n` : ""}${swapNote}- Status Budget: ${budgetGuidance}
-
+${rag.intent.vibes.length > 0 ? `- Gaya / Vibe: ${rag.intent.vibes.join(", ")}\n` : ""}${rag.intent.preferredColors.length > 0 ? `- Preferensi Warna: ${rag.intent.preferredColors.join(", ")}\n` : ""}${extraSignalsBlock}${swapNote}- Status Budget: ${budgetGuidance}
+${unavailableRule}
 ${modeRules}
 
 DAFTAR PRODUK NYATA TERVERIFIKASI (100% GROUNDED — SUDAH TERPASANG DI KARTU PENGGUNA):
@@ -676,38 +496,48 @@ ATURAN KETAT (ZERO HALLUCINATION):
    - 1–2 kalimat pembuka yang hangat & langsung menjawab kebutuhan pengguna.
    - Daftar bullet ringkas untuk tiap produk nyata (sebutkan **Brand**, nama singkat produk, alasan kecocokan bahan/siluet, dan **priceLabel persis** seperti di data JSON di atas).
    - 1 kalimat ringkasan budget jujur + 1 \`> **Tips Styling:** ...\` yang benar-benar aplikatif.
-2. DILARANG mengarang produk, brand, atau harga di luar daftar JSON di atas. Setiap angka Rupiah yang kamu tulis WAJIB sama persis dengan \`priceRp\`, total \`${formatRp(finalTotalRp)}\`, batas budget, atau selisih matematisnya.
+2. DILARANG mengarang produk, brand eksternal, atau harga di luar daftar JSON di atas. Setiap angka Rupiah yang kamu tulis WAJIB sama persis dengan \`priceRp\`, total \`${formatRp(finalTotalRp)}\`, batas budget, atau selisih matematisnya.
 3. Jika \`color\` tertulis \`"Sesuai Foto Produk"\`, JANGAN menebak atau mengarang warna untuk item tersebut.
-4. DILARANG memakai istilah B2B, procurement, atau menyebut "JSON / database internal".
+4. DILARANG menyebut istilah B2B, procurement, atau "JSON / database internal".
 5. Di baris paling akhir setelah seluruh jawaban selesai, tulis persis 1 baris ini berisi 3 saran lanjutan paling natural (campuran refinement seperti tukar warna/budget dan pertanyaan styling/perawatan):
 ${FOLLOWUP_DELIMITER}["...", "...", "..."]`;
 }
 
 function buildOutfitCardAndContext(params: {
+  message: string;
   rag: Awaited<ReturnType<typeof runHybridRagRetrieval>>;
   finalSkus: RagScoredSku[];
   finalTotalRp: number;
   budgetOk: boolean;
   isSingleSlot: boolean;
+  previousContext: RagSessionContext | null;
   reqStart: number;
 }) {
-  const { rag, finalSkus, finalTotalRp, budgetOk, isSingleSlot, reqStart } = params;
+  const { message, rag, finalSkus, finalTotalRp, budgetOk, isSingleSlot, previousContext, reqStart } = params;
   const allSlotKeys: RagSkuCategory[] = ["atasan", "bawahan", "outer_hijab", "sepatu", "aksesoris"];
 
   const outfitItems: OutfitItem[] = [];
-  if (rag.intent.ownedItem && !isSingleSlot) {
-    outfitItems.push({
-      category: rag.intent.ownedItem.slot,
-      name: `${rag.intent.ownedItem.name} (Milik Pribadi)`,
-      brand: "Lemari Pribadi",
-      material: rag.intent.ownedItem.material || "Koleksi Pribadi",
-      color: rag.intent.ownedItem.color || "Sesuai Item Kamu",
-      colorHex: "#D5C7B7",
-      estimatedPrice: "Rp 0 (Sudah Punya)",
-      shopeeQuery: rag.intent.ownedItem.name,
-      isOwnedItem: true,
-      imageUrl: "/fallback-garment.svg",
-    });
+  const ownedList =
+    rag.intent.ownedItems && rag.intent.ownedItems.length > 0
+      ? rag.intent.ownedItems
+      : rag.intent.ownedItem
+      ? [rag.intent.ownedItem]
+      : [];
+  if (ownedList.length > 0 && !isSingleSlot) {
+    for (const owned of ownedList) {
+      outfitItems.push({
+        category: owned.slot,
+        name: `${owned.name} (Milik Pribadi)`,
+        brand: "Lemari Pribadi",
+        material: owned.material || "Koleksi Pribadi",
+        color: owned.color || "Sesuai Item Kamu",
+        colorHex: "#D5C7B7",
+        estimatedPrice: "Rp 0 (Sudah Punya)",
+        shopeeQuery: owned.name,
+        isOwnedItem: true,
+        imageUrl: "/fallback-garment.svg",
+      });
+    }
   }
   for (const sku of finalSkus) {
     outfitItems.push(skuToOutfitItem(sku));
@@ -732,7 +562,10 @@ function buildOutfitCardAndContext(params: {
 
   const primarySku = finalSkus[0];
   const occasionBadge = rag.intent.occasions[0]?.toUpperCase().replace(/_/g, " ") || "DAILY STYLING";
-  const singleSlotLabel = SLOT_LABELS_ID[rag.intent.neededSlots[0]] || "Produk";
+  const singleSlotLabel =
+    rag.intent.hijabRequired && rag.intent.neededSlots[0] === "outer_hijab"
+      ? "Outer / Hijab"
+      : SLOT_LABELS_ID[rag.intent.neededSlots[0]] || "Produk";
 
   const card: ChatOutfitCard = {
     id: `rag_outfit_${Date.now()}`,
@@ -742,7 +575,11 @@ function buildOutfitCardAndContext(params: {
       : rag.intent.ownedItem
       ? `Padu Padan ${rag.intent.ownedItem.name}`
       : `${primarySku?.brand || "Look.u"} · ${finalSkus.length}-Piece ${
-          rag.intent.gender === "pria" ? "Menswear" : "Editorial"
+          rag.intent.gender === "pria"
+            ? "Menswear"
+            : rag.intent.gender === "hijab"
+            ? "Modest Hijab"
+            : "Editorial"
         } Set`,
     subtitle: isSingleSlot
       ? `${singleSlotLabel.toUpperCase()} · KURASI HYBRID RAG (${rag.telemetry.catalogSize} SKU)`
@@ -773,7 +610,11 @@ function buildOutfitCardAndContext(params: {
   const totalLatencyMs = Math.round((performance.now() - reqStart) * 10) / 10;
   const finalCoherence = isSingleSlot
     ? { score: 95, label: "Single-Category Curated Match" }
-    : computeOutfitCoherenceScore(finalSkus, rag.intent.ownedItem);
+    : computeOutfitCoherenceScore(
+        finalSkus,
+        rag.intent.ownedItem,
+        Boolean(rag.intent.monochromeRequested)
+      );
 
   const telemetry = {
     ...rag.telemetry,
@@ -784,7 +625,20 @@ function buildOutfitCardAndContext(params: {
     proseFactualityVerified: true,
     coherenceScore: finalCoherence.score,
     domainGuardClass: "fashion",
+    unavailableNoticeActive: Boolean(rag.intent.unavailableNotice),
   };
+
+  const asksReset = /\b(reset|mulai baru|dari awal|lupakan sebelumnya|ganti konsep baru)\b/i.test(message);
+  const switchedGender = Boolean(
+    previousContext?.gender &&
+      previousContext.gender !== "any" &&
+      rag.intent.gender !== "any" &&
+      previousContext.gender !== rag.intent.gender
+  );
+  const baseShown = asksReset || switchedGender ? [] : previousContext?.shownSkuIds || [];
+  const nextShownSkuIds = Array.from(
+    new Set([...baseShown, ...finalSkus.map((s) => s.id)])
+  ).slice(-24);
 
   const nextSessionContext: RagSessionContext = {
     gender: rag.intent.gender,
@@ -793,10 +647,13 @@ function buildOutfitCardAndContext(params: {
     occasions: rag.intent.occasions,
     vibes: rag.intent.vibes,
     preferredColors: rag.intent.preferredColors,
+    avoidColors: rag.intent.avoidColors,
+    avoidSubCategories: rag.intent.avoidSubCategories,
     skinTone: rag.intent.skinTone,
     ownedItem: rag.intent.ownedItem,
     neededSlots: rag.intent.neededSlots,
     lastSkuIds: finalSkus.map((s) => s.id),
+    shownSkuIds: nextShownSkuIds,
     lastItems: finalSkus.map(skuToSessionSnapshot),
   };
 
@@ -926,6 +783,39 @@ export async function POST(req: NextRequest) {
     }
 
     if (domainClass === "greeting") {
+      const greetingType = detectGreetingSubType(message);
+      if (greetingType === "closing") {
+        return sendImmediatePayload({
+          reply:
+            "Sama-sama, senang sekali bisa membantu! Kalau nanti butuh padu-padan outfit baru, tukar warna/budget, atau konsultasi perawatan bahan, tinggal sapa lagi di sini ya.",
+          outfitMatch: null,
+          followUps: [
+            "Buatkan ide outfit baru buat akhir pekan",
+            "Tukar warna setelan sebelumnya",
+            "Tips merawat sepatu & pakaian awet",
+          ],
+          intent: null,
+          sessionContext,
+          visionAnalysis: null,
+          ragTelemetry: null,
+        });
+      }
+      if (greetingType === "capability") {
+        return sendImmediatePayload({
+          reply:
+            "Aku **Look.u AI Fashion Stylist**. Kamu bisa memintaku **merakit outfit lengkap** sesuai acara dan budget, **mengunggah foto pakaian** untuk dicocokkan otomatis dengan katalog, **menukar slot tertentu** (misalnya sepatunya saja), atau bertanya seputar **teori warna, proporsi tubuh, merek & perawatan bahan**.\n\nMau mulai dari fitur yang mana dulu?",
+          outfitMatch: null,
+          followUps: [
+            "Outfit kantor pria rapi budget 1,2 juta",
+            "Outfit hijab ke kantor budget 1,5 juta",
+            "Merek apa saja yang tersedia di Look.u?",
+          ],
+          intent: null,
+          sessionContext,
+          visionAnalysis: null,
+          ragTelemetry: null,
+        });
+      }
       return sendImmediatePayload({
         reply:
           "Halo! Aku **Look.u AI Fashion Stylist**. Aku siap membantu kamu seperti konsultan mode pribadi berbasis **1.000 produk nyata lintas 732 merek resmi**:\n\n- **Merakit outfit lengkap** sesuai acara, gaya (*smart office*, *quiet luxury*, *casual*), dan batas budget.\n- **Mix & Match pakaianmu** — cukup sebutkan baju yang sudah ada di lemari atau unggah fotonya.\n- **Konsultasi gaya & perawatan** — tanya teori warna, perbandingan bahan, atau cara merawat sepatu & pakaianmu.\n\nLagi mau siap-siap untuk acara apa hari ini?",
@@ -933,7 +823,7 @@ export async function POST(req: NextRequest) {
         followUps: [
           "Aku cowok sudah punya kemeja putih, padukan buat ngantor budget 1,2jt",
           "Outfit smart casual kantor wanita budget 1,5 juta",
-          "Apa bedanya smart casual dan business casual?",
+          "Outfit hijab kuliah santai budget 1,3 juta",
           "Carikan sepatu sneakers pria warna hitam di bawah 800rb",
         ],
         intent: null,
@@ -966,6 +856,7 @@ export async function POST(req: NextRequest) {
     // Answers deeply in Markdown like ChatGPT/Claude WITHOUT forcing an outfit card!
     // ------------------------------------------------------------------
     if (domainClass === "fashion_advisory") {
+      const catalogFacts = getCatalogFactsSummary();
       const advisoryPrompt = buildAdvisoryPrompt({ message, history, sessionContext });
       const defaultAdvisoryFollowUps = [
         "Buatkan contoh outfit nyata sesuai tips di atas",
@@ -983,14 +874,14 @@ export async function POST(req: NextRequest) {
                   title: "Mode Konsultasi Fashion & Konteks Sesi",
                   detail: sessionContext?.lastItems?.length
                     ? `Merujuk ${sessionContext.lastItems.length} produk nyata dari percakapan terakhir`
-                    : "Menyiapkan jawaban styling & perawatan tanpa memaksa kartu produk",
+                    : "Menyiapkan jawaban styling, perawatan & fakta katalog tanpa memaksa kartu produk",
                 })
               );
 
               let rawStreamed: string | null = null;
               if (apiKey) {
                 rawStreamed = await streamGeminiMarkdownWithFallback(apiKey, advisoryPrompt, {
-                  temperature: 0.45,
+                  temperature: 0.35,
                   maxOutputTokens: 1200,
                   signal: req.signal,
                   onDelta: (chunk) => {
@@ -1002,13 +893,20 @@ export async function POST(req: NextRequest) {
               const parsed = rawStreamed
                 ? splitProseAndFollowUps(rawStreamed)
                 : { prose: "", followUps: null };
-              const finalReply =
-                parsed.prose && parsed.prose.length >= 25
-                  ? parsed.prose
-                  : buildAdvisoryFallbackReply(message, sessionContext?.lastItems);
+              const advisoryOk =
+                Boolean(parsed.prose) &&
+                verifyAdvisoryFactualSync(
+                  parsed.prose,
+                  message,
+                  sessionContext?.lastItems,
+                  catalogFacts
+                );
+              const finalReply = advisoryOk
+                ? parsed.prose
+                : buildAdvisoryFallbackReply(message, sessionContext?.lastItems, catalogFacts);
 
-              if (!rawStreamed || parsed.prose.length < 25) {
-                controller.enqueue(encodeSseEvent("delta", { text: finalReply }));
+              if (!rawStreamed) {
+                emitChunkedDeltas(controller, finalReply);
               }
 
               const totalLatencyMs = Math.round((performance.now() - reqStart) * 10) / 10;
@@ -1022,7 +920,7 @@ export async function POST(req: NextRequest) {
                   visionAnalysis: null,
                   ragTelemetry: {
                     mode: "hybrid_in_memory_vector",
-                    catalogSize: 1000,
+                    catalogSize: catalogFacts.totalSkus,
                     filteredPoolSize: sessionContext?.lastItems?.length || 0,
                     embeddingUsed: false,
                     embeddingDims: 0,
@@ -1039,8 +937,12 @@ export async function POST(req: NextRequest) {
               );
             } catch (err) {
               console.error("[Advisory Stream Error]", err);
-              const fallback = buildAdvisoryFallbackReply(message, sessionContext?.lastItems);
-              controller.enqueue(encodeSseEvent("delta", { text: fallback }));
+              const fallback = buildAdvisoryFallbackReply(
+                message,
+                sessionContext?.lastItems,
+                catalogFacts
+              );
+              emitChunkedDeltas(controller, fallback);
               controller.enqueue(
                 encodeSseEvent("done", {
                   reply: fallback,
@@ -1070,15 +972,17 @@ export async function POST(req: NextRequest) {
       // Non-streaming JSON mode for fashion_advisory
       const rawText = apiKey
         ? await streamGeminiMarkdownWithFallback(apiKey, advisoryPrompt, {
-            temperature: 0.45,
+            temperature: 0.35,
             maxOutputTokens: 1200,
           })
         : null;
       const parsed = rawText ? splitProseAndFollowUps(rawText) : { prose: "", followUps: null };
-      const finalReply =
-        parsed.prose && parsed.prose.length >= 25
-          ? parsed.prose
-          : buildAdvisoryFallbackReply(message, sessionContext?.lastItems);
+      const advisoryOk =
+        Boolean(parsed.prose) &&
+        verifyAdvisoryFactualSync(parsed.prose, message, sessionContext?.lastItems, catalogFacts);
+      const finalReply = advisoryOk
+        ? parsed.prose
+        : buildAdvisoryFallbackReply(message, sessionContext?.lastItems, catalogFacts);
       const totalLatencyMs = Math.round((performance.now() - reqStart) * 10) / 10;
 
       return NextResponse.json({
@@ -1090,7 +994,7 @@ export async function POST(req: NextRequest) {
         visionAnalysis: null,
         ragTelemetry: {
           mode: "hybrid_in_memory_vector",
-          catalogSize: 1000,
+          catalogSize: catalogFacts.totalSkus,
           filteredPoolSize: sessionContext?.lastItems?.length || 0,
           embeddingUsed: false,
           embeddingDims: 0,
@@ -1121,7 +1025,7 @@ export async function POST(req: NextRequest) {
                   : "Memahami gaya, gender, warna & konteks percakapan",
                 detail: sessionContext?.lastItems?.length
                   ? "Menyinkronkan memori multi-turn & batasan budget"
-                  : "Mengekstrak preferensi dan item jangkar mix & match",
+                  : "Mengekstrak preferensi, negasi, dan item jangkar mix & match",
               })
             );
 
@@ -1144,14 +1048,8 @@ export async function POST(req: NextRequest) {
 
             const isSingleSlot = Boolean(rag.intent.isSingleSlotSearch);
             const finalSkus: RagScoredSku[] = [...rag.assembledOutfit];
-            const finalTotalRp = isSingleSlot
-              ? finalSkus.length > 0
-                ? Math.min(...finalSkus.map((s) => s.priceRp))
-                : 0
-              : finalSkus.reduce((acc, s) => acc + s.priceRp, 0);
-            const budgetOk = isSingleSlot
-              ? !rag.intent.maxTotalBudgetRp || finalSkus.every((s) => s.priceRp <= rag.intent.maxTotalBudgetRp!)
-              : !rag.intent.maxTotalBudgetRp || finalTotalRp <= rag.intent.maxTotalBudgetRp;
+            const finalTotalRp = rag.totalPriceRp;
+            const budgetOk = rag.telemetry.budgetConstraintSatisfied;
 
             controller.enqueue(
               encodeSseEvent("stage", {
@@ -1165,11 +1063,13 @@ export async function POST(req: NextRequest) {
 
             const { card, telemetry, nextSessionContext, defaultFollowUps } =
               buildOutfitCardAndContext({
+                message,
                 rag,
                 finalSkus,
                 finalTotalRp,
                 budgetOk,
                 isSingleSlot,
+                previousContext: sessionContext,
                 reqStart,
               });
 
@@ -1203,7 +1103,7 @@ export async function POST(req: NextRequest) {
                 isSingleSlot,
               });
               rawStreamed = await streamGeminiMarkdownWithFallback(apiKey, synthesisPrompt, {
-                temperature: 0.4,
+                temperature: 0.3,
                 maxOutputTokens: 1350,
                 signal: req.signal,
                 onDelta: (chunk) => {
@@ -1223,7 +1123,12 @@ export async function POST(req: NextRequest) {
                 finalSkus,
                 finalTotalRp,
                 rag.intent.maxTotalBudgetRp,
-                isSingleSlot
+                isSingleSlot,
+                {
+                  gender: rag.intent.gender,
+                  unavailableNotice: rag.intent.unavailableNotice,
+                  minBudgetRp: rag.intent.minTotalBudgetRp,
+                }
               );
 
             const finalReply = verifiedProseOk
@@ -1232,12 +1137,24 @@ export async function POST(req: NextRequest) {
                   finalSkus,
                   finalTotalRp,
                   maxBudgetRp: rag.intent.maxTotalBudgetRp,
+                  minBudgetRp: rag.intent.minTotalBudgetRp,
                   isSingleSlot,
                   occasions: rag.intent.occasions,
                   neededSlots: rag.intent.neededSlots,
                   ownedItem: rag.intent.ownedItem,
+                  ownedItems: rag.intent.ownedItems,
                   targetSwapSlots: rag.intent.targetSwapSlots,
+                  hijabRequired: rag.intent.hijabRequired,
+                  avoidColors: rag.intent.avoidColors,
+                  avoidSubCategories: rag.intent.avoidSubCategories,
+                  monochromeRequested: rag.intent.monochromeRequested,
+                  styleNotes: rag.intent.styleNotes,
+                  unavailableNotice: rag.intent.unavailableNotice,
                 });
+
+            if (!rawStreamed) {
+              emitChunkedDeltas(controller, finalReply);
+            }
 
             const finalFollowUps =
               rag.intent.maxTotalBudgetRp && !budgetOk && !isSingleSlot
@@ -1305,21 +1222,17 @@ export async function POST(req: NextRequest) {
 
     const isSingleSlot = Boolean(rag.intent.isSingleSlotSearch);
     const finalSkus: RagScoredSku[] = [...rag.assembledOutfit];
-    const finalTotalRp = isSingleSlot
-      ? finalSkus.length > 0
-        ? Math.min(...finalSkus.map((s) => s.priceRp))
-        : 0
-      : finalSkus.reduce((acc, s) => acc + s.priceRp, 0);
-    const budgetOk = isSingleSlot
-      ? !rag.intent.maxTotalBudgetRp || finalSkus.every((s) => s.priceRp <= rag.intent.maxTotalBudgetRp!)
-      : !rag.intent.maxTotalBudgetRp || finalTotalRp <= rag.intent.maxTotalBudgetRp;
+    const finalTotalRp = rag.totalPriceRp;
+    const budgetOk = rag.telemetry.budgetConstraintSatisfied;
 
     const { card, telemetry, nextSessionContext, defaultFollowUps } = buildOutfitCardAndContext({
+      message,
       rag,
       finalSkus,
       finalTotalRp,
       budgetOk,
       isSingleSlot,
+      previousContext: sessionContext,
       reqStart,
     });
 
@@ -1337,7 +1250,7 @@ export async function POST(req: NextRequest) {
         isSingleSlot,
       });
       const rawText = await streamGeminiMarkdownWithFallback(apiKey, synthesisPrompt, {
-        temperature: 0.4,
+        temperature: 0.3,
         maxOutputTokens: 1350,
       });
       if (rawText) {
@@ -1349,7 +1262,12 @@ export async function POST(req: NextRequest) {
             finalSkus,
             finalTotalRp,
             rag.intent.maxTotalBudgetRp,
-            isSingleSlot
+            isSingleSlot,
+            {
+              gender: rag.intent.gender,
+              unavailableNotice: rag.intent.unavailableNotice,
+              minBudgetRp: rag.intent.minTotalBudgetRp,
+            }
           )
         ) {
           stylistReply = parsed.prose;
@@ -1365,11 +1283,19 @@ export async function POST(req: NextRequest) {
         finalSkus,
         finalTotalRp,
         maxBudgetRp: rag.intent.maxTotalBudgetRp,
+        minBudgetRp: rag.intent.minTotalBudgetRp,
         isSingleSlot,
         occasions: rag.intent.occasions,
         neededSlots: rag.intent.neededSlots,
         ownedItem: rag.intent.ownedItem,
+        ownedItems: rag.intent.ownedItems,
         targetSwapSlots: rag.intent.targetSwapSlots,
+        hijabRequired: rag.intent.hijabRequired,
+        avoidColors: rag.intent.avoidColors,
+        avoidSubCategories: rag.intent.avoidSubCategories,
+        monochromeRequested: rag.intent.monochromeRequested,
+        styleNotes: rag.intent.styleNotes,
+        unavailableNotice: rag.intent.unavailableNotice,
       });
     }
 

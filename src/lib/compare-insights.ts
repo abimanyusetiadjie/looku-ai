@@ -1,4 +1,4 @@
-import type { RagCatalogSku } from "@/lib/rag-types";
+import type { RagCatalogSku } from "./rag-types";
 
 export interface HonestColorInfo {
   label: string;
