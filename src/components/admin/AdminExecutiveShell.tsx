@@ -190,6 +190,11 @@ export default function AdminExecutiveShell({
   // Navigation & UI state (5 Clean Business Menus + Power BI Cross-Filter Slicers)
   const [activeSection, setActiveSection] = useState<ExecutiveSection>(initialSection);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [adminDrawerDragX, setAdminDrawerDragX] = useState(0);
+  const adminDrawerRef = useRef<HTMLElement | null>(null);
+  const adminToggleRef = useRef<HTMLButtonElement | null>(null);
+  const adminSwipeStartRef = useRef<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
+  const adminOutsideTapRef = useRef<{ x: number; y: number } | null>(null);
   const [overviewCategory, setOverviewCategory] = useState<string | null>(null);
   const [overviewSegment, setOverviewSegment] = useState<string | null>(null);
   const [overviewPeriod, setOverviewPeriod] = useState<"all" | "2020" | "2021" | "2022_2023">("all");
@@ -963,6 +968,40 @@ export default function AdminExecutiveShell({
     </div>
   );
 
+  useEffect(() => {
+    if (!mobileSidebarOpen) {
+      setAdminDrawerDragX(0);
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileSidebarOpen(false);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (adminDrawerRef.current?.contains(target) || adminToggleRef.current?.contains(target)) {
+        adminOutsideTapRef.current = null;
+        return;
+      }
+      adminOutsideTapRef.current = { x: e.clientX, y: e.clientY };
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      const start = adminOutsideTapRef.current;
+      adminOutsideTapRef.current = null;
+      if (!start) return;
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 10) {
+        setMobileSidebarOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown, { passive: true });
+    document.addEventListener("pointerup", onPointerUp, { passive: true });
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [mobileSidebarOpen]);
+
   const meta = SECTION_META[activeSection];
 
   return (
@@ -972,18 +1011,52 @@ export default function AdminExecutiveShell({
         {SidebarContent}
       </aside>
 
-      {/* Mobile Drawer Sidebar */}
-      {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex print:hidden">
-          <div className="w-72 max-w-[82vw] h-full shadow-2xl">{SidebarContent}</div>
-          <button
-            type="button"
-            className="flex-1 bg-[#181A18]/35 backdrop-blur-sm"
-            onClick={() => setMobileSidebarOpen(false)}
-            aria-label="Tutup Overlay"
-          />
-        </div>
-      )}
+      {/* Mobile Drawer Sidebar (Partial-Width Gemini-Style · Non-Blocking Scrollable Backdrop) */}
+      <div
+        aria-hidden="true"
+        className={
+          "lg:hidden fixed inset-0 z-40 bg-[#181A18]/20 pointer-events-none transition-opacity duration-200 print:hidden " +
+          (mobileSidebarOpen ? "opacity-100" : "opacity-0")
+        }
+      />
+      <aside
+        ref={adminDrawerRef}
+        aria-label="Menu Sidebar Admin Mobile"
+        aria-hidden={!mobileSidebarOpen}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          if (t) adminSwipeStartRef.current = { x: t.clientX, y: t.clientY, active: true };
+        }}
+        onTouchMove={(e) => {
+          const st = adminSwipeStartRef.current;
+          const t = e.touches[0];
+          if (!st.active || !t) return;
+          const dx = t.clientX - st.x;
+          const dy = t.clientY - st.y;
+          if (dx < -8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            setAdminDrawerDragX(Math.max(-280, dx));
+          } else if (Math.abs(dy) > Math.abs(dx) && adminDrawerDragX === 0) {
+            adminSwipeStartRef.current.active = false;
+          }
+        }}
+        onTouchEnd={() => {
+          adminSwipeStartRef.current.active = false;
+          if (adminDrawerDragX < -56) setMobileSidebarOpen(false);
+          setAdminDrawerDragX(0);
+        }}
+        style={
+          mobileSidebarOpen && adminDrawerDragX < 0
+            ? { transform: `translateX(${adminDrawerDragX}px)`, transition: "none" }
+            : undefined
+        }
+        className={
+          "lg:hidden fixed top-0 bottom-0 left-0 z-50 w-[76vw] max-w-[288px] h-full rounded-r-2xl overflow-hidden " +
+          "shadow-[10px_0_34px_rgba(24,26,24,0.18)] will-change-transform transition-transform duration-200 ease-out print:hidden " +
+          (mobileSidebarOpen ? "translate-x-0 pointer-events-auto" : "-translate-x-full pointer-events-none")
+        }
+      >
+        {SidebarContent}
+      </aside>
 
       {/* Main Calm Executive Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
@@ -992,8 +1065,9 @@ export default function AdminExecutiveShell({
           <div className="px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
+                ref={adminToggleRef}
                 type="button"
-                onClick={() => setMobileSidebarOpen(true)}
+                onClick={() => setMobileSidebarOpen((v) => !v)}
                 className="lg:hidden p-2 rounded-lg border border-[#E5DDD0] bg-white hover:bg-[#FAF8F4] text-[#181A18] cursor-pointer print:hidden"
                 aria-label="Buka Menu Sidebar"
               >
