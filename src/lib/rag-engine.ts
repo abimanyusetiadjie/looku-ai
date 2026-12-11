@@ -1894,11 +1894,11 @@ export async function runHybridRagRetrieval(
 
     scored.sort((a, b) => b.scores.hybrid - a.scores.hybrid);
 
-    // Prefer genuinely unseen SKUs when user asked for variety and enough unseen options exist
-    const unseenCount = scored.filter((s) => !prevSkuSet.has(s.id)).length;
+    // Prefer genuinely unseen SKUs when user asked for variety and unseen options exist
+    const unseenItems = scored.filter((s) => !prevSkuSet.has(s.id));
     const orderedPool =
-      asksVariety && unseenCount >= topK
-        ? [...scored.filter((s) => !prevSkuSet.has(s.id)), ...scored.filter((s) => prevSkuSet.has(s.id))]
+      asksVariety && unseenItems.length >= 2
+        ? [...unseenItems, ...scored.filter((s) => prevSkuSet.has(s.id))]
         : scored;
 
     // Diversify Top-K: distinct brands + honest color diversity + budget-affordable reservation
@@ -1911,6 +1911,7 @@ export async function runHybridRagRetrieval(
       const reserveLimit = intent.isSingleSlotSearch ? topK : Math.min(2, topK);
       const capMultiplier = intent.isSingleSlotSearch ? 1.0 : 1.1;
       for (const item of orderedPool) {
+        if (asksVariety && prevSkuSet.has(item.id) && unseenItems.length >= 2) continue;
         if (item.priceRp > slotBudgetCap * capMultiplier) continue;
         if (slotBudgetMin && intent.isSingleSlotSearch && item.priceRp < slotBudgetMin) continue;
         const cKey = getCanonicalHonestColor(item).canonical || item.id;
@@ -1924,7 +1925,8 @@ export async function runHybridRagRetrieval(
         if (diverse.length >= reserveLimit) break;
       }
       if (!intent.isSingleSlotSearch && diverse.length < 1 && orderedPool.length > 0) {
-        const budgetSorted = [...orderedPool]
+        const budgetBase = asksVariety && unseenItems.length >= 2 ? unseenItems : orderedPool;
+        const budgetSorted = [...budgetBase]
           .filter((s) => !intent.maxTotalBudgetRp || s.priceRp <= intent.maxTotalBudgetRp * 0.7)
           .sort((a, b) => a.priceRp - b.priceRp);
         for (const cheapItem of budgetSorted.slice(0, 2)) {
@@ -2112,7 +2114,10 @@ export async function runHybridRagRetrieval(
         const minRangeBonus =
           intent.minTotalBudgetRp && sumPrice >= intent.minTotalBudgetRp ? 0.15 : 0;
         const validationPenalty = compatVal.valid ? 0.25 : -0.45 * compatVal.reasons.length;
-        const totalScore = sumScore + scoreOutfitHarmony(current) + minRangeBonus + validationPenalty;
+        const repeatPenalty = asksVariety
+          ? current.filter((c) => prevSkuSet.has(c.id) && !lockedPrevBySlot.has(c.category)).length * -0.95
+          : 0;
+        const totalScore = sumScore + scoreOutfitHarmony(current) + minRangeBonus + validationPenalty + repeatPenalty;
 
         if (sumPrice < cheapestCoherentSum) {
           cheapestCoherentSum = sumPrice;
