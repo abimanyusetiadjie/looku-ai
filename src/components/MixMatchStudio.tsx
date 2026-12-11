@@ -630,7 +630,7 @@ export default function MixMatchStudio({
               void runSmartShuffle({ nextOccasion: v });
             }}
             aria-label="Filter Acara"
-            className="h-9 px-3 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer hover:border-black/30"
+            className="py-1.5 px-3 rounded-full leading-normal bg-white border border-[#141D2F]/15 text-xs text-[#141D2F] outline-none cursor-pointer hover:border-[#141D2F]/40"
           >
             <option value="bebas">Semua Acara</option>
             <option value="kuliah">Kuliah</option>
@@ -647,7 +647,7 @@ export default function MixMatchStudio({
               void runSmartShuffle({ nextMaxBudget: v });
             }}
             aria-label="Batas Budget Total"
-            className="h-9 px-3 rounded-lg bg-white border border-black/12 text-xs text-[#141414] outline-none cursor-pointer hover:border-black/30"
+            className="py-1.5 px-3 rounded-full leading-normal bg-white border border-[#141D2F]/15 text-xs text-[#141D2F] outline-none cursor-pointer hover:border-[#141D2F]/40"
           >
             <option value={0}>Budget Bebas</option>
             <option value={800000}>≤ Rp 800rb</option>

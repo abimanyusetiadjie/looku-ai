@@ -75,7 +75,7 @@ export default function CatalogExplorerPanel() {
     const g = searchParams.get("gender");
     return g === "wanita" || g === "pria" ? g : "all";
   });
-  const [brandFilter, setBrandFilter] = useState("all");
+  const [brandFilter, setBrandFilter] = useState(() => searchParams.get("brand") || "all");
   const [occasionFilter, setOccasionFilter] = useState("all");
   const [minRating, setMinRating] = useState<number>(0);
   const [pricePreset, setPricePreset] = useState<string>("all");
@@ -87,12 +87,16 @@ export default function CatalogExplorerPanel() {
     const urlCat = searchParams.get("category");
     const urlSub = searchParams.get("subCategory");
     const urlGender = searchParams.get("gender");
+    const urlBrand = searchParams.get("brand");
     if (urlCat) {
       setCategory(urlCat);
       setSubCategory(urlSub || "all");
-      setBrandFilter("all");
+      setBrandFilter(urlBrand || "all");
     } else if (urlSub) {
       setSubCategory(urlSub);
+    }
+    if (urlBrand) {
+      setBrandFilter(urlBrand);
     }
     if (urlGender === "wanita" || urlGender === "pria") {
       setGenderMode(urlGender);
@@ -190,10 +194,15 @@ export default function CatalogExplorerPanel() {
     void fetchCatalog(0, false);
   }, [fetchCatalog]);
 
-  // Reset contextual brand if no longer available in newly filtered category/subCategory
+  // Reset contextual brand only if not available (case-insensitive) in newly filtered category/subCategory
   useEffect(() => {
-    if (brandFilter !== "all" && brandsList.length > 0 && !brandsList.includes(brandFilter)) {
-      setBrandFilter("all");
+    if (brandFilter !== "all" && brandsList.length > 0) {
+      const matched = brandsList.find((b) => b.toLowerCase() === brandFilter.toLowerCase());
+      if (!matched) {
+        setBrandFilter("all");
+      } else if (matched !== brandFilter) {
+        setBrandFilter(matched);
+      }
     }
   }, [brandsList, brandFilter]);
 
@@ -351,18 +360,18 @@ export default function CatalogExplorerPanel() {
 
   return (
     <section className={`w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 space-y-6 ${compareList.length > 0 ? "pb-32" : "pb-16"}`}>
-      {/* Luxury Editorial Archive Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#E8DFD1]">
+      {/* Unified Editorial Archive Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-black/[0.07]">
         <div className="space-y-1.5">
-          <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#BA5D38]">
-            732 Merek Resmi · Koleksi Terkurasi
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8542F]">
+            Koleksi Pilihan Amazon Fashion · 732 Merek Resmi
           </div>
-          <h1 className="font-sans font-normal tracking-[-0.03em] text-3xl sm:text-[36px] text-[#111111]">
-            Lookbook &amp; Katalog <span className="text-[#6B6864]">({totalCatalog.toLocaleString("id-ID")} Produk)</span>
+          <h1 className="font-sans font-normal tracking-[-0.03em] text-3xl sm:text-[36px] text-[#141D2F]">
+            Lookbook &amp; Koleksi Amazon <span className="text-[#64748B]">({totalCatalog.toLocaleString("id-ID")})</span>
           </h1>
-          <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
-            Saring produk menurut kategori &amp; jenis item, lalu pilih <b>Bandingkan</b> untuk
-            menimbang 2–3 produk sejenis secara setara sebelum memilih.
+          <p className="text-xs sm:text-sm text-[#525660] max-w-2xl">
+            Saring koleksi resmi Amazon menurut kategori &amp; jenis item, lalu pilih{" "}
+            <b className="font-semibold text-[#141D2F]">Bandingkan</b> untuk menimbang 2–3 produk sejenis secara setara.
           </p>
         </div>
 
@@ -370,7 +379,7 @@ export default function CatalogExplorerPanel() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
           <div className="relative w-full sm:w-72">
             <Search
-              className="w-3.5 h-3.5 text-[#8A7A68] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-3.5 h-3.5 text-[#8A7A68] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -380,14 +389,14 @@ export default function CatalogExplorerPanel() {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Cari produk, bahan, brand, ASIN..."
               aria-label="Cari produk katalog (tekan garis miring untuk fokus)"
-              className="w-full h-9 pl-9 pr-12 rounded-lg bg-white border border-[#D7CABC] focus:border-[#181A18] text-xs text-[#181A18] outline-none transition-colors"
+              className="w-full h-9 pl-9 pr-12 rounded-full bg-white border border-[#141D2F]/15 focus:border-[#141D2F] text-xs text-[#141D2F] outline-none transition-colors"
             />
             {q ? (
               <button
                 type="button"
                 onClick={() => setQ("")}
                 aria-label="Hapus pencarian"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A7A68] hover:text-[#181A18] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A7A68] hover:text-[#141D2F] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -395,7 +404,7 @@ export default function CatalogExplorerPanel() {
               <kbd
                 aria-hidden="true"
                 title="Tekan / untuk langsung mencari"
-                className="hidden sm:inline-flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#E8DFD1] text-[10px] font-mono text-[#66635E] pointer-events-none"
+                className="hidden sm:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#141D2F]/10 text-[10px] font-mono text-[#64748B] pointer-events-none"
               >
                 /
               </kbd>
@@ -404,15 +413,15 @@ export default function CatalogExplorerPanel() {
 
           <Link
             href="/studio"
-            className="h-9 px-5 bg-[#181A18] hover:bg-[#BA5D38] text-white text-[11px] font-semibold uppercase tracking-[0.12em] inline-flex items-center justify-center transition-colors whitespace-nowrap"
+            className="h-9 px-5 rounded-full bg-[#141D2F] hover:bg-[#B8542F] text-white text-[12px] font-medium inline-flex items-center justify-center transition-colors whitespace-nowrap"
           >
             Buka Studio 4-Slot
           </Link>
         </div>
       </div>
 
-      {/* Unified Structured Filter Bar (Calm Editorial Warmth — Zero SaaS Blue) */}
-      <div className="bg-white border border-[#E5DDD0] p-4 sm:p-5 space-y-4">
+      {/* Unified Structured Filter Bar (Navy & Terracotta Editorial Pills) */}
+      <div className="bg-white rounded-2xl border border-[#141D2F]/[0.08] shadow-2xs p-4 sm:p-5 space-y-4">
         {/* Row 1: Primary Categories with Live Counts + Gender Segmented Switch */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-[#EFEAE0]">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Kategori produk">
@@ -426,10 +435,10 @@ export default function CatalogExplorerPanel() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleSelectCategory(c.id)}
-                  className={`shrink-0 h-8 px-3 text-xs transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  className={`shrink-0 h-8 px-3.5 rounded-full text-xs transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                     active
-                      ? "bg-[#181A18] text-white font-medium"
-                      : "bg-[#FAF8F4] text-[#5C5750] hover:text-[#181A18] hover:bg-[#EFEAE0] font-normal"
+                      ? "bg-[#141D2F] text-white font-medium"
+                      : "bg-[#F4F6FA] text-[#475569] hover:text-[#141D2F] hover:bg-[#E8EDF5] font-normal"
                   }`}
                 >
                   <span>{c.label}</span>
@@ -447,7 +456,7 @@ export default function CatalogExplorerPanel() {
 
           {/* Gender Segmented Switch */}
           <div
-            className="inline-flex items-center p-0.5 bg-[#FAF8F4] border border-[#E5DDD0] self-start lg:self-auto shrink-0"
+            className="inline-flex items-center p-1 rounded-full bg-[#F4F6FA] border border-[#141D2F]/[0.07] self-start lg:self-auto shrink-0"
             role="group"
             aria-label="Filter gender"
           >
@@ -462,10 +471,10 @@ export default function CatalogExplorerPanel() {
                 key={g.id}
                 type="button"
                 onClick={() => setGenderMode(g.id)}
-                className={`px-3 py-1 text-xs transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded-full text-xs transition-colors cursor-pointer ${
                   genderMode === g.id
-                    ? "bg-white text-[#181A18] font-medium shadow-2xs"
-                    : "text-[#7A7267] hover:text-[#181A18]"
+                    ? "bg-[#B8542F] text-white font-medium shadow-2xs"
+                    : "text-[#64748B] hover:text-[#141D2F]"
                 }`}
               >
                 {g.label}
@@ -547,7 +556,7 @@ export default function CatalogExplorerPanel() {
             value={pricePreset}
             onChange={(e) => setPricePreset(e.target.value)}
             aria-label="Filter rentang harga"
-            className="h-8 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs text-[#141414] outline-none cursor-pointer focus:border-[#141414]"
+            className="py-1.5 px-3 rounded-full leading-normal bg-[#F8FAFC] border border-[#141D2F]/12 text-xs text-[#141D2F] outline-none cursor-pointer focus:border-[#141D2F]"
           >
             {PRICE_PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
@@ -560,7 +569,7 @@ export default function CatalogExplorerPanel() {
             value={minRating}
             onChange={(e) => setMinRating(Number(e.target.value))}
             aria-label="Filter rating minimal"
-            className="h-8 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs text-[#141414] outline-none cursor-pointer focus:border-[#141414]"
+            className="py-1.5 px-3 rounded-full leading-normal bg-[#F8FAFC] border border-[#141D2F]/12 text-xs text-[#141D2F] outline-none cursor-pointer focus:border-[#141D2F]"
           >
             <option value={0}>Semua Rating</option>
             <option value={4.5}>★ 4.5 ke atas</option>
@@ -571,7 +580,7 @@ export default function CatalogExplorerPanel() {
             value={occasionFilter}
             onChange={(e) => setOccasionFilter(e.target.value)}
             aria-label="Filter acara pemakaian"
-            className="h-8 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs text-[#141414] outline-none cursor-pointer focus:border-[#141414]"
+            className="py-1.5 px-3 rounded-full leading-normal bg-[#F8FAFC] border border-[#141D2F]/12 text-xs text-[#141D2F] outline-none cursor-pointer focus:border-[#141D2F]"
           >
             {OCCASION_OPTIONS.map((o) => (
               <option key={o.id} value={o.id}>
@@ -584,7 +593,7 @@ export default function CatalogExplorerPanel() {
             value={brandFilter}
             onChange={(e) => setBrandFilter(e.target.value)}
             aria-label="Filter brand kontekstual"
-            className="h-8 px-2.5 rounded-lg bg-[#FAF9F7] border border-black/12 text-xs text-[#141414] outline-none cursor-pointer max-w-[180px] focus:border-[#141414]"
+            className="py-1.5 px-3 rounded-full leading-normal bg-[#F8FAFC] border border-[#141D2F]/12 text-xs text-[#141D2F] outline-none cursor-pointer max-w-[190px] focus:border-[#141D2F]"
           >
             <option value="all">
               Semua Brand ({brandsList.length})
@@ -601,7 +610,7 @@ export default function CatalogExplorerPanel() {
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               aria-label="Urutkan katalog"
-              className="h-8 px-2.5 rounded-lg bg-white border border-black/15 text-xs font-medium text-[#141414] outline-none cursor-pointer focus:border-[#141414]"
+              className="py-1.5 px-3 rounded-full leading-normal bg-white border border-[#141D2F]/15 text-xs font-medium text-[#141D2F] outline-none cursor-pointer focus:border-[#141D2F]"
             >
               <option value="high_demand">Urut: Paling Diminati</option>
               <option value="reviews">Urut: Ulasan Terbanyak</option>

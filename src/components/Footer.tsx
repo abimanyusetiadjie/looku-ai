@@ -17,8 +17,8 @@ export default function Footer() {
               Look<span className="text-[#BA5D38]">.</span>u
             </Link>
             <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed max-w-sm">
-              Asisten gaya pribadi, studio padu-padan, &amp; katalog 1.000 produk nyata lintas
-              732 merek resmi untuk inspirasi berpakaian sehari-hari.
+              Asisten gaya pribadi, studio padu-padan, &amp; koleksi resmi Amazon Fashion lintas
+              732 merek untuk inspirasi berpakaian sehari-hari.
             </p>
           </div>
 
@@ -34,7 +34,7 @@ export default function Footer() {
                 </li>
                 <li>
                   <Link href="/lookbook" className="hover:text-[#BA5D38] transition-colors">
-                    Katalog 1.000 SKU
+                    Katalog Amazon Fashion
                   </Link>
                 </li>
                 <li>

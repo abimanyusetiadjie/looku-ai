@@ -176,7 +176,8 @@ h4 {
 .animate-looku-marquee {
   display: flex;
   width: max-content;
-  animation: lookuMarquee 36s linear infinite;
+  will-change: transform;
+  animation: lookuMarquee 24s linear infinite;
 }
 
 .animate-looku-marquee:hover {

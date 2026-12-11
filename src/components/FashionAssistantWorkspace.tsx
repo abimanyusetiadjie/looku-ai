@@ -26,6 +26,7 @@ import {
   Plus,
 } from "lucide-react";
 import Footer from "@/components/Footer";
+import BrandLogoMarquee from "@/components/BrandLogoMarquee";
 import ChatMarkdown from "@/components/ChatMarkdown";
 import type { ChatOutfitCard, OutfitItem, OOTDRecommendation } from "@/lib/types";
 import type {
@@ -1333,120 +1334,89 @@ export default function FashionAssistantWorkspace({
               </button>
             </div>
 
-            {/* AIRY CENTER COLUMN — PURE BREATHING SPACE & SINGLE FOCUS */}
-            <div className="relative z-30 w-full max-w-[650px] mx-auto px-5 sm:px-6 text-center">
-              <h1 className="font-sans text-[32px] sm:text-[42px] lg:text-[46px] font-normal tracking-[-0.035em] text-[#111111] leading-[1.12]">
+            {/* AIRY CENTER COLUMN — PURE BREATHING SPACE & STRUCTURED SECTION BARS */}
+            <div className="relative z-30 w-full max-w-[660px] mx-auto px-5 sm:px-6 text-center">
+              <h1 className="font-sans text-[34px] sm:text-[44px] lg:text-[48px] font-normal tracking-[-0.035em] text-[#141D2F] leading-[1.10]">
                 Gaya personalmu dimulai di sini
               </h1>
 
-              <p className="mt-3 text-[14.5px] sm:text-[15.5px] font-normal text-[#5F5D59] leading-relaxed max-w-[500px] mx-auto">
-                Padukan 1.000 produk nyata, unggah foto bajumu, atau susun sendiri di studio.
+              <p className="mt-3.5 text-[15px] sm:text-[16px] font-normal text-[#525660] leading-[1.6] max-w-[560px] mx-auto">
+                Racik OOTD impianmu dari koleksi resmi{" "}
+                <span className="font-semibold text-[#141D2F] underline decoration-[#FF9900] decoration-2 underline-offset-[5px]">
+                  Amazon Fashion
+                </span>
+                <br className="hidden sm:inline" />{" "}
+                — tanya asisten gaya, unggah foto bajumu, atau susun di studio.
               </p>
 
-              {/* Floating White 'Jelajahi' Pill Above Prompt */}
-              <div className="mt-6 flex justify-center">
-                <Link
-                  href="/lookbook"
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-white text-[13px] font-medium text-[#111111] border border-black/[0.05] shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-all"
-                >
-                  Jelajahi Katalog
-                </Link>
-              </div>
-
-              {/* Signature Floating White Pill Input Bar */}
-              <div className="mt-6">{composerCard}</div>
-
-              {/* Minimal Mode Switcher Underneath (Like 'Chat | Task') */}
-              <div className="mt-5 inline-flex items-center gap-1">
+              {/* Unified Colored Section Mode Switcher Bar */}
+              <nav
+                aria-label="Pilih fitur utama Look.u"
+                className="mt-6 inline-flex flex-wrap items-center justify-center p-1 rounded-full bg-[#EEF2F8]/90 border border-[#141D2F]/[0.08] shadow-[0_2px_12px_rgba(20,29,47,0.05)]"
+              >
                 <button
                   type="button"
                   onClick={() => promptInputRef.current?.focus()}
-                  className="px-4 py-1.5 rounded-full bg-white text-[13px] font-medium text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.06)] border border-black/[0.04] cursor-pointer"
+                  className="px-4 py-1.5 rounded-full bg-[#141D2F] text-white text-[12.5px] font-medium shadow-xs cursor-pointer"
                 >
-                  Stylist
+                  AI Stylist
                 </button>
                 <Link
                   href="/studio"
-                  className="px-4 py-1.5 rounded-full text-[13px] font-medium text-[#6B6864] hover:text-[#111111] hover:bg-black/[0.03] transition-colors"
+                  className="px-4 py-1.5 rounded-full text-[12.5px] font-medium text-[#475569] hover:text-[#141D2F] hover:bg-white/90 transition-all"
                 >
-                  Studio
+                  Studio 4-Slot
                 </Link>
-              </div>
+                <Link
+                  href="/lookbook"
+                  className="px-4 py-1.5 rounded-full text-[12.5px] font-medium text-[#475569] hover:text-[#B8542F] hover:bg-white/90 transition-all"
+                >
+                  Katalog Amazon
+                </Link>
+              </nav>
 
-              {/* Whisper-Quiet Single-Line Starter Prompts (Zero Boxes) */}
-              <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12px] text-[#8E8A84]">
+              {/* Signature Floating White Pill Input Bar */}
+              <div className="mt-4">{composerCard}</div>
+
+              {/* Neat Structured Starter Prompts Bar */}
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <span className="text-[11px] font-medium text-[#64748B] mr-0.5">Coba:</span>
                 {PROMPT_STARTERS.map((starter, idx) => (
-                  <React.Fragment key={idx}>
-                    {idx > 0 && (
-                      <span aria-hidden="true" className="text-[#D4D0C8] hidden sm:inline">
-                        ·
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => void sendMessage(starter.text, null)}
-                      className="hover:text-[#111111] transition-colors cursor-pointer"
-                    >
-                      {starter.short}
-                    </button>
-                  </React.Fragment>
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => void sendMessage(starter.text, null)}
+                    className="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-[#141D2F] border border-[#141D2F]/[0.09] hover:border-[#141D2F] text-[12px] font-medium text-[#334155] hover:text-white shadow-[0_2px_8px_rgba(20,29,47,0.04)] transition-all cursor-pointer"
+                  >
+                    {starter.short}
+                  </button>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* 2. OFFICIAL BRAND MARQUEE RIBBON */}
-          <section
-            aria-label="Merek resmi dalam katalog Look.u"
-            className="w-full bg-white border-y border-black/[0.06] py-4 overflow-hidden select-none"
-          >
-            <div className="animate-looku-marquee items-center gap-10">
-              {[0, 1].map((dup) => (
-                <div key={dup} className="flex items-center gap-10 pr-10 shrink-0">
-                  {[
-                    "SKECHERS",
-                    "AMAZON ESSENTIALS",
-                    "COLUMBIA",
-                    "ASICS",
-                    "NEW BALANCE",
-                    "ADIDAS",
-                    "REEBOK",
-                    "CLARKS",
-                    "LEVI'S",
-                    "WRANGLER",
-                    "HAGGAR",
-                    "LEE",
-                    "PUMA",
-                    "PRETTYGARDEN",
-                  ].map((brand) => (
-                    <span
-                      key={`${dup}-${brand}`}
-                      className="inline-flex items-center gap-10 text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-[#7A7772]"
-                    >
-                      <span>{brand}</span>
-                      <span className="text-[#D4D0C8]" aria-hidden="true">·</span>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </section>
+          {/* 2. COLORFUL ANIMATED AMAZON BRAND LOGO TICKER */}
+          <BrandLogoMarquee />
 
           {/* 3. CURATED SETELAN PILIHAN (CLEAN BELOW-THE-FOLD LOOKBOOK) */}
           <section className="w-full bg-[#FAF9F7]">
             <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20 space-y-8">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/[0.06] pb-5">
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#BA5D38]">
-                    Setelan Pilihan · {activeHeroLook.vibe}
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8542F]">
+                    Setelan Pilihan Amazon · {activeHeroLook.vibe}
                   </div>
-                  <h2 className="font-sans font-normal text-2xl sm:text-[32px] text-[#111111] tracking-[-0.03em]">
+                  <h2 className="font-sans font-normal text-2xl sm:text-[32px] text-[#141D2F] tracking-[-0.03em]">
                     {activeHeroLook.title}
                   </h2>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="inline-flex items-center p-1 rounded-full bg-white border border-black/[0.06]" role="tablist" aria-label="Pilihan setelan">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div
+                    className="inline-flex items-center p-1 rounded-full bg-white border border-[#141D2F]/[0.08] shadow-2xs"
+                    role="tablist"
+                    aria-label="Pilihan setelan"
+                  >
                     {HERO_OUTFIT_SETS.map((set, idx) => {
                       const active = idx === heroLookIdx % HERO_OUTFIT_SETS.length;
                       return (
@@ -1456,13 +1426,13 @@ export default function FashionAssistantWorkspace({
                           role="tab"
                           aria-selected={active}
                           onClick={() => setHeroLookIdx(idx)}
-                          className={`px-3 py-1 rounded-full text-[12px] font-medium tabular-nums transition-colors cursor-pointer ${
+                          className={`px-3.5 py-1.5 rounded-full text-[12px] font-medium tabular-nums transition-all cursor-pointer ${
                             active
-                              ? "bg-[#111111] text-white"
-                              : "text-[#6B6864] hover:text-[#111111]"
+                              ? "bg-[#B8542F] text-white shadow-xs"
+                              : "text-[#64748B] hover:text-[#141D2F]"
                           }`}
                         >
-                          {set.code}
+                          Look {set.code}
                         </button>
                       );
                     })}
@@ -1470,7 +1440,7 @@ export default function FashionAssistantWorkspace({
 
                   <Link
                     href={activeHeroStudioUrl}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] hover:bg-[#2F312F] text-white text-[12px] font-medium transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#141D2F] hover:bg-[#B8542F] text-white text-[12px] font-medium transition-colors"
                   >
                     <span>Buka di Studio ({formatRp(activeHeroTotalRp)})</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1552,7 +1522,7 @@ export default function FashionAssistantWorkspace({
                       Bandingkan Produk Sejenis
                     </h3>
                     <p className="text-[13.5px] text-[#5F5D59] leading-relaxed">
-                      Saring 1.000 produk murni dari 732 merek menurut kategori spesifik lalu bandingkan 2–3 pilihan secara setara berdasarkan harga, bahan, dan ulasan pembeli.
+                      Saring koleksi resmi Amazon Fashion dari 732 merek menurut kategori spesifik lalu bandingkan 2–3 pilihan secara setara berdasarkan harga, bahan, dan ulasan pembeli.
                     </p>
                   </div>
                   <div className="flex items-center justify-between pt-4 border-t border-black/[0.06] text-[12.5px] font-medium text-[#111111] group-hover:text-[#BA5D38]">
@@ -1612,47 +1582,55 @@ export default function FashionAssistantWorkspace({
             </div>
           </section>
 
-          {/* 5. CURATED COLLECTION — 1.000 REAL PACKSHOTS PREVIEW */}
+          {/* 5. CURATED COLLECTION — AMAZON FASHION PACKSHOTS PREVIEW */}
           <section className="w-full border-t border-black/[0.06] bg-[#FAF9F7]">
             <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20 space-y-9">
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-black/[0.06] pb-5">
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#BA5D38]">
-                    Koleksi Pilihan · 732 Merek Resmi
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8542F]">
+                    Koleksi Pilihan Amazon Fashion · 732 Merek Resmi
                   </div>
-                  <h2 className="font-sans font-normal text-2xl sm:text-[32px] text-[#111111] tracking-[-0.03em]">
+                  <h2 className="font-sans font-normal text-2xl sm:text-[32px] text-[#141D2F] tracking-[-0.03em]">
                     Curated Collection
                   </h2>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                  {(
-                    [
-                      { id: "atasan", label: "Atasan & Baju" },
-                      { id: "bawahan", label: "Celana & Rok" },
-                      { id: "outer_hijab", label: "Jaket & Outer" },
-                      { id: "sepatu", label: "Sepatu" },
-                      { id: "aksesoris", label: "Tas & Akses." },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setPreviewCat(tab.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer ${
-                        previewCat === tab.id
-                          ? "bg-[#111111] text-white"
-                          : "bg-white text-[#5F5D59] border border-black/[0.06] hover:text-[#111111]"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap items-center gap-3">
+                  <div
+                    role="tablist"
+                    aria-label="Filter kategori koleksi"
+                    className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-white border border-[#141D2F]/[0.08] shadow-2xs"
+                  >
+                    {(
+                      [
+                        { id: "atasan", label: "Atasan & Baju" },
+                        { id: "bawahan", label: "Celana & Rok" },
+                        { id: "outer_hijab", label: "Jaket & Outer" },
+                        { id: "sepatu", label: "Sepatu" },
+                        { id: "aksesoris", label: "Tas & Akses." },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={previewCat === tab.id}
+                        onClick={() => setPreviewCat(tab.id)}
+                        className={`px-3.5 py-1.5 rounded-full text-[12px] font-medium transition-all cursor-pointer ${
+                          previewCat === tab.id
+                            ? "bg-[#141D2F] text-white shadow-xs"
+                            : "text-[#64748B] hover:text-[#141D2F]"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
                   <Link
                     href={`/lookbook?category=${previewCat}`}
-                    className="text-[12.5px] font-medium text-[#BA5D38] hover:text-[#111111] inline-flex items-center gap-1 ml-1 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#B8542F]/35 bg-[#FFF8F5] hover:bg-[#B8542F] text-[12px] font-medium text-[#B8542F] hover:text-white transition-colors"
                   >
-                    <span>Lihat Semua</span>
+                    <span>Katalog Amazon</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -1732,24 +1710,24 @@ export default function FashionAssistantWorkspace({
           {/* 6. "ELEVATE YOUR EVERYDAY." — AIRY MODERN CTA BANNER */}
           <section className="w-full bg-white border-t border-black/[0.06] text-[#111111]">
             <div className="max-w-2xl mx-auto px-6 sm:px-8 py-20 sm:py-24 text-center space-y-5">
-              <h2 className="font-sans text-3xl sm:text-[40px] font-normal tracking-[-0.035em] text-[#111111]">
+              <h2 className="font-sans text-3xl sm:text-[40px] font-normal tracking-[-0.035em] text-[#141D2F]">
                 Temukan setelan terbaikmu hari ini
               </h2>
               <p className="text-[15px] text-[#5F5D59] max-w-lg mx-auto leading-relaxed">
-                Padukan gaya harianmu dari 1.000 koleksi terkurasi—selaras warna, proporsi rapi, dan pas dengan anggaranmu.
+                Padukan gaya harianmu dari koleksi terkurasi Amazon Fashion—selaras warna, proporsi rapi, dan pas dengan anggaranmu.
               </p>
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
                   href="/studio"
-                  className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#111111] hover:bg-[#2F312F] text-white text-[13px] font-medium transition-colors text-center"
+                  className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#141D2F] hover:bg-[#B8542F] text-white text-[13px] font-medium transition-colors text-center"
                 >
                   Buka Studio 4-Slot
                 </Link>
                 <Link
                   href="/lookbook"
-                  className="w-full sm:w-auto px-7 py-3 rounded-full border border-black/[0.14] text-[#111111] hover:bg-[#F5F4F1] text-[13px] font-medium transition-colors text-center"
+                  className="w-full sm:w-auto px-7 py-3 rounded-full border border-[#141D2F]/15 text-[#141D2F] hover:bg-[#F5F4F1] text-[13px] font-medium transition-colors text-center"
                 >
-                  Jelajahi Katalog
+                  Katalog Amazon
                 </Link>
               </div>
             </div>
