@@ -59,7 +59,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Navigasi Mobile"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 w-full select-none bg-white/95 backdrop-blur-md border-t border-black/[0.08] shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 w-full select-none bg-[#EFE7DA]/95 backdrop-blur-md border-t border-[#DFD3C1] shadow-[0_-4px_18px_rgba(42,33,28,0.08)]"
     >
       <div className="grid grid-cols-4 h-[60px] w-full max-w-md mx-auto px-1">
         {navItems.map((item) => {
@@ -76,19 +76,19 @@ export default function BottomNav() {
               className="relative flex flex-col items-center justify-center gap-1 h-full transition-colors"
             >
               {isActive && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full bg-[#141414]" />
+                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2.5px] rounded-full bg-[#B8542F]" />
               )}
 
               <div className="relative flex items-center justify-center">
                 <Icon
                   className={`w-[20px] h-[20px] transition-colors ${
-                    isActive ? "text-[#141414]" : "text-[#787570]"
+                    isActive ? "text-[#B8542F]" : "text-[#6D5E53]"
                   }`}
-                  strokeWidth={isActive ? 2.2 : 1.65}
+                  strokeWidth={isActive ? 2.2 : 1.7}
                 />
 
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B85D3B] text-white text-[10px] font-semibold tabular-nums leading-none flex items-center justify-center ring-2 ring-white">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B8542F] text-white text-[10px] font-semibold tabular-nums leading-none flex items-center justify-center ring-2 ring-[#EFE7DA]">
                     {item.badge}
                   </span>
                 )}
@@ -96,7 +96,7 @@ export default function BottomNav() {
 
               <span
                 className={`text-[10px] leading-none tracking-[-0.01em] ${
-                  isActive ? "text-[#141414] font-semibold" : "text-[#787570] font-medium"
+                  isActive ? "text-[#2A211C] font-semibold" : "text-[#6D5E53] font-medium"
                 }`}
               >
                 {item.label}

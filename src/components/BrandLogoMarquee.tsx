@@ -175,16 +175,16 @@ export default function BrandLogoMarquee() {
   return (
     <section
       aria-label="Merek resmi pilihan dalam katalog Amazon Fashion"
-      className="relative w-full bg-gradient-to-r from-[#F4F7FC] via-[#FAF7F2] to-[#F4F7FC] border-y border-[#141D2F]/[0.08] py-3.5 overflow-hidden select-none"
+      className="relative w-full bg-gradient-to-r from-[#F7F2E9] via-[#FAF7F2] to-[#F7F2E9] border-y border-[#E5DAC8] py-3.5 overflow-hidden select-none"
     >
       {/* Edge mist fade masks for smooth continuous glide */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-14 sm:w-24 bg-gradient-to-r from-[#F4F7FC] to-transparent z-10"
+        className="pointer-events-none absolute inset-y-0 left-0 w-14 sm:w-24 bg-gradient-to-r from-[#F7F2E9] to-transparent z-10"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-14 sm:w-24 bg-gradient-to-l from-[#F4F7FC] to-transparent z-10"
+        className="pointer-events-none absolute inset-y-0 right-0 w-14 sm:w-24 bg-gradient-to-l from-[#F7F2E9] to-transparent z-10"
       />
 
       <div className="animate-looku-marquee items-center">

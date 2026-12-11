@@ -128,26 +128,26 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
   const navLinkCls = (active: boolean) =>
     "inline-flex items-center h-8 px-3.5 rounded-full text-[12.5px] font-sans font-medium transition-all whitespace-nowrap " +
     (active
-      ? "bg-[#B8542F] text-white shadow-[0_2px_10px_rgba(184,84,47,0.42)]"
-      : "text-[#D8E0EE] hover:text-white hover:bg-white/[0.10]");
+      ? "bg-[#B8542F] text-white shadow-[0_2px_10px_rgba(184,84,47,0.34)]"
+      : "text-[#3D322B] hover:text-[#1F1713] hover:bg-white/65");
 
   return (
     <header
       className={
-        "sticky top-0 z-40 w-full transition-all duration-200 bg-[#141D2F]/95 backdrop-blur-md text-white " +
+        "sticky top-0 z-40 w-full transition-all duration-200 bg-[#EFE7DA]/95 backdrop-blur-md text-[#2A211C] " +
         (scrolled
-          ? "border-b border-white/10 shadow-[0_8px_28px_rgba(20,29,47,0.22)]"
-          : "border-b border-white/[0.08]")
+          ? "border-b border-[#D8CBB6] shadow-[0_6px_22px_rgba(42,33,28,0.08)]"
+          : "border-b border-[#DFD3C1]")
       }
     >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center justify-between h-16 gap-4">
-          {/* Left: Frosted Navy Pill Dock Navigation */}
+        <div className="flex items-center justify-between h-[60px] sm:h-16 gap-3 sm:gap-4">
+          {/* Left: Warm Champagne-Sand Capsule Navigation */}
           <nav
             aria-label="Navigasi Publik"
             className="hidden lg:flex items-center flex-1"
           >
-            <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-white/[0.07] border border-white/[0.10]">
+            <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-[#E5DAC8]/80 border border-[#D8CBB6]">
               <Link
                 href="/"
                 aria-current={pathname === "/" ? "page" : undefined}
@@ -179,8 +179,8 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                     className={
                       "inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-[12.5px] font-sans font-medium transition-all whitespace-nowrap " +
                       (pathname === "/lookbook" || catalogDropdownOpen
-                        ? "bg-[#B8542F] text-white shadow-[0_2px_10px_rgba(184,84,47,0.42)]"
-                        : "text-[#D8E0EE] hover:text-white hover:bg-white/[0.10]")
+                        ? "bg-[#B8542F] text-white shadow-[0_2px_10px_rgba(184,84,47,0.34)]"
+                        : "text-[#3D322B] hover:text-[#1F1713] hover:bg-white/65")
                     }
                   >
                     <span>Lookbook</span>
@@ -190,7 +190,7 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                           ? "rotate-180 text-white"
                           : pathname === "/lookbook"
                             ? "text-white/90"
-                            : "text-[#94A3B8]"
+                            : "text-[#6E5D52]"
                       }`}
                       aria-hidden="true"
                     />
@@ -201,17 +201,17 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                   <div
                     role="menu"
                     aria-label="Pilih kategori katalog"
-                    className="absolute left-0 top-full pt-3 w-[460px] z-50 text-[#141D2F]"
+                    className="absolute left-0 top-full pt-3 w-[460px] z-50 text-[#2A211C]"
                   >
-                    <div className="rounded-2xl bg-white border border-[#141D2F]/10 shadow-[0_20px_50px_rgba(20,29,47,0.18)] p-3.5 space-y-2.5">
-                      <div className="flex items-center justify-between px-2.5 pt-1 pb-2 border-b border-[#F0EBE1]">
-                        <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#64748B]">
+                    <div className="rounded-2xl bg-[#FDFBF8] border border-[#DFD3C1] shadow-[0_18px_46px_rgba(42,33,28,0.14)] p-3.5 space-y-2.5">
+                      <div className="flex items-center justify-between px-2.5 pt-1 pb-2 border-b border-[#EFE7DA]">
+                        <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#7A6A5E]">
                           5 Kategori Pilihan Amazon Fashion
                         </span>
                         <Link
                           href="/lookbook"
                           onClick={() => setCatalogDropdownOpen(false)}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#B8542F] hover:text-[#141D2F]"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#B8542F] hover:text-[#2A211C]"
                         >
                           <span>Lihat Semua</span>
                           <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -225,17 +225,17 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                             href={cat.href}
                             role="menuitem"
                             onClick={() => setCatalogDropdownOpen(false)}
-                            className="group rounded-xl p-2.5 hover:bg-[#FAF8F5] border border-transparent hover:border-[#E8DFD1] transition-all flex items-start justify-between gap-2"
+                            className="group rounded-xl p-2.5 hover:bg-[#F5EFE6] border border-transparent hover:border-[#DFD3C1] transition-all flex items-start justify-between gap-2"
                           >
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#141D2F] group-hover:text-[#B8542F] transition-colors">
+                              <div className="text-xs font-semibold text-[#2A211C] group-hover:text-[#B8542F] transition-colors">
                                 {cat.label}
                               </div>
-                              <div className="text-[11px] text-[#64748B] truncate mt-0.5">
+                              <div className="text-[11px] text-[#6E5D52] truncate mt-0.5">
                                 {cat.desc}
                               </div>
                             </div>
-                            <span className="shrink-0 tabular-nums text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#FAF8F5] text-[#64748B] group-hover:bg-[#F6E4DC] group-hover:text-[#863E21]">
+                            <span className="shrink-0 tabular-nums text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EFE7DA] text-[#5C4E44] group-hover:bg-[#F6E4DC] group-hover:text-[#863E21]">
                               {cat.count}
                             </span>
                           </Link>
@@ -245,7 +245,7 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                       <Link
                         href="/lookbook"
                         onClick={() => setCatalogDropdownOpen(false)}
-                        className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#141D2F] text-[11.5px] text-[#141D2F] transition-colors"
+                        className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F5EFE6] border border-[#DFD3C1] hover:border-[#2A211C] text-[11.5px] text-[#2A211C] transition-colors"
                       >
                         <span className="inline-flex items-center gap-1.5 font-medium">
                           <Scale className="w-3.5 h-3.5 text-[#B8542F] shrink-0" aria-hidden="true" />
@@ -275,33 +275,33 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? "Tutup Menu" : "Buka Menu"}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex items-center justify-center w-9 h-9 -ml-1 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-white active:scale-95 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center w-9 h-9 -ml-1 rounded-full bg-white/60 border border-[#D8CBB6] hover:bg-white text-[#2A211C] active:scale-95 transition-all cursor-pointer"
             >
               {mobileMenuOpen ? (
-                <X className="w-5 h-5 stroke-[1.7]" />
+                <X className="w-[18px] h-[18px] stroke-[1.8]" />
               ) : (
-                <Menu className="w-5 h-5 stroke-[1.7]" />
+                <Menu className="w-[18px] h-[18px] stroke-[1.8]" />
               )}
             </button>
           </div>
 
-          {/* Center: Vibrant White & Terracotta-Amber Brand Wordmark */}
+          {/* Center: Editorial Espresso & Terracotta Brand Wordmark */}
           <div className="flex justify-center shrink-0">
             <Link
               href="/"
-              className="font-sans font-semibold text-[23px] sm:text-[25px] tracking-[-0.04em] text-white flex items-baseline select-none leading-none"
+              className="font-sans font-semibold text-[22px] sm:text-[25px] tracking-[-0.04em] text-[#2A211C] flex items-baseline select-none leading-none"
             >
-              Look<span className="text-[#FF8A4C]">.</span>u
+              Look<span className="text-[#B8542F]">.</span>u
             </Link>
           </div>
 
-          {/* Right: Frosted Colored Utilities (Search + Lemari + Admin) */}
-          <div className="flex items-center justify-end gap-2 sm:gap-2.5 flex-1">
+          {/* Right: Warm Editorial Utilities (Search + Lemari + Admin) */}
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2.5 flex-1">
             <Link
               href="/lookbook"
               aria-label="Cari di Katalog Amazon Fashion"
               title="Cari Produk Amazon Fashion"
-              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.08] border border-white/[0.10] hover:bg-white/[0.16] text-[#E2E8F0] hover:text-white transition-colors"
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/65 border border-[#D8CBB6] hover:bg-white text-[#3D322B] hover:text-[#2A211C] transition-colors"
             >
               <Search className="w-[16px] h-[16px] stroke-[1.8]" />
             </Link>
@@ -309,14 +309,14 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
             <button
               type="button"
               onClick={() => (onOpenSavedDrawer ? onOpenSavedDrawer() : router.push("/profile"))}
-              className="relative inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/[0.08] border border-white/[0.10] hover:bg-white/[0.16] transition-colors text-[12.5px] font-medium text-white cursor-pointer"
+              className="relative inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-white/65 border border-[#D8CBB6] hover:bg-white transition-colors text-[12.5px] font-medium text-[#2A211C] cursor-pointer"
               aria-label="Buka Lemari Tersimpan"
               title="Lemari & Koleksi Tersimpan"
             >
-              <Bookmark className="w-[15px] h-[15px] stroke-[1.8] text-[#FFD5C2]" />
+              <Bookmark className="w-[15px] h-[15px] stroke-[1.8] text-[#B8542F]" />
               <span className="hidden md:inline">Lemari</span>
               {savedCount > 0 && (
-                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF9900] text-[#141D2F] text-[10.5px] font-bold tabular-nums flex items-center justify-center leading-none">
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#B8542F] text-white text-[10.5px] font-semibold tabular-nums flex items-center justify-center leading-none">
                   {savedCount}
                 </span>
               )}
@@ -325,7 +325,7 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
             <Link
               href="/admin"
               title="Masuk ke Portal Eksekutif BI (Khusus Manajemen)"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[#F07A4D]/45 bg-[#B8542F]/25 hover:bg-[#B8542F] hover:border-[#B8542F] text-[12px] font-medium text-[#FFE4D6] hover:text-white transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 rounded-full bg-[#2A211C] hover:bg-[#B8542F] text-[11.5px] sm:text-[12px] font-medium text-[#FAF6EE] transition-colors whitespace-nowrap shadow-[0_2px_8px_rgba(42,33,28,0.16)]"
             >
               <Lock className="w-3 h-3" aria-hidden="true" />
               <span>Admin</span>
@@ -334,19 +334,19 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile Menu Drawer (Warm Champagne-Sand Editorial) */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-[#E8DFD1] shadow-lg">
-          <div className="px-5 py-5 space-y-4 max-h-[calc(100dvh-64px)] overflow-y-auto">
+        <div className="lg:hidden bg-[#F7F1E7] border-t border-[#DFD3C1] shadow-[0_14px_34px_rgba(42,33,28,0.12)]">
+          <div className="px-5 py-5 space-y-4 max-h-[calc(100dvh-60px)] overflow-y-auto">
             <div className="space-y-1">
-              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7A68]">
+              <div className="px-2 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#7A6A5E]">
                 Menu Utama
               </div>
               {[
                 { name: "Home · AI Stylist", href: "/" },
                 { name: "Lookbook · Koleksi Amazon", href: "/lookbook" },
                 { name: "Studio · Padu Padan 4-Slot", href: "/studio" },
-                { name: "About · Riset & Arsitektur", href: "/about" },
+                { name: "About · Tentang Look.u", href: "/about" },
               ].map((item) => {
                 const isActive = pathname === item.href;
                 return (
@@ -355,32 +355,32 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={
-                      "flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-[0.1em] transition-colors " +
+                      "flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-colors " +
                       (isActive
-                        ? "bg-[#FAF8F5] text-[#181A18] border border-[#E8DFD1]"
-                        : "text-[#66635E] hover:bg-[#FAF8F5] hover:text-[#181A18]")
+                        ? "bg-[#B8542F] text-white shadow-xs"
+                        : "text-[#3D322B] hover:bg-white/75 hover:text-[#2A211C]")
                     }
                   >
                     <span>{item.name}</span>
-                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#BA5D38]" />}
+                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                   </Link>
                 );
               })}
 
               {/* Mobile 5-Category Quick Links */}
-              <div className="pt-2.5 pb-1 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7A68]">
-                Kategori Katalog Cepat
+              <div className="pt-3 pb-1 px-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#7A6A5E]">
+                Kategori Pilihan Amazon
               </div>
-              <div className="grid grid-cols-2 gap-1.5 px-1">
+              <div className="grid grid-cols-2 gap-1.5">
                 {CATALOG_DROPDOWN_ITEMS.map((cat) => (
                   <Link
                     key={cat.id}
                     href={cat.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="px-3 py-2 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#E8DFD1]/70 text-xs font-medium text-[#181A18] flex items-center justify-between"
+                    className="px-3 py-2 rounded-xl bg-white/80 hover:bg-white border border-[#DFD3C1] text-xs font-medium text-[#2A211C] flex items-center justify-between"
                   >
                     <span className="truncate">{cat.label}</span>
-                    <span className="font-mono text-[10px] text-[#8A7A68]">{cat.count}</span>
+                    <span className="tabular-nums text-[10.5px] text-[#7A6A5E]">{cat.count}</span>
                   </Link>
                 ))}
               </div>
@@ -389,32 +389,32 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                 href="/profile"
                 onClick={() => setMobileMenuOpen(false)}
                 className={
-                  "flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-[0.1em] transition-colors mt-1 " +
+                  "flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-colors mt-1.5 " +
                   (pathname === "/profile"
-                    ? "bg-[#FAF8F5] text-[#181A18] border border-[#E8DFD1]"
-                    : "text-[#66635E] hover:bg-[#FAF8F5]")
+                    ? "bg-[#B8542F] text-white"
+                    : "text-[#3D322B] hover:bg-white/75")
                 }
               >
-                <span>Wardrobe &amp; Shortlist</span>
+                <span>Lemari Tersimpan</span>
                 {savedCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#181A18] text-white text-[11px] font-semibold tabular-nums">
+                  <span className="px-2 py-0.5 rounded-full bg-[#2A211C] text-white text-[11px] font-semibold tabular-nums">
                     {savedCount}
                   </span>
                 )}
               </Link>
             </div>
 
-            <div className="pt-3 border-t border-[#E8DFD1]">
+            <div className="pt-3 border-t border-[#DFD3C1]">
               <Link
                 href="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-[#FAF8F5] border border-[#D7CABC] hover:border-[#181A18] text-[#181A18] text-xs font-medium"
+                className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#2A211C] text-[#FAF6EE] text-xs font-medium"
               >
                 <span className="inline-flex items-center gap-2">
-                  <Lock className="w-3.5 h-3.5 text-[#8A7A68]" />
+                  <Lock className="w-3.5 h-3.5 text-[#E8A587]" />
                   <span>Portal Admin &amp; BI Eksekutif</span>
                 </span>
-                <span className="text-[10px] font-mono uppercase text-[#8A7A68]">Internal</span>
+                <span className="text-[10px] uppercase tracking-wider text-[#D8CBB6]">Internal</span>
               </Link>
             </div>
           </div>

@@ -950,7 +950,7 @@ export default function MixMatchStudio({
                 value={pickerBrand}
                 onChange={(e) => setPickerBrand(e.target.value)}
                 aria-label="Filter Brand"
-                className="h-8 max-w-[130px] px-2.5 rounded-lg bg-[#FAF9F7] border border-black/10 text-xs text-[#141414] outline-none cursor-pointer"
+                className="py-1.5 px-3 max-w-[135px] rounded-full leading-normal bg-[#FAF9F7] border border-black/10 text-xs text-[#2A211C] outline-none cursor-pointer"
               >
                 <option value="all">Semua Brand</option>
                 {brandsList.map((b) => (
