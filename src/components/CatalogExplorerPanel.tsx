@@ -14,6 +14,9 @@ import {
   Scale,
   Check,
   Filter,
+  SlidersHorizontal,
+  ArrowUpDown,
+  ChevronDown,
   AlertCircle,
   MessageSquare,
   Award,
@@ -43,13 +46,28 @@ const QUICK_SUBCATEGORY_SHORTCUTS = [
   { category: "aksesoris", subCategory: "bag", label: "Tas & Dompet" },
 ];
 
-const PRICE_PRESETS: Array<{ id: string; label: string; minPrice: number; maxPrice: number }> = [
-  { id: "all", label: "Semua Harga", minPrice: 0, maxPrice: 0 },
-  { id: "u320", label: "≤ $20 (Rp 320rb)", minPrice: 0, maxPrice: 320000 },
-  { id: "u640", label: "≤ $40 (Rp 640rb)", minPrice: 0, maxPrice: 640000 },
-  { id: "u1000", label: "≤ $62 (Rp 1jt)", minPrice: 0, maxPrice: 1000000 },
-  { id: "u1600", label: "≤ $100 (Rp 1,6jt)", minPrice: 0, maxPrice: 1600000 },
-  { id: "o1000", label: "> $62 (Rp 1jt+)", minPrice: 1000000, maxPrice: 0 },
+const PRICE_PRESETS: Array<{ id: string; label: string; shortLabel: string; minPrice: number; maxPrice: number }> = [
+  { id: "all", label: "Semua Harga", shortLabel: "Semua", minPrice: 0, maxPrice: 0 },
+  { id: "u320", label: "≤ Rp 320rb", shortLabel: "≤ 320rb", minPrice: 0, maxPrice: 320000 },
+  { id: "u640", label: "≤ Rp 640rb", shortLabel: "≤ 640rb", minPrice: 0, maxPrice: 640000 },
+  { id: "u1000", label: "≤ Rp 1 Juta", shortLabel: "≤ 1 Jt", minPrice: 0, maxPrice: 1000000 },
+  { id: "u1600", label: "≤ Rp 1,6 Juta", shortLabel: "≤ 1,6 Jt", minPrice: 0, maxPrice: 1600000 },
+  { id: "o1000", label: "> Rp 1 Juta", shortLabel: "> 1 Jt", minPrice: 1000000, maxPrice: 0 },
+];
+
+const POPULAR_BRAND_SHORTCUTS = [
+  "Skechers",
+  "Amazon Essentials",
+  "Columbia",
+  "ASICS",
+  "New Balance",
+  "adidas",
+  "Reebok",
+  "Clarks",
+  "Levi's",
+  "Wrangler",
+  "Goodthreads",
+  "PUMA",
 ];
 
 const PAGE_LIMIT = 24;
@@ -108,6 +126,8 @@ export default function CatalogExplorerPanel() {
   const [compareModalOpen, setCompareModalOpen] = useState(false);
   const [compareOnlyDiffs, setCompareOnlyDiffs] = useState(true);
   const [mismatchCandidate, setMismatchCandidate] = useState<RagCatalogSku | null>(null);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [brandSearch, setBrandSearch] = useState("");
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -116,10 +136,24 @@ export default function CatalogExplorerPanel() {
     return () => clearTimeout(t);
   }, [q]);
 
-  // Global keyboard shortcuts: '/' focuses search, 'Escape' closes active modal
+  // Lock background scroll while filter drawer is open
+  useEffect(() => {
+    if (!filterSheetOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [filterSheetOpen]);
+
+  // Global keyboard shortcuts: '/' focuses search, 'Escape' closes active modal/drawer
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (filterSheetOpen) {
+          setFilterSheetOpen(false);
+          return;
+        }
         if (compareModalOpen) {
           setCompareModalOpen(false);
           return;
@@ -138,7 +172,7 @@ export default function CatalogExplorerPanel() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [quickViewSku, compareModalOpen]);
+  }, [quickViewSku, compareModalOpen, filterSheetOpen]);
 
   const activePriceObj = useMemo(
     () => PRICE_PRESETS.find((p) => p.id === pricePreset) || PRICE_PRESETS[0],
@@ -358,28 +392,59 @@ export default function CatalogExplorerPanel() {
       subCategory === compareAnchor.subCategory
   );
 
+  const drawerFacetCount =
+    (pricePreset !== "all" ? 1 : 0) +
+    (minRating > 0 ? 1 : 0) +
+    (occasionFilter !== "all" ? 1 : 0) +
+    (brandFilter !== "all" ? 1 : 0);
+
+  const mobileFacetCount =
+    drawerFacetCount + (genderMode !== "all" ? 1 : 0) + (subCategory !== "all" ? 1 : 0);
+
+  const visibleBrandOptions = useMemo(() => {
+    const term = brandSearch.trim().toLowerCase();
+    if (term) {
+      return brandsList.filter((b) => b.toLowerCase().includes(term)).slice(0, 24);
+    }
+    const availableSet = new Set(brandsList.map((b) => b.toLowerCase()));
+    const picks: string[] = [];
+    if (brandFilter !== "all") picks.push(brandFilter);
+    for (const pb of POPULAR_BRAND_SHORTCUTS) {
+      const exact = brandsList.find((b) => b.toLowerCase() === pb.toLowerCase());
+      if (exact && !picks.includes(exact) && availableSet.has(exact.toLowerCase())) {
+        picks.push(exact);
+      }
+    }
+    for (const b of brandsList) {
+      if (picks.length >= 12) break;
+      if (!picks.includes(b)) picks.push(b);
+    }
+    return picks;
+  }, [brandsList, brandSearch, brandFilter]);
+
   return (
-    <section className={`w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 space-y-6 ${compareList.length > 0 ? "pb-32" : "pb-16"}`}>
+    <section className={`w-full max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-10 pt-5 sm:pt-8 space-y-4 sm:space-y-5 ${compareList.length > 0 ? "pb-32" : "pb-24 md:pb-16"}`}>
       {/* Unified Editorial Archive Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-black/[0.07]">
-        <div className="space-y-1.5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8542F]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 sm:pb-6 border-b border-[#E6DDD0]">
+        <div className="space-y-1">
+          <div className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.15em] text-[#B8542F]">
             Koleksi Pilihan Amazon Fashion · 732 Merek Resmi
           </div>
-          <h1 className="font-sans font-normal tracking-[-0.03em] text-3xl sm:text-[36px] text-[#141D2F]">
-            Lookbook &amp; Koleksi Amazon <span className="text-[#64748B]">({totalCatalog.toLocaleString("id-ID")})</span>
+          <h1 className="font-sans font-normal tracking-[-0.03em] text-[26px] leading-[1.15] sm:text-[34px] text-[#2A211C]">
+            Lookbook &amp; Koleksi Amazon{" "}
+            <span className="text-[#8A7A6B]">({totalCatalog.toLocaleString("id-ID")})</span>
           </h1>
-          <p className="text-xs sm:text-sm text-[#525660] max-w-2xl">
-            Saring koleksi resmi Amazon menurut kategori &amp; jenis item, lalu pilih{" "}
-            <b className="font-semibold text-[#141D2F]">Bandingkan</b> untuk menimbang 2–3 produk sejenis secara setara.
+          <p className="text-[12.5px] sm:text-sm text-[#5C4E44] max-w-2xl leading-relaxed">
+            Saring produk resmi Amazon menurut kategori, lalu klik{" "}
+            <b className="font-semibold text-[#2A211C]">Bandingkan</b> untuk menimbang 2–3 produk sejenis secara setara.
           </p>
         </div>
 
-        {/* Search ('/' shortcut) + Studio CTA */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-          <div className="relative w-full sm:w-72">
+        {/* Search ('/' shortcut) + Desktop Studio CTA */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="relative flex-1 md:w-72">
             <Search
-              className="w-3.5 h-3.5 text-[#8A7A68] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#8A7A6B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -387,24 +452,24 @@ export default function CatalogExplorerPanel() {
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Cari produk, bahan, brand, ASIN..."
+              placeholder="Cari produk, bahan, merek..."
               aria-label="Cari produk katalog (tekan garis miring untuk fokus)"
-              className="w-full h-9 pl-9 pr-12 rounded-full bg-white border border-[#141D2F]/15 focus:border-[#141D2F] text-xs text-[#141D2F] outline-none transition-colors"
+              className="w-full h-10 pl-10 pr-10 rounded-full bg-white border border-[#DFD3C1] focus:border-[#2A211C] text-[13px] text-[#2A211C] placeholder:text-[#9A8B7D] outline-none transition-colors shadow-[0_1px_2px_rgba(42,33,28,0.03)]"
             />
             {q ? (
               <button
                 type="button"
                 onClick={() => setQ("")}
                 aria-label="Hapus pencarian"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A7A68] hover:text-[#141D2F] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A7A6B] hover:text-[#2A211C] cursor-pointer"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             ) : (
               <kbd
                 aria-hidden="true"
                 title="Tekan / untuk langsung mencari"
-                className="hidden sm:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#141D2F]/10 text-[10px] font-mono text-[#64748B] pointer-events-none"
+                className="hidden sm:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full bg-[#F5EFE6] border border-[#DFD3C1] text-[10px] font-mono text-[#7A6A5E] pointer-events-none"
               >
                 /
               </kbd>
@@ -413,18 +478,22 @@ export default function CatalogExplorerPanel() {
 
           <Link
             href="/studio"
-            className="h-9 px-5 rounded-full bg-[#141D2F] hover:bg-[#B8542F] text-white text-[12px] font-medium inline-flex items-center justify-center transition-colors whitespace-nowrap"
+            className="hidden sm:inline-flex h-10 px-5 rounded-full bg-[#2A211C] hover:bg-[#B8542F] text-[#FAF6EE] text-[12.5px] font-medium items-center justify-center transition-colors whitespace-nowrap shadow-[0_2px_8px_rgba(42,33,28,0.14)]"
           >
             Buka Studio 4-Slot
           </Link>
         </div>
       </div>
 
-      {/* Unified Structured Filter Bar (Navy & Terracotta Editorial Pills) */}
-      <div className="bg-white rounded-2xl border border-[#141D2F]/[0.08] shadow-2xs p-4 sm:p-5 space-y-4">
-        {/* Row 1: Primary Categories with Live Counts + Gender Segmented Switch */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-[#EFEAE0]">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Kategori produk">
+      {/* Professional Compact Filter Bar (Zero Vertical Select Stacking — Mobile-First Bottom Sheet + Desktop Drawer) */}
+      <div className="space-y-2.5 sm:space-y-3">
+        {/* Row 1: Single-Line Horizontal Category Rail + Desktop Gender Switch */}
+        <div className="flex items-center justify-between gap-3">
+          <div
+            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-4 px-4 sm:mx-0 sm:px-0 flex-1 min-w-0"
+            role="tablist"
+            aria-label="Kategori produk"
+          >
             {CATALOG_CATEGORIES.map((c) => {
               const active = category === c.id;
               const cnt = c.id === "all" ? totalGenderScopedCount : categoryCounts[c.id] ?? 0;
@@ -435,16 +504,16 @@ export default function CatalogExplorerPanel() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleSelectCategory(c.id)}
-                  className={`shrink-0 h-8 px-3.5 rounded-full text-xs transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  className={`shrink-0 h-9 px-3.5 rounded-full text-[12.5px] transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                     active
-                      ? "bg-[#141D2F] text-white font-medium"
-                      : "bg-[#F4F6FA] text-[#475569] hover:text-[#141D2F] hover:bg-[#E8EDF5] font-normal"
+                      ? "bg-[#2A211C] text-[#FAF6EE] font-medium shadow-[0_2px_8px_rgba(42,33,28,0.16)]"
+                      : "bg-[#F3ECE2] text-[#4E4239] hover:text-[#2A211C] hover:bg-[#EAE0D0] font-normal"
                   }`}
                 >
                   <span>{c.label}</span>
                   <span
                     className={`text-[11px] tabular-nums ${
-                      active ? "text-white/70" : "text-[#9A9186]"
+                      active ? "text-[#FAF6EE]/70" : "text-[#8E7D70]"
                     }`}
                   >
                     {cnt}
@@ -454,15 +523,15 @@ export default function CatalogExplorerPanel() {
             })}
           </div>
 
-          {/* Gender Segmented Switch */}
+          {/* Desktop Gender Segmented Switch */}
           <div
-            className="inline-flex items-center p-1 rounded-full bg-[#F4F6FA] border border-[#141D2F]/[0.07] self-start lg:self-auto shrink-0"
+            className="hidden lg:inline-flex items-center p-1 rounded-full bg-[#EFE7DA] border border-[#DFD3C1] shrink-0"
             role="group"
             aria-label="Filter gender"
           >
             {(
               [
-                { id: "all", label: "Semua Gender" },
+                { id: "all", label: "Semua" },
                 { id: "wanita", label: "Wanita" },
                 { id: "pria", label: "Pria" },
               ] as const
@@ -471,10 +540,10 @@ export default function CatalogExplorerPanel() {
                 key={g.id}
                 type="button"
                 onClick={() => setGenderMode(g.id)}
-                className={`px-3 py-1 rounded-full text-xs transition-colors cursor-pointer ${
+                className={`px-3.5 py-1 rounded-full text-xs transition-colors cursor-pointer ${
                   genderMode === g.id
-                    ? "bg-[#B8542F] text-white font-medium shadow-2xs"
-                    : "text-[#64748B] hover:text-[#141D2F]"
+                    ? "bg-[#B8542F] text-white font-medium shadow-[0_1px_6px_rgba(184,84,47,0.3)]"
+                    : "text-[#5C4E44] hover:text-[#2A211C]"
                 }`}
               >
                 {g.label}
@@ -483,147 +552,187 @@ export default function CatalogExplorerPanel() {
           </div>
         </div>
 
-        {/* Row 2: Contextual Sub-Category Tags */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-medium text-[#7A7267] mr-1 inline-flex items-center gap-1">
-            <Filter className="w-3 h-3" aria-hidden="true" />
-            <span>{category === "all" ? "Pilih Cepat:" : "Jenis:"}</span>
-          </span>
-
-          {category === "all" ? (
-            QUICK_SUBCATEGORY_SHORTCUTS.map((sc) => (
-              <button
-                key={`${sc.category}-${sc.subCategory}`}
-                type="button"
-                onClick={() => {
-                  setCategory(sc.category);
-                  setSubCategory(sc.subCategory);
-                  setBrandFilter("all");
-                }}
-                className="h-7 px-2.5 bg-transparent border border-[#E5DDD0] hover:border-[#181A18] hover:bg-[#FAF8F4] text-[11.5px] text-[#4A453E] hover:text-[#181A18] transition-colors cursor-pointer"
-              >
-                {sc.label}
-              </button>
-            ))
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubCategory("all");
-                  setBrandFilter("all");
-                }}
-                className={`h-7 px-3 text-[11.5px] font-medium border transition-colors cursor-pointer ${
-                  subCategory === "all"
-                    ? "bg-[#181A18] text-white border-[#181A18]"
-                    : "bg-white text-[#5C5750] border-[#E5DDD0] hover:border-[#181A18] hover:text-[#181A18]"
-                }`}
-              >
-                Semua {getCategoryLabel(category)}
-              </button>
-              {subCategoriesForActiveCat.map((sub) => {
-                const count = subCategoryCounts[sub.id] ?? 0;
-                const active = subCategory === sub.id;
-                return (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    disabled={count === 0 && !active}
-                    onClick={() => {
-                      setSubCategory(active ? "all" : sub.id);
-                      setBrandFilter("all");
-                    }}
-                    className={`h-7 px-3 text-[11.5px] font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
-                      active
-                        ? "bg-[#181A18] text-white border-[#181A18]"
-                        : "bg-white text-[#4A453E] border-[#E5DDD0] hover:border-[#181A18] hover:text-[#181A18]"
-                    }`}
-                  >
-                    <span>{sub.label}</span>
-                    <span className={`text-[10.5px] tabular-nums ${active ? "text-white/70" : "text-[#9A9186]"}`}>
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </>
-          )}
-        </div>
-
-        {/* Row 3: Faceted Dropdown Controls (Harga · Rating · Acara · Brand Kontekstual · Urutkan) */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-          <select
-            value={pricePreset}
-            onChange={(e) => setPricePreset(e.target.value)}
-            aria-label="Filter rentang harga"
-            className="py-1.5 px-3 rounded-full leading-normal bg-[#F8FAFC] border border-[#141D2F]/12 text-xs text-[#141D2F] outline-none cursor-pointer focus:border-[#141D2F]"
+        {/* Row 2 (Mobile < lg): Clean 2-Button Action Bar — Filter Sheet + Sort Pill */}
+        <div className="grid grid-cols-2 gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setFilterSheetOpen(true)}
+            className={`h-10 px-4 rounded-full border text-[12.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+              mobileFacetCount > 0
+                ? "bg-[#FBF1EC] border-[#B8542F] text-[#B8542F]"
+                : "bg-white border-[#DFD3C1] text-[#2A211C] hover:border-[#2A211C]"
+            }`}
           >
-            {PRICE_PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Filter</span>
+            {mobileFacetCount > 0 && (
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#B8542F] text-white text-[10.5px] font-semibold tabular-nums inline-flex items-center justify-center">
+                {mobileFacetCount}
+              </span>
+            )}
+          </button>
 
-          <select
-            value={minRating}
-            onChange={(e) => setMinRating(Number(e.target.value))}
-            aria-label="Filter rating minimal"
-            className="py-1.5 px-3 rounded-full leading-normal bg-[#F8FAFC] border border-[#141D2F]/12 text-xs text-[#141D2F] outline-none cursor-pointer focus:border-[#141D2F]"
-          >
-            <option value={0}>Semua Rating</option>
-            <option value={4.5}>★ 4.5 ke atas</option>
-            <option value={4.0}>★ 4.0 ke atas</option>
-          </select>
-
-          <select
-            value={occasionFilter}
-            onChange={(e) => setOccasionFilter(e.target.value)}
-            aria-label="Filter acara pemakaian"
-            className="py-1.5 px-3 rounded-full leading-normal bg-[#F8FAFC] border border-[#141D2F]/12 text-xs text-[#141D2F] outline-none cursor-pointer focus:border-[#141D2F]"
-          >
-            {OCCASION_OPTIONS.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={brandFilter}
-            onChange={(e) => setBrandFilter(e.target.value)}
-            aria-label="Filter brand kontekstual"
-            className="py-1.5 px-3 rounded-full leading-normal bg-[#F8FAFC] border border-[#141D2F]/12 text-xs text-[#141D2F] outline-none cursor-pointer max-w-[190px] focus:border-[#141D2F]"
-          >
-            <option value="all">
-              Semua Brand ({brandsList.length})
-            </option>
-            {brandsList.map((b) => (
-              <option key={b} value={b}>
-                {b}
-              </option>
-            ))}
-          </select>
-
-          <div className="flex items-center gap-2 sm:ml-auto">
+          <div className="relative">
+            <ArrowUpDown
+              className="w-3.5 h-3.5 text-[#7A6A5E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               aria-label="Urutkan katalog"
-              className="py-1.5 px-3 rounded-full leading-normal bg-white border border-[#141D2F]/15 text-xs font-medium text-[#141D2F] outline-none cursor-pointer focus:border-[#141D2F]"
+              className="w-full h-10 pl-9 pr-8 rounded-full bg-white border border-[#DFD3C1] focus:border-[#2A211C] text-[12.5px] font-medium text-[#2A211C] outline-none appearance-none cursor-pointer truncate"
             >
-              <option value="high_demand">Urut: Paling Diminati</option>
-              <option value="reviews">Urut: Ulasan Terbanyak</option>
-              <option value="rating">Urut: Rating Tertinggi</option>
-              <option value="price_asc">Urut: Harga Termurah</option>
-              <option value="price_desc">Urut: Harga Termahal</option>
+              <option value="high_demand">Terpopuler</option>
+              <option value="reviews">Ulasan Terbanyak</option>
+              <option value="rating">Rating Tertinggi</option>
+              <option value="price_asc">Harga Termurah</option>
+              <option value="price_desc">Harga Termahal</option>
             </select>
+            <ChevronDown
+              className="w-3.5 h-3.5 text-[#7A6A5E] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+
+        {/* Row 2B (Single-Line Scrollable Sub-Category Strip on Mobile + Full Toolbar on Desktop) */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-4 px-4 sm:mx-0 sm:px-0 flex-1 min-w-0">
+            {/* Compact inline gender quick-pills on Mobile for 1-tap switching */}
+            <div className="inline-flex lg:hidden items-center gap-1 pr-2 mr-1 border-r border-[#E6DDD0] shrink-0">
+              {(
+                [
+                  { id: "wanita", label: "Wanita" },
+                  { id: "pria", label: "Pria" },
+                ] as const
+              ).map((g) => {
+                const active = genderMode === g.id;
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setGenderMode(active ? "all" : g.id)}
+                    className={`h-7 px-3 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer shrink-0 ${
+                      active
+                        ? "bg-[#B8542F] text-white"
+                        : "bg-white border border-[#DFD3C1] text-[#4E4239]"
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {category === "all" ? (
+              QUICK_SUBCATEGORY_SHORTCUTS.map((sc) => (
+                <button
+                  key={`${sc.category}-${sc.subCategory}`}
+                  type="button"
+                  onClick={() => {
+                    setCategory(sc.category);
+                    setSubCategory(sc.subCategory);
+                    setBrandFilter("all");
+                  }}
+                  className="shrink-0 h-7 px-3 rounded-full bg-white border border-[#E5DAC8] hover:border-[#2A211C] hover:bg-[#FAF6EE] text-[11.5px] text-[#4E4239] hover:text-[#2A211C] transition-colors cursor-pointer"
+                >
+                  {sc.label}
+                </button>
+              ))
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubCategory("all");
+                    setBrandFilter("all");
+                  }}
+                  className={`shrink-0 h-7 px-3 rounded-full text-[11.5px] font-medium border transition-colors cursor-pointer ${
+                    subCategory === "all"
+                      ? "bg-[#2A211C] text-[#FAF6EE] border-[#2A211C]"
+                      : "bg-white text-[#5C4E44] border-[#E5DAC8] hover:border-[#2A211C] hover:text-[#2A211C]"
+                  }`}
+                >
+                  Semua {getCategoryLabel(category)}
+                </button>
+                {subCategoriesForActiveCat.map((sub) => {
+                  const count = subCategoryCounts[sub.id] ?? 0;
+                  const active = subCategory === sub.id;
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      disabled={count === 0 && !active}
+                      onClick={() => {
+                        setSubCategory(active ? "all" : sub.id);
+                        setBrandFilter("all");
+                      }}
+                      className={`shrink-0 h-7 px-3 rounded-full text-[11.5px] font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${
+                        active
+                          ? "bg-[#2A211C] text-[#FAF6EE] border-[#2A211C]"
+                          : "bg-white text-[#4E4239] border-[#E5DAC8] hover:border-[#2A211C] hover:text-[#2A211C]"
+                      }`}
+                    >
+                      <span>{sub.label}</span>
+                      <span className={`text-[10.5px] tabular-nums ${active ? "text-white/70" : "text-[#9A8B7D]"}`}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </>
+            )}
+          </div>
+
+          {/* Desktop Right Controls: Filter Drawer Button + Compact Sort Pill + Reset */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setFilterSheetOpen(true)}
+              className={`h-8 px-3.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                drawerFacetCount > 0
+                  ? "bg-[#FBF1EC] border-[#B8542F] text-[#B8542F]"
+                  : "bg-white border-[#DFD3C1] text-[#2A211C] hover:border-[#2A211C]"
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Filter Lanjutan</span>
+              {drawerFacetCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#B8542F] text-white text-[10px] font-semibold tabular-nums inline-flex items-center justify-center">
+                  {drawerFacetCount}
+                </span>
+              )}
+            </button>
+
+            <div className="relative">
+              <ArrowUpDown
+                className="w-3 h-3 text-[#7A6A5E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                aria-label="Urutkan katalog"
+                className="h-8 pl-8 pr-7 rounded-full bg-white border border-[#DFD3C1] hover:border-[#2A211C] text-xs font-medium text-[#2A211C] outline-none appearance-none cursor-pointer"
+              >
+                <option value="high_demand">Urut: Terpopuler</option>
+                <option value="reviews">Urut: Ulasan Terbanyak</option>
+                <option value="rating">Urut: Rating Tertinggi</option>
+                <option value="price_asc">Urut: Harga Termurah</option>
+                <option value="price_desc">Urut: Harga Termahal</option>
+              </select>
+              <ChevronDown
+                className="w-3 h-3 text-[#7A6A5E] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+            </div>
 
             {hasFilter && (
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="h-8 px-2.5 rounded-lg border border-black/12 bg-white text-xs text-[#66635E] hover:text-[#141414] hover:border-black/30 inline-flex items-center gap-1 cursor-pointer transition-colors"
+                className="h-8 px-2.5 rounded-full border border-[#DFD3C1] bg-white text-xs text-[#6E5D52] hover:text-[#2A211C] hover:border-[#2A211C] inline-flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
                 <span>Reset</span>
@@ -633,16 +742,19 @@ export default function CatalogExplorerPanel() {
         </div>
       </div>
 
-      {/* Active Filter Chips (1-click dismiss) */}
+      {/* Active Filter Chips (Single Horizontal Scroll on Mobile, Clean Wrap on Desktop) */}
       {activeChips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5" aria-label="Filter aktif">
+        <div
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap -mx-4 px-4 sm:mx-0 sm:px-0"
+          aria-label="Filter aktif"
+        >
           {activeChips.map((chip) => (
             <button
               key={chip.id}
               type="button"
               onClick={chip.onClear}
               aria-label={`Hapus filter ${chip.label}`}
-              className="h-7 px-2.5 bg-[#F4EFE6] text-[#181A18] border border-[#DED5C6] hover:bg-[#181A18] hover:text-white text-[11.5px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="shrink-0 h-7 px-3 rounded-full bg-[#EFE7DA] text-[#2A211C] border border-[#D8CBB6] hover:bg-[#2A211C] hover:text-[#FAF6EE] text-[11.5px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>{chip.label}</span>
               <X className="w-3 h-3" aria-hidden="true" />
@@ -651,7 +763,7 @@ export default function CatalogExplorerPanel() {
           <button
             type="button"
             onClick={resetAllFilters}
-            className="h-7 px-2.5 text-[11.5px] font-medium text-[#7A7267] hover:text-[#181A18] underline underline-offset-4 cursor-pointer"
+            className="shrink-0 h-7 px-2.5 text-[11.5px] font-medium text-[#B8542F] hover:text-[#2A211C] underline underline-offset-4 cursor-pointer"
           >
             Hapus semua
           </button>
@@ -1522,25 +1634,35 @@ export default function CatalogExplorerPanel() {
         );
       })()}
 
-      {/* Quick View SKU Modal (Escape / Backdrop Closable) */}
+      {/* Airy Compact Quick View SKU Modal (Escape / Backdrop Closable) */}
       {quickViewSku && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="quickview-sku-title"
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#181412]/45 backdrop-blur-[2px] flex items-center justify-center p-5 sm:p-6"
           onClick={() => setQuickViewSku(null)}
         >
           <div
-            className="w-full max-w-2xl bg-[#FAF9F7] rounded-2xl border border-black/10 shadow-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-2"
+            className="relative w-full max-w-[344px] sm:max-w-xl max-h-[82dvh] overflow-y-auto overscroll-contain bg-white rounded-3xl border border-[#E6DDD0] shadow-[0_20px_50px_rgba(24,20,18,0.22)] grid grid-cols-1 sm:grid-cols-12"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Left Packshot Preview */}
-            <div className="bg-[#F5F1E9] p-6 flex items-center justify-center border-b sm:border-b-0 sm:border-r border-[#EAE3D8]">
+            {/* Floating Clean Close Button (frees full width for large readable title) */}
+            <button
+              type="button"
+              onClick={() => setQuickViewSku(null)}
+              aria-label="Tutup pratinjau produk"
+              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full border border-[#E6DDD0] bg-white/95 text-[#2A211C] hover:bg-[#2A211C] hover:text-white inline-flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4 stroke-[2]" />
+            </button>
+
+            {/* Compact Packshot Stage */}
+            <div className="sm:col-span-5 bg-[#F6F1E9] px-6 py-4 sm:p-6 flex items-center justify-center border-b sm:border-b-0 sm:border-r border-[#EDE5D9]">
               <img
                 src={quickViewSku.imageUrl || "/fallback-garment.svg"}
                 alt={quickViewSku.name}
-                className="w-full max-h-72 object-contain mix-blend-multiply"
+                className="w-full h-36 sm:h-60 object-contain mix-blend-multiply"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = "/fallback-garment.svg";
@@ -1548,114 +1670,91 @@ export default function CatalogExplorerPanel() {
               />
             </div>
 
-            {/* Right Structured Details */}
-            <div className="p-5 sm:p-6 flex flex-col justify-between gap-4">
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#BA5D38]">
-                      {quickViewSku.brand}
-                    </p>
-                    <h2
-                      id="quickview-sku-title"
-                      className="text-base sm:text-lg font-semibold text-[#181A18] leading-snug mt-0.5"
-                    >
-                      {quickViewSku.name}
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setQuickViewSku(null)}
-                    aria-label="Tutup pratinjau produk"
-                    className="w-8 h-8 rounded-full border border-[#E8DFD1] bg-white text-[#181A18] hover:bg-[#181A18] hover:text-white inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+            {/* Simplified, Airy Key Highlights */}
+            <div className="sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-3.5">
+                {/* Brand & Large Readable Title */}
+                <div className="sm:pr-8">
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#B8542F]">
+                    {quickViewSku.brand}
+                  </p>
+                  <h2
+                    id="quickview-sku-title"
+                    className="text-[18px] sm:text-[19px] font-semibold text-[#181A18] leading-snug mt-1 line-clamp-2"
                   >
-                    <X className="w-4 h-4" />
-                  </button>
+                    {quickViewSku.name}
+                  </h2>
                 </div>
 
-                {/* Price & Rating Row */}
-                <div className="flex items-center justify-between py-2.5 border-y border-[#EAE3D8]">
+                {/* Big Price & Rating Hero Strip */}
+                <div className="flex items-end justify-between gap-3 py-3 border-y border-[#EFE7DA]">
                   <div>
-                    <div className="text-lg font-semibold text-[#181A18] tabular-nums">
+                    <div className="text-[24px] font-bold tracking-tight text-[#181A18] tabular-nums leading-none">
                       {quickViewSku.priceUsd
                         ? `$${quickViewSku.priceUsd.toFixed(2)}`
                         : `Rp ${quickViewSku.priceRp.toLocaleString("id-ID")}`}
                     </div>
                     {quickViewSku.priceUsd && (
-                      <div className="text-[11px] text-[#78716C] tabular-nums">
+                      <div className="text-[13px] font-medium text-[#6B5D52] tabular-nums mt-1.5">
                         ≈ Rp {quickViewSku.priceRp.toLocaleString("id-ID")}
                       </div>
                     )}
                   </div>
-                  <div className="text-right">
-                    <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#181A18] tabular-nums">
-                      <Star className="w-3.5 h-3.5 fill-[#BA5D38] text-[#BA5D38]" aria-hidden="true" />
-                      <span>{quickViewSku.rating} / 5.0</span>
+                  <div className="text-right shrink-0">
+                    <div className="inline-flex items-center gap-1 text-[15px] font-bold text-[#181A18] tabular-nums leading-none">
+                      <Star className="w-4 h-4 fill-[#B8542F] text-[#B8542F]" aria-hidden="true" />
+                      <span>{quickViewSku.rating}</span>
                     </div>
-                    <div className="text-[11px] text-[#78716C] tabular-nums">
-                      {quickViewSku.soldCount.toLocaleString("id-ID")} ulasan terverifikasi
+                    <div className="text-[12px] text-[#6B5D52] tabular-nums mt-1.5">
+                      {quickViewSku.soldCount.toLocaleString("id-ID")} ulasan
                     </div>
                   </div>
                 </div>
 
-                {/* Metadata Chips */}
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="p-2 rounded-lg bg-white border border-black/[0.06]">
-                    <span className="block text-[10px] text-[#66635E]">Jenis Produk</span>
-                    <span className="font-medium text-[#141414]">
-                      {getSubCategoryLabel(quickViewSku.subCategory, quickViewSku.category)}
+                {/* Simple Airy Key Spec Pills (replaces 4 heavy boxed cards + ASIN clutter) */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-3 py-1.5 rounded-full bg-[#F7F3EC] text-[13px] font-medium text-[#2A211C]">
+                    {getSubCategoryLabel(quickViewSku.subCategory, quickViewSku.category)}
+                  </span>
+                  <span className="px-3 py-1.5 rounded-full bg-[#F7F3EC] text-[13px] font-medium text-[#2A211C]">
+                    {getGenderLabel(quickViewSku.gender)}
+                  </span>
+                  {quickViewSku.material && quickViewSku.material !== "Standard Textile" && (
+                    <span className="px-3 py-1.5 rounded-full bg-[#F7F3EC] text-[13px] font-medium text-[#2A211C]">
+                      {quickViewSku.material}
                     </span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-white border border-black/[0.06]">
-                    <span className="block text-[10px] text-[#66635E]">Material</span>
-                    <span className="font-medium text-[#141414] truncate block">
-                      {quickViewSku.material || "Standard Textile"}
-                    </span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-white border border-black/[0.06]">
-                    <span className="block text-[10px] text-[#66635E]">Warna</span>
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#141414]">
-                      {quickViewSku.colorHex && (
-                        <span
-                          className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
-                          style={{ backgroundColor: quickViewSku.colorHex }}
-                        />
-                      )}
-                      <span className="truncate">{quickViewSku.colorName || "Netral"}</span>
-                    </span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-white border border-black/[0.06]">
-                    <span className="block text-[10px] text-[#66635E]">Gender</span>
-                    <span className="font-medium text-[#141414]">{getGenderLabel(quickViewSku.gender)}</span>
-                  </div>
-                </div>
-
-                <div className="text-[10px] font-mono text-[#66635E]">
-                  ID Katalog / ASIN: {quickViewSku.id}
+                  )}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F7F3EC] text-[13px] font-medium text-[#2A211C]">
+                    {quickViewSku.colorHex && (
+                      <span
+                        className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
+                        style={{ backgroundColor: quickViewSku.colorHex }}
+                      />
+                    )}
+                    <span>{quickViewSku.colorName || "Netral"}</span>
+                  </span>
                 </div>
               </div>
 
-              {/* Primary CTA Buttons */}
-              <div className="flex flex-col gap-2 pt-2">
-                <div className="flex flex-col sm:flex-row items-stretch gap-2">
+              {/* Clean Full-Height Action Buttons (zero squishing) */}
+              <div className="space-y-2 pt-1">
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => {
                       handleToggleCompare(quickViewSku);
                       setQuickViewSku(null);
                     }}
-                    className="flex-1 h-10 px-4 rounded-xl border border-[#181A18]/20 bg-white hover:bg-[#181A18] hover:text-white text-[#181A18] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-11 px-3 rounded-xl border border-[#2A211C]/20 bg-white hover:bg-[#2A211C] hover:text-white text-[#2A211C] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Scale className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>
-                      {isInCompare(quickViewSku.id) ? "Hapus dari Bandingkan" : "Bandingkan Sejenis"}
-                    </span>
+                    <Scale className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{isInCompare(quickViewSku.id) ? "Hapus" : "Bandingkan"}</span>
                   </button>
                   <Link
                     href={`/studio?sku=${encodeURIComponent(quickViewSku.id)}`}
-                    className="flex-1 h-10 px-4 rounded-xl bg-[#141414] hover:bg-[#2F2F2F] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+                    className="h-11 px-3 rounded-xl bg-[#181A18] hover:bg-[#B8542F] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                   >
-                    <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>Coba di Studio</span>
                   </Link>
                 </div>
@@ -1671,13 +1770,331 @@ export default function CatalogExplorerPanel() {
                         "outfit_card"
                       )
                     }
-                    className="h-9 px-4 rounded-xl bg-white border border-black/15 hover:border-[#141414] text-[#141414] text-xs font-medium inline-flex items-center justify-center gap-1 transition-colors"
+                    className="w-full h-10 px-4 rounded-xl bg-[#F7F3EC] hover:bg-[#EFE7DA] text-[#2A211C] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <span>Lihat Sumber Amazon</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Lihat di Amazon</span>
+                    <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </a>
                 )}
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Responsive Filter Bottom Sheet (Mobile < lg) & Slide-Over Drawer (Desktop lg+) */}
+      {filterSheetOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter Koleksi Lookbook"
+          className="fixed inset-0 z-[70] flex items-end lg:items-stretch lg:justify-end bg-[#1C1613]/40 backdrop-blur-[2px]"
+          onClick={() => setFilterSheetOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full lg:w-[420px] max-h-[86vh] lg:max-h-screen bg-[#FDFBF8] text-[#2A211C] rounded-t-3xl lg:rounded-none lg:rounded-l-2xl shadow-[0_-12px_40px_rgba(42,33,28,0.22)] flex flex-col overflow-hidden"
+          >
+            {/* Mobile Drag Handle */}
+            <div className="lg:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+              <span className="w-10 h-1 rounded-full bg-[#D8CBB6]" />
+            </div>
+
+            {/* Sheet Header */}
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#EFE7DA] shrink-0">
+              <div>
+                <h2 className="text-[16px] font-semibold tracking-[-0.02em] text-[#2A211C]">
+                  Filter Koleksi
+                </h2>
+                <p className="text-[11.5px] text-[#7A6A5E] tabular-nums">
+                  {matchedCount.toLocaleString("id-ID")} produk cocok saat ini
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFilterSheetOpen(false)}
+                aria-label="Tutup panel filter"
+                className="w-9 h-9 rounded-full bg-[#F5EFE6] hover:bg-[#EAE0D0] text-[#2A211C] inline-flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Scrollable Facets (Tappable Chips — Zero Stacked Dropdowns!) */}
+            <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 divide-y divide-[#EFE7DA]">
+              {/* 1. Gender */}
+              <div className="pb-4 space-y-2.5">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A6A5E]">
+                  Gender
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: "all", label: "Semua" },
+                      { id: "wanita", label: "Wanita" },
+                      { id: "pria", label: "Pria" },
+                    ] as const
+                  ).map((g) => {
+                    const active = genderMode === g.id;
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => setGenderMode(g.id)}
+                        className={`h-9 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#B8542F] text-white border-[#B8542F] shadow-[0_2px_8px_rgba(184,84,47,0.28)]"
+                            : "bg-white text-[#4E4239] border-[#E5DAC8] hover:border-[#2A211C]"
+                        }`}
+                      >
+                        {g.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 2. Rentang Harga */}
+              <div className="py-4 space-y-2.5">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A6A5E]">
+                  Rentang Harga
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {PRICE_PRESETS.map((p) => {
+                    const active = pricePreset === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setPricePreset(p.id)}
+                        className={`h-9 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer text-left flex items-center justify-between ${
+                          active
+                            ? "bg-[#2A211C] text-[#FAF6EE] border-[#2A211C]"
+                            : "bg-white text-[#4E4239] border-[#E5DAC8] hover:border-[#2A211C]"
+                        }`}
+                      >
+                        <span>{p.label}</span>
+                        {active && <Check className="w-3.5 h-3.5 text-[#E8A587] shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 3. Acara Pemakaian */}
+              <div className="py-4 space-y-2.5">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A6A5E]">
+                  Acara Pemakaian
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {OCCASION_OPTIONS.map((o) => {
+                    const active = occasionFilter === o.id;
+                    return (
+                      <button
+                        key={o.id}
+                        type="button"
+                        onClick={() => setOccasionFilter(o.id)}
+                        className={`h-8 px-3.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#2A211C] text-[#FAF6EE] border-[#2A211C]"
+                            : "bg-white text-[#4E4239] border-[#E5DAC8] hover:border-[#2A211C]"
+                        }`}
+                      >
+                        {o.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 4. Rating Minimal */}
+              <div className="py-4 space-y-2.5">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A6A5E]">
+                  Rating Ulasan
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { val: 0, label: "Semua" },
+                    { val: 4.0, label: "★ 4.0+" },
+                    { val: 4.5, label: "★ 4.5+" },
+                  ].map((r) => {
+                    const active = minRating === r.val;
+                    return (
+                      <button
+                        key={r.val}
+                        type="button"
+                        onClick={() => setMinRating(r.val)}
+                        className={`h-9 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#2A211C] text-[#FAF6EE] border-[#2A211C]"
+                            : "bg-white text-[#4E4239] border-[#E5DAC8] hover:border-[#2A211C]"
+                        }`}
+                      >
+                        {r.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 5. Jenis Item / Sub-Kategori */}
+              <div className="py-4 space-y-2.5">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A6A5E]">
+                  {category === "all" ? "Jenis Populer" : `Jenis ${getCategoryLabel(category)}`}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {category === "all" ? (
+                    QUICK_SUBCATEGORY_SHORTCUTS.map((sc) => (
+                      <button
+                        key={`${sc.category}-${sc.subCategory}`}
+                        type="button"
+                        onClick={() => {
+                          setCategory(sc.category);
+                          setSubCategory(sc.subCategory);
+                          setBrandFilter("all");
+                        }}
+                        className="h-8 px-3 rounded-full text-xs font-medium bg-white text-[#4E4239] border border-[#E5DAC8] hover:border-[#2A211C] transition-colors cursor-pointer"
+                      >
+                        {sc.label}
+                      </button>
+                    ))
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setSubCategory("all")}
+                        className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                          subCategory === "all"
+                            ? "bg-[#2A211C] text-[#FAF6EE] border-[#2A211C]"
+                            : "bg-white text-[#4E4239] border-[#E5DAC8]"
+                        }`}
+                      >
+                        Semua
+                      </button>
+                      {subCategoriesForActiveCat.map((sub) => {
+                        const count = subCategoryCounts[sub.id] ?? 0;
+                        const active = subCategory === sub.id;
+                        return (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            disabled={count === 0 && !active}
+                            onClick={() => setSubCategory(active ? "all" : sub.id)}
+                            className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-40 ${
+                              active
+                                ? "bg-[#2A211C] text-[#FAF6EE] border-[#2A211C]"
+                                : "bg-white text-[#4E4239] border-[#E5DAC8] hover:border-[#2A211C]"
+                            }`}
+                          >
+                            <span>{sub.label}</span>
+                            <span className="text-[10.5px] opacity-70 tabular-nums">{count}</span>
+                          </button>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* 6. Searchable Brand Picker (732 Brands — Zero Giant Select!) */}
+              <div className="pt-4 pb-2 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A6A5E]">
+                    Merek Resmi ({brandsList.length})
+                  </span>
+                  {brandFilter !== "all" && (
+                    <button
+                      type="button"
+                      onClick={() => setBrandFilter("all")}
+                      className="text-[11px] font-medium text-[#B8542F] cursor-pointer"
+                    >
+                      Hapus merek
+                    </button>
+                  )}
+                </div>
+
+                <div className="relative">
+                  <Search
+                    className="w-3.5 h-3.5 text-[#8A7A6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    value={brandSearch}
+                    onChange={(e) => setBrandSearch(e.target.value)}
+                    placeholder="Cari merek (mis. Skechers, Levi's, adidas)..."
+                    className="w-full h-9 pl-8 pr-8 rounded-xl bg-white border border-[#DFD3C1] focus:border-[#2A211C] text-xs text-[#2A211C] outline-none"
+                  />
+                  {brandSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setBrandSearch("")}
+                      aria-label="Hapus pencarian merek"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A7A6B] cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setBrandFilter("all")}
+                    className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                      brandFilter === "all"
+                        ? "bg-[#2A211C] text-[#FAF6EE] border-[#2A211C]"
+                        : "bg-white text-[#4E4239] border-[#E5DAC8] hover:border-[#2A211C]"
+                    }`}
+                  >
+                    Semua Merek
+                  </button>
+                  {visibleBrandOptions.map((b) => {
+                    const active = brandFilter === b;
+                    return (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => setBrandFilter(active ? "all" : b)}
+                        className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#B8542F] text-white border-[#B8542F]"
+                            : "bg-white text-[#4E4239] border-[#E5DAC8] hover:border-[#2A211C]"
+                        }`}
+                      >
+                        {b}
+                      </button>
+                    );
+                  })}
+                  {brandSearch.trim() && visibleBrandOptions.length === 0 && (
+                    <p className="text-xs text-[#8A7A6B] py-1">
+                      Merek &ldquo;{brandSearch}&rdquo; tidak ditemukan pada kategori ini.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Sticky Bottom CTA Footer */}
+            <div className="px-5 py-3.5 bg-[#FAF6EE] border-t border-[#E6DDD0] flex items-center gap-2.5 shrink-0 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
+              <button
+                type="button"
+                onClick={() => {
+                  resetAllFilters();
+                  setBrandSearch("");
+                }}
+                className="h-11 px-5 rounded-full bg-white border border-[#D8CBB6] hover:border-[#2A211C] text-xs font-medium text-[#2A211C] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterSheetOpen(false)}
+                className="flex-1 h-11 px-5 rounded-full bg-[#2A211C] hover:bg-[#B8542F] text-[#FAF6EE] text-[13px] font-medium inline-flex items-center justify-center transition-colors cursor-pointer shadow-[0_3px_12px_rgba(42,33,28,0.2)]"
+              >
+                Tampilkan {matchedCount.toLocaleString("id-ID")} Produk
+              </button>
             </div>
           </div>
         </div>

@@ -354,15 +354,15 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
             </div>
           </nav>
 
-          {/* Mobile Left Hamburger */}
-          <div className="flex lg:hidden flex-1">
+          {/* Mobile Left Hamburger (Exact 36px circle matching Right Lock icon so Look.u sits dead-center) */}
+          <div className="flex lg:hidden items-center flex-1">
             <button
               ref={mobileToggleRef}
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? "Tutup Menu" : "Buka Menu"}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex items-center justify-center w-9 h-9 -ml-1 rounded-full bg-white/60 border border-[#D8CBB6] hover:bg-white text-[#2A211C] active:scale-95 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/70 border border-[#D8CBB6] hover:bg-white text-[#2A211C] active:scale-95 transition-all cursor-pointer"
             >
               {mobileMenuOpen ? (
                 <X className="w-[18px] h-[18px] stroke-[1.8]" />
@@ -372,7 +372,7 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
             </button>
           </div>
 
-          {/* Center: Editorial Espresso & Terracotta Brand Wordmark */}
+          {/* Center: Editorial Espresso & Terracotta Brand Wordmark (Dead-Center on Mobile & Desktop) */}
           <div className="flex justify-center shrink-0">
             <Link
               href="/"
@@ -382,26 +382,27 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
             </Link>
           </div>
 
-          {/* Right: Warm Editorial Utilities (Search + Lemari + Admin) */}
-          <div className="flex items-center justify-end gap-1.5 sm:gap-2.5 flex-1">
+          {/* Right: Desktop Utilities (Search + Lemari + Admin) · Mobile Compact Lock Icon Only */}
+          <div className="flex items-center justify-end gap-2 lg:gap-2.5 flex-1">
             <Link
               href="/lookbook"
               aria-label="Cari di Katalog Amazon Fashion"
               title="Cari Produk Amazon Fashion"
-              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/65 border border-[#D8CBB6] hover:bg-white text-[#3D322B] hover:text-[#2A211C] transition-colors"
+              className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/65 border border-[#D8CBB6] hover:bg-white text-[#3D322B] hover:text-[#2A211C] transition-colors"
             >
               <Search className="w-[16px] h-[16px] stroke-[1.8]" />
             </Link>
 
+            {/* Saved Archive / Lemari: Desktop header pill only (on Mobile moved cleanly inside Drawer & BottomNav) */}
             <button
               type="button"
               onClick={() => (onOpenSavedDrawer ? onOpenSavedDrawer() : router.push("/profile"))}
-              className="relative inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-white/65 border border-[#D8CBB6] hover:bg-white transition-colors text-[12.5px] font-medium text-[#2A211C] cursor-pointer"
+              className="hidden lg:inline-flex relative items-center gap-1.5 h-9 px-3 rounded-full bg-white/65 border border-[#D8CBB6] hover:bg-white transition-colors text-[12.5px] font-medium text-[#2A211C] cursor-pointer"
               aria-label="Buka Lemari Tersimpan"
               title="Lemari & Koleksi Tersimpan"
             >
               <Bookmark className="w-[15px] h-[15px] stroke-[1.8] text-[#B8542F]" />
-              <span className="hidden md:inline">Lemari</span>
+              <span>Lemari</span>
               {savedCount > 0 && (
                 <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#B8542F] text-white text-[10.5px] font-semibold tabular-nums flex items-center justify-center leading-none">
                   {savedCount}
@@ -409,13 +410,15 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
               )}
             </button>
 
+            {/* Admin Portal Entry: Compact icon-only circle on Mobile (< lg), pill with text on Desktop (lg+) */}
             <Link
               href="/admin"
+              aria-label="Portal Admin & BI"
               title="Masuk ke Portal Eksekutif BI (Khusus Manajemen)"
-              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 rounded-full bg-[#2A211C] hover:bg-[#B8542F] text-[11.5px] sm:text-[12px] font-medium text-[#FAF6EE] transition-colors whitespace-nowrap shadow-[0_2px_8px_rgba(42,33,28,0.16)]"
+              className="inline-flex items-center justify-center w-9 h-9 lg:w-auto lg:gap-1.5 lg:px-3.5 rounded-full bg-[#2A211C] hover:bg-[#B8542F] text-[12px] font-medium text-[#FAF6EE] transition-colors whitespace-nowrap shadow-[0_2px_8px_rgba(42,33,28,0.16)] active:scale-95"
             >
-              <Lock className="w-3 h-3" aria-hidden="true" />
-              <span>Admin</span>
+              <Lock className="w-[15px] h-[15px] lg:w-3 lg:h-3" aria-hidden="true" />
+              <span className="hidden lg:inline">Admin</span>
             </Link>
           </div>
         </div>
@@ -569,28 +572,34 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
           )}
         </div>
 
-        {/* Saved Wardrobe */}
-        <div className="pt-2 mt-2 border-t border-[#F0E9DE] space-y-0.5">
-          <Link
-            href="/profile"
-            onClick={() => setMobileMenuOpen(false)}
+        {/* Saved Archive / Lemari (Moved cleanly from Mobile Header into Mobile Menu Drawer) */}
+        <div className="pt-2.5 mt-2 border-t border-[#F0E9DE] space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              if (onOpenSavedDrawer) onOpenSavedDrawer();
+              else router.push("/profile");
+            }}
             className={
-              "flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] transition-colors " +
+              "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] transition-colors cursor-pointer " +
               (pathname === "/profile"
                 ? "bg-[#FBF1EC] text-[#B8542F] font-semibold"
-                : "text-[#2A211C] hover:bg-[#F7F2EA]")
+                : "bg-[#FAF6EE] text-[#2A211C] font-medium hover:bg-[#F3EADF] border border-[#EAE0D0]")
             }
           >
             <span className="inline-flex items-center gap-3">
-              <Bookmark className="w-[17px] h-[17px] text-[#B8542F] stroke-[1.7]" aria-hidden="true" />
-              <span>Lemari Tersimpan</span>
+              <Bookmark className="w-[17px] h-[17px] text-[#B8542F] stroke-[1.8]" aria-hidden="true" />
+              <span>Lemari &amp; Arsip Tersimpan</span>
             </span>
-            {savedCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-[#B8542F] text-white text-[11px] font-semibold tabular-nums">
+            {savedCount > 0 ? (
+              <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#B8542F] text-white text-[11px] font-semibold tabular-nums inline-flex items-center justify-center">
                 {savedCount}
               </span>
+            ) : (
+              <ArrowRight className="w-3.5 h-3.5 text-[#8E7D70]" aria-hidden="true" />
             )}
-          </Link>
+          </button>
         </div>
       </nav>
 
