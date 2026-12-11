@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
-  ImagePlus,
   X,
   RefreshCw,
   ShoppingBag,
@@ -11,6 +10,7 @@ import {
   CheckCircle2,
   ArrowUpRight,
   ArrowRight,
+  ArrowUp,
   ArrowLeft,
   RotateCcw,
   Shuffle,
@@ -401,6 +401,26 @@ export default function FashionAssistantWorkspace({
   // Quick constraint pills (optional user shortcuts)
   const [genderPill, setGenderPill] = useState<"auto" | "wanita" | "pria">("auto");
   const [budgetPill, setBudgetPill] = useState<number | null>(null);
+  const [filterMenuOpen, setFilterMenuOpen] = useState<boolean>(false);
+  const filterMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!filterMenuOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (filterMenuRef.current && !filterMenuRef.current.contains(e.target as Node)) {
+        setFilterMenuOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFilterMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onEsc);
+    };
+  }, [filterMenuOpen]);
 
   // Attached photo for Multimodal Vision-to-RAG
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
@@ -848,6 +868,8 @@ export default function FashionAssistantWorkspace({
   };
 
   const activeHeroLook = HERO_OUTFIT_SETS[heroLookIdx % HERO_OUTFIT_SETS.length];
+  const nextHeroLook = HERO_OUTFIT_SETS[(heroLookIdx + 1) % HERO_OUTFIT_SETS.length];
+  const thirdHeroLook = HERO_OUTFIT_SETS[(heroLookIdx + 2) % HERO_OUTFIT_SETS.length];
   const activeHeroTotalRp = activeHeroLook.tiles.reduce((sum, t) => sum + t.priceRp, 0);
   const activeHeroStudioUrl = `/studio?skus=${encodeURIComponent(
     activeHeroLook.tiles.map((t) => t.id).join(",")
@@ -855,15 +877,33 @@ export default function FashionAssistantWorkspace({
   const activeFocalTile = activeHeroLook.tiles[0];
   const activePairedTiles = activeHeroLook.tiles.slice(1);
 
+  const filterSummaryLabel =
+    genderPill === "auto" && !budgetPill
+      ? "Auto"
+      : [
+          genderPill === "auto" ? null : genderPill === "wanita" ? "Wanita" : "Pria",
+          budgetPill ? `≤${budgetPill >= 1000000 ? `${budgetPill / 1000000}jt` : `${budgetPill / 1000}rb`}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+
+  const hasExpandedComposer = Boolean(
+    attachedImage || (messages.length > 0 && sessionContext) || input.includes("\n") || input.length > 58
+  );
+
   const composerCard = (
-    <div className="w-full bg-white border border-[#181A18]/20 focus-within:border-[#181A18] focus-within:shadow-[0_14px_34px_rgba(24,26,24,0.08)] rounded-none transition-all">
+    <div
+      className={`relative w-full bg-white border border-black/[0.07] shadow-[0_8px_32px_rgba(17,17,17,0.07),0_1px_3px_rgba(17,17,17,0.04)] focus-within:border-black/[0.16] focus-within:shadow-[0_14px_40px_rgba(17,17,17,0.10)] transition-all ${
+        hasExpandedComposer ? "rounded-[28px]" : "rounded-full"
+      }`}
+    >
       {/* Active Multi-Turn Session Memory Strip */}
       {messages.length > 0 && sessionContext && (
-        <div className="flex flex-wrap items-center justify-between gap-1.5 px-4 py-2 bg-[#FAF9F7] border-b border-[#E8DFD1] text-[11px] text-[#66635E]">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 px-5 py-2 bg-[#FAF9F7] border-b border-black/[0.06] rounded-t-[28px] text-[11px] text-[#6B6864]">
           <div className="flex flex-wrap items-center gap-2">
             <span className="uppercase tracking-wider text-[10px] text-[#8E8A84]">Konteks:</span>
             {sessionContext.gender && sessionContext.gender !== "any" && (
-              <span className="text-[#181A18] font-medium capitalize">
+              <span className="text-[#111111] font-medium capitalize">
                 {sessionContext.gender === "hijab" ? "Wanita" : sessionContext.gender}
               </span>
             )}
@@ -871,7 +911,7 @@ export default function FashionAssistantWorkspace({
               <span className="capitalize">· {sessionContext.occasions[0].replace(/_/g, " ")}</span>
             )}
             {sessionContext.maxTotalBudgetRp && (
-              <span className="font-mono">· ≤ {formatRp(sessionContext.maxTotalBudgetRp)}</span>
+              <span className="tabular-nums">· ≤ {formatRp(sessionContext.maxTotalBudgetRp)}</span>
             )}
             {sessionContext.ownedItem && (
               <span className="truncate max-w-[180px]">· Punya: {sessionContext.ownedItem.name}</span>
@@ -880,7 +920,7 @@ export default function FashionAssistantWorkspace({
           <button
             type="button"
             onClick={() => setSessionContext(null)}
-            className="text-[11px] text-[#8E8A84] hover:text-[#181A18] underline underline-offset-2 cursor-pointer"
+            className="text-[11px] text-[#8E8A84] hover:text-[#111111] underline underline-offset-2 cursor-pointer"
           >
             Reset
           </button>
@@ -889,18 +929,18 @@ export default function FashionAssistantWorkspace({
 
       {/* Attached Vision Photo Preview */}
       {attachedImage && (
-        <div className="flex items-center gap-3 mx-3.5 mt-3 p-2.5 bg-[#FAF9F7] border border-[#E8DFD1]">
+        <div className="flex items-center gap-3 mx-4 mt-3 p-2.5 rounded-2xl bg-[#F7F6F3] border border-black/[0.06] text-left">
           <img
             src={attachedImage}
             alt="Preview unggahan"
-            className="w-10 h-12 object-cover border border-[#E8DFD1] shrink-0"
+            className="w-10 h-12 rounded-lg object-cover border border-black/[0.08] shrink-0"
           />
           <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium text-[#181A18] truncate">
-              {attachedName || "Foto siap dianalisis Vision AI"}
+            <div className="text-xs font-medium text-[#111111] truncate">
+              {attachedName || "Foto siap dianalisis"}
             </div>
-            <div className="text-[11px] text-[#66635E]">
-              Klik Racik OOTD untuk mencocokkan dengan {catalogStats.total} produk
+            <div className="text-[11px] text-[#6B6864]">
+              Tekan kirim untuk mencocokkan dengan {catalogStats.total.toLocaleString("id-ID")} produk
             </div>
           </div>
           <button
@@ -910,14 +950,14 @@ export default function FashionAssistantWorkspace({
               setAttachedName("");
             }}
             aria-label="Hapus foto"
-            className="w-7 h-7 border border-[#E8DFD1] bg-white flex items-center justify-center text-[#66635E] hover:text-[#181A18] hover:border-[#181A18] transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-full border border-black/[0.08] bg-white flex items-center justify-center text-[#6B6864] hover:text-[#111111] transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Main Clean Editorial Prompt Row (Multi-line Enter to Send, Shift+Enter for Newline, Stop Button when Streaming) */}
+      {/* Clean Floating Pill Prompt Row */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -931,8 +971,20 @@ export default function FashionAssistantWorkspace({
           }
           void sendMessage();
         }}
-        className="flex items-end gap-2 p-2 sm:p-2.5"
+        className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2"
       >
+        {/* Left '+' Upload Photo Trigger (Exact Minimal Floating Pill Icon) */}
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          title="Unggah foto pakaian untuk dipadukan otomatis"
+          aria-label="Unggah foto produk untuk Vision AI"
+          className="w-9 h-9 rounded-full hover:bg-black/[0.05] text-[#44423E] hover:text-[#111111] inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+        >
+          <Plus className="w-[18px] h-[18px] stroke-[1.75]" aria-hidden="true" />
+        </button>
+
+        {/* Center Single-Line Auto-Grow Input */}
         <textarea
           ref={promptInputRef}
           rows={1}
@@ -946,105 +998,121 @@ export default function FashionAssistantWorkspace({
               }
             }
           }}
-          placeholder="Tanya outfit kantor, kasual, tips styling, perawatan, atau padukan bajumu..."
-          aria-label="Ketik pertanyaan fashion atau permintaan outfit ke AI Stylist (tekan garis miring untuk fokus)"
-          className="flex-1 min-h-[44px] max-h-[150px] py-2.5 px-2.5 text-sm text-[#181A18] placeholder:text-[#968E84] bg-transparent outline-none resize-none leading-[1.45]"
+          placeholder="Tanya Look.u..."
+          aria-label="Ketik pertanyaan fashion atau permintaan outfit ke Look.u Stylist (tekan garis miring untuk fokus)"
+          className="flex-1 min-h-[36px] max-h-[140px] py-1.5 px-1.5 text-[15px] text-[#111111] placeholder:text-[#8E8A84] bg-transparent outline-none resize-none leading-[1.45] text-left"
         />
 
-        {!input && !isSending && (
-          <kbd
-            aria-hidden="true"
-            title="Tekan / untuk langsung mengetik prompt"
-            className="hidden sm:inline-flex items-center justify-center mb-2.5 px-1.5 py-0.5 bg-[#FAF9F7] border border-[#E5DDD0] text-[10px] font-mono text-[#8A7A68] shrink-0"
+        {/* Right Compact Mode/Filter Popover (Gender + Budget — Like 'Neon ▾') */}
+        <div ref={filterMenuRef} className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => setFilterMenuOpen((v) => !v)}
+            aria-expanded={filterMenuOpen}
+            aria-label="Atur preferensi gender dan batas budget"
+            className={`h-8 px-2.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              genderPill !== "auto" || budgetPill
+                ? "bg-[#F4F2EE] text-[#111111]"
+                : "text-[#4A4844] hover:bg-black/[0.04] hover:text-[#111111]"
+            }`}
           >
-            /
-          </kbd>
-        )}
+            <span className="max-w-[110px] truncate">{filterSummaryLabel}</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-[#7A7772] transition-transform ${
+                filterMenuOpen ? "rotate-180" : ""
+              }`}
+              aria-hidden="true"
+            />
+          </button>
 
+          {filterMenuOpen && (
+            <div className="absolute right-0 top-full mt-2.5 w-[240px] rounded-2xl bg-white border border-black/[0.08] shadow-[0_18px_48px_rgba(17,17,17,0.12)] p-3.5 z-50 text-left space-y-3">
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-medium text-[#8E8A84]">Gaya / Gender</div>
+                <div className="grid grid-cols-3 gap-1">
+                  {(
+                    [
+                      { id: "auto", label: "Auto" },
+                      { id: "wanita", label: "Wanita" },
+                      { id: "pria", label: "Pria" },
+                    ] as const
+                  ).map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setGenderPill(g.id)}
+                      className={`py-1.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${
+                        genderPill === g.id
+                          ? "bg-[#111111] text-white"
+                          : "bg-[#F5F4F1] text-[#5F5D59] hover:text-[#111111]"
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-2 border-t border-black/[0.06]">
+                <div className="text-[11px] font-medium text-[#8E8A84]">Batas Budget</div>
+                <div className="grid grid-cols-2 gap-1">
+                  {[
+                    { value: null, label: "Bebas" },
+                    { value: 600000, label: "≤ 600rb" },
+                    { value: 1000000, label: "≤ 1jt" },
+                    { value: 1500000, label: "≤ 1,5jt" },
+                  ].map((opt) => (
+                    <button
+                      key={String(opt.value)}
+                      type="button"
+                      onClick={() => {
+                        setBudgetPill(opt.value);
+                        setFilterMenuOpen(false);
+                      }}
+                      className={`py-1.5 px-2 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${
+                        budgetPill === opt.value
+                          ? "bg-[#111111] text-white"
+                          : "bg-[#F5F4F1] text-[#5F5D59] hover:text-[#111111]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right Circular Submit / Stop Action */}
         {isSending ? (
           <button
             type="button"
             onClick={stopStreaming}
             aria-label="Hentikan generasi respons"
-            className="h-11 px-5 rounded-none bg-[#BA5D38] hover:bg-[#181A18] text-white text-[11px] font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#BA5D38] hover:bg-[#111111] text-white inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           >
             <Square className="w-3 h-3 fill-current" aria-hidden="true" />
-            <span className="hidden sm:inline">Hentikan</span>
           </button>
         ) : (
           <button
             type="submit"
-            aria-label="Kirim pesan"
-            className="h-11 px-5 sm:px-6 rounded-none bg-[#181A18] hover:bg-[#BA5D38] text-white text-[11px] font-semibold uppercase tracking-[0.15em] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
+            aria-label="Kirim pesan ke Look.u"
+            className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+              input.trim() || attachedImage
+                ? "bg-[#111111] hover:bg-[#2F312F] text-white shadow-sm"
+                : "bg-[#F3F2EE] hover:bg-[#111111] text-[#44423E] hover:text-white"
+            }`}
           >
-            <span className="hidden sm:inline">
-              {messages.length > 0 ? "Kirim" : "Racik OOTD"}
-            </span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <ArrowUp className="w-4 h-4 stroke-[2]" aria-hidden="true" />
           </button>
         )}
       </form>
-
-      {/* Whisper-Quiet Editorial Toolbar: Upload + Gender + Budget */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#FCFBF9] border-t border-[#ECE5D9] text-xs">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            title="Unggah foto pakaian untuk Mix & Match otomatis dari katalog 1.000 SKU"
-            aria-label="Unggah foto produk untuk Vision AI"
-            className="inline-flex items-center gap-1.5 text-[11.5px] text-[#66635E] hover:text-[#BA5D38] transition-colors cursor-pointer"
-          >
-            <ImagePlus className="w-3.5 h-3.5" />
-            <span>Unggah Foto</span>
-          </button>
-
-          <span className="text-[#DDD5C7]">|</span>
-
-          <div className="flex items-center gap-3">
-            {(
-              [
-                { id: "auto", label: "Auto" },
-                { id: "wanita", label: "Wanita" },
-                { id: "pria", label: "Pria" },
-              ] as const
-            ).map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => setGenderPill(g.id)}
-                className={`text-[11.5px] transition-colors cursor-pointer ${
-                  genderPill === g.id
-                    ? "text-[#181A18] font-semibold underline underline-offset-4 decoration-[#BA5D38]"
-                    : "text-[#8A8279] hover:text-[#181A18]"
-                }`}
-              >
-                {g.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <select
-          value={budgetPill ?? 0}
-          onChange={(e) => {
-            const v = Number(e.target.value);
-            setBudgetPill(v > 0 ? v : null);
-          }}
-          aria-label="Batas budget"
-          className="h-7 px-1.5 bg-transparent text-[11.5px] text-[#66635E] hover:text-[#181A18] outline-none cursor-pointer"
-        >
-          <option value={0}>Budget Bebas</option>
-          <option value={600000}>≤ Rp 600rb</option>
-          <option value={1000000}>≤ Rp 1jt</option>
-          <option value={1500000}>≤ Rp 1,5jt</option>
-        </select>
-      </div>
     </div>
   );
 
   return (
-    <div className="flex-1 flex flex-col w-full bg-[#FAF9F7]">
+    <div className="flex-1 flex flex-col w-full bg-white">
       {/* Shared Hidden File Input for Vision Mix & Match */}
       <input
         ref={fileInputRef}
@@ -1055,240 +1123,282 @@ export default function FashionAssistantWorkspace({
       />
 
       {/* ============================================================ */}
-      {/* LANDING: LUXURY EDITORIAL FASHION HOUSE (AMAZON 2023 + RAG)  */}
+      {/* LANDING: LUMINOUS FLOATING-COLLAGE CENTERED AI STYLIST HERO  */}
       {/* ============================================================ */}
       {messages.length === 0 ? (
         <div className="flex-1 flex flex-col">
-          {/* 1. LUXURY EDITORIAL SPLIT HERO + ASYMMETRIC LOOKBOOK STAGE (OPTION 1) */}
-          <section className="w-full max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 sm:pt-12 lg:pt-14 pb-12 sm:pb-16 lg:pb-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              {/* LEFT COLUMN: Breathable Vogue-Weight Serif + Sharp Editorial AI Stylist Bar */}
-              <div className="lg:col-span-6 space-y-6">
-                <div className="inline-flex items-center gap-2.5 text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-[#7A7267]">
-                  <span className="w-2 h-2 rounded-full bg-[#445C42]" />
-                  <span>
-                    Curated Fashion Intelligence · {catalogStats.total.toLocaleString("id-ID")} Real SKUs
-                  </span>
-                </div>
+          {/* 1. AIRY CENTERED HERO WITH FLOATING CURATED FASHION COLLAGES */}
+          <section className="relative w-full overflow-hidden bg-white min-h-[540px] sm:min-h-[580px] lg:min-h-[620px] flex items-center justify-center py-14 sm:py-20 lg:py-24">
+            {/* Soft Luminous Ambient Glow Centered Behind Floating Pill */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse 68% 58% at 50% 68%, rgba(212, 229, 252, 0.48) 0%, rgba(242, 236, 228, 0.24) 44%, rgba(255, 255, 255, 0) 76%)",
+              }}
+            />
 
-                <div className="space-y-4">
-                  <h1 className="font-serif text-[40px] sm:text-[50px] lg:text-[48px] xl:text-[54px] font-normal text-[#181A18] tracking-[-0.025em] leading-[1.08]">
-                    Personal Stylist AI.
-                    <br />
-                    <span className="italic font-normal text-[#2B2620] lg:whitespace-nowrap">
-                      Padu Padan Produk Nyata.
-                    </span>
-                  </h1>
+            {/* LEFT FLOATING TILTED FASHION COLLAGE (Desktop >= 1024px) */}
+            <div
+              aria-label="Koleksi inspirasi sebelah kiri"
+              className="hidden lg:block absolute left-3 xl:left-10 2xl:left-16 top-1/2 -translate-y-1/2 w-[250px] xl:w-[296px] h-[390px] z-20"
+            >
+              {/* L2: Mid-Right Background Garment */}
+              <button
+                type="button"
+                onClick={() =>
+                  void sendMessage(
+                    `Padukan ${activeHeroLook.tiles[1].brand} ${activeHeroLook.tiles[1].name} ini jadi outfit harian yang rapi`,
+                    null
+                  )
+                }
+                title={`Padukan ${activeHeroLook.tiles[1].brand} ${activeHeroLook.tiles[1].name}`}
+                className="group absolute top-[62px] right-0 w-[122px] xl:w-[138px] h-[156px] xl:h-[172px] rounded-[22px] bg-[#EFECE5] border border-black/[0.05] shadow-[0_14px_34px_rgba(17,17,17,0.09)] rotate-[5deg] hover:rotate-0 hover:-translate-y-1.5 hover:scale-[1.04] hover:z-30 transition-all duration-300 p-3 flex items-center justify-center overflow-hidden cursor-pointer"
+              >
+                <img
+                  src={activeHeroLook.tiles[1].img}
+                  alt={activeHeroLook.tiles[1].name}
+                  className="max-h-full max-w-full object-contain mix-blend-multiply"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = "/fallback-garment.svg";
+                  }}
+                />
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 absolute inset-x-2 bottom-2 px-2 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-medium truncate transition-opacity">
+                  {activeHeroLook.tiles[1].brand}
+                </span>
+              </button>
 
-                  <p className="text-[14.5px] sm:text-[15.5px] text-[#66635E] leading-[1.65] max-w-[520px]">
-                    Kurasi outfit otomatis dari 1.000 produk resmi lintas 732 merek Amazon Reviews
-                    2023—ketik gayamu, unggah foto pakaian, atau bandingkan produk secara{" "}
-                    <span className="text-[#181A18] font-medium">apple-to-apple</span>.
-                  </p>
-                </div>
+              {/* L1: Top-Left Focal Hero Garment */}
+              <button
+                type="button"
+                onClick={() =>
+                  void sendMessage(
+                    `Padukan ${activeHeroLook.tiles[0].brand} ${activeHeroLook.tiles[0].name} ini jadi setelan lengkap`,
+                    null
+                  )
+                }
+                title={`Padukan ${activeHeroLook.tiles[0].brand} ${activeHeroLook.tiles[0].name}`}
+                className="group absolute top-[6px] left-2 w-[144px] xl:w-[164px] h-[188px] xl:h-[210px] rounded-[24px] bg-[#F5F2EB] border border-black/[0.05] shadow-[0_20px_46px_rgba(17,17,17,0.12)] -rotate-[7deg] hover:rotate-0 hover:-translate-y-1.5 hover:scale-[1.04] hover:z-30 transition-all duration-300 p-3.5 flex items-center justify-center overflow-hidden z-20 cursor-pointer"
+              >
+                <img
+                  src={activeHeroLook.tiles[0].img}
+                  alt={activeHeroLook.tiles[0].name}
+                  className="max-h-full max-w-full object-contain mix-blend-multiply"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = "/fallback-garment.svg";
+                  }}
+                />
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 absolute inset-x-2.5 bottom-2.5 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-medium truncate transition-opacity">
+                  {activeHeroLook.tiles[0].brand}
+                </span>
+              </button>
 
-                {/* Sharp Editorial AI Stylist Command Bar (2-Click KLM-GOMS Preserved) */}
-                <div className="pt-1 max-w-[560px]">{composerCard}</div>
+              {/* L3: Bottom-Left Paired Pants / Skirt */}
+              <button
+                type="button"
+                onClick={() =>
+                  void sendMessage(
+                    `Buatkan outfit dengan ${activeHeroLook.tiles[2].brand} ${activeHeroLook.tiles[2].name} ini`,
+                    null
+                  )
+                }
+                title={`Padukan ${activeHeroLook.tiles[2].brand} ${activeHeroLook.tiles[2].name}`}
+                className="group absolute bottom-[12px] left-0 w-[132px] xl:w-[148px] h-[164px] xl:h-[182px] rounded-[22px] bg-[#F7F5F0] border border-black/[0.05] shadow-[0_14px_34px_rgba(17,17,17,0.10)] -rotate-[4deg] hover:rotate-0 hover:-translate-y-1.5 hover:scale-[1.04] hover:z-30 transition-all duration-300 p-3 flex items-center justify-center overflow-hidden z-10 cursor-pointer"
+              >
+                <img
+                  src={activeHeroLook.tiles[2].img}
+                  alt={activeHeroLook.tiles[2].name}
+                  className="max-h-full max-w-full object-contain mix-blend-multiply"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = "/fallback-garment.svg";
+                  }}
+                />
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 absolute inset-x-2 bottom-2 px-2 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-medium truncate transition-opacity">
+                  {activeHeroLook.tiles[2].brand}
+                </span>
+              </button>
 
-                {/* Concise Single-Row Editorial Prompt Starters */}
-                <div className="flex flex-wrap items-center gap-2 max-w-[560px]">
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#8A7A68] mr-1">
-                    Coba:
-                  </span>
-                  {PROMPT_STARTERS.map((starter, idx) => (
+              {/* Tactile Floating Color Harmony Swatch Sticker */}
+              <button
+                type="button"
+                onClick={() => setHeroLookIdx((i) => (i + 1) % HERO_OUTFIT_SETS.length)}
+                title="Ganti palet & inspirasi outfit"
+                className="absolute bottom-[4px] left-[106px] xl:left-[124px] z-30 -rotate-[3deg] hover:rotate-0 hover:-translate-y-0.5 transition-all px-3 py-2 rounded-full bg-white border border-black/[0.06] shadow-[0_10px_24px_rgba(17,17,17,0.10)] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <span className="w-3 h-3 rounded-full bg-[#6B5B45] border border-black/10" />
+                <span className="w-3 h-3 rounded-full bg-[#1E2226] border border-black/10" />
+                <span className="w-3 h-3 rounded-full bg-[#D8CFC0] border border-black/10" />
+                <span className="text-[10.5px] font-medium text-[#5F5D59] ml-0.5">
+                  {activeHeroLook.code}
+                </span>
+              </button>
+            </div>
+
+            {/* RIGHT FLOATING TILTED FASHION COLLAGE (Desktop >= 1024px) */}
+            <div
+              aria-label="Koleksi inspirasi sebelah kanan"
+              className="hidden lg:block absolute right-3 xl:right-10 2xl:right-16 top-1/2 -translate-y-1/2 w-[250px] xl:w-[296px] h-[390px] z-20"
+            >
+              {/* R2: Mid-Left Background Footwear */}
+              <button
+                type="button"
+                onClick={() =>
+                  void sendMessage(
+                    `Carikan setelan yang cocok dipasangkan dengan ${activeHeroLook.tiles[3].brand} ${activeHeroLook.tiles[3].name}`,
+                    null
+                  )
+                }
+                title={`Padukan ${activeHeroLook.tiles[3].brand} ${activeHeroLook.tiles[3].name}`}
+                className="group absolute top-[72px] left-0 w-[124px] xl:w-[138px] h-[152px] xl:h-[168px] rounded-[22px] bg-[#F6F4EE] border border-black/[0.05] shadow-[0_14px_32px_rgba(17,17,17,0.09)] -rotate-[6deg] hover:rotate-0 hover:-translate-y-1.5 hover:scale-[1.04] hover:z-30 transition-all duration-300 p-3 flex items-center justify-center overflow-hidden cursor-pointer"
+              >
+                <img
+                  src={activeHeroLook.tiles[3].img}
+                  alt={activeHeroLook.tiles[3].name}
+                  className="max-h-full max-w-full object-contain mix-blend-multiply"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = "/fallback-garment.svg";
+                  }}
+                />
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 absolute inset-x-2 bottom-2 px-2 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-medium truncate transition-opacity">
+                  {activeHeroLook.tiles[3].brand}
+                </span>
+              </button>
+
+              {/* R1: Top-Right Cross-Gender Focal Garment */}
+              <button
+                type="button"
+                onClick={() =>
+                  void sendMessage(
+                    `Padukan ${nextHeroLook.tiles[0].brand} ${nextHeroLook.tiles[0].name} ini jadi setelan elegan`,
+                    null
+                  )
+                }
+                title={`Padukan ${nextHeroLook.tiles[0].brand} ${nextHeroLook.tiles[0].name}`}
+                className="group absolute top-[4px] right-2 w-[144px] xl:w-[164px] h-[186px] xl:h-[208px] rounded-[24px] bg-[#F2EFE8] border border-black/[0.05] shadow-[0_18px_42px_rgba(17,17,17,0.11)] rotate-[6deg] hover:rotate-0 hover:-translate-y-1.5 hover:scale-[1.04] hover:z-30 transition-all duration-300 p-3.5 flex items-center justify-center overflow-hidden z-10 cursor-pointer"
+              >
+                <img
+                  src={nextHeroLook.tiles[0].img}
+                  alt={nextHeroLook.tiles[0].name}
+                  className="max-h-full max-w-full object-contain mix-blend-multiply"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = "/fallback-garment.svg";
+                  }}
+                />
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 absolute inset-x-2.5 bottom-2.5 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-medium truncate transition-opacity">
+                  {nextHeroLook.tiles[0].brand}
+                </span>
+              </button>
+
+              {/* R3: Bottom-Right Foreground Garment */}
+              <button
+                type="button"
+                onClick={() =>
+                  void sendMessage(
+                    `Padukan ${thirdHeroLook.tiles[1].brand} ${thirdHeroLook.tiles[1].name} ini untuk gaya kasual rapi`,
+                    null
+                  )
+                }
+                title={`Padukan ${thirdHeroLook.tiles[1].brand} ${thirdHeroLook.tiles[1].name}`}
+                className="group absolute bottom-[10px] right-0 w-[138px] xl:w-[156px] h-[172px] xl:h-[192px] rounded-[24px] bg-[#EFEBE3] border border-black/[0.05] shadow-[0_20px_44px_rgba(17,17,17,0.12)] rotate-[4deg] hover:rotate-0 hover:-translate-y-1.5 hover:scale-[1.04] hover:z-30 transition-all duration-300 p-3 flex items-center justify-center overflow-hidden z-20 cursor-pointer"
+              >
+                <img
+                  src={thirdHeroLook.tiles[1].img}
+                  alt={thirdHeroLook.tiles[1].name}
+                  className="max-h-full max-w-full object-contain mix-blend-multiply"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = "/fallback-garment.svg";
+                  }}
+                />
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 absolute inset-x-2.5 bottom-2.5 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-medium truncate transition-opacity">
+                  {thirdHeroLook.tiles[1].brand}
+                </span>
+              </button>
+
+              {/* Tactile Floating Shuffle Action Pill */}
+              <button
+                type="button"
+                onClick={() => setHeroLookIdx((i) => (i + 1) % HERO_OUTFIT_SETS.length)}
+                title="Acak inspirasi kartu gaya"
+                className="absolute bottom-[28px] left-[22px] xl:left-[34px] z-30 -rotate-[6deg] hover:rotate-0 hover:-translate-y-0.5 transition-all px-3 py-1.5 rounded-full bg-white border border-black/[0.06] shadow-[0_10px_24px_rgba(17,17,17,0.10)] inline-flex items-center gap-1.5 text-[11px] font-medium text-[#111111] hover:text-[#BA5D38] cursor-pointer"
+              >
+                <Shuffle className="w-3 h-3 text-[#BA5D38]" aria-hidden="true" />
+                <span>Acak</span>
+              </button>
+            </div>
+
+            {/* AIRY CENTER COLUMN — PURE BREATHING SPACE & SINGLE FOCUS */}
+            <div className="relative z-30 w-full max-w-[650px] mx-auto px-5 sm:px-6 text-center">
+              <h1 className="font-sans text-[32px] sm:text-[42px] lg:text-[46px] font-normal tracking-[-0.035em] text-[#111111] leading-[1.12]">
+                Gaya personalmu dimulai di sini
+              </h1>
+
+              <p className="mt-3 text-[14.5px] sm:text-[15.5px] font-normal text-[#5F5D59] leading-relaxed max-w-[500px] mx-auto">
+                Padukan 1.000 produk nyata, unggah foto bajumu, atau susun sendiri di studio.
+              </p>
+
+              {/* Floating White 'Jelajahi' Pill Above Prompt */}
+              <div className="mt-6 flex justify-center">
+                <Link
+                  href="/lookbook"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-white text-[13px] font-medium text-[#111111] border border-black/[0.05] shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-all"
+                >
+                  Jelajahi Katalog
+                </Link>
+              </div>
+
+              {/* Signature Floating White Pill Input Bar */}
+              <div className="mt-6">{composerCard}</div>
+
+              {/* Minimal Mode Switcher Underneath (Like 'Chat | Task') */}
+              <div className="mt-5 inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => promptInputRef.current?.focus()}
+                  className="px-4 py-1.5 rounded-full bg-white text-[13px] font-medium text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.06)] border border-black/[0.04] cursor-pointer"
+                >
+                  Stylist
+                </button>
+                <Link
+                  href="/studio"
+                  className="px-4 py-1.5 rounded-full text-[13px] font-medium text-[#6B6864] hover:text-[#111111] hover:bg-black/[0.03] transition-colors"
+                >
+                  Studio
+                </Link>
+              </div>
+
+              {/* Whisper-Quiet Single-Line Starter Prompts (Zero Boxes) */}
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12px] text-[#8E8A84]">
+                {PROMPT_STARTERS.map((starter, idx) => (
+                  <React.Fragment key={idx}>
+                    {idx > 0 && (
+                      <span aria-hidden="true" className="text-[#D4D0C8] hidden sm:inline">
+                        ·
+                      </span>
+                    )}
                     <button
-                      key={idx}
                       type="button"
                       onClick={() => void sendMessage(starter.text, null)}
-                      className="px-3 py-1.5 rounded-none bg-transparent hover:bg-white border border-[#E4DCD0] hover:border-[#181A18] text-[11.5px] text-[#4A453E] hover:text-[#181A18] transition-colors cursor-pointer"
+                      className="hover:text-[#111111] transition-colors cursor-pointer"
                     >
                       {starter.short}
                     </button>
-                  ))}
-                </div>
-
-                {/* Signature Underlined Editorial Links (Breathable YouTube Luxury Rhythm) */}
-                <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[#66635E]">
-                  <Link
-                    href="/lookbook"
-                    className="text-[#181A18] font-medium underline underline-offset-[6px] decoration-[#181A18]/45 hover:decoration-[#BA5D38] hover:text-[#BA5D38] transition-colors"
-                  >
-                    Jelajahi Katalog ({catalogStats.total.toLocaleString("id-ID")} SKU)
-                  </Link>
-                  <span className="text-[#D4CABD]" aria-hidden="true">
-                    |
-                  </span>
-                  <Link
-                    href="/studio"
-                    className="text-[#4A453E] hover:text-[#181A18] underline underline-offset-[6px] decoration-transparent hover:decoration-[#181A18]/45 transition-colors"
-                  >
-                    Buka Studio 4-Slot
-                  </Link>
-                  <span className="text-[#D4CABD] hidden sm:inline" aria-hidden="true">
-                    |
-                  </span>
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#8A7A68] hidden sm:inline">
-                    732 Merek Resmi · 100% Produk Nyata
-                  </span>
-                </div>
-              </div>
-
-              {/* RIGHT COLUMN: Asymmetric Warm-Sand Editorial Lookbook Stage */}
-              <div className="lg:col-span-6">
-                <div className="space-y-3">
-                  {/* Top Editorial Look Index Switcher */}
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-3" role="tablist" aria-label="Pilihan tampilan editorial">
-                        {HERO_OUTFIT_SETS.map((set, idx) => {
-                          const active = idx === heroLookIdx % HERO_OUTFIT_SETS.length;
-                          return (
-                            <button
-                              key={set.code}
-                              type="button"
-                              role="tab"
-                              aria-selected={active}
-                              onClick={() => setHeroLookIdx(idx)}
-                              className={`pb-1 text-[11px] font-medium tabular-nums tracking-[0.14em] border-b transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#181A18] ${
-                                active
-                                  ? "border-[#181A18] text-[#181A18] font-semibold"
-                                  : "border-transparent text-[#9A9186] hover:text-[#181A18]"
-                              }`}
-                            >
-                              {set.code}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <span className="text-[11px] uppercase tracking-[0.16em] text-[#8A7A68] hidden sm:inline">
-                        {activeHeroLook.title}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setHeroLookIdx((i) => (i + 1) % HERO_OUTFIT_SETS.length)}
-                      aria-label="Acak tampilan set outfit editorial"
-                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#66635E] hover:text-[#BA5D38] transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#181A18]"
-                    >
-                      <Shuffle className="w-3.5 h-3.5 text-[#BA5D38]" aria-hidden="true" />
-                      <span>Acak Look</span>
-                    </button>
-                  </div>
-
-                  {/* Asymmetric Magazine Spread: 1 Tall Focal Portrait + 3 Stacked Pairings */}
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                    {/* Focal Hero Piece on Warm Alabaster/Sand Canvas (Zero Box-in-Box, Pure Multiply Blend) */}
-                    <Link
-                      href={`/studio?sku=${encodeURIComponent(activeFocalTile.id)}`}
-                      className="group sm:col-span-7 bg-[#EFEAE0] border border-[#E5DDD0] hover:border-[#181A18]/40 p-5 sm:p-6 flex flex-col justify-between min-h-[340px] sm:min-h-[420px] transition-colors"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7D7265]">
-                        <span className="whitespace-nowrap">Hero · {activeFocalTile.slot}</span>
-                        <span className="text-[#BA5D38] whitespace-nowrap">{activeHeroLook.vibe}</span>
-                      </div>
-
-                      <div className="relative flex-1 flex items-center justify-center py-4 min-h-[240px]">
-                        <img
-                          src={activeFocalTile.img}
-                          alt={activeFocalTile.name}
-                          className="max-h-[275px] w-auto object-contain mix-blend-multiply group-hover:scale-[1.03] transition-transform duration-500"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = "/fallback-garment.svg";
-                          }}
-                        />
-                      </div>
-
-                      <div className="pt-3 border-t border-[#DED5C6] flex items-end justify-between gap-2.5">
-                        <div className="min-w-0">
-                          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7A68] truncate">
-                            {activeFocalTile.brand}
-                          </div>
-                          <div className="font-serif text-[15px] text-[#181A18] group-hover:text-[#BA5D38] truncate transition-colors">
-                            {activeFocalTile.name}
-                          </div>
-                        </div>
-                        <div className="text-xs font-semibold text-[#181A18] tabular-nums shrink-0">
-                          {formatRp(activeFocalTile.priceRp)}
-                        </div>
-                      </div>
-                    </Link>
-
-                    {/* Right Vertical Column: 3 Harmonious Paired Pieces */}
-                    <div className="sm:col-span-5 grid grid-cols-1 gap-3">
-                      {activePairedTiles.map((tile) => (
-                        <Link
-                          key={tile.id}
-                          href={`/studio?sku=${encodeURIComponent(tile.id)}`}
-                          className="group bg-[#F4F0E8] hover:bg-[#ECE5D9] border border-[#E6DFD3] hover:border-[#181A18]/40 p-3 flex items-center gap-3.5 transition-colors"
-                        >
-                          <div className="w-[74px] h-[86px] shrink-0 flex items-center justify-center overflow-hidden">
-                            <img
-                              src={tile.img}
-                              alt={tile.name}
-                              className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-[1.06] transition-transform duration-500"
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = "/fallback-garment.svg";
-                              }}
-                            />
-                          </div>
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <div className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#8A7A68] truncate">
-                              {tile.slot} · {tile.brand}
-                            </div>
-                            <div className="font-serif text-[14px] leading-snug text-[#181A18] group-hover:text-[#BA5D38] line-clamp-2 transition-colors">
-                              {tile.name}
-                            </div>
-                            <div className="text-[11.5px] font-semibold text-[#5E5850] tabular-nums">
-                              {formatRp(tile.priceRp)}
-                            </div>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Signature Matte-Charcoal Editorial Concierge Bar */}
-                  <div className="bg-[#181A18] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        aria-hidden="true"
-                        className="w-7 h-7 border border-white/20 text-[#D99B78] font-serif italic text-[14px] flex items-center justify-center shrink-0"
-                      >
-                        L.
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#D99B78]">
-                          Look.u Curated Set · 4 Item
-                        </div>
-                        <div className="text-xs sm:text-[13px] text-white/90 truncate">
-                          {activeHeroLook.title} ·{" "}
-                          <span className="font-semibold text-white tabular-nums">
-                            {formatRp(activeHeroTotalRp)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <Link
-                      href={activeHeroStudioUrl}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white hover:text-[#D99B78] transition-colors shrink-0"
-                    >
-                      <span>Buka di Studio</span>
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
+                  </React.Fragment>
+                ))}
               </div>
             </div>
           </section>
 
-          {/* 2. REAL AMAZON 2023 OFFICIAL BRAND MARQUEE (EXACT EDITORIAL RIBBON) */}
+          {/* 2. OFFICIAL BRAND MARQUEE RIBBON */}
           <section
-            aria-label="Merek resmi dalam katalog Amazon Reviews 2023"
-            className="w-full bg-white border-y border-[#E8DFD1] py-4 overflow-hidden select-none"
+            aria-label="Merek resmi dalam katalog Look.u"
+            className="w-full bg-white border-y border-black/[0.06] py-4 overflow-hidden select-none"
           >
             <div className="animate-looku-marquee items-center gap-10">
               {[0, 1].map((dup) => (
@@ -1311,10 +1421,10 @@ export default function FashionAssistantWorkspace({
                   ].map((brand) => (
                     <span
                       key={`${dup}-${brand}`}
-                      className="inline-flex items-center gap-10 text-[11px] font-sans font-semibold uppercase tracking-[0.22em] text-[#66635E]"
+                      className="inline-flex items-center gap-10 text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-[#7A7772]"
                     >
                       <span>{brand}</span>
-                      <span className="text-[#BA5D38]" aria-hidden="true">•</span>
+                      <span className="text-[#D4D0C8]" aria-hidden="true">·</span>
                     </span>
                   ))}
                 </div>
@@ -1322,21 +1432,104 @@ export default function FashionAssistantWorkspace({
             </div>
           </section>
 
-          {/* 3. "THE LOGIC BEHIND THE LOOKS" — 3 EDITORIAL CAPABILITY CARDS */}
+          {/* 3. CURATED SETELAN PILIHAN (CLEAN BELOW-THE-FOLD LOOKBOOK) */}
           <section className="w-full bg-[#FAF9F7]">
-            <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-20 space-y-10">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E8DFD1] pb-5">
+            <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20 space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1.5">
-                  <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#BA5D38]">
+                  <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#BA5D38]">
+                    Setelan Pilihan · {activeHeroLook.vibe}
+                  </div>
+                  <h2 className="font-sans font-normal text-2xl sm:text-[32px] text-[#111111] tracking-[-0.03em]">
+                    {activeHeroLook.title}
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="inline-flex items-center p-1 rounded-full bg-white border border-black/[0.06]" role="tablist" aria-label="Pilihan setelan">
+                    {HERO_OUTFIT_SETS.map((set, idx) => {
+                      const active = idx === heroLookIdx % HERO_OUTFIT_SETS.length;
+                      return (
+                        <button
+                          key={set.code}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setHeroLookIdx(idx)}
+                          className={`px-3 py-1 rounded-full text-[12px] font-medium tabular-nums transition-colors cursor-pointer ${
+                            active
+                              ? "bg-[#111111] text-white"
+                              : "text-[#6B6864] hover:text-[#111111]"
+                          }`}
+                        >
+                          {set.code}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <Link
+                    href={activeHeroStudioUrl}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] hover:bg-[#2F312F] text-white text-[12px] font-medium transition-colors"
+                  >
+                    <span>Buka di Studio ({formatRp(activeHeroTotalRp)})</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+                {[activeFocalTile, ...activePairedTiles].map((tile) => (
+                  <Link
+                    key={tile.id}
+                    href={`/studio?sku=${encodeURIComponent(tile.id)}`}
+                    className="group bg-white rounded-2xl border border-black/[0.06] hover:border-black/[0.16] hover:shadow-[0_10px_28px_rgba(17,17,17,0.06)] p-4 flex flex-col justify-between gap-4 transition-all"
+                  >
+                    <div className="aspect-[4/5] w-full rounded-xl bg-[#F5F2EC] flex items-center justify-center p-5 overflow-hidden">
+                      <img
+                        src={tile.img}
+                        alt={tile.name}
+                        loading="lazy"
+                        className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-[1.04] transition-transform duration-500"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = "/fallback-garment.svg";
+                        }}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-[10.5px] uppercase tracking-[0.12em] text-[#8E8A84]">
+                        <span className="truncate font-medium">{tile.brand}</span>
+                        <span className="shrink-0">{tile.slot}</span>
+                      </div>
+                      <div className="text-[14px] font-medium text-[#111111] group-hover:text-[#BA5D38] truncate transition-colors">
+                        {tile.name}
+                      </div>
+                      <div className="text-[13px] font-medium text-[#5F5D59] tabular-nums">
+                        {formatRp(tile.priceRp)}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 4. "THE LOGIC BEHIND THE LOOKS" — 3 CLEAN CAPABILITY CARDS */}
+          <section className="w-full bg-white border-t border-black/[0.06]">
+            <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20 space-y-10">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#BA5D38]">
                     Pengalaman Look.u
                   </div>
-                  <h2 className="font-serif font-normal text-3xl sm:text-4xl text-[#181A18] tracking-tight">
-                    The Logic Behind the <span className="italic">Looks</span>
+                  <h2 className="font-sans font-normal text-2xl sm:text-[32px] text-[#111111] tracking-[-0.03em]">
+                    Dirancang agar memilih gaya terasa ringan
                   </h2>
                 </div>
                 <Link
                   href="/about"
-                  className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] hover:text-[#BA5D38] inline-flex items-center gap-1.5 transition-colors"
+                  className="text-[13px] font-medium text-[#111111] hover:text-[#BA5D38] inline-flex items-center gap-1 transition-colors"
                 >
                   <span>Tentang Look.u</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1346,23 +1539,23 @@ export default function FashionAssistantWorkspace({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <Link
                   href="/lookbook"
-                  className="group bg-white border border-[#E5DDD0] hover:border-[#181A18] p-7 flex flex-col justify-between gap-6 transition-colors"
+                  className="group bg-[#FAF9F7] rounded-2xl border border-black/[0.05] hover:border-black/[0.14] hover:bg-white hover:shadow-[0_10px_28px_rgba(17,17,17,0.05)] p-7 flex flex-col justify-between gap-6 transition-all"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
+                      <span className="text-[11px] font-medium text-[#BA5D38]">
                         01 · Katalog &amp; Perbandingan
                       </span>
-                      <Scale className="w-4 h-4 text-[#181A18]" />
+                      <Scale className="w-4 h-4 text-[#111111]" />
                     </div>
-                    <h3 className="font-serif font-normal text-xl sm:text-2xl text-[#181A18] group-hover:text-[#BA5D38] transition-colors">
+                    <h3 className="font-sans font-medium text-[19px] tracking-[-0.02em] text-[#111111] group-hover:text-[#BA5D38] transition-colors">
                       Bandingkan Produk Sejenis
                     </h3>
-                    <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed">
+                    <p className="text-[13.5px] text-[#5F5D59] leading-relaxed">
                       Saring 1.000 produk murni dari 732 merek menurut kategori spesifik lalu bandingkan 2–3 pilihan secara setara berdasarkan harga, bahan, dan ulasan pembeli.
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-[#EFEAE0] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] group-hover:text-[#BA5D38]">
+                  <div className="flex items-center justify-between pt-4 border-t border-black/[0.06] text-[12.5px] font-medium text-[#111111] group-hover:text-[#BA5D38]">
                     <span>Buka Lookbook</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -1370,23 +1563,23 @@ export default function FashionAssistantWorkspace({
 
                 <Link
                   href="/studio"
-                  className="group bg-white border border-[#E5DDD0] hover:border-[#181A18] p-7 flex flex-col justify-between gap-6 transition-colors"
+                  className="group bg-[#FAF9F7] rounded-2xl border border-black/[0.05] hover:border-black/[0.14] hover:bg-white hover:shadow-[0_10px_28px_rgba(17,17,17,0.05)] p-7 flex flex-col justify-between gap-6 transition-all"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
+                      <span className="text-[11px] font-medium text-[#BA5D38]">
                         02 · Studio 4-Slot
                       </span>
-                      <Layers className="w-4 h-4 text-[#181A18]" />
+                      <Layers className="w-4 h-4 text-[#111111]" />
                     </div>
-                    <h3 className="font-serif font-normal text-xl sm:text-2xl text-[#181A18] group-hover:text-[#BA5D38] transition-colors">
+                    <h3 className="font-sans font-medium text-[19px] tracking-[-0.02em] text-[#111111] group-hover:text-[#BA5D38] transition-colors">
                       Studio Padu Padan Flat-Lay
                     </h3>
-                    <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed">
+                    <p className="text-[13.5px] text-[#5F5D59] leading-relaxed">
                       Kunci pakaian favoritmu lalu biarkan asisten melengkapi sisa slot sesuai harmoni warna dan batas anggaran, simpan ke Lemari, atau ekspor kartu PNG.
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-[#EFEAE0] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] group-hover:text-[#BA5D38]">
+                  <div className="flex items-center justify-between pt-4 border-t border-black/[0.06] text-[12.5px] font-medium text-[#111111] group-hover:text-[#BA5D38]">
                     <span>Masuk ke Studio</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -1394,23 +1587,23 @@ export default function FashionAssistantWorkspace({
 
                 <Link
                   href="/about"
-                  className="group bg-white border border-[#E5DDD0] hover:border-[#181A18] p-7 flex flex-col justify-between gap-6 transition-colors"
+                  className="group bg-[#FAF9F7] rounded-2xl border border-black/[0.05] hover:border-black/[0.14] hover:bg-white hover:shadow-[0_10px_28px_rgba(17,17,17,0.05)] p-7 flex flex-col justify-between gap-6 transition-all"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
+                      <span className="text-[11px] font-medium text-[#BA5D38]">
                         03 · Kurasi Terverifikasi
                       </span>
-                      <ShieldCheck className="w-4 h-4 text-[#181A18]" />
+                      <ShieldCheck className="w-4 h-4 text-[#111111]" />
                     </div>
-                    <h3 className="font-serif font-normal text-xl sm:text-2xl text-[#181A18] group-hover:text-[#BA5D38] transition-colors">
+                    <h3 className="font-sans font-medium text-[19px] tracking-[-0.02em] text-[#111111] group-hover:text-[#BA5D38] transition-colors">
                       Rekomendasi Nyata &amp; Jujur
                     </h3>
-                    <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed">
+                    <p className="text-[13.5px] text-[#5F5D59] leading-relaxed">
                       Setiap rekomendasi diracik dari produk katalog nyata yang selaras warna, acara, dan batas anggaran—lengkap dengan harga asli tanpa produk fiktif.
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-[#EFEAE0] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#181A18] group-hover:text-[#BA5D38]">
+                  <div className="flex items-center justify-between pt-4 border-t border-black/[0.06] text-[12.5px] font-medium text-[#111111] group-hover:text-[#BA5D38]">
                     <span>Pelajari Lebih Lanjut</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -1419,20 +1612,20 @@ export default function FashionAssistantWorkspace({
             </div>
           </section>
 
-          {/* 4. CURATED COLLECTION — 1.000 REAL PACKSHOTS PREVIEW */}
-          <section className="w-full border-t border-[#E8DFD1] bg-white">
-            <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-20 space-y-9">
+          {/* 5. CURATED COLLECTION — 1.000 REAL PACKSHOTS PREVIEW */}
+          <section className="w-full border-t border-black/[0.06] bg-[#FAF9F7]">
+            <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20 space-y-9">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
                 <div className="space-y-1.5">
-                  <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#BA5D38]">
+                  <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#BA5D38]">
                     Koleksi Pilihan · 732 Merek Resmi
                   </div>
-                  <h2 className="font-serif font-normal text-3xl sm:text-4xl text-[#181A18] tracking-tight">
+                  <h2 className="font-sans font-normal text-2xl sm:text-[32px] text-[#111111] tracking-[-0.03em]">
                     Curated Collection
                   </h2>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   {(
                     [
                       { id: "atasan", label: "Atasan & Baju" },
@@ -1446,10 +1639,10 @@ export default function FashionAssistantWorkspace({
                       key={tab.id}
                       type="button"
                       onClick={() => setPreviewCat(tab.id)}
-                      className={`pb-1.5 text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer border-b-[1.5px] ${
+                      className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer ${
                         previewCat === tab.id
-                          ? "text-[#181A18] font-semibold border-[#181A18]"
-                          : "text-[#8A7A68] border-transparent hover:text-[#BA5D38]"
+                          ? "bg-[#111111] text-white"
+                          : "bg-white text-[#5F5D59] border border-black/[0.06] hover:text-[#111111]"
                       }`}
                     >
                       {tab.label}
@@ -1457,7 +1650,7 @@ export default function FashionAssistantWorkspace({
                   ))}
                   <Link
                     href={`/lookbook?category=${previewCat}`}
-                    className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#BA5D38] hover:text-[#181A18] inline-flex items-center gap-1 ml-1 transition-colors"
+                    className="text-[12.5px] font-medium text-[#BA5D38] hover:text-[#111111] inline-flex items-center gap-1 ml-1 transition-colors"
                   >
                     <span>Lihat Semua</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -1469,18 +1662,21 @@ export default function FashionAssistantWorkspace({
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                   {Array.from({ length: 4 }).map((_, i) => (
                     <div key={i} className="space-y-2.5 animate-pulse">
-                      <div className="aspect-[4/5] rounded-xl bg-[#F4EFE6]" />
-                      <div className="h-3 w-1/2 bg-[#F4EFE6] rounded" />
-                      <div className="h-3.5 w-3/4 bg-[#F4EFE6] rounded" />
+                      <div className="aspect-[4/5] rounded-2xl bg-[#EFECE5]" />
+                      <div className="h-3 w-1/2 bg-[#EFECE5] rounded" />
+                      <div className="h-3.5 w-3/4 bg-[#EFECE5] rounded" />
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-9">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
                   {previewSkus.slice(0, 4).map((sku) => (
-                    <article key={sku.id} className="group flex flex-col justify-between space-y-3">
+                    <article
+                      key={sku.id}
+                      className="group bg-white rounded-2xl border border-black/[0.06] hover:border-black/[0.15] hover:shadow-[0_10px_28px_rgba(17,17,17,0.05)] p-3.5 flex flex-col justify-between space-y-3 transition-all"
+                    >
                       <Link href={`/studio?sku=${encodeURIComponent(sku.id)}`} className="space-y-3">
-                        <div className="relative aspect-[4/5] w-full bg-[#F5F1E9] border border-[#EAE2D6] group-hover:border-[#181A18]/40 overflow-hidden transition-colors">
+                        <div className="relative aspect-[4/5] w-full rounded-xl bg-[#F5F2EC] overflow-hidden">
                           <img
                             src={sku.imageUrl}
                             alt={sku.name}
@@ -1489,28 +1685,28 @@ export default function FashionAssistantWorkspace({
                           />
                         </div>
                         <div className="space-y-1 px-0.5">
-                          <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.12em] text-[#8A7A68]">
-                            <span className="truncate font-semibold">{sku.brand}</span>
-                            <span className="shrink-0 text-[#66635E] tabular-nums">★ {sku.rating}</span>
+                          <div className="flex items-center justify-between gap-2 text-[10.5px] uppercase tracking-[0.1em] text-[#8E8A84]">
+                            <span className="truncate font-medium">{sku.brand}</span>
+                            <span className="shrink-0 text-[#5F5D59] tabular-nums">★ {sku.rating}</span>
                           </div>
-                          <h3 className="font-serif text-[15px] font-normal text-[#181A18] group-hover:text-[#BA5D38] line-clamp-1 transition-colors">
+                          <h3 className="font-sans text-[14px] font-medium text-[#111111] group-hover:text-[#BA5D38] line-clamp-1 transition-colors">
                             {sku.name}
                           </h3>
-                          <div className="flex items-center justify-between text-xs text-[#181A18] tabular-nums">
+                          <div className="flex items-center justify-between text-[13px] text-[#111111] tabular-nums">
                             <span className="font-semibold">
                               {sku.priceUsd ? `$${sku.priceUsd.toFixed(2)}` : formatRp(sku.priceRp)}
                             </span>
-                            <span className="text-[11px] text-[#8A7A68]">
+                            <span className="text-[11.5px] text-[#8E8A84]">
                               {sku.soldCount.toLocaleString("id-ID")} ulasan
                             </span>
                           </div>
                         </div>
                       </Link>
 
-                      <div className="flex items-center justify-between px-0.5 pt-2 border-t border-[#F0EBE1] text-[11px]">
+                      <div className="flex items-center justify-between px-0.5 pt-2.5 border-t border-black/[0.06] text-[12px]">
                         <Link
                           href={`/studio?sku=${encodeURIComponent(sku.id)}`}
-                          className="font-semibold text-[#181A18] hover:text-[#BA5D38] transition-colors"
+                          className="font-medium text-[#111111] hover:text-[#BA5D38] transition-colors"
                         >
                           Pasang di Studio →
                         </Link>
@@ -1519,7 +1715,7 @@ export default function FashionAssistantWorkspace({
                             href={sku.productUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[#8A7A68] hover:text-[#181A18] inline-flex items-center gap-0.5 transition-colors"
+                            className="text-[#8E8A84] hover:text-[#111111] inline-flex items-center gap-0.5 transition-colors"
                           >
                             <span>Amazon</span>
                             <ArrowUpRight className="w-3 h-3" />
@@ -1533,30 +1729,27 @@ export default function FashionAssistantWorkspace({
             </div>
           </section>
 
-          {/* 5. "ELEVATE YOUR EVERYDAY." — SIGNATURE WARM SAND EDITORIAL CTA BANNER */}
-          <section className="w-full bg-[#EFEAE0] border-t border-[#DFD5C5] text-[#181A18]">
-            <div className="max-w-3xl mx-auto px-6 sm:px-8 py-20 sm:py-24 text-center space-y-6">
-              <div className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#BA5D38]">
-                Look.u Fashion Intelligence
-              </div>
-              <h2 className="font-serif text-4xl sm:text-5xl font-normal tracking-tight text-[#181A18]">
-                Elevate Your <span className="italic">Everyday.</span>
+          {/* 6. "ELEVATE YOUR EVERYDAY." — AIRY MODERN CTA BANNER */}
+          <section className="w-full bg-white border-t border-black/[0.06] text-[#111111]">
+            <div className="max-w-2xl mx-auto px-6 sm:px-8 py-20 sm:py-24 text-center space-y-5">
+              <h2 className="font-sans text-3xl sm:text-[40px] font-normal tracking-[-0.035em] text-[#111111]">
+                Temukan setelan terbaikmu hari ini
               </h2>
-              <p className="text-sm sm:text-[15px] text-[#57534E] max-w-xl mx-auto leading-relaxed">
+              <p className="text-[15px] text-[#5F5D59] max-w-lg mx-auto leading-relaxed">
                 Padukan gaya harianmu dari 1.000 koleksi terkurasi—selaras warna, proporsi rapi, dan pas dengan anggaranmu.
               </p>
-              <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+              <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
                   href="/studio"
-                  className="w-full sm:w-auto px-9 py-3.5 bg-[#181A18] hover:bg-[#BA5D38] text-white text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors text-center"
+                  className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#111111] hover:bg-[#2F312F] text-white text-[13px] font-medium transition-colors text-center"
                 >
-                  Enter Studio
+                  Buka Studio 4-Slot
                 </Link>
                 <Link
                   href="/lookbook"
-                  className="w-full sm:w-auto px-9 py-3.5 border border-[#181A18] text-[#181A18] hover:bg-[#181A18] hover:text-white text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors text-center"
+                  className="w-full sm:w-auto px-7 py-3 rounded-full border border-black/[0.14] text-[#111111] hover:bg-[#F5F4F1] text-[13px] font-medium transition-colors text-center"
                 >
-                  Explore Lookbook
+                  Jelajahi Katalog
                 </Link>
               </div>
             </div>
@@ -1571,19 +1764,19 @@ export default function FashionAssistantWorkspace({
         <div className="flex-1 flex flex-col w-full max-w-3xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-24 md:pb-10">
           <div className="flex-1 flex flex-col gap-6 pb-8">
             {/* Top Thread Utility Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5DDD0]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/[0.06]">
               <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="w-7 h-7 bg-[#181A18] text-[#D99B78] font-serif italic text-[14px] flex items-center justify-center shrink-0"
+                  className="w-7 h-7 rounded-full bg-[#111111] text-white font-sans font-semibold text-[12px] tracking-tight flex items-center justify-center shrink-0"
                 >
                   L.
                 </span>
                 <div>
-                  <span className="font-serif text-[17px] font-normal text-[#181A18]">
+                  <span className="font-sans text-[15px] font-semibold tracking-tight text-[#111111]">
                     Look.u Stylist
                   </span>
-                  <span className="hidden sm:inline text-[11.5px] text-[#8A7A68] ml-2">
+                  <span className="hidden sm:inline text-[12px] text-[#8E8A84] ml-2">
                     · Asisten Gaya Pribadi
                   </span>
                 </div>
@@ -1597,7 +1790,7 @@ export default function FashionAssistantWorkspace({
                     setSessionContext(null);
                     setExpandedReasoning({});
                   }}
-                  className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#181A18] hover:text-[#BA5D38] inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#E4DCD0] hover:border-[#181A18] transition-colors cursor-pointer"
+                  className="text-[12px] font-medium text-[#111111] hover:bg-[#F5F4F1] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-black/[0.08] transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Obrolan Baru</span>
@@ -1609,10 +1802,10 @@ export default function FashionAssistantWorkspace({
                     setMessages([]);
                     setSessionContext(null);
                   }}
-                  className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#66635E] hover:text-[#181A18] inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F4F0E8] hover:bg-[#E8DFD1] transition-colors cursor-pointer"
+                  className="text-[12px] font-medium text-[#5F5D59] hover:text-[#111111] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F5F4F1] hover:bg-[#EAE8E2] transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Kembali ke Beranda</span>
+                  <span>Beranda</span>
                 </button>
               </div>
             </div>
@@ -1622,7 +1815,7 @@ export default function FashionAssistantWorkspace({
                 return (
                   <div key={msg.id} className="group flex justify-end">
                     <div className="flex flex-col items-end gap-1.5 max-w-[88%] sm:max-w-[78%]">
-                      <div className="bg-[#181A18] text-[#FAF9F7] px-4 py-3 space-y-2">
+                      <div className="bg-[#111111] text-white rounded-2xl rounded-tr-sm px-4 py-3 space-y-2">
                         {msg.userImage && (
                           <div className="w-40 aspect-[4/5] overflow-hidden border border-white/15 bg-black/20">
                             <img
@@ -1675,7 +1868,7 @@ export default function FashionAssistantWorkspace({
                 <div key={msg.id} className="flex items-start gap-3 max-w-full">
                   <div
                     aria-hidden="true"
-                    className={`w-8 h-8 bg-[#181A18] text-[#D99B78] font-serif italic text-[15px] flex items-center justify-center shrink-0 mt-0.5 ${
+                    className={`w-8 h-8 rounded-full bg-[#111111] text-white font-sans font-semibold text-[12px] tracking-tight flex items-center justify-center shrink-0 mt-0.5 ${
                       msg.isStreaming ? "animate-pulse" : ""
                     }`}
                   >
@@ -1685,7 +1878,7 @@ export default function FashionAssistantWorkspace({
                   <div className="flex-1 min-w-0 space-y-3.5">
                     {/* Collapsible Calm Editorial Verification & Reasoning Drawer */}
                     {(stages.length > 0 || tel) && (
-                      <div className="border border-[#E5DDD0] bg-[#FAF8F4]">
+                      <div className="rounded-2xl overflow-hidden border border-black/[0.06] bg-[#FAF9F7]">
                         <button
                           type="button"
                           onClick={() =>

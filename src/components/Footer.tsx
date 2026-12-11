@@ -5,16 +5,16 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="bg-white text-[#181A18] border-t border-[#E8DFD1] mt-auto pb-24 md:pb-0">
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-10 py-14 space-y-10">
+    <footer className="bg-white text-[#111111] border-t border-black/[0.06] mt-auto pb-24 md:pb-0">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 py-14 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           {/* Brand Summary */}
           <div className="md:col-span-5 space-y-3">
             <Link
               href="/"
-              className="font-serif font-medium text-3xl tracking-[0.04em] text-[#181A18] inline-flex items-baseline"
+              className="font-sans font-semibold text-2xl tracking-[-0.04em] text-[#111111] inline-flex items-baseline"
             >
-              Look<span className="text-[#BA5D38] font-bold">.</span>u
+              Look<span className="text-[#BA5D38]">.</span>u
             </Link>
             <p className="text-xs sm:text-[13px] text-[#66635E] leading-relaxed max-w-sm">
               Asisten gaya pribadi, studio padu-padan, &amp; katalog 1.000 produk nyata lintas

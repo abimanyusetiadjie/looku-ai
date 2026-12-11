@@ -126,23 +126,23 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
   };
 
   const navLinkCls = (active: boolean) =>
-    "inline-flex items-center h-9 text-[11px] font-sans font-semibold tracking-[0.14em] uppercase transition-colors whitespace-nowrap border-b-[1.5px] " +
+    "inline-flex items-center h-9 text-[13px] font-sans font-medium transition-colors whitespace-nowrap " +
     (active
-      ? "text-[#181A18] border-[#181A18]"
-      : "text-[#66635E] border-transparent hover:text-[#BA5D38]");
+      ? "text-[#111111]"
+      : "text-[#6B6864] hover:text-[#111111]");
 
   return (
     <header
       className={
-        "sticky top-0 z-40 w-full transition-all duration-200 bg-white/95 backdrop-blur-md " +
+        "sticky top-0 z-40 w-full transition-all duration-200 bg-white/90 backdrop-blur-md " +
         (scrolled
-          ? "border-b border-[#E8DFD1] shadow-[0_2px_16px_rgba(24,26,24,0.05)]"
-          : "border-b border-[#F0EBE1]")
+          ? "border-b border-black/[0.07] shadow-[0_2px_16px_rgba(17,17,17,0.04)]"
+          : "border-b border-black/[0.04]")
       }
     >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center justify-between h-16 sm:h-20 gap-4">
-          {/* Left: Desktop Editorial Uppercase Navigation (Exact Luxury 3-Part Layout) */}
+        <div className="flex items-center justify-between h-16 gap-4">
+          {/* Left: Clean Modern Minimal Navigation */}
           <nav
             aria-label="Navigasi Publik"
             className="hidden lg:flex items-center gap-7 flex-1"
@@ -176,10 +176,10 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
                   aria-current={pathname === "/lookbook" ? "page" : undefined}
                   onClick={() => setCatalogDropdownOpen(false)}
                   className={
-                    "inline-flex items-center gap-1 h-9 text-[11px] font-sans font-semibold tracking-[0.14em] uppercase transition-colors whitespace-nowrap border-b-[1.5px] " +
+                    "inline-flex items-center gap-1 h-9 text-[13px] font-sans font-medium transition-colors whitespace-nowrap " +
                     (pathname === "/lookbook" || catalogDropdownOpen
-                      ? "text-[#181A18] border-[#181A18]"
-                      : "text-[#66635E] border-transparent hover:text-[#BA5D38]")
+                      ? "text-[#111111]"
+                      : "text-[#6B6864] hover:text-[#111111]")
                   }
                 >
                   <span>Lookbook</span>
@@ -279,38 +279,38 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
             </button>
           </div>
 
-          {/* Center: Iconic Editorial Serif Wordmark (Exact YouTube Video Identity) */}
+          {/* Center: Clean Modern Geometric Wordmark */}
           <div className="flex justify-center shrink-0">
             <Link
               href="/"
-              className="font-serif font-medium text-3xl sm:text-[34px] tracking-[0.04em] text-[#181A18] flex items-baseline select-none leading-none"
+              className="font-sans font-semibold text-[22px] sm:text-[24px] tracking-[-0.04em] text-[#111111] flex items-baseline select-none leading-none"
             >
-              Look<span className="text-[#BA5D38] font-bold">.</span>u
+              Look<span className="text-[#BA5D38]">.</span>u
             </Link>
           </div>
 
-          {/* Right: Editorial Utilities (Search + Shortlist + Compact Admin Gate) */}
-          <div className="flex items-center justify-end gap-2 sm:gap-4 flex-1 text-[#181A18]">
+          {/* Right: Minimal Utilities (Search + Wardrobe + Admin) */}
+          <div className="flex items-center justify-end gap-2 sm:gap-3 flex-1 text-[#111111]">
             <Link
               href="/lookbook"
               aria-label="Cari di Katalog 1.000 SKU"
               title="Cari Produk Katalog"
-              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-[#FAF8F5] text-[#181A18] hover:text-[#BA5D38] transition-colors"
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-black/[0.04] text-[#44423E] hover:text-[#111111] transition-colors"
             >
-              <Search className="w-[18px] h-[18px] stroke-[1.6]" />
+              <Search className="w-[17px] h-[17px] stroke-[1.7]" />
             </Link>
 
             <button
               type="button"
               onClick={() => (onOpenSavedDrawer ? onOpenSavedDrawer() : router.push("/profile"))}
-              className="relative inline-flex items-center gap-1.5 h-9 px-2.5 rounded-full hover:bg-[#FAF8F5] transition-colors text-[11px] font-semibold uppercase tracking-[0.1em] text-[#181A18] hover:text-[#BA5D38] cursor-pointer"
-              aria-label="Buka Shortlist Tersimpan"
-              title="Wardrobe & Shortlist Tersimpan"
+              className="relative inline-flex items-center gap-1.5 h-9 px-3 rounded-full hover:bg-black/[0.04] transition-colors text-[13px] font-medium text-[#44423E] hover:text-[#111111] cursor-pointer"
+              aria-label="Buka Lemari Tersimpan"
+              title="Lemari & Koleksi Tersimpan"
             >
-              <Bookmark className="w-[18px] h-[18px] stroke-[1.6]" />
-              <span className="hidden md:inline">Wardrobe</span>
+              <Bookmark className="w-[16px] h-[16px] stroke-[1.7]" />
+              <span className="hidden md:inline">Lemari</span>
               {savedCount > 0 && (
-                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#181A18] text-white text-[10px] font-semibold tabular-nums flex items-center justify-center leading-none">
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#111111] text-white text-[10px] font-medium tabular-nums flex items-center justify-center leading-none">
                   {savedCount}
                 </span>
               )}
@@ -319,7 +319,7 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
             <Link
               href="/admin"
               title="Masuk ke Portal Eksekutif BI (Khusus Manajemen)"
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[#D7CABC] bg-[#FAF8F5] hover:border-[#181A18] hover:bg-[#181A18] hover:text-white text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#2B2620] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-black/[0.10] bg-white hover:border-[#111111] hover:bg-[#111111] hover:text-white text-[12px] font-medium text-[#111111] transition-colors whitespace-nowrap"
             >
               <Lock className="w-3 h-3" aria-hidden="true" />
               <span>Admin</span>

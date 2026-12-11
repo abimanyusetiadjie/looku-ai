@@ -206,8 +206,8 @@ function ProfileContent() {
               <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#BA5D38]">
                 Wardrobe Pribadi · Sinkron Studio &amp; AI Stylist
               </div>
-              <h1 className="font-serif font-normal tracking-tight text-3xl sm:text-4xl text-[#181A18]">
-                Lemari &amp; Koleksi <span className="italic">Outfit Tersimpan</span>
+              <h1 className="font-sans font-normal tracking-[-0.03em] text-3xl sm:text-[36px] text-[#111111]">
+                Lemari &amp; Koleksi Tersimpan
               </h1>
               <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
                 Kelola setelan 4-slot dari Studio dan rekomendasi AI Stylist yang kamu simpan,
@@ -329,7 +329,7 @@ function ProfileContent() {
                   <Bookmark className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="font-serif font-normal text-xl text-[#181A18]">
+                  <h2 className="font-sans font-medium text-lg text-[#111111]">
                     {savedOutfits.length === 0
                       ? "Belum ada setelan outfit tersimpan"
                       : "Tidak ada setelan yang cocok dengan pencarian"}

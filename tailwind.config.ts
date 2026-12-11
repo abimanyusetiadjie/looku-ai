@@ -59,9 +59,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-jakarta, system-ui, -apple-system, sans-serif)", "system-ui", "sans-serif"],
+        sans: ["var(--font-dm-sans, system-ui, -apple-system, sans-serif)", "system-ui", "sans-serif"],
         jakarta: ["var(--font-jakarta, system-ui, -apple-system, sans-serif)", "system-ui", "sans-serif"],
-        display: ["var(--font-playfair, Georgia, serif)", "Georgia", "serif"],
+        display: ["var(--font-dm-sans, system-ui, -apple-system, sans-serif)", "system-ui", "sans-serif"],
         serif: ["var(--font-playfair, Georgia, serif)", "Georgia", "serif"],
         mono: ["var(--font-jetbrains-mono, ui-monospace, monospace)", "ui-monospace", "monospace"],
       },

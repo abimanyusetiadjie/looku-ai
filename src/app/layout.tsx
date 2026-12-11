@@ -10,6 +10,23 @@ import {
   buildRootStructuredData,
 } from "@/lib/seo-config";
 
+const dmSans = localFont({
+  src: [
+    {
+      path: "./fonts/DMSans-Variable.woff2",
+      weight: "300 700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/DMSans-Italic-Variable.woff2",
+      weight: "300 600",
+      style: "italic",
+    },
+  ],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
 const plusJakarta = localFont({
   src: "./fonts/PlusJakartaSans-Variable.woff2",
   variable: "--font-jakarta",
@@ -160,10 +177,11 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${plusJakarta.variable} ${playfair.variable} ${jetbrainsMono.variable} scroll-smooth`}
+      className={`${dmSans.variable} ${plusJakarta.variable} ${playfair.variable} ${jetbrainsMono.variable} scroll-smooth`}
       style={
         {
-          "--font-inter": plusJakarta.style.fontFamily,
+          "--font-dm-sans": dmSans.style.fontFamily,
+          "--font-inter": dmSans.style.fontFamily,
           "--font-jakarta": plusJakarta.style.fontFamily,
           "--font-playfair": playfair.style.fontFamily,
           "--font-jetbrains-mono": jetbrainsMono.style.fontFamily,
@@ -183,7 +201,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(rootStructuredData) }}
         />
       </head>
-      <body className="font-sans antialiased bg-[#FAF9F7] text-[#141414]">
+      <body className="font-sans antialiased bg-[#FFFFFF] text-[#111111]">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#141414] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg print:hidden"

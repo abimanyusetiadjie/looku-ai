@@ -357,8 +357,8 @@ export default function CatalogExplorerPanel() {
           <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#BA5D38]">
             732 Merek Resmi · Koleksi Terkurasi
           </div>
-          <h1 className="font-serif font-normal tracking-tight text-3xl sm:text-4xl text-[#181A18]">
-            Lookbook &amp; Katalog <span className="italic">({totalCatalog.toLocaleString("id-ID")} Produk)</span>
+          <h1 className="font-sans font-normal tracking-[-0.03em] text-3xl sm:text-[36px] text-[#111111]">
+            Lookbook &amp; Katalog <span className="text-[#6B6864]">({totalCatalog.toLocaleString("id-ID")} Produk)</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#66635E] max-w-2xl">
             Saring produk menurut kategori &amp; jenis item, lalu pilih <b>Bandingkan</b> untuk
@@ -776,7 +776,7 @@ export default function CatalogExplorerPanel() {
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-[14.5px] font-normal text-[#181A18] line-clamp-1 leading-snug group-hover:text-[#BA5D38] transition-colors">
+                    <h3 className="font-sans text-[14px] font-medium text-[#111111] line-clamp-1 leading-snug group-hover:text-[#BA5D38] transition-colors">
                       {sku.name}
                     </h3>
 
@@ -1125,7 +1125,7 @@ export default function CatalogExplorerPanel() {
                                 <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#BA5D38]">
                                   {item.brand}
                                 </div>
-                                <div className="font-serif text-[14px] text-[#181A18] line-clamp-2 leading-snug mt-0.5">
+                                <div className="font-sans font-medium text-[13.5px] text-[#111111] line-clamp-2 leading-snug mt-0.5">
                                   {item.name}
                                 </div>
                               </div>

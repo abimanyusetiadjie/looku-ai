@@ -451,9 +451,9 @@ export function SalesForecastAreaChart({
                 strokeWidth={1.1}
                 label={{
                   value: `Rata-rata ${avgHistorical.toLocaleString("id-ID")}`,
-                  position: "insideTopLeft",
-                  dx: 6,
-                  dy: -4,
+                  position: "insideBottomLeft",
+                  dx: 8,
+                  dy: 14,
                   fill: "#78716C",
                   fontSize: 9.5,
                   fontWeight: 500,

@@ -592,8 +592,8 @@ export default function MixMatchStudio({
       {/* ================================================================ */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#E8DFD1]">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <h1 className="font-serif font-normal tracking-tight text-3xl sm:text-[34px] text-[#181A18]">
-            Studio <span className="italic">Flat-Lay</span>
+          <h1 className="font-sans font-normal tracking-[-0.03em] text-3xl sm:text-[34px] text-[#111111]">
+            Studio Flat-Lay
           </h1>
 
           {/* Clean Underline Gender Tabs */}
@@ -869,19 +869,19 @@ export default function MixMatchStudio({
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                   <div className="text-[11px] text-[#66635E]">Estimasi Harga (USD)</div>
-                  <div className="font-mono font-semibold text-base text-[#141414] tabular-nums mt-0.5">
+                  <div className="font-semibold text-base text-[#111111] tabular-nums mt-0.5">
                     ${b2bBundleMetrics.totalUsd.toFixed(2)}
                   </div>
                 </div>
                 <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                   <div className="text-[11px] text-[#66635E]">Rata-Rata Rating</div>
-                  <div className="font-mono font-semibold text-base text-[#141414] tabular-nums mt-0.5">
+                  <div className="font-semibold text-base text-[#111111] tabular-nums mt-0.5">
                     ★ {b2bBundleMetrics.avgRating.toFixed(2)}
                   </div>
                 </div>
                 <div className="rounded-xl bg-white border border-black/[0.06] p-3">
                   <div className="text-[11px] text-[#66635E]">Kelengkapan Slot</div>
-                  <div className="font-mono font-semibold text-base text-[#1F5E3B] tabular-nums mt-0.5">
+                  <div className="font-semibold text-base text-[#1F5E3B] tabular-nums mt-0.5">
                     {activeOrderedSkus.length} / 4 Item
                   </div>
                 </div>
@@ -893,7 +893,7 @@ export default function MixMatchStudio({
         {/* ============================================================== */}
         {/* RIGHT COLUMN (5 cols): COS-STYLE CLEAN PACKSHOT PICKER         */}
         {/* ============================================================== */}
-        <aside className="lg:col-span-5 bg-white rounded-2xl border border-black/[0.08] overflow-hidden flex flex-col lg:sticky lg:top-20 lg:max-h-[calc(100vh-100px)]">
+        <aside className="lg:col-span-5 bg-white rounded-2xl border border-black/[0.08] overflow-hidden flex flex-col lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-104px)]">
           {/* Minimal Picker Header */}
           <div className="px-4 pt-4 pb-3 border-b border-black/[0.07] space-y-3">
             <div className="flex items-center justify-between">
