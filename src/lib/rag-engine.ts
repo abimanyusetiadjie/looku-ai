@@ -13,7 +13,17 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { resolveHonestColor } from "./compare-insights";
+import {
+  classifyGarmentProfile,
+  computeHonestOutfitCoherence,
+  getCanonicalHonestColor as compatGetCanonicalHonestColor,
+  getGarmentFormalityLevel as compatGetGarmentFormalityLevel,
+  inferEffectiveGender as compatInferEffectiveGender,
+  isEditorialForOccasion,
+  isOldMoneyQuery,
+  passesStrictGender,
+  validateOutfitCombination,
+} from "./outfit-compatibility";
 import type {
   RagCatalogSku,
   RagQueryIntent,
@@ -1375,36 +1385,18 @@ function computeBm25(queryTerms: string[], skuId: string, store: Bm25Store): num
   return score;
 }
 
-// Canonical color resolution backed by honest title/metadata inspection (ignores "Neutral Stone" fallback!)
+// Canonical color resolution backed by honest title/metadata inspection (delegates to unified outfit-compatibility engine)
 export function getCanonicalHonestColor(sku: RagCatalogSku): {
   canonical: string | null;
   label: string;
   hex: string | null;
   isFallback: boolean;
 } {
-  const honest = resolveHonestColor(sku);
-  if (honest.isFallback) {
-    return { canonical: null, label: honest.label, hex: null, isFallback: true };
-  }
-  const hit = COLOR_KEYWORDS.find((ck) => ck.re.test(honest.label));
-  return {
-    canonical: hit ? hit.canonical : honest.label,
-    label: honest.label,
-    hex: honest.hex,
-    isFallback: false,
-  };
+  return compatGetCanonicalHonestColor(sku);
 }
 
 export function inferEffectiveGender(sku: RagCatalogSku): "pria" | "wanita" | "unisex" {
-  const name = sku.name || "";
-  const titleWomen = /(?:^|[^a-z])(?:women'?s|womens|woman|ladies|female|girls?|blouse|tunic|skirt|ballet flat|heels|stiletto|camisole|spaghetti strap|maternity)\b/i.test(name);
-  const titleMen = /(?:^|[^a-z])(?:men'?s|mens|gentleman|koko)\b/i.test(name);
-  if ((titleWomen && titleMen) || /\bunisex\b/i.test(name)) return "unisex";
-  if (titleWomen) return "wanita";
-  if (titleMen) return "pria";
-  if (sku.gender === "pria") return "pria";
-  if (sku.gender === "wanita") return "wanita";
-  return "unisex";
+  return compatInferEffectiveGender(sku);
 }
 
 /**
@@ -1415,95 +1407,19 @@ export function inferEffectiveGender(sku: RagCatalogSku): "pria" | "wanita" | "u
  *   3 = Formal / Business
  */
 export function getGarmentFormalityLevel(sku: RagCatalogSku): 0 | 1 | 2 | 3 {
-  const name = (sku.name || "").toLowerCase();
-  if (/\b(dress shirt|dress pants?|dress shoes?|cap toe|suit|blazer|tuxedo|oxford shoe|derby|pumps?|stiletto|heels|pencil skirt|pleated dress|slacks|waistcoat|formal)\b/.test(name)) {
-    return 3;
-  }
-  if (/\b(running|walking|gym|workout|athletic|basketball|tennis|training|activewear|yoga|joggers?|sweatpants?|track pants?|hoodie|fleece|sport|cleats?|slides?|flip[- ]?flops?)\b/.test(name)) {
-    return 0;
-  }
-  if (/\b(oxford|button[- ]?(?:down|up)|polo|chino|khaki|loafers?|ballet flat|cardigan|turtleneck|blouse|tunic|trousers?|shacket|chukka|ankle boot|sweater|knit)\b/.test(name)) {
-    return 2;
-  }
-  if (sku.subCategory === "loafers" || sku.subCategory === "trousers" || sku.subCategory === "shirt") {
-    return 2;
-  }
-  return 1;
+  return compatGetGarmentFormalityLevel(sku);
 }
 
 /**
  * Multi-factor Explainable Outfit Coherence Score (0-100):
- * Evaluates gender purity, honest color contrast, cross-slot formality alignment, and brand curation.
+ * Evaluates structural/physical validation, gender purity, honest color contrast, formality alignment, and brand curation.
  */
 export function computeOutfitCoherenceScore(
   items: RagCatalogSku[],
   ownedItem?: RagQueryIntent["ownedItem"],
   monochromeRequested = false
 ): { score: number; label: string } {
-  if (items.length === 0) return { score: 0, label: "Kosong" };
-  if (items.length === 1) return { score: 92, label: "Single Anchor Clean" };
-
-  let score = 82;
-
-  // 1. Gender purity
-  const explicitGenders = new Set<"pria" | "wanita">();
-  for (const it of items) {
-    const g = inferEffectiveGender(it);
-    if (g === "pria" || g === "wanita") explicitGenders.add(g);
-  }
-  if (explicitGenders.size > 1) {
-    score -= 35;
-  } else {
-    score += 5;
-  }
-
-  // 2. Honest color harmony (ignores "Neutral Stone" fallback; rewards monochrome when explicitly requested)
-  const knownColors: string[] = [];
-  const neutralSet = new Set(["Black", "White / Ivory", "Beige / Sand", "Charcoal / Gray", "Navy", "Brown / Earth"]);
-  const accentColors = new Set(["Burgundy / Red", "Mustard / Gold", "Terracotta / Orange", "Rose / Pink", "Plum / Lavender"]);
-  for (const it of items) {
-    const hc = getCanonicalHonestColor(it).canonical;
-    if (hc) knownColors.push(hc);
-  }
-  if (ownedItem?.color) knownColors.push(ownedItem.color);
-  const uniqueColors = new Set(knownColors);
-  const accentCount = knownColors.filter((c) => accentColors.has(c)).length;
-
-  if (monochromeRequested) {
-    if (uniqueColors.size <= 2) score += 7;
-    if (knownColors.length >= 2 && uniqueColors.size === 1) score += 2;
-  } else {
-    if (uniqueColors.size >= 2 && uniqueColors.size <= 3) score += 6;
-    else if (knownColors.length >= 2 && uniqueColors.size === 1) score -= 5;
-  }
-  if (knownColors.some((c) => neutralSet.has(c))) score += 4;
-  if (accentCount >= 2) score -= 10;
-
-  // 3. Cross-slot formality alignment
-  const levels = items.map((it) => getGarmentFormalityLevel(it));
-  const spread = Math.max(...levels) - Math.min(...levels);
-  if (spread <= 1) score += 5;
-  else if (spread === 2) score -= 8;
-  else score -= 18;
-
-  // 4. Brand diversity curation bonus
-  const distinctBrands = new Set(items.map((it) => (it.brand || "").toLowerCase()).filter(Boolean)).size;
-  if (items.length >= 2 && distinctBrands >= 2) score += 2;
-
-  const clamped = Math.max(40, Math.min(99, Math.round(score)));
-  const avgFormality = levels.reduce<number>((a, b) => a + b, 0) / levels.length;
-  let label = "Balanced Clean Harmony";
-  if (monochromeRequested) label = "Monochrome Editorial Clean";
-  else if (spread >= 2) label = "Mixed Formality Contrast";
-  else if (avgFormality >= 2.3) label = "Tailored Smart-Formal Harmony";
-  else if (avgFormality >= 1.5) label = "Refined Smart-Casual Balance";
-  else if (knownColors.some((c) => c === "Beige / Sand" || c === "Brown / Earth" || c === "Olive / Green")) {
-    label = "Earthy Warm Minimalist";
-  } else if (knownColors.length > 0 && knownColors.every((c) => c === "Black" || c === "Charcoal / Gray" || c === "White / Ivory")) {
-    label = "Monochrome Editorial Clean";
-  }
-
-  return { score: clamped, label };
+  return computeHonestOutfitCoherence(items, ownedItem, monochromeRequested);
 }
 
 function isOutfitGenderCoherent(combo: RagScoredSku[]): boolean {
@@ -1515,56 +1431,49 @@ function isOutfitGenderCoherent(combo: RagScoredSku[]): boolean {
   return explicit.size <= 1;
 }
 
-const UNIVERSAL_NON_OUTFIT_RE =
-  /\b(socks?|smartwool|darn tough|vitalsox|foxriver|yuedge|paplus|mirmaru|full cushion crew|light cushion crew|targeted cushion|hike.*crew|cushion.*crew|no-?show.*cushion|underwear|boxers?|briefs?|panties|pantyhose|lingerie|thong|shapewear|pajamas?|sleepwear|nightgowns?|bathrobes?|insole|insoles|shoelaces?|slippers?|house shoes?|balaclava|neck gaiter|neck warmer|face cover|face_?mask|disposable.*mask|ski\s*(?:mask|gloves?)|winter\s+gloves?|mittens?|earmuffs?|arm sleeves?|wristbands?|belly\s*dance|hip\s*scarf|hood\s*trim|chemo|underscrubs?|workout\s*sets?|2\s*piece.*workout|built\s*in\s*bra|hosiery|stockings?|garter|apron|costume|cosplay|halloween|santa|disney|pixar)\b/i;
-
-const BEACH_SWIM_RE = /\b(swimsuits?|bikinis?|swimwear|swim trunks|boardshorts?|water shorts?|water shoes?|aqua shoes?|beach water)\b/i;
-
-const WINTER_SNOW_RE = /\b(snow boots?|winter snow|ski\s*(?:jacket|pants|boots?)|snow\s*hiking)\b/i;
-
-export function passesUniversalHygiene(sku: RagCatalogSku, intent: Pick<RagQueryIntent, "rawQuery" | "occasions" | "neededSlots" | "requestedSubCategories">): boolean {
+export function passesUniversalHygiene(
+  sku: RagCatalogSku,
+  intent: Pick<RagQueryIntent, "rawQuery" | "occasions" | "neededSlots" | "requestedSubCategories">
+): boolean {
+  const p = classifyGarmentProfile(sku);
   const name = sku.name || "";
-  const brandAndName = `${sku.brand || ""} ${name}`;
 
-  // Reject purely children's items when adult markers are absent
-  if (/\b(kids?|toddler|infant|baby)\b/i.test(name) && !/\b(men|men'?s|women|women'?s|adult|unisex)\b/i.test(name)) {
-    return false;
-  }
-
-  if (sku.category === "aksesoris") {
-    return !/\b(underwear|boxers?|briefs?|panties|lingerie|costume|cosplay|balaclava|ski\s*mask|face_?mask|disposable.*mask|chemo|gloves?|mittens?|earmuffs?|socks?|stockings?|belly\s*dance|hip\s*scarf|hood\s*trim)\b/i.test(name);
-  }
-
-  if (UNIVERSAL_NON_OUTFIT_RE.test(brandAndName)) return false;
+  if (p.isNonWearableOrNovelty) return false;
 
   const asksBeach = /\b(pantai|beach|renang|swim|kolam)\b/i.test(intent.rawQuery);
   const asksSnow = /\b(salju|snow|musim dingin|winter|gunung|hiking|ski)\b/i.test(intent.rawQuery);
   const asksSport = intent.occasions.includes("olahraga") || intent.occasions.includes("sport");
-  if (!asksBeach && BEACH_SWIM_RE.test(name)) return false;
-  if (!asksSnow && WINTER_SNOW_RE.test(name)) return false;
+  if (!asksBeach && p.isBeachOrSwim) return false;
+  if (!asksSnow && /\b(snow\s+boots?|winter\s+snow|ski\s*(?:jacket|pants|boots?)|snow\s*hiking|padded\s+outdoor\s+vest)\b/i.test(name)) {
+    return false;
+  }
 
-  // Prevent misclassified garments inside wrong slots
+  // Block misclassified garments in wrong slots (e.g. 77 pants/shorts in atasan, 14 dresses in outer_hijab, 16 flip-flops/boots in sneakers)
+  if (p.isMisclassifiedSlot) {
+    // Allow 3-piece suit set ONLY if explicitly asked for suit/jas in formal context
+    const explicitlyWantsSuit =
+      p.layerRole === "suit_set" && /\b(jas|setelan\s+jas|3\s*piece|three\s*piece|suit\s+set|tuxedo)\b/i.test(intent.rawQuery);
+    if (!explicitlyWantsSuit) return false;
+  }
+
   if (sku.category === "atasan") {
-    if (/\b(leggings?|tights|yoga pants|compression pants|cargo pants|sweatpants?|joggers?|shorts?|sports bra|booty)\b/i.test(name)) {
-      return false;
-    }
     const wantsDressOrJumpsuit =
       intent.requestedSubCategories?.atasan === "dress" ||
       /\b(dress|gaun|gamis|jumpsuit|romper)\b/i.test(intent.rawQuery);
-    if (
-      !wantsDressOrJumpsuit &&
-      intent.neededSlots.includes("bawahan") &&
-      (sku.subCategory === "dress" || /\b(jumpsuits?|rompers?|maxi dress|midi dress|mini dress|sundress|bodycon dress|cocktail dress|gown)\b/i.test(name))
-    ) {
+    if (!wantsDressOrJumpsuit && intent.neededSlots.includes("bawahan") && p.layerRole === "dress_onepiece") {
       return false;
     }
   } else if (sku.category === "bawahan") {
-    if (/\b(booty shorts?|tummy control tights|compression baselayer|tunic tops?|button down.*tunic|blouse|t-?shirt|polo shirt|sweater|cardigan|hoodie)\b/i.test(name)) {
+    if (!asksSport && /\b(gym\s+leggings?|yoga\s+leggings?|workout\s+leggings?|leggings?|jeggings?|tights)\b/i.test(name)) {
       return false;
     }
-    if (!asksSport && /\b(gym leggings?|yoga leggings?|workout leggings?)\b/i.test(name)) return false;
   } else if (sku.category === "outer_hijab") {
-    if (/\b(scarf gaiter|neck gaiter|face mask|headband|sweatband|2 piece|two piece|crop tube|tube crop|bodycon skirt|one shoulder smocked)\b/i.test(name)) {
+    // Unless user explicitly asked for a hijab scarf/pashmina, keep everyday outer slot focused on wearable outerwear
+    if (
+      p.layerRole === "hijab_scarf" &&
+      intent.requestedSubCategories?.outer_hijab !== "hijab" &&
+      !/\b(hijab|pashmina|shawl|scarf|kerudung|jilbab|muslimah)\b/i.test(intent.rawQuery)
+    ) {
       return false;
     }
   }
@@ -1609,34 +1518,8 @@ function matchesAvoidSubCategory(sku: RagCatalogSku, avoidSub: string): boolean 
 }
 
 function passesGenderAndAvoidFilters(sku: RagCatalogSku, intent: RagQueryIntent): boolean {
-  const name = sku.name || "";
-  const effGender = inferEffectiveGender(sku);
-
-  // 1. Strict Bilingual + Hijab Hard Gender Filter (0% cross-gender leakage!)
-  if (intent.gender === "pria") {
-    if (effGender === "wanita" || /(?:^|[^a-z])(?:women'?s|womens|woman|ladies|female)\b/i.test(name)) return false;
-    if (
-      /\b(hijab|pashmina|voal|bergo|mules|heels|stiletto|ballet flat|blouse|tunik|tunic|rok|kulot|skirt|camisole|spaghetti strap|leggings?|maternity)\b/i.test(name) ||
-      /\bdress(?!\s+(?:shirt|pant|pants|shoe|shoes|trouser|trousers|belt|boot|boots|ankle|loafer|oxford|vest|jacket|coat|suit|casual|socks?))\b/i.test(name)
-    ) {
-      return false;
-    }
-  } else if (intent.gender === "hijab") {
-    if (effGender === "pria" || /(?:^|[^a-z])(?:men'?s|mens|gentleman|koko|boxers?)\b/i.test(name)) return false;
-    if (!sku.hijabFriendly) return false;
-    if (/\b(skort|mini|shorts|celana pendek|crop|sleeveless|tank\s?top|kemben|off[\s-]?shoulder|cold[\s-]?shoulder|spaghetti strap|halter|backless|tube\s?top|cut[\s-]?out|underscrubs?|destroyed|ripped|booty|belly\s*dance|hip\s*scarf|hood\s*trim|balaclava|gaiter|face_?mask)\b/i.test(name)) {
-      return false;
-    }
-    if (sku.category === "atasan" && /\b(short[- ]?sleeve|3\s*[\/\s]\s*4\s*(?:tab\s*)?sleeve)\b/i.test(name)) {
-      return false;
-    }
-    if (sku.category === "bawahan" && /\b(leggings?|jeggings?|tights)\b/i.test(name)) {
-      return false;
-    }
-  } else if (intent.gender === "wanita") {
-    if (effGender === "pria") return false;
-    if (/(?:^|[^a-z])(?:men'?s|mens|gentleman|koko|boxers?)\b/i.test(name)) return false;
-  }
+  // 1. Strict Bilingual + Hijab Hard Gender Filter (delegates to unified outfit-compatibility engine)
+  if (!passesStrictGender(sku, intent.gender)) return false;
 
   // 2. Avoid colors if explicitly flagged ("jangan hitam", "tidak mau warna cerah")
   if (intent.avoidColors.length > 0) {
@@ -1657,48 +1540,15 @@ function passesGenderAndAvoidFilters(sku: RagCatalogSku, intent: RagQueryIntent)
   return true;
 }
 
-export function passesOccasionFilter(sku: RagCatalogSku, intent: Pick<RagQueryIntent, "occasions">): boolean {
-  const isFormalOrOffice = intent.occasions.some(
-    (o) => o === "kantor" || o === "formal" || o === "kondangan" || o === "smart_casual"
-  );
-  if (!isFormalOrOffice) return true;
-
-  const isStrictFormal = intent.occasions.some((o) => o === "formal" || o === "kondangan");
-  const name = sku.name || "";
-
-  if (sku.category === "bawahan") {
-    if (sku.subCategory === "shorts") return false;
-    if (/\b(shorts|cargo|joggers?|sweatpants?|track pants?|ripped|distressed|destroyed|frayed|cutout|disco|bell[- ]?bottom|workwear utility|carpenter|leggings?|athletic|gym|workout|running)\b/i.test(name)) {
-      return false;
-    }
-    if (isStrictFormal && (sku.subCategory === "jeans" || /\b(jeans?|denim)\b/i.test(name))) {
-      return false;
-    }
-  } else if (sku.category === "sepatu") {
-    const isFormalLadiesShoe = /\b(ballet flat|pumps?|heels|stiletto|mules?|loafers?|dress shoe|oxford|strappy heel)\b/i.test(name);
-    if (sku.subCategory === "sandals" && !isFormalLadiesShoe) return false;
-    if (/\b(slides?|flip[- ]?flops?|clogs?|hiking|trail|running|walking|gym|workout|athletic|tennis|basketball|cleats?|soccer|golf|snow|rain|motorcycle|combat|skate|espadrille|water shoe)\b/i.test(name)) {
-      return false;
-    }
-    if (!isFormalLadiesShoe && /\bsandals?\b/i.test(name) && (!isStrictFormal || !/\b(heel|heeled|wedge)\b/i.test(name))) {
-      return false;
-    }
-    if (isStrictFormal && sku.subCategory === "sneakers") {
-      return false;
-    }
-  } else if (sku.category === "atasan") {
-    if (/\b(tank\s?top|spaghetti strap|hawaiian|tropical|beach|camo|camouflage|gym|workout|athletic|running|hoodie|graphic tee|sleeveless crop|halter|tube top|tie[- ]?dye|leopard)\b/i.test(name)) {
-      return false;
-    }
-  } else if (sku.category === "outer_hijab") {
-    if (/\b(fleece hoodie|pullover hoodie|zip[- ]?up hoodie|fuzzy hoodie|sport pullover|ski|snow|rain jacket|windbreaker|moto biker|camouflage|camo|puffer|parka|tactical)\b/i.test(name)) {
-      return false;
-    }
-    if (!isStrictFormal && /\b(paisley|jacquard|wedding|tuxedo|prom|steampunk|victorian|gothic)\b/i.test(name)) {
-      return false;
-    }
-  }
-  return true;
+export function passesOccasionFilter(
+  sku: RagCatalogSku,
+  intent: Pick<RagQueryIntent, "occasions"> & Partial<Pick<RagQueryIntent, "rawQuery" | "requestedSubCategories">>
+): boolean {
+  return isEditorialForOccasion(sku, intent.occasions, {
+    rawQuery: intent.rawQuery,
+    isOldMoney: isOldMoneyQuery(intent.rawQuery || ""),
+    requestedSubCategories: intent.requestedSubCategories,
+  });
 }
 
 function passesSubCategoryFilter(sku: RagCatalogSku, intent: RagQueryIntent): boolean {
@@ -1783,9 +1633,11 @@ function computeMetadataScore(
   const occHits = intent.occasions.filter((o) => sku.occasions.includes(o)).length;
   if (occHits > 0) score += Math.min(0.20, occHits * 0.12);
 
-  const isFormalOrOffice = intent.occasions.some(
-    (o) => o === "kantor" || o === "formal" || o === "kondangan" || o === "smart_casual"
-  );
+  const isFormalOrOffice =
+    intent.occasions.some(
+      (o) => o === "kantor" || o === "formal" || o === "kondangan" || o === "smart_casual"
+    ) || isOldMoneyQuery(intent.rawQuery);
+  const profile = classifyGarmentProfile(sku);
   if (isFormalOrOffice) {
     if (sku.category === "bawahan" && (sku.subCategory === "trousers" || /\b(khaki|chino|dress pants?|trousers?|slacks|pencil skirt)\b/i.test(name))) {
       score += 0.16;
@@ -1796,6 +1648,9 @@ function computeMetadataScore(
     } else if (sku.category === "outer_hijab" && /\b(blazer|suit|cardigan|trench|coat|vest)\b/i.test(name)) {
       score += 0.14;
     }
+  }
+  if (sku.category === "outer_hijab" && intent.neededSlots.includes("atasan") && profile.layerRole === "open_outer") {
+    score += 0.08;
   }
 
   // 2. Requested SubCategory direct match bonus (+0.18), Material bonus (+0.22) & Requested Brand bonus (+0.34)
@@ -2224,8 +2079,12 @@ export async function runHybridRagRetrieval(
     const minOnly = intent.minTotalBudgetRp ? pool.filter((s) => s.priceRp >= intent.minTotalBudgetRp!) : pool;
     bestCombo = (filtered.length > 0 ? filtered : maxOnly.length > 0 ? maxOnly : minOnly.length > 0 ? minOnly : pool).slice(0, 3);
   } else if (activeSlots.length > 0) {
+    let bestStrictValidCombo: RagScoredSku[] | null = null;
+    let bestStrictValidScore = -Infinity;
     let bestValidCombo: RagScoredSku[] | null = null;
     let bestValidScore = -Infinity;
+    let cheapestStrictCombo: RagScoredSku[] | null = null;
+    let cheapestStrictSum = Infinity;
     let cheapestCoherentCombo: RagScoredSku[] | null = null;
     let cheapestCoherentSum = Infinity;
     let cheapestAnyCombo: RagScoredSku[] | null = null;
@@ -2245,17 +2104,34 @@ export async function runHybridRagRetrieval(
         }
         if (!coherent) return;
 
+        const compatVal = validateOutfitCombination(current, {
+          hijabRequired: intent.hijabRequired,
+          strictFormality: true,
+        });
+
         const minRangeBonus =
           intent.minTotalBudgetRp && sumPrice >= intent.minTotalBudgetRp ? 0.15 : 0;
-        const totalScore = sumScore + scoreOutfitHarmony(current) + minRangeBonus;
+        const validationPenalty = compatVal.valid ? 0.25 : -0.45 * compatVal.reasons.length;
+        const totalScore = sumScore + scoreOutfitHarmony(current) + minRangeBonus + validationPenalty;
+
         if (sumPrice < cheapestCoherentSum) {
           cheapestCoherentSum = sumPrice;
           cheapestCoherentCombo = [...current];
         }
+        if (compatVal.valid && sumPrice < cheapestStrictSum) {
+          cheapestStrictSum = sumPrice;
+          cheapestStrictCombo = [...current];
+        }
         const withinBudget = !intent.maxTotalBudgetRp || sumPrice <= intent.maxTotalBudgetRp;
-        if (withinBudget && totalScore > bestValidScore) {
-          bestValidScore = totalScore;
-          bestValidCombo = [...current];
+        if (withinBudget) {
+          if (compatVal.valid && totalScore > bestStrictValidScore) {
+            bestStrictValidScore = totalScore;
+            bestStrictValidCombo = [...current];
+          }
+          if (totalScore > bestValidScore) {
+            bestValidScore = totalScore;
+            bestValidCombo = [...current];
+          }
         }
         return;
       }
@@ -2267,8 +2143,10 @@ export async function runHybridRagRetrieval(
     };
     recurse(0, [], 0, 0);
 
-    const fallbackCheapest = cheapestCoherentCombo || cheapestAnyCombo;
-    if (bestValidCombo) {
+    const fallbackCheapest = cheapestStrictCombo || cheapestCoherentCombo || cheapestAnyCombo;
+    if (bestStrictValidCombo) {
+      bestCombo = bestStrictValidCombo;
+    } else if (bestValidCombo) {
       bestCombo = bestValidCombo;
     } else if (fallbackCheapest) {
       // Smarter over-budget trim: try dropping aksesoris -> outer_hijab -> sepatu (only if not explicitly requested!)

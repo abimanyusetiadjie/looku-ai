@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { loadRagStore } from "@/lib/rag-engine";
+import { classifyGarmentProfile, passesStrictGender } from "@/lib/outfit-compatibility";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,8 @@ export async function GET(req: NextRequest) {
     const occasion = (searchParams.get("occasion") || "all").trim().toLowerCase();
     const colorFamily = (searchParams.get("colorFamily") || "all").trim().toLowerCase();
     const sort = (searchParams.get("sort") || "high_demand").toLowerCase();
-    const hijabOnly = searchParams.get("hijab") === "true";
+    const hijabOnly = searchParams.get("hijab") === "true" || gender === "hijab";
+    const cleanOnly = searchParams.get("clean") === "true";
     const minPrice = Number(searchParams.get("minPrice") || "0");
     const maxPrice = Number(searchParams.get("maxPrice") || "0");
     const minRating = Number(searchParams.get("minRating") || "0");
@@ -43,10 +45,13 @@ export async function GET(req: NextRequest) {
       const seg = sku.mlSegmentName || "Unassigned";
       segmentCounts[seg] = (segmentCounts[seg] || 0) + 1;
 
+      if (cleanOnly && !classifyGarmentProfile(sku).isComplementEligible) continue;
+
       const matchesGender =
         gender === "all" ||
-        (gender === "pria" && sku.gender !== "wanita") ||
-        (gender === "wanita" && sku.gender !== "pria");
+        (gender === "hijab" && passesStrictGender(sku, "hijab")) ||
+        (gender === "pria" && (cleanOnly ? passesStrictGender(sku, "pria") : sku.gender !== "wanita")) ||
+        (gender === "wanita" && (cleanOnly ? passesStrictGender(sku, "wanita") : sku.gender !== "pria"));
 
       if (matchesGender) {
         categoryCounts[sku.category] = (categoryCounts[sku.category] || 0) + 1;
@@ -63,11 +68,17 @@ export async function GET(req: NextRequest) {
     const segments = Object.keys(segmentCounts).sort((a, b) => segmentCounts[b] - segmentCounts[a]);
 
     const filtered = store.skus.filter((sku) => {
+      if (cleanOnly && !classifyGarmentProfile(sku).isComplementEligible) return false;
       if (category !== "all" && sku.category !== category) return false;
       if (subCategory !== "all" && sku.subCategory !== subCategory) return false;
-      if (gender === "pria" && sku.gender === "wanita") return false;
-      if (gender === "wanita" && sku.gender === "pria") return false;
-      if (hijabOnly && !sku.hijabFriendly) return false;
+      if (gender === "hijab") {
+        if (!passesStrictGender(sku, "hijab")) return false;
+      } else if (gender === "pria") {
+        if (cleanOnly ? !passesStrictGender(sku, "pria") : sku.gender === "wanita") return false;
+      } else if (gender === "wanita") {
+        if (cleanOnly ? !passesStrictGender(sku, "wanita") : sku.gender === "pria") return false;
+      }
+      if (hijabOnly && !passesStrictGender(sku, "hijab")) return false;
       if (brand !== "all" && sku.brand.toLowerCase() !== brand) return false;
       if (segment !== "all" && (sku.mlSegmentName || "").toLowerCase() !== segment) return false;
       if (occasion !== "all" && !(sku.occasions || []).includes(occasion)) return false;

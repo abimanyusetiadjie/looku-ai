@@ -13,12 +13,15 @@ import {
   Check,
   X,
   Download,
-  TrendingUp,
-  AlertTriangle,
 } from "lucide-react";
 import type { RagCatalogSku, RagSkuCategory } from "@/lib/rag-types";
 import type { OOTDRecommendation } from "@/lib/types";
 import { trackAffiliateClick } from "@/lib/affiliate";
+import {
+  classifyGarmentProfile,
+  getCanonicalHonestColor,
+  inferEffectiveGender,
+} from "@/lib/outfit-compatibility";
 
 interface MixMatchStudioProps {
   onSaveOutfit?: (outfit: OOTDRecommendation) => void;
@@ -26,21 +29,21 @@ interface MixMatchStudioProps {
   onNotify?: (toast: { title: string; description?: string; type?: "success" | "info" | "curate" }) => void;
 }
 
-type StudioGender = "wanita" | "pria";
+type StudioGender = "wanita" | "hijab" | "pria";
 type StudioOccasion = "bebas" | "kuliah" | "kantor" | "hangout" | "kondangan";
 
 const PICKER_TABS: Array<{ id: RagSkuCategory; label: string }> = [
   { id: "atasan", label: "Atasan" },
   { id: "bawahan", label: "Bawahan" },
-  { id: "outer_hijab", label: "Outer & Knitwear" },
+  { id: "outer_hijab", label: "Outer & Hijab" },
   { id: "sepatu", label: "Sepatu" },
-  { id: "aksesoris", label: "Tas" },
+  { id: "aksesoris", label: "Tas & Aksesori" },
 ];
 
-function getSlotLabel(slot: RagSkuCategory): string {
+function getSlotLabel(slot: RagSkuCategory, studioGender: StudioGender = "wanita"): string {
   if (slot === "atasan") return "Atasan";
   if (slot === "bawahan") return "Bawahan";
-  if (slot === "outer_hijab") return "Outer";
+  if (slot === "outer_hijab") return studioGender === "hijab" ? "Outer / Hijab" : "Outer";
   if (slot === "sepatu") return "Sepatu";
   return "Tas";
 }
@@ -309,7 +312,9 @@ export default function MixMatchStudio({
             const validSkus = loaded.filter((x): x is RagCatalogSku => Boolean(x));
             if (!cancelled && validSkus.length > 0) {
               const inferredGender: StudioGender =
-                genderParam === "pria" || validSkus.some((s) => s.gender === "pria")
+                genderParam === "pria" || genderParam === "hijab" || genderParam === "wanita"
+                  ? genderParam
+                  : validSkus.some((s) => inferEffectiveGender(s) === "pria")
                   ? "pria"
                   : "wanita";
               const lockMap: Partial<Record<RagSkuCategory, string>> = {};
@@ -344,7 +349,17 @@ export default function MixMatchStudio({
           const d = r.ok ? await r.json() : null;
           if (!cancelled && d?.item) {
             const sku: RagCatalogSku = d.item;
-            const inferredGender: StudioGender = sku.gender === "pria" ? "pria" : "wanita";
+            const eff = inferEffectiveGender(sku);
+            const inferredGender: StudioGender =
+              eff === "pria"
+                ? "pria"
+                : eff === "wanita"
+                ? genderParam === "hijab"
+                  ? "hijab"
+                  : "wanita"
+                : sku.gender === "pria"
+                ? "pria"
+                : "wanita";
             setGender(inferredGender);
             setPickerSlot(sku.category);
             setLockedSlots({ [sku.category]: true });
@@ -363,7 +378,8 @@ export default function MixMatchStudio({
       }
 
       if (!cancelled) {
-        const initGender: StudioGender = genderParam === "pria" ? "pria" : "wanita";
+        const initGender: StudioGender =
+          genderParam === "pria" ? "pria" : genderParam === "hijab" ? "hijab" : "wanita";
         setGender(initGender);
         await runSmartShuffle({ nextGender: initGender, clearLocks: true });
       }
@@ -382,6 +398,7 @@ export default function MixMatchStudio({
         const params = new URLSearchParams();
         params.set("category", pickerSlot);
         params.set("gender", gender);
+        params.set("clean", "true");
         if (pickerBrand !== "all") params.set("brand", pickerBrand);
         if (debouncedQuery) params.set("q", debouncedQuery);
         params.set("limit", "16");
@@ -411,7 +428,8 @@ export default function MixMatchStudio({
     setBoardItems((prev) => ({ ...prev, [sku.category]: sku }));
     setLockedSlots((prev) => ({ ...prev, [sku.category]: true }));
 
-    if (sku.category === "atasan" && sku.subCategory === "dress") {
+    const pickedProfile = classifyGarmentProfile(sku);
+    if (sku.category === "atasan" && pickedProfile.layerRole === "dress_onepiece") {
       setActiveSlots(["atasan", "outer_hijab", "sepatu", "aksesoris"]);
     } else if (sku.category === "bawahan" && !activeSlots.includes("bawahan")) {
       setActiveSlots(["atasan", "bawahan", "outer_hijab", "sepatu"]);
@@ -496,7 +514,15 @@ export default function MixMatchStudio({
   const uniqueSwatches = useMemo(() => {
     const map = new Map<string, string>();
     for (const s of activeOrderedSkus) {
-      if (!map.has(s.colorName)) map.set(s.colorName, s.colorHex);
+      const honest = getCanonicalHonestColor(s);
+      const label = honest.canonical || (!honest.isFallback ? honest.label : null);
+      const hex = honest.hex || s.colorHex;
+      if (label && hex && !map.has(label)) map.set(label, hex);
+    }
+    if (map.size === 0) {
+      for (const s of activeOrderedSkus) {
+        if (!map.has("Netral Editorial")) map.set("Netral Editorial", s.colorHex || "#6B655E");
+      }
     }
     return Array.from(map.entries()).map(([name, hex]) => ({ name, hex }));
   }, [activeOrderedSkus]);
@@ -513,7 +539,7 @@ export default function MixMatchStudio({
       overallVibe: harmonyMeta.label,
       comfortRating: 95,
       affordabilityRating: totalPriceRp <= 900000 ? 95 : 88,
-      modestFriendly: false,
+      modestFriendly: gender === "hijab",
       skinToneMatch: `Harmoni warna ${harmonyMeta.label} (${harmonyMeta.score}%)`,
       whyItWorks: `Diracik di LookU Flat-Lay Studio (${activeOrderedSkus.length} SKU · Harmoni Warna ${harmonyMeta.score}% · Peluang High-Demand ${b2bBundleMetrics.avgHighDemandPct}%).`,
       stylingTip: `Rata-rata rating paket ★ ${b2bBundleMetrics.avgRating.toFixed(2)} dari katalog terkurasi UCSD Amazon 2023.`,
@@ -521,26 +547,30 @@ export default function MixMatchStudio({
       heroImage: heroSku?.imageUrl,
       visualSource: "real_packshot",
       createdAt: new Date().toISOString(),
-      items: activeOrderedSkus.map((s) => ({
-        category: s.category,
-        skuId: s.id,
-        name: s.name,
-        brand: s.brand,
-        isOfficialBrand: true,
-        material: s.material,
-        color: s.colorName,
-        colorHex: s.colorHex,
-        estimatedPrice: formatRp(s.priceRp),
-        shopeeQuery: s.shopeeQuery || `${s.brand} ${s.name}`,
-        shopeeUrl: s.shopeeUrl,
-        brandUrl: s.productUrl || s.shopeeUrl,
-        imageUrl: s.imageUrl,
-      })),
+      items: activeOrderedSkus.map((s) => {
+        const honest = getCanonicalHonestColor(s);
+        return {
+          category: s.category,
+          skuId: s.id,
+          name: s.name,
+          brand: s.brand,
+          isOfficialBrand: true,
+          material: s.material,
+          color: honest.canonical || (!honest.isFallback ? honest.label : "Sesuai foto produk"),
+          colorHex: honest.hex || s.colorHex,
+          estimatedPrice: formatRp(s.priceRp),
+          shopeeQuery: s.shopeeQuery || `${s.brand} ${s.name}`,
+          shopeeUrl: s.shopeeUrl,
+          brandUrl: s.productUrl || s.shopeeUrl,
+          imageUrl: s.imageUrl,
+        };
+      }),
     };
   }, [
     activeOrderedSkus,
     boardItems.atasan,
     boardItems.outer_hijab,
+    gender,
     totalPriceRp,
     harmonyMeta,
     b2bBundleMetrics,
@@ -574,9 +604,15 @@ export default function MixMatchStudio({
   const askAiPrompt = useMemo(() => {
     if (activeOrderedSkus.length === 0) return "";
     const top = boardItems.atasan;
+    const honestTopColor = top ? getCanonicalHonestColor(top) : null;
+    const colorSuffix =
+      honestTopColor && !honestTopColor.isFallback && honestTopColor.canonical
+        ? ` (${honestTopColor.canonical})`
+        : "";
+    const genderLabel = gender === "hijab" ? "wanita hijab" : gender;
     const base = top
-      ? `Aku sedang memasang ${top.brand} ${top.name} (${top.colorName}) di Studio, buatkan alternatif padu padan setelan lengkap untuk ${gender}`
-      : `Buatkan rekomendasi setelan outfit lengkap untuk ${gender}`;
+      ? `Aku sedang memasang ${top.brand} ${top.name}${colorSuffix} di Studio, buatkan alternatif padu padan setelan lengkap untuk ${genderLabel}`
+      : `Buatkan rekomendasi setelan outfit lengkap untuk ${genderLabel}`;
     return encodeURIComponent(
       maxBudget > 0 ? `${base} budget maksimal ${maxBudget / 1000}rb` : base
     );
@@ -601,6 +637,7 @@ export default function MixMatchStudio({
             {(
               [
                 { id: "wanita", label: "Wanita" },
+                { id: "hijab", label: "Hijab" },
                 { id: "pria", label: "Pria" },
               ] as const
             ).map((g) => (
@@ -688,32 +725,38 @@ export default function MixMatchStudio({
           {/* THE SINGLE UNIFIED FLAT-LAY BOARD */}
           <div className="bg-[#FAF8F4] border border-[#E5DDD0] p-4 sm:p-5">
             <div className="grid grid-cols-12 gap-3.5 items-stretch">
-              {/* Main Silhouette Column (Left 7 cols): Top directly over Bottom (or Full Dress) */}
+              {/* Main Silhouette Column (Left 7 cols): Top directly over Bottom (or Full Dress / Hero Anchor) */}
               <div className="col-span-12 sm:col-span-7 flex flex-col gap-3.5">
                 {hasBottom ? (
                   <>
-                    <FlatLaySlotTile
-                      slot="atasan"
-                      sku={boardItems.atasan}
-                      slotLabel={getSlotLabel("atasan")}
-                      isFocused={pickerSlot === "atasan"}
-                      isLocked={Boolean(lockedSlots.atasan)}
-                      heightClass="h-[200px] sm:h-[220px]"
-                      onFocus={() => setPickerSlot("atasan")}
-                      onToggleLock={() => handleToggleLock("atasan")}
-                    />
+                    {(activeSlots.includes("atasan") || boardItems.atasan) && (
+                      <FlatLaySlotTile
+                        slot="atasan"
+                        sku={boardItems.atasan}
+                        slotLabel={getSlotLabel("atasan", gender)}
+                        isFocused={pickerSlot === "atasan"}
+                        isLocked={Boolean(lockedSlots.atasan)}
+                        heightClass="h-[200px] sm:h-[220px]"
+                        onFocus={() => setPickerSlot("atasan")}
+                        onToggleLock={() => handleToggleLock("atasan")}
+                      />
+                    )}
                     <FlatLaySlotTile
                       slot="bawahan"
                       sku={boardItems.bawahan}
-                      slotLabel={getSlotLabel("bawahan")}
+                      slotLabel={getSlotLabel("bawahan", gender)}
                       isFocused={pickerSlot === "bawahan"}
                       isLocked={Boolean(lockedSlots.bawahan)}
-                      heightClass="h-[205px] sm:h-[225px]"
+                      heightClass={
+                        activeSlots.includes("atasan") || boardItems.atasan
+                          ? "h-[205px] sm:h-[225px]"
+                          : "h-[360px] sm:h-[495px]"
+                      }
                       onFocus={() => setPickerSlot("bawahan")}
                       onToggleLock={() => handleToggleLock("bawahan")}
                     />
                   </>
-                ) : (
+                ) : boardItems.atasan || activeSlots.includes("atasan") ? (
                   <FlatLaySlotTile
                     slot="atasan"
                     sku={boardItems.atasan}
@@ -724,39 +767,63 @@ export default function MixMatchStudio({
                     onFocus={() => setPickerSlot("atasan")}
                     onToggleLock={() => handleToggleLock("atasan")}
                   />
+                ) : (
+                  <FlatLaySlotTile
+                    slot="outer_hijab"
+                    sku={boardItems.outer_hijab}
+                    slotLabel={getSlotLabel("outer_hijab", gender)}
+                    isFocused={pickerSlot === "outer_hijab"}
+                    isLocked={Boolean(lockedSlots.outer_hijab)}
+                    heightClass="h-[360px] sm:h-[495px]"
+                    onFocus={() => setPickerSlot("outer_hijab")}
+                    onToggleLock={() => handleToggleLock("outer_hijab")}
+                  />
                 )}
               </div>
 
-              {/* Companion Column (Right 5 cols): Outer + Shoes (+ Bag if Dress mode) */}
+              {/* Companion Column (Right 5 cols): Outer/Hijab + Shoes + Accessory when active */}
               <div className="col-span-12 sm:col-span-5 flex flex-col gap-3.5">
-                <FlatLaySlotTile
-                  slot="outer_hijab"
-                  sku={boardItems.outer_hijab}
-                  slotLabel={getSlotLabel("outer_hijab")}
-                  isFocused={pickerSlot === "outer_hijab"}
-                  isLocked={Boolean(lockedSlots.outer_hijab)}
-                  heightClass={boardItems.aksesoris && !hasBottom ? "h-[140px]" : "h-[200px] sm:h-[220px]"}
-                  onFocus={() => setPickerSlot("outer_hijab")}
-                  onToggleLock={() => handleToggleLock("outer_hijab")}
-                />
+                {(activeSlots.includes("outer_hijab") || boardItems.outer_hijab) &&
+                  (hasBottom || Boolean(boardItems.atasan) || activeSlots.includes("atasan")) && (
+                    <FlatLaySlotTile
+                      slot="outer_hijab"
+                      sku={boardItems.outer_hijab}
+                      slotLabel={getSlotLabel("outer_hijab", gender)}
+                      isFocused={pickerSlot === "outer_hijab"}
+                      isLocked={Boolean(lockedSlots.outer_hijab)}
+                      heightClass={boardItems.aksesoris && !hasBottom ? "h-[140px]" : "h-[200px] sm:h-[220px]"}
+                      onFocus={() => setPickerSlot("outer_hijab")}
+                      onToggleLock={() => handleToggleLock("outer_hijab")}
+                    />
+                  )}
                 <FlatLaySlotTile
                   slot="sepatu"
                   sku={boardItems.sepatu}
                   slotLabel="Sepatu"
                   isFocused={pickerSlot === "sepatu"}
                   isLocked={Boolean(lockedSlots.sepatu)}
-                  heightClass={boardItems.aksesoris && !hasBottom ? "h-[140px]" : "h-[205px] sm:h-[225px]"}
+                  heightClass={
+                    boardItems.aksesoris &&
+                    (activeSlots.includes("outer_hijab") || Boolean(boardItems.outer_hijab)) &&
+                    !hasBottom
+                      ? "h-[140px]"
+                      : "h-[205px] sm:h-[225px]"
+                  }
                   onFocus={() => setPickerSlot("sepatu")}
                   onToggleLock={() => handleToggleLock("sepatu")}
                 />
-                {boardItems.aksesoris && !hasBottom && (
+                {boardItems.aksesoris && (
                   <FlatLaySlotTile
                     slot="aksesoris"
                     sku={boardItems.aksesoris}
-                    slotLabel="Tas"
+                    slotLabel="Tas & Aksesori"
                     isFocused={pickerSlot === "aksesoris"}
                     isLocked={Boolean(lockedSlots.aksesoris)}
-                    heightClass="h-[135px]"
+                    heightClass={
+                      activeSlots.includes("outer_hijab") && !hasBottom
+                        ? "h-[135px]"
+                        : "h-[200px] sm:h-[220px]"
+                    }
                     onFocus={() => setPickerSlot("aksesoris")}
                     onToggleLock={() => handleToggleLock("aksesoris")}
                   />
@@ -898,7 +965,7 @@ export default function MixMatchStudio({
           <div className="px-4 pt-4 pb-3 border-b border-black/[0.07] space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-[#141414]">
-                Pilih {getSlotLabel(pickerSlot)}
+                Pilih {getSlotLabel(pickerSlot, gender)}
               </h2>
               <span className="text-[11px] font-mono text-[#8E8A84]">{pickerMatched} produk</span>
             </div>
