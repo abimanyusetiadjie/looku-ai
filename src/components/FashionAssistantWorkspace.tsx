@@ -1130,13 +1130,13 @@ export default function FashionAssistantWorkspace({
         <div className="flex-1 flex flex-col">
           {/* 1. AIRY CENTERED HERO WITH FLOATING CURATED FASHION COLLAGES */}
           <section className="relative w-full overflow-hidden bg-white min-h-[calc(100svh-124px)] lg:min-h-[620px] flex flex-col lg:flex-row items-center justify-center pt-4 pb-10 sm:py-14 lg:py-24">
-            {/* Luminous Sky-Blue Center Aura Behind Prompt Capsule (Desktop & Mobile tuned, fades cleanly to pure white edges) */}
+            {/* Opsi 1: Warm Champagne-Apricot Center Aura Behind Prompt Capsule (100% Look.u Editorial Identity) */}
             <div
               aria-hidden="true"
               className="pointer-events-none hidden lg:block absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 46% 36% at 50% 62%, rgba(152, 198, 255, 0.56) 0%, rgba(186, 219, 255, 0.34) 42%, rgba(255, 255, 255, 0) 72%), radial-gradient(ellipse 68% 58% at 50% 56%, rgba(176, 213, 255, 0.52) 0%, rgba(206, 229, 255, 0.32) 38%, rgba(232, 243, 255, 0.14) 60%, rgba(255, 255, 255, 0) 80%)",
+                  "radial-gradient(ellipse 46% 36% at 50% 62%, rgba(242, 198, 160, 0.54) 0%, rgba(247, 217, 189, 0.34) 42%, rgba(255, 255, 255, 0) 72%), radial-gradient(ellipse 68% 58% at 50% 56%, rgba(246, 212, 181, 0.50) 0%, rgba(250, 232, 212, 0.34) 38%, rgba(253, 244, 234, 0.16) 60%, rgba(255, 255, 255, 0) 80%)",
               }}
             />
             <div
@@ -1144,7 +1144,7 @@ export default function FashionAssistantWorkspace({
               className="pointer-events-none lg:hidden absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 96% 48% at 50% 74%, rgba(162, 206, 255, 0.62) 0%, rgba(196, 224, 255, 0.38) 42%, rgba(228, 241, 255, 0.16) 66%, rgba(255, 255, 255, 0) 84%)",
+                  "radial-gradient(ellipse 96% 48% at 50% 74%, rgba(243, 200, 163, 0.60) 0%, rgba(249, 224, 199, 0.40) 42%, rgba(253, 242, 230, 0.18) 66%, rgba(255, 255, 255, 0) 84%)",
               }}
             />
 
