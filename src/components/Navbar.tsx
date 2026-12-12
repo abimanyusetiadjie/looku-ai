@@ -70,9 +70,9 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const mobileDrawerRef = useRef<HTMLElement | null>(null);
+  const mobileDrawerNavRef = useRef<HTMLElement | null>(null);
   const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
-  const outsideTapRef = useRef<{ x: number; y: number } | null>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const router = useRouter();
@@ -134,41 +134,45 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
     };
   }, []);
 
-  // Allow full native scrolling/dragging behind the partial drawer, while a clean tap outside closes it
+  // Strictly lock background page scrolling when the mobile drawer is open (only the drawer menu scrolls)
   useEffect(() => {
     if (!mobileMenuOpen) {
       setDrawerDragX(0);
       return;
     }
 
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (
-        mobileDrawerRef.current?.contains(target) ||
-        mobileToggleRef.current?.contains(target)
-      ) {
-        outsideTapRef.current = null;
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overscrollBehavior = "none";
+
+    // Block touchmove & wheel events anywhere outside the scrollable menu list (ensures right-side backdrop never scrolls on iOS/Android/Desktop)
+    const preventOutsideScroll = (e: Event) => {
+      const target = e.target as Node | null;
+      const nav = mobileDrawerNavRef.current;
+      if (target && nav && nav.contains(target) && nav.scrollHeight > nav.clientHeight) {
         return;
       }
-      outsideTapRef.current = { x: e.clientX, y: e.clientY };
+      e.preventDefault();
     };
 
-    const onPointerUp = (e: PointerEvent) => {
-      const start = outsideTapRef.current;
-      outsideTapRef.current = null;
-      if (!start) return;
-      const dist = Math.hypot(e.clientX - start.x, e.clientY - start.y);
-      // Close ONLY on a stationary tap (< 10px); drags/scrolls keep background scrolling unobstructed
-      if (dist < 10) {
-        setMobileMenuOpen(false);
-      }
-    };
+    document.addEventListener("touchmove", preventOutsideScroll, { passive: false });
+    document.addEventListener("wheel", preventOutsideScroll, { passive: false });
 
-    document.addEventListener("pointerdown", onPointerDown, { passive: true });
-    document.addEventListener("pointerup", onPointerUp, { passive: true });
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("pointerup", onPointerUp);
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overscrollBehavior = prevBodyOverscroll;
+      document.removeEventListener("touchmove", preventOutsideScroll);
+      document.removeEventListener("wheel", preventOutsideScroll);
     };
   }, [mobileMenuOpen]);
 
@@ -425,16 +429,17 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
       </div>
     </header>
 
-    {/* Non-Blocking Subtle Dim Tint (pointer-events-none so background page scrolls & moves freely!) */}
+    {/* Scroll-Locking Backdrop Overlay (blocks right-side scroll/interaction; tap closes menu) */}
     <div
       aria-hidden="true"
+      onClick={() => setMobileMenuOpen(false)}
       className={
-        "lg:hidden fixed inset-0 z-[55] bg-[#1C1613]/15 pointer-events-none transition-opacity duration-200 " +
-        (mobileMenuOpen ? "opacity-100" : "opacity-0")
+        "lg:hidden fixed inset-0 z-[55] bg-[#1C1613]/35 backdrop-blur-[1.5px] touch-none overscroll-none transition-opacity duration-200 " +
+        (mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none")
       }
     />
 
-    {/* Partial-Width Left Side Drawer (Gemini-Style · ~76% width, rounded right edge, background remains scrollable) */}
+    {/* Partial-Width Left Side Drawer (only the drawer menu is scrollable while open) */}
     <aside
       ref={mobileDrawerRef}
       aria-label="Menu Navigasi Mobile"
@@ -491,8 +496,9 @@ export default function Navbar({ onOpenSavedDrawer }: NavbarProps) {
 
       {/* Scrollable Menu List */}
       <nav
+        ref={mobileDrawerNavRef}
         aria-label="Daftar Menu Mobile"
-        className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 space-y-1"
+        className="flex-1 overflow-y-auto overscroll-contain touch-pan-y px-3 py-3 space-y-1"
       >
         {[
           { name: "Home · AI Stylist", href: "/", icon: Sparkles },
