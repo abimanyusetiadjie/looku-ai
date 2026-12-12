@@ -34,8 +34,11 @@ function compileRagModules() {
     { cwd: ROOT, stdio: "pipe" }
   );
 
-  const engine = require(path.join(DIST_DIR, "rag-engine.js"));
-  const verifier = require(path.join(DIST_DIR, "rag-verifier.js"));
+  const libBase = fs.existsSync(path.join(DIST_DIR, "src", "lib", "rag-engine.js"))
+    ? path.join(DIST_DIR, "src", "lib")
+    : DIST_DIR;
+  const engine = require(path.join(libBase, "rag-engine.js"));
+  const verifier = require(path.join(libBase, "rag-verifier.js"));
   return { engine, verifier };
 }
 

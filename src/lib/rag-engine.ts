@@ -16,6 +16,7 @@ import path from "node:path";
 import {
   classifyGarmentProfile,
   computeHonestOutfitCoherence,
+  evaluateSetPairwiseQuality,
   getCanonicalHonestColor as compatGetCanonicalHonestColor,
   getGarmentFormalityLevel as compatGetGarmentFormalityLevel,
   inferEffectiveGender as compatInferEffectiveGender,
@@ -23,15 +24,18 @@ import {
   isOldMoneyQuery,
   passesStrictGender,
   validateOutfitCombination,
+  type HonestColorResolution,
 } from "./outfit-compatibility";
 import type {
   RagCatalogSku,
+  RagClarifyingOption,
   RagQueryIntent,
   RagScoredSku,
   RagSessionContext,
   RagSkuCategory,
   RagSlotCandidates,
   RagTelemetry,
+  RagUserTasteProfile,
 } from "./rag-types";
 
 const EMBED_MODEL = "gemini-embedding-001";
@@ -68,7 +72,8 @@ interface Bm25Store {
 // Module-level singleton cache (warm across requests on Node runtime)
 let cachedStore: Bm25Store | null = null;
 const queryEmbedCache = new Map<string, { vec: Float32Array; ts: number }>();
-const QUERY_EMBED_TTL_MS = 10 * 60 * 1000;
+const QUERY_EMBED_TTL_MS = 30 * 60 * 1000;
+const QUERY_EMBED_MAX_ENTRIES = 500;
 
 // Indonesian <-> English fashion synonym expansion for BM25 recall (tight, zero cross-subcategory pollution)
 const SYNONYM_MAP: Record<string, string[]> = {
@@ -990,9 +995,16 @@ export function extractRagIntent(
   // Reaction feedback on colors ("ga suka warnanya" / "ganti warna" -> avoid last turn's dominant colors)
   const dislikesPrevColor = /\b(ga suka warnanya|gak suka warnanya|nggak suka warnanya|tidak suka warnanya|ganti warna|tukar warna|warna lain)\b/.test(reqText);
   if (dislikesPrevColor && prev?.lastItems?.length) {
+    const storeLookup = loadRagStore().skuById;
     for (const prevIt of prev.lastItems) {
       const ck = COLOR_KEYWORDS.find((c) => c.re.test(prevIt.color || prevIt.name));
-      if (ck) pushAvoidColor(ck.canonical);
+      if (ck) {
+        pushAvoidColor(ck.canonical);
+      } else if (prevIt.id) {
+        const prevSku = storeLookup.get(prevIt.id);
+        const visualCanon = prevSku ? getCanonicalHonestColor(prevSku).canonical : null;
+        if (visualCanon) pushAvoidColor(visualCanon);
+      }
     }
   }
   if (avoidColors.length === 0 && !isGenderSwitch && !looksLikeFreshRequest && prev?.avoidColors?.length) {
@@ -1310,12 +1322,24 @@ export function extractRagIntent(
 // STAGE 2: HYBRID VECTOR (GEMINI 256d) + BM25 + METADATA RETRIEVAL
 // ============================================================
 
-async function embedQuery(semanticQuery: string, apiKey?: string): Promise<Float32Array | null> {
-  if (!apiKey) return null;
-  const cacheKey = semanticQuery.slice(0, 220).toLowerCase();
+async function embedQuery(
+  semanticQuery: string,
+  apiKey?: string
+): Promise<{ vec: Float32Array | null; cacheHit: boolean }> {
+  if (!apiKey) return { vec: null, cacheHit: false };
+  // P5: Normalized semantic cache key (deduplicates whitespace, punctuation, and case variants)
+  const cacheKey = semanticQuery
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 220);
   const hit = queryEmbedCache.get(cacheKey);
   if (hit && Date.now() - hit.ts < QUERY_EMBED_TTL_MS) {
-    return hit.vec;
+    // LRU touch
+    queryEmbedCache.delete(cacheKey);
+    queryEmbedCache.set(cacheKey, hit);
+    return { vec: hit.vec, cacheHit: true };
   }
 
   const controller = new AbortController();
@@ -1335,10 +1359,10 @@ async function embedQuery(semanticQuery: string, apiKey?: string): Promise<Float
         }),
       }
     );
-    if (!res.ok) return null;
+    if (!res.ok) return { vec: null, cacheHit: false };
     const data = await res.json();
     const values: number[] | undefined = data?.embedding?.values;
-    if (!values || values.length !== EMBED_DIMS) return null;
+    if (!values || values.length !== EMBED_DIMS) return { vec: null, cacheHit: false };
 
     let norm = 0;
     for (let i = 0; i < values.length; i++) norm += values[i] * values[i];
@@ -1346,17 +1370,155 @@ async function embedQuery(semanticQuery: string, apiKey?: string): Promise<Float
     const vec = new Float32Array(EMBED_DIMS);
     for (let i = 0; i < EMBED_DIMS; i++) vec[i] = values[i] / norm;
 
-    if (queryEmbedCache.size > 150) {
+    if (queryEmbedCache.size >= QUERY_EMBED_MAX_ENTRIES) {
       const oldest = queryEmbedCache.keys().next().value;
       if (oldest) queryEmbedCache.delete(oldest);
     }
     queryEmbedCache.set(cacheKey, { vec, ts: Date.now() });
-    return vec;
+    return { vec, cacheHit: false };
+  } catch {
+    return { vec: null, cacheHit: false };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * P5: Optional Hybrid Cloud Supabase pgvector RPC lookup (`match_fashion_skus`).
+ * Activated cleanly when `ENABLE_SUPABASE_PGVECTOR=true` and Supabase credentials are configured;
+ * automatically falls back in <2ms to local in-memory 256-d int8 vector store when disabled or unreachable.
+ */
+async function querySupabasePgvectorScores(
+  queryVec: Float32Array | null
+): Promise<Map<string, number> | null> {
+  if (
+    !queryVec ||
+    process.env.ENABLE_SUPABASE_PGVECTOR !== "true" ||
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    return null;
+  }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1600);
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/match_fashion_skus`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          query_embedding: Array.from(queryVec),
+          match_count: 160,
+        }),
+      }
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{ id?: string; similarity?: number }>;
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    const map = new Map<string, number>();
+    for (const r of rows) {
+      if (r?.id && typeof r.similarity === "number") {
+        map.set(r.id, Math.max(0, Math.min(1, r.similarity)));
+      }
+    }
+    return map.size > 0 ? map : null;
   } catch {
     return null;
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/**
+ * P6: Smart Ambiguous-Query Disambiguation Builder.
+ * Detects underspecified requests (missing gender, occasion, or budget on broad queries) and
+ * returns crisp 1-tap clarifying chips while STILL providing an immediate curated starter look!
+ */
+export function buildClarifyingOptions(
+  intent: RagQueryIntent,
+  hasActiveSession = false
+): RagClarifyingOption[] {
+  if (hasActiveSession || intent.inheritedFromMemory) return [];
+
+  const options: RagClarifyingOption[] = [];
+  const raw = (intent.rawQuery || "").trim();
+  const missingGender = intent.gender === "any";
+  const defaultOccOnly =
+    intent.occasions.every((o) => o === "hangout" || o === "santai") &&
+    !/\b(hangout|nongkrong|ngopi|kafe|santai|weekend|liburan|pantai|date|dating|konser|bukber|kasual|casual)\b/i.test(
+      raw
+    );
+  const missingBudget = !intent.maxTotalBudgetRp && !intent.minTotalBudgetRp;
+
+  // Trigger clarifiers when query is genuinely broad/underspecified (e.g. "rekomen baju merah", "cari outfit dong", "baju buat acara besok")
+  const isAmbiguous =
+    (missingGender && (defaultOccOnly || intent.isSingleSlotSearch)) ||
+    (defaultOccOnly && missingBudget && !intent.ownedItem && intent.vibes.length === 0);
+
+  if (!isAmbiguous) return [];
+
+  const colorTag = intent.preferredColors[0]
+    ? intent.preferredColors[0] === "Burgundy / Red"
+      ? "merah"
+      : intent.preferredColors[0].split("/")[0].trim().toLowerCase()
+    : "";
+
+  if (missingGender) {
+    options.push({
+      label: "Khusus Pria",
+      prompt: `${raw} khusus pria`,
+      dimension: "gender",
+    });
+    options.push({
+      label: "Khusus Wanita",
+      prompt: `${raw} khusus wanita`,
+      dimension: "gender",
+    });
+    options.push({
+      label: "Mode Hijab",
+      prompt: `${raw} untuk wanita berhijab`,
+      dimension: "gender",
+    });
+  }
+
+  if (defaultOccOnly && options.length < 4) {
+    options.push({
+      label: "Buat Ngantor",
+      prompt: `${raw} untuk ke kantor`,
+      dimension: "occasion",
+    });
+    if (options.length < 4) {
+      options.push({
+        label: "Buat Kuliah / Santai",
+        prompt: `${raw} untuk kuliah santai`,
+        dimension: "occasion",
+      });
+    }
+  }
+
+  if (intent.isSingleSlotSearch && options.length < 5) {
+    options.push({
+      label: "Jadikan Setelan Lengkap",
+      prompt: colorTag
+        ? `Buatkan setelan outfit lengkap dengan sentuhan warna ${colorTag}`
+        : `Jadikan rekomendasi tadi satu setelan outfit lengkap`,
+      dimension: "expand",
+    });
+  } else if (missingBudget && options.length < 5) {
+    options.push({
+      label: "Budget ≤ 1 Juta",
+      prompt: `${raw} budget maksimal 1 juta`,
+      dimension: "budget",
+    });
+  }
+
+  return options.slice(0, 4);
 }
 
 function dotCosineInt8(queryVec: Float32Array, skuVec: Int8Array): number {
@@ -1385,13 +1547,8 @@ function computeBm25(queryTerms: string[], skuId: string, store: Bm25Store): num
   return score;
 }
 
-// Canonical color resolution backed by honest title/metadata inspection (delegates to unified outfit-compatibility engine)
-export function getCanonicalHonestColor(sku: RagCatalogSku): {
-  canonical: string | null;
-  label: string;
-  hex: string | null;
-  isFallback: boolean;
-} {
+// Canonical color resolution backed by pixel-verified photo colors + metadata (delegates to unified outfit-compatibility engine)
+export function getCanonicalHonestColor(sku: RagCatalogSku): HonestColorResolution {
   return compatGetCanonicalHonestColor(sku);
 }
 
@@ -1624,7 +1781,8 @@ function computeMetadataScore(
   sku: RagCatalogSku,
   intent: RagQueryIntent,
   slotBudgetCap: number | null,
-  slotBudgetMin: number | null
+  slotBudgetMin: number | null,
+  userTaste?: RagUserTasteProfile | null
 ): number {
   let score = 0.30;
   const name = sku.name || "";
@@ -1686,12 +1844,15 @@ function computeMetadataScore(
     }
   }
 
-  // 4. Honest color preference / harmony
+  // 4. P1 Pixel-Verified Visual Color Preference / Harmony
   const honest = getCanonicalHonestColor(sku);
   const firstOwnedColor = intent.ownedItem?.color;
   if (intent.preferredColors.length > 0) {
     if (honest.canonical && intent.preferredColors.includes(honest.canonical)) {
-      score += 0.26;
+      const visualPurityBoost = honest.isVisuallyVerified ? Math.min(0.12, (honest.visualRatio || 0.5) * 0.14) : 0;
+      score += 0.30 + visualPurityBoost;
+    } else if (honest.secondaryCanonical && intent.preferredColors.includes(honest.secondaryCanonical)) {
+      score += 0.12;
     } else if (
       honest.canonical &&
       intent.preferredColors.includes("Black") &&
@@ -1699,13 +1860,34 @@ function computeMetadataScore(
     ) {
       score += 0.06;
     } else if (!honest.isFallback && honest.canonical) {
-      score -= 0.14;
+      score -= 0.22;
     }
   } else if (firstOwnedColor) {
     if (honest.canonical && honest.canonical === firstOwnedColor && sku.category !== "outer_hijab") {
       score -= 0.10;
     } else if (honest.canonical && ["Black", "Navy", "Beige / Sand", "Brown / Earth", "Charcoal / Gray", "White / Ivory"].includes(honest.canonical)) {
       score += 0.10;
+    }
+  }
+
+  // 4b. P3 Gentle Privacy-Safe Taste Personalization (NEVER overrides explicit user constraints!)
+  if (userTaste && (userTaste.interactionCount || 0) > 0) {
+    if (userTaste.dislikedSkuIds?.includes(sku.id)) {
+      score -= 0.24;
+    }
+    if (intent.preferredColors.length === 0 && userTaste.preferredColors?.length && honest.canonical) {
+      if (userTaste.preferredColors.some((tc) => tc.toLowerCase().includes(honest.canonical!.toLowerCase()) || honest.label.toLowerCase().includes(tc.toLowerCase()))) {
+        score += 0.06;
+      }
+    }
+    if (userTaste.likedBrands?.length) {
+      const sb = (sku.brand || "").toLowerCase();
+      if (userTaste.likedBrands.some((lb) => lb.toLowerCase() === sb)) {
+        score += 0.05;
+      }
+    }
+    if (typeof userTaste.preferredFormality === "number" && Math.abs(profile.formality - userTaste.preferredFormality) === 0) {
+      score += 0.03;
     }
   }
 
@@ -1743,6 +1925,7 @@ export interface HybridRetrievalOutput {
   candidates: RagSlotCandidates;
   assembledOutfit: RagScoredSku[];
   totalPriceRp: number;
+  clarifyingOptions: RagClarifyingOption[];
   telemetry: RagTelemetry;
 }
 
@@ -1752,12 +1935,14 @@ export async function runHybridRagRetrieval(
     apiKey?: string;
     vision?: VisionSignal | null;
     previousContext?: RagSessionContext | null;
+    userTaste?: RagUserTasteProfile | null;
     topKPerSlot?: number;
   }
 ): Promise<HybridRetrievalOutput> {
   const tStart = performance.now();
   const store = loadRagStore();
   const intent = extractRagIntent(message, options?.vision, options?.previousContext);
+  const userTaste = options?.userTaste || null;
   const topK = options?.topKPerSlot ?? 4;
   const asksVariety =
     /\b(ganti|tukar|opsi lain|alternatif|pilihan lain|beda lagi|yang lain|cari lagi|acak lagi|coba lagi|lainnya|terlalu mahal|ga suka|gak suka|kurang formal|kurang santai)\b/i.test(
@@ -1772,9 +1957,13 @@ export async function runHybridRagRetrieval(
       : []
   );
 
-  // Query embedding via Gemini 256d (if vectors exist in index and API key available)
-  const queryVec =
-    store.embeddedCount > 0 ? await embedQuery(intent.semanticQuery, options?.apiKey) : null;
+  // P5: Query embedding via Gemini 256d with Dual-Layer LRU Semantic Cache + optional Supabase pgvector hybrid lookup
+  const embedResult =
+    store.embeddedCount > 0
+      ? await embedQuery(intent.semanticQuery, options?.apiKey)
+      : { vec: null, cacheHit: false };
+  const queryVec = embedResult.vec;
+  const pgvectorScores = await querySupabasePgvectorScores(queryVec);
   const queryTerms = tokenize(intent.semanticQuery);
 
   // Base hard filter: universal garment hygiene + strict bilingual/hijab gender + avoidColors/avoidSubCategories (NEVER relaxed!)
@@ -1834,6 +2023,44 @@ export async function runHybridRagRetrieval(
         slotPool = brandMatches;
       }
     }
+
+    // P1: Hard Visual Pixel-Color Priority Filter (guarantees "baju merah", "all black", "sneakers putih" match REAL PHOTO PIXELS!)
+    if (intent.preferredColors.length > 0 && intent.neededSlots.includes(slot)) {
+      const primaryVisualMatches = slotPool.filter((s) => {
+        const hc = getCanonicalHonestColor(s);
+        return Boolean(hc.canonical && intent.preferredColors.includes(hc.canonical));
+      });
+      const secondaryVisualMatches = slotPool.filter((s) => {
+        const hc = getCanonicalHonestColor(s);
+        return Boolean(
+          (hc.canonical && intent.preferredColors.includes(hc.canonical)) ||
+            (hc.secondaryCanonical && intent.preferredColors.includes(hc.secondaryCanonical))
+        );
+      });
+
+      if (intent.isSingleSlotSearch) {
+        if (primaryVisualMatches.length >= 2) {
+          slotPool = primaryVisualMatches;
+        } else if (secondaryVisualMatches.length >= 1) {
+          slotPool = secondaryVisualMatches;
+        }
+      } else if (intent.monochromeRequested) {
+        if (primaryVisualMatches.length >= 2) {
+          slotPool = primaryVisualMatches;
+        } else if (intent.preferredColors.includes("Black")) {
+          const darkMatches = slotPool.filter((s) => {
+            const c = getCanonicalHonestColor(s).canonical;
+            return c === "Black" || c === "Charcoal / Gray" || c === "Navy";
+          });
+          if (darkMatches.length >= 2) slotPool = darkMatches;
+        } else if (secondaryVisualMatches.length >= 2) {
+          slotPool = secondaryVisualMatches;
+        }
+      } else if (intent.preferredColors.length >= 2 && primaryVisualMatches.length >= 2) {
+        slotPool = primaryVisualMatches;
+      }
+    }
+
     filteredPoolCount += slotPool.length;
 
     const slotBudgetCap = intent.maxTotalBudgetRp
@@ -1847,14 +2074,15 @@ export async function runHybridRagRetrieval(
         : Math.round((intent.minTotalBudgetRp * slotWeight[slot]) / activeWeightSum)
       : null;
 
-    // Score BM25, Dense 256-d Vector, and Metadata per-slot, then fuse via Reciprocal Rank Fusion (RRF, k=60)
+    // Score BM25, Dense 256-d Vector (Supabase pgvector or In-Memory), and Metadata per-slot, then fuse via RRF (k=60)
     const rawBm25 = slotPool.map((s) => computeBm25(queryTerms, s.id, store));
     const maxBm25 = Math.max(0.0001, ...rawBm25);
     const rawVec = slotPool.map((s) => {
+      if (pgvectorScores && pgvectorScores.has(s.id)) return pgvectorScores.get(s.id)!;
       const skuVec = store.vectors[s.id];
       return queryVec && skuVec ? dotCosineInt8(queryVec, skuVec) : 0;
     });
-    const rawMeta = slotPool.map((s) => computeMetadataScore(s, intent, slotBudgetCap, slotBudgetMin));
+    const rawMeta = slotPool.map((s) => computeMetadataScore(s, intent, slotBudgetCap, slotBudgetMin, userTaste));
     const hasAnyVec = Boolean(queryVec && slotPool.some((s) => Boolean(store.vectors[s.id])));
 
     const rankOrder = (vals: number[]): number[] => {
@@ -2064,6 +2292,10 @@ export async function runHybridRagRetrieval(
 
       const distinctBrands = new Set(combo.map((c) => (c.brand || "").toLowerCase()).filter(Boolean)).size;
       if (distinctBrands >= 2) bonus += 0.06;
+
+      // 5. P2 Pairwise Silhouette Proportion, Pattern-Clash Prevention & Texture Synergy
+      const pw = evaluateSetPairwiseQuality(combo, { hijabRequired: intent.hijabRequired });
+      bonus += pw.totalDelta;
     }
 
     return bonus;
@@ -2210,8 +2442,26 @@ export async function runHybridRagRetrieval(
     ? { score: 95, label: "Single-Category Curated Match" }
     : computeOutfitCoherenceScore(bestCombo, intent.ownedItem, Boolean(intent.monochromeRequested));
 
+  const visualColorMatchedCount =
+    intent.preferredColors.length > 0
+      ? bestCombo.filter((s) => {
+          const hc = getCanonicalHonestColor(s);
+          return Boolean(
+            (hc.canonical && intent.preferredColors.includes(hc.canonical)) ||
+              (hc.secondaryCanonical && intent.preferredColors.includes(hc.secondaryCanonical))
+          );
+        }).length
+      : bestCombo.filter((s) => Boolean(getCanonicalHonestColor(s).isVisuallyVerified)).length;
+
+  const finalPairwise = evaluateSetPairwiseQuality(bestCombo, { hijabRequired: intent.hijabRequired });
+  const clarifyingOptions = buildClarifyingOptions(intent, Boolean(options?.previousContext?.lastItems?.length));
+
   const telemetry: RagTelemetry = {
-    mode: queryVec ? "hybrid_in_memory_vector" : "hybrid_bm25_fallback",
+    mode: pgvectorScores
+      ? "supabase_pgvector"
+      : queryVec
+      ? "hybrid_in_memory_vector"
+      : "hybrid_bm25_fallback",
     catalogSize: store.skus.length,
     filteredPoolSize: filteredPoolCount,
     embeddingUsed: Boolean(queryVec),
@@ -2225,6 +2475,11 @@ export async function runHybridRagRetrieval(
     coherenceScore: coherence.score,
     domainGuardClass: "fashion",
     unavailableNoticeActive: Boolean(intent.unavailableNotice),
+    cacheHit: embedResult.cacheHit,
+    visualColorMatchedCount,
+    patternClashesPrevented: finalPairwise.patternClashes === 0 ? 1 : 0,
+    personalizationApplied: Boolean(userTaste && (userTaste.interactionCount || 0) > 0),
+    clarificationSuggested: clarifyingOptions.length > 0,
   };
 
   return {
@@ -2232,6 +2487,7 @@ export async function runHybridRagRetrieval(
     candidates,
     assembledOutfit: bestCombo,
     totalPriceRp,
+    clarifyingOptions,
     telemetry,
   };
 }

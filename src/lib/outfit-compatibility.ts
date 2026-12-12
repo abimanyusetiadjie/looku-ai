@@ -12,6 +12,7 @@
  */
 
 import { resolveHonestColor } from "./compare-insights";
+import { getVisualColorEntry } from "./visual-color-map";
 import type { RagCatalogSku, RagQueryIntent, RagSkuCategory } from "./rag-types";
 
 export type GarmentLayerRole =
@@ -37,11 +38,25 @@ export type GarmentClimate = "tropical_light" | "all_season" | "cold_winter";
 
 export type CompatibilityGender = "pria" | "wanita" | "hijab" | "any";
 
+export type GarmentSilhouette = "fitted" | "regular" | "relaxed";
+
+export type GarmentTextureGroup =
+  | "structured_tailored"
+  | "soft_knit"
+  | "denim_canvas"
+  | "leather_suede"
+  | "silk_satin"
+  | "tech_sport"
+  | "cotton_linen";
+
 export interface HonestColorResolution {
   canonical: string | null;
+  secondaryCanonical?: string | null;
   label: string;
   hex: string | null;
   isFallback: boolean;
+  isVisuallyVerified?: boolean;
+  visualRatio?: number;
 }
 
 export interface GarmentProfile {
@@ -50,6 +65,9 @@ export interface GarmentProfile {
   layerRole: GarmentLayerRole;
   formality: 0 | 1 | 2 | 3;
   climate: GarmentClimate;
+  silhouette: GarmentSilhouette;
+  textureGroup: GarmentTextureGroup;
+  isPatterned: boolean;
   isMisclassifiedSlot: boolean;
   isNonWearableOrNovelty: boolean;
   isComplementEligible: boolean;
@@ -170,9 +188,23 @@ const profileCache = new WeakMap<RagCatalogSku, GarmentProfile>();
 // ============================================================
 
 export function getCanonicalHonestColor(sku: RagCatalogSku): HonestColorResolution {
+  // P1: True pixel-level visual color from `data/rag-visual-colors.json` (1,000/1,000 real product photos)
+  const visual = getVisualColorEntry(sku.id);
+  if (visual && visual.c && visual.r >= 0.25) {
+    const honest = resolveHonestColor(sku);
+    return {
+      canonical: visual.c,
+      secondaryCanonical: visual.s || null,
+      label: honest.label,
+      hex: visual.h || honest.hex,
+      isFallback: false,
+      isVisuallyVerified: true,
+      visualRatio: visual.r,
+    };
+  }
   const honest = resolveHonestColor(sku);
   if (honest.isFallback) {
-    return { canonical: null, label: honest.label, hex: null, isFallback: true };
+    return { canonical: null, label: honest.label, hex: null, isFallback: true, isVisuallyVerified: false };
   }
   const hit = COLOR_KEYWORDS.find((ck) => ck.re.test(honest.label));
   return {
@@ -180,6 +212,7 @@ export function getCanonicalHonestColor(sku: RagCatalogSku): HonestColorResoluti
     label: honest.label,
     hex: honest.hex,
     isFallback: false,
+    isVisuallyVerified: false,
   };
 }
 
@@ -252,7 +285,9 @@ export function classifyGarmentProfile(sku: RagCatalogSku): GarmentProfile {
 
   const isBeachOrSwim = BEACH_SWIM_RE.test(name);
   const isHeavyWinter = HEAVY_WINTER_RE.test(name);
-  const isSportOrActivewear = SPORT_ACTIVEWEAR_RE.test(name);
+  const isSportOrActivewear =
+    SPORT_ACTIVEWEAR_RE.test(name) &&
+    !(sku.category === "bawahan" && (sku.subCategory === "jeans" || /\b(jeans?|denim|selvedge|chino|khaki)\b/i.test(name)));
   const isTurtleneckOrMockNeck = /\b(turtleneck|mock\s*neck)\b/i.test(name);
 
   // 1. Detect misclassified slots & true physical layer role
@@ -461,12 +496,46 @@ export function classifyGarmentProfile(sku: RagCatalogSku): GarmentProfile {
     !(sku.category === "atasan" && /\b(underscrub|compression|tank\s*top.*letter|graphic.*funny)\b/i.test(name)) &&
     !(sku.category === "outer_hijab" && /\b(paisley.*tuxedo|tuxedo\s+vest)\b/i.test(name));
 
+  // 7. P2 Silhouette, Pattern & Texture Profile (Pairwise Outfit Compatibility Graph)
+  const visualEntry = getVisualColorEntry(sku.id);
+  let silhouette: GarmentSilhouette = "regular";
+  if (/\b(oversized|loose[- ]?fit|loose\b|relaxed[- ]?fit|wide[- ]?leg|baggy|boxy|flowy|palazzo|maxi|draped|slouchy|flare|a[- ]?line|boyfriend|batwing|tunic)\b/i.test(name)) {
+    silhouette = "relaxed";
+  } else if (/\b(slim[- ]?fit|fitted|skinny|tailored|pencil\s+skirt|tapered|stretchy\s+fitted|bodycon|compression)\b/i.test(name)) {
+    silhouette = "fitted";
+  }
+
+  const isPatterned =
+    Boolean(visualEntry?.p) ||
+    /\b(plaid|striped|stripes|floral|leopard|snake\s*print|polka\s*dot|camo|camouflage|houndstooth|paisley|tie[- ]?dye|color\s*block|cheetah|zebra|tropical|hawaiian|printed|graphic|argyle|gingham|checkered|allover\s*print)\b/i.test(
+      name
+    );
+
+  const matAndName = `${sku.material || ""} ${name}`.toLowerCase();
+  let textureGroup: GarmentTextureGroup = "cotton_linen";
+  if (/\b(wool|tweed|ponte|tailored|blazer|suit|worsted|velvet|gabardine|slacks|trouser)\b/.test(matAndName)) {
+    textureGroup = "structured_tailored";
+  } else if (/\b(leather|suede|nubuck|patent|faux\s+leather)\b/.test(matAndName)) {
+    textureGroup = "leather_suede";
+  } else if (/\b(silk|satin|chiffon|charmeuse|silky)\b/.test(matAndName)) {
+    textureGroup = "silk_satin";
+  } else if (/\b(denim|jeans?|canvas|chambray|duck\s+cloth)\b/.test(matAndName)) {
+    textureGroup = "denim_canvas";
+  } else if (/\b(knit|knitted|sweater|cardigan|cashmere|merino|cable\s+knit|ribbed|waffle|fleece|sherpa|jersey)\b/.test(matAndName)) {
+    textureGroup = "soft_knit";
+  } else if (/\b(dry\s*fit|moisture\s*wicking|spandex|nylon|mesh|quick\s*dry|athletic|workout|performance|tech|polyester.*sport)\b/.test(matAndName)) {
+    textureGroup = "tech_sport";
+  }
+
   const profile: GarmentProfile = {
     skuId: sku.id,
     effectiveGender,
     layerRole,
     formality,
     climate,
+    silhouette,
+    textureGroup,
+    isPatterned,
     isMisclassifiedSlot,
     isNonWearableOrNovelty,
     isComplementEligible,
@@ -630,6 +699,12 @@ export function isEditorialForOccasion(
   if (isSport) {
     if (p.formality >= 2) return false;
     if (p.layerRole === "dress_onepiece" || p.layerRole === "shoe_formal" || p.layerRole === "shoe_boot") return false;
+    if (
+      sku.category === "bawahan" &&
+      (sku.subCategory === "jeans" || /\b(jeans?|denim|selvedge|chino|khaki)\b/i.test(name))
+    ) {
+      return false;
+    }
     return true;
   }
 
@@ -832,6 +907,95 @@ export function pairHonestColorCompatibility(a: RagCatalogSku, b: RagCatalogSku)
   return 0.62;
 }
 
+/**
+ * P2 — Pairwise Outfit Compatibility Graph Score (Silhouette Proportion + Pattern-Clash + Texture Synergy).
+ * Returns a bounded adjustment in [-0.28, +0.26] for ranking & coherence scoring.
+ */
+export function scorePairwiseCompatibility(
+  a: RagCatalogSku,
+  b: RagCatalogSku,
+  opts?: { hijabRequired?: boolean }
+): { delta: number; patternClash: boolean; proportionSynergy: boolean; textureSynergy: boolean } {
+  const pa = classifyGarmentProfile(a);
+  const pb = classifyGarmentProfile(b);
+  let delta = 0;
+  let patternClash = false;
+  let proportionSynergy = false;
+  let textureSynergy = false;
+
+  const isCoreClothing = (s: RagCatalogSku) =>
+    s.category === "atasan" || s.category === "bawahan" || s.category === "outer_hijab";
+
+  // 1. Pattern-Clash Prevention: avoid stacking two loud busy patterns on core garments
+  if (isCoreClothing(a) && isCoreClothing(b)) {
+    if (pa.isPatterned && pb.isPatterned) {
+      delta -= 0.18;
+      patternClash = true;
+    } else if (pa.isPatterned !== pb.isPatterned) {
+      delta += 0.06; // One focal statement pattern anchored by solid companion
+    }
+  }
+
+  // 2. Silhouette Proportion Balance (Top/Outer vs Bottom)
+  const aIsUpper = a.category === "atasan" || a.category === "outer_hijab";
+  const bIsLower = b.category === "bawahan";
+  const bIsUpper = b.category === "atasan" || b.category === "outer_hijab";
+  const aIsLower = a.category === "bawahan";
+  if ((aIsUpper && bIsLower) || (bIsUpper && aIsLower)) {
+    const upperSil = aIsUpper ? pa.silhouette : pb.silhouette;
+    const lowerSil = aIsLower ? pa.silhouette : pb.silhouette;
+    if (
+      (upperSil === "fitted" && lowerSil === "relaxed") ||
+      (upperSil === "relaxed" && lowerSil === "fitted")
+    ) {
+      delta += 0.10;
+      proportionSynergy = true;
+    } else if (upperSil === "relaxed" && lowerSil === "relaxed" && !opts?.hijabRequired) {
+      delta -= 0.06; // Keep modest hijab loose+loose unpenalized!
+    }
+  }
+
+  // 3. Material / Texture Synergy & Clash Guard
+  const pairTex = new Set<GarmentTextureGroup>([pa.textureGroup, pb.textureGroup]);
+  if (
+    (pairTex.has("structured_tailored") && (pairTex.has("leather_suede") || pairTex.has("silk_satin") || pairTex.has("cotton_linen"))) ||
+    (pairTex.has("denim_canvas") && (pairTex.has("cotton_linen") || pairTex.has("leather_suede") || pairTex.has("soft_knit"))) ||
+    (pairTex.has("soft_knit") && (pairTex.has("structured_tailored") || pairTex.has("leather_suede")))
+  ) {
+    delta += 0.06;
+    textureSynergy = true;
+  } else if (pairTex.has("structured_tailored") && pairTex.has("tech_sport")) {
+    delta -= 0.10;
+  }
+
+  return {
+    delta: Math.max(-0.28, Math.min(0.24, delta)),
+    patternClash,
+    proportionSynergy,
+    textureSynergy,
+  };
+}
+
+export function evaluateSetPairwiseQuality(
+  items: RagCatalogSku[],
+  opts?: { hijabRequired?: boolean }
+): { totalDelta: number; patternClashes: number; proportionHits: number; textureHits: number } {
+  let totalDelta = 0;
+  let patternClashes = 0;
+  let proportionHits = 0;
+  let textureHits = 0;
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      const r = scorePairwiseCompatibility(items[i], items[j], opts);
+      totalDelta += r.delta;
+      if (r.patternClash) patternClashes++;
+      if (r.proportionSynergy) proportionHits++;
+      if (r.textureSynergy) textureHits++;
+    }
+  }
+  return { totalDelta, patternClashes, proportionHits, textureHits };
+}
+
 export function computeHonestOutfitCoherence(
   items: RagCatalogSku[],
   ownedItem?: RagQueryIntent["ownedItem"],
@@ -888,7 +1052,13 @@ export function computeHonestOutfitCoherence(
   else if (spread === 2) score -= 10;
   else score -= 20;
 
-  // 4. Multi-brand Editorial Curation Bonus
+  // 4. P2 Pairwise Pattern-Clash & Proportion/Texture Cohesion
+  const pw = evaluateSetPairwiseQuality(items, { hijabRequired: opts?.hijabRequired });
+  if (pw.patternClashes > 0) score -= Math.min(12, pw.patternClashes * 6);
+  if (pw.proportionHits > 0) score += 2;
+  if (pw.textureHits > 0) score += 1;
+
+  // 5. Multi-brand Editorial Curation Bonus
   const distinctBrands = new Set(items.map((it) => (it.brand || "").toLowerCase()).filter(Boolean)).size;
   if (items.length >= 2 && distinctBrands >= 2) score += 2;
 
@@ -1160,10 +1330,14 @@ export function assembleUniversalSetForAnchor(
       // 2. Occasion match bonus
       if (sku.occasions.includes(inferredOccasion)) score += 0.18;
 
-      // 3. Honest Color Harmony with all currently chosen items
+      // 3. Honest Visual Color Harmony + P2 Pairwise Silhouette/Pattern/Texture Synergy
       const avgColorCompat =
         anchors.reduce((acc, a) => acc + pairHonestColorCompatibility(sku, a), 0) / Math.max(1, anchors.length);
       score += avgColorCompat * 0.35;
+      const avgPairwiseDelta =
+        anchors.reduce((acc, a) => acc + scorePairwiseCompatibility(sku, a, { hijabRequired }).delta, 0) /
+        Math.max(1, anchors.length);
+      score += avgPairwiseDelta;
 
       // 4. Neutral anchor preference for clean magazine aesthetic
       if (p.honestColor.canonical && NEUTRAL_COLORS.has(p.honestColor.canonical)) {

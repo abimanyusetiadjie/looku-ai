@@ -1,0 +1,5705 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-12T05:20:06.395Z",
+  "totalCatalog": 1000,
+  "extractedCount": 1000,
+  "failedCount": 0,
+  "patternedCount": 121,
+  "distribution": {
+    "Burgundy / Red": 72,
+    "Charcoal / Gray": 200,
+    "Beige / Sand": 72,
+    "White / Ivory": 136,
+    "Blue / Denim": 85,
+    "Olive / Green": 26,
+    "Brown / Earth": 51,
+    "Black": 239,
+    "Terracotta / Orange": 10,
+    "Rose / Pink": 32,
+    "Navy": 60,
+    "Mustard / Gold": 8,
+    "Plum / Lavender": 9
+  },
+  "colors": {
+    "B0BRXRBDZ7": {
+      "c": "Burgundy / Red",
+      "h": "#CC262B",
+      "r": 0.506,
+      "s": "Black"
+    },
+    "B09V59WHVJ": {
+      "c": "Charcoal / Gray",
+      "h": "#535353",
+      "r": 0.605,
+      "s": "Black"
+    },
+    "B077PDM5L8": {
+      "c": "Beige / Sand",
+      "h": "#C9AC9F",
+      "r": 0.412
+    },
+    "B08NZVWRC6": {
+      "c": "White / Ivory",
+      "h": "#EBEAEA",
+      "r": 0.588,
+      "s": "Charcoal / Gray"
+    },
+    "B0C2C9462Q": {
+      "c": "Burgundy / Red",
+      "h": "#784952",
+      "r": 0.363,
+      "s": "Black"
+    },
+    "B09KRJZWVM": {
+      "c": "Blue / Denim",
+      "h": "#2C3E81",
+      "r": 0.357,
+      "s": "Black"
+    },
+    "B0C2JBVSKK": {
+      "c": "Blue / Denim",
+      "h": "#2DBBFB",
+      "r": 0.813
+    },
+    "B07D6RXRTV": {
+      "c": "Olive / Green",
+      "h": "#0A693C",
+      "r": 0.674,
+      "s": "Charcoal / Gray"
+    },
+    "B082HCQSH5": {
+      "c": "Charcoal / Gray",
+      "h": "#7A777C",
+      "r": 0.399,
+      "s": "Black"
+    },
+    "B077KZ98YJ": {
+      "c": "White / Ivory",
+      "h": "#FEFDFC",
+      "r": 0.995
+    },
+    "B07WR65Y8D": {
+      "c": "Brown / Earth",
+      "h": "#73634D",
+      "r": 0.323,
+      "s": "Beige / Sand"
+    },
+    "B09687YD4P": {
+      "c": "Burgundy / Red",
+      "h": "#A02627",
+      "r": 0.531,
+      "s": "Black"
+    },
+    "B08DCPXD5H": {
+      "c": "Black",
+      "h": "#252529",
+      "r": 0.463,
+      "s": "Charcoal / Gray"
+    },
+    "B088T2ZDCS": {
+      "c": "Beige / Sand",
+      "h": "#D1BEA5",
+      "r": 0.696
+    },
+    "B081RSRB7S": {
+      "c": "Charcoal / Gray",
+      "h": "#77787C",
+      "r": 0.766,
+      "s": "Black"
+    },
+    "B07WRJZC89": {
+      "c": "Black",
+      "h": "#292929",
+      "r": 0.508,
+      "s": "Charcoal / Gray"
+    },
+    "B08K1ZJZ4N": {
+      "c": "Terracotta / Orange",
+      "h": "#E2A150",
+      "r": 0.955
+    },
+    "B08576MGMR": {
+      "c": "Black",
+      "h": "#2D2D2C",
+      "r": 0.709,
+      "s": "Charcoal / Gray"
+    },
+    "B0BZGVS86F": {
+      "c": "White / Ivory",
+      "h": "#FDFCFC",
+      "r": 0.396,
+      "s": "Brown / Earth"
+    },
+    "B01IHH663C": {
+      "c": "White / Ivory",
+      "h": "#F7F4ED",
+      "r": 0.494,
+      "s": "Rose / Pink"
+    },
+    "B07RT734XY": {
+      "c": "Brown / Earth",
+      "h": "#4E3D34",
+      "r": 0.936
+    },
+    "B07ZWR7622": {
+      "c": "Black",
+      "h": "#232323",
+      "r": 0.653,
+      "s": "Charcoal / Gray"
+    },
+    "B099J7SYB6": {
+      "c": "Charcoal / Gray",
+      "h": "#A09CB3",
+      "r": 0.566,
+      "s": "Blue / Denim",
+      "p": 1
+    },
+    "B07P8Q7CTC": {
+      "c": "Black",
+      "h": "#241F24",
+      "r": 0.583
+    },
+    "B0C4TT1L63": {
+      "c": "Black",
+      "h": "#1D1C1C",
+      "r": 0.521,
+      "s": "Charcoal / Gray"
+    },
+    "B07RXPWJXZ": {
+      "c": "White / Ivory",
+      "h": "#EBEEF4",
+      "r": 0.899
+    },
+    "B0C257VX4R": {
+      "c": "Burgundy / Red",
+      "h": "#862232",
+      "r": 0.942
+    },
+    "B0716YMLX9": {
+      "c": "Charcoal / Gray",
+      "h": "#5D5A5D",
+      "r": 0.471,
+      "s": "Black"
+    },
+    "B08DFLFPW8": {
+      "c": "Black",
+      "h": "#2D2D2E",
+      "r": 0.343,
+      "s": "Charcoal / Gray"
+    },
+    "B07DVRNJRH": {
+      "c": "Charcoal / Gray",
+      "h": "#69676A",
+      "r": 0.438,
+      "s": "Black"
+    },
+    "B09ZDRQY71": {
+      "c": "Black",
+      "h": "#222424",
+      "r": 0.584,
+      "s": "Charcoal / Gray"
+    },
+    "B09M728N79": {
+      "c": "White / Ivory",
+      "h": "#EBEBEA",
+      "r": 0.52,
+      "s": "Charcoal / Gray"
+    },
+    "B084TRCGF7": {
+      "c": "White / Ivory",
+      "h": "#EAEAEA",
+      "r": 0.498,
+      "s": "Charcoal / Gray"
+    },
+    "B08QYTLFG9": {
+      "c": "Charcoal / Gray",
+      "h": "#848484",
+      "r": 0.578,
+      "s": "Black"
+    },
+    "B0754NZL9S": {
+      "c": "Black",
+      "h": "#2C2B2C",
+      "r": 0.374,
+      "s": "Charcoal / Gray"
+    },
+    "B07B3SJ2C5": {
+      "c": "Charcoal / Gray",
+      "h": "#55565A",
+      "r": 0.489,
+      "s": "White / Ivory"
+    },
+    "B07WYDJSFL": {
+      "c": "Charcoal / Gray",
+      "h": "#C3C3C4",
+      "r": 0.516,
+      "s": "White / Ivory"
+    },
+    "B08NSMB68Y": {
+      "c": "Black",
+      "h": "#1E1E23",
+      "r": 0.818
+    },
+    "B0BW3KKXQ6": {
+      "c": "Charcoal / Gray",
+      "h": "#62605F",
+      "r": 0.64,
+      "s": "Black"
+    },
+    "B0896R3MB1": {
+      "c": "Blue / Denim",
+      "h": "#6BB4C2",
+      "r": 0.321,
+      "s": "Charcoal / Gray"
+    },
+    "B07HMPR7N8": {
+      "c": "Charcoal / Gray",
+      "h": "#565657",
+      "r": 0.698
+    },
+    "B0BC63SGTV": {
+      "c": "Burgundy / Red",
+      "h": "#C8172C",
+      "r": 0.927
+    },
+    "B0C4G3QY3Q": {
+      "c": "Charcoal / Gray",
+      "h": "#8F8985",
+      "r": 0.935
+    },
+    "B09G9L7PPQ": {
+      "c": "Black",
+      "h": "#232323",
+      "r": 0.552,
+      "s": "Charcoal / Gray"
+    },
+    "B07N2W2DMF": {
+      "c": "Charcoal / Gray",
+      "h": "#504F54",
+      "r": 0.266,
+      "s": "Black"
+    },
+    "B07LC54K26": {
+      "c": "Charcoal / Gray",
+      "h": "#8B858F",
+      "r": 0.32,
+      "s": "Black"
+    },
+    "B09575GMK4": {
+      "c": "Black",
+      "h": "#131314",
+      "r": 0.65,
+      "s": "Charcoal / Gray"
+    },
+    "B07BXCFTKF": {
+      "c": "Brown / Earth",
+      "h": "#644436",
+      "r": 0.565,
+      "s": "Terracotta / Orange"
+    },
+    "B07DDB8V6T": {
+      "c": "Charcoal / Gray",
+      "h": "#6B6A6E",
+      "r": 0.691
+    },
+    "B085W23D7X": {
+      "c": "Rose / Pink",
+      "h": "#CF3D76",
+      "r": 0.493,
+      "s": "White / Ivory"
+    },
+    "B0B6PL4D12": {
+      "c": "Burgundy / Red",
+      "h": "#97080D",
+      "r": 0.942
+    },
+    "B0032AMW4M": {
+      "c": "Burgundy / Red",
+      "h": "#C75F53",
+      "r": 0.951
+    },
+    "B06Y1Z8JVN": {
+      "c": "White / Ivory",
+      "h": "#DEDACE",
+      "r": 0.697,
+      "s": "Beige / Sand"
+    },
+    "B07CK1Y83M": {
+      "c": "Charcoal / Gray",
+      "h": "#7C7F88",
+      "r": 0.625,
+      "s": "White / Ivory"
+    },
+    "B09C22LPTZ": {
+      "c": "Black",
+      "h": "#282221",
+      "r": 0.267,
+      "s": "Charcoal / Gray"
+    },
+    "B096TLX87L": {
+      "c": "Burgundy / Red",
+      "h": "#743137",
+      "r": 0.948
+    },
+    "B07QY62GNG": {
+      "c": "Black",
+      "h": "#2F2D30",
+      "r": 0.514,
+      "s": "Charcoal / Gray"
+    },
+    "B08NBZHDL1": {
+      "c": "Black",
+      "h": "#13141D",
+      "r": 0.443,
+      "s": "Rose / Pink"
+    },
+    "B09VBHLCL4": {
+      "c": "Black",
+      "h": "#1E1E20",
+      "r": 0.367,
+      "s": "Charcoal / Gray"
+    },
+    "B08QVQND7Y": {
+      "c": "Charcoal / Gray",
+      "h": "#928F9A",
+      "r": 0.509,
+      "s": "White / Ivory"
+    },
+    "B0C413R1MF": {
+      "c": "Blue / Denim",
+      "h": "#283F8A",
+      "r": 0.882
+    },
+    "B07MDKN1CB": {
+      "c": "Charcoal / Gray",
+      "h": "#6B686C",
+      "r": 0.953
+    },
+    "B07C21PHCX": {
+      "c": "Blue / Denim",
+      "h": "#2CA2EE",
+      "r": 0.955
+    },
+    "B091GLXHWT": {
+      "c": "Burgundy / Red",
+      "h": "#F74C4F",
+      "r": 0.98
+    },
+    "B01N7T3QL5": {
+      "c": "Burgundy / Red",
+      "h": "#A82111",
+      "r": 0.207
+    },
+    "B084T632BW": {
+      "c": "Black",
+      "h": "#1A1C1D",
+      "r": 0.85
+    },
+    "B06Y5N18WW": {
+      "c": "Burgundy / Red",
+      "h": "#613A41",
+      "r": 0.53,
+      "s": "White / Ivory"
+    },
+    "B06Y4CRCV4": {
+      "c": "Olive / Green",
+      "h": "#B0DBAB",
+      "r": 0.852,
+      "p": 1
+    },
+    "B07ZRB8W5L": {
+      "c": "Charcoal / Gray",
+      "h": "#A7A7A5",
+      "r": 0.972
+    },
+    "B0BRZP5943": {
+      "c": "Black",
+      "h": "#262626",
+      "r": 0.639,
+      "s": "Charcoal / Gray"
+    },
+    "B07DYP7MX1": {
+      "c": "Beige / Sand",
+      "h": "#C0A894",
+      "r": 0.903
+    },
+    "B0B5B89CQ4": {
+      "c": "Charcoal / Gray",
+      "h": "#767677",
+      "r": 0.267,
+      "s": "Black"
+    },
+    "B0BP2G5TNL": {
+      "c": "Charcoal / Gray",
+      "h": "#726E6E",
+      "r": 0.678,
+      "s": "Black"
+    },
+    "B0916FY697": {
+      "c": "Terracotta / Orange",
+      "h": "#98431C",
+      "r": 0.795
+    },
+    "B08WPVQQD6": {
+      "c": "Burgundy / Red",
+      "h": "#911120",
+      "r": 0.348,
+      "s": "Terracotta / Orange"
+    },
+    "B0BD2B5GLD": {
+      "c": "Black",
+      "h": "#1A1A1A",
+      "r": 0.954
+    },
+    "B08BJW7TTV": {
+      "c": "White / Ivory",
+      "h": "#FDFDFD",
+      "r": 0.617,
+      "s": "Black"
+    },
+    "B00ZQV8XXE": {
+      "c": "Blue / Denim",
+      "h": "#4B6197",
+      "r": 0.925
+    },
+    "B01N2WREE4": {
+      "c": "Navy",
+      "h": "#1B393C",
+      "r": 0.888
+    },
+    "B01JJ6BU2W": {
+      "c": "Black",
+      "h": "#343031",
+      "r": 0.473,
+      "s": "Charcoal / Gray"
+    },
+    "B00YBH26SC": {
+      "c": "Charcoal / Gray",
+      "h": "#858985",
+      "r": 0.595,
+      "s": "White / Ivory"
+    },
+    "B07DPMYWC1": {
+      "c": "Blue / Denim",
+      "h": "#5D6E91",
+      "r": 0.668
+    },
+    "B073T3J17M": {
+      "c": "Black",
+      "h": "#232326",
+      "r": 0.426,
+      "s": "Burgundy / Red"
+    },
+    "B098QLLJF9": {
+      "c": "Black",
+      "h": "#100F0F",
+      "r": 0.448
+    },
+    "B0964LV2N5": {
+      "c": "Charcoal / Gray",
+      "h": "#555958",
+      "r": 0.582
+    },
+    "B07DM7RFK7": {
+      "c": "Beige / Sand",
+      "h": "#C3A881",
+      "r": 0.865
+    },
+    "B0BQZJH2RG": {
+      "c": "Rose / Pink",
+      "h": "#DFB0BE",
+      "r": 0.407,
+      "s": "White / Ivory"
+    },
+    "B07K1DH9DN": {
+      "c": "Charcoal / Gray",
+      "h": "#6E6E6E",
+      "r": 0.373
+    },
+    "B0B4B4C511": {
+      "c": "Charcoal / Gray",
+      "h": "#747479",
+      "r": 0.72,
+      "s": "White / Ivory"
+    },
+    "B09JSG4L53": {
+      "c": "Burgundy / Red",
+      "h": "#7C3B3C",
+      "r": 0.201,
+      "s": "Black"
+    },
+    "B0B5TS8JF9": {
+      "c": "White / Ivory",
+      "h": "#E3DED7",
+      "r": 0.884
+    },
+    "B07Z62FCDK": {
+      "c": "Olive / Green",
+      "h": "#94B7A9",
+      "r": 0.884
+    },
+    "B0B8YLSLPF": {
+      "c": "Black",
+      "h": "#1C1C1C",
+      "r": 0.676,
+      "s": "White / Ivory"
+    },
+    "B084VQJ5HS": {
+      "c": "Black",
+      "h": "#2B2B2B",
+      "r": 0.537,
+      "s": "Charcoal / Gray"
+    },
+    "B01DRBXFT6": {
+      "c": "Beige / Sand",
+      "h": "#DAAF7C",
+      "r": 0.533
+    },
+    "B09M7XPFZF": {
+      "c": "Charcoal / Gray",
+      "h": "#888484",
+      "r": 0.321,
+      "s": "Black"
+    },
+    "B09ZP2HRHC": {
+      "c": "Black",
+      "h": "#0E0D0D",
+      "r": 0.461,
+      "s": "Charcoal / Gray"
+    },
+    "B0BGHJ65H2": {
+      "c": "White / Ivory",
+      "h": "#E3E5E4",
+      "r": 0.636,
+      "s": "Charcoal / Gray"
+    },
+    "B06XR89QGJ": {
+      "c": "Mustard / Gold",
+      "h": "#E4DB0E",
+      "r": 0.54
+    },
+    "B0BHSYNFX8": {
+      "c": "Beige / Sand",
+      "h": "#9F7F74",
+      "r": 0.447,
+      "s": "Brown / Earth"
+    },
+    "B08P6S9GMV": {
+      "c": "White / Ivory",
+      "h": "#E8E4E0",
+      "r": 0.523
+    },
+    "B09CDRXQLK": {
+      "c": "Charcoal / Gray",
+      "h": "#696165",
+      "r": 0.457,
+      "s": "Black"
+    },
+    "B081X28D2P": {
+      "c": "Burgundy / Red",
+      "h": "#B40A29",
+      "r": 0.91
+    },
+    "B00519RHQK": {
+      "c": "Charcoal / Gray",
+      "h": "#918E8E",
+      "r": 0.71,
+      "s": "White / Ivory"
+    },
+    "B07FP84CY9": {
+      "c": "Black",
+      "h": "#18181B",
+      "r": 0.717,
+      "s": "Charcoal / Gray"
+    },
+    "B00PUB2JLW": {
+      "c": "Charcoal / Gray",
+      "h": "#615A61",
+      "r": 0.909
+    },
+    "B01MG330US": {
+      "c": "Black",
+      "h": "#161515",
+      "r": 0.766
+    },
+    "B0B993NPQK": {
+      "c": "Beige / Sand",
+      "h": "#C6A28C",
+      "r": 0.497,
+      "s": "White / Ivory"
+    },
+    "B0811RW94B": {
+      "c": "Beige / Sand",
+      "h": "#CBAC97",
+      "r": 0.596,
+      "s": "Brown / Earth"
+    },
+    "B006QT1FFS": {
+      "c": "Brown / Earth",
+      "h": "#47362F",
+      "r": 0.523,
+      "s": "Burgundy / Red"
+    },
+    "B0B5YBZZS5": {
+      "c": "Charcoal / Gray",
+      "h": "#B0B0AF",
+      "r": 0.436,
+      "s": "White / Ivory"
+    },
+    "B09T6WK139": {
+      "c": "Black",
+      "h": "#1D1D1E",
+      "r": 0.458,
+      "s": "Charcoal / Gray"
+    },
+    "B075XT5SNX": {
+      "c": "Black",
+      "h": "#2A282D",
+      "r": 0.529,
+      "s": "Navy"
+    },
+    "B09ZXJDK2G": {
+      "c": "Charcoal / Gray",
+      "h": "#5A5B59",
+      "r": 0.308,
+      "s": "Brown / Earth"
+    },
+    "B06WRW7JP3": {
+      "c": "Charcoal / Gray",
+      "h": "#9B9FA9",
+      "r": 0.938
+    },
+    "B07PGXZT25": {
+      "c": "Charcoal / Gray",
+      "h": "#8D8B82",
+      "r": 0.932
+    },
+    "B07N2PB4Z3": {
+      "c": "White / Ivory",
+      "h": "#FDFDFD",
+      "r": 0.579,
+      "p": 1
+    },
+    "B08N6FBTRM": {
+      "c": "Black",
+      "h": "#120D0D",
+      "r": 0.468,
+      "s": "Brown / Earth"
+    },
+    "B08XC9Z2J5": {
+      "c": "Charcoal / Gray",
+      "h": "#BCBDBC",
+      "r": 0.874
+    },
+    "B09MJYHZ5B": {
+      "c": "Burgundy / Red",
+      "h": "#610F23",
+      "r": 0.396,
+      "s": "White / Ivory"
+    },
+    "B01FRX8SI0": {
+      "c": "Navy",
+      "h": "#202551",
+      "r": 0.461,
+      "p": 1
+    },
+    "B07MKCC7D5": {
+      "c": "Burgundy / Red",
+      "h": "#481421",
+      "r": 0.407,
+      "p": 1
+    },
+    "B0BL6WJD9T": {
+      "c": "Blue / Denim",
+      "h": "#053085",
+      "r": 0.552,
+      "s": "Navy"
+    },
+    "B07QYRDF69": {
+      "c": "White / Ivory",
+      "h": "#FEFDFD",
+      "r": 0.499,
+      "s": "Navy",
+      "p": 1
+    },
+    "B09YS58TBD": {
+      "c": "Black",
+      "h": "#131313",
+      "r": 0.933
+    },
+    "B01694YA4C": {
+      "c": "Black",
+      "h": "#1C1C1C",
+      "r": 0.567,
+      "s": "Charcoal / Gray"
+    },
+    "B07ZYG7CZT": {
+      "c": "Navy",
+      "h": "#062C3D",
+      "r": 0.807
+    },
+    "B08Q7QL8BM": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.456,
+      "s": "Black"
+    },
+    "B083TLNBGW": {
+      "c": "Black",
+      "h": "#282726",
+      "r": 0.71,
+      "s": "Charcoal / Gray"
+    },
+    "B09M74ZNQM": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.58,
+      "s": "Black"
+    },
+    "B01ELKZ5IG": {
+      "c": "White / Ivory",
+      "h": "#F3F4F4",
+      "r": 0.674,
+      "s": "Blue / Denim",
+      "p": 1
+    },
+    "B09GLJH6VG": {
+      "c": "Blue / Denim",
+      "h": "#4F6788",
+      "r": 0.945
+    },
+    "B086WCZ9TD": {
+      "c": "Navy",
+      "h": "#363949",
+      "r": 0.308,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B074S28LX5": {
+      "c": "Black",
+      "h": "#161620",
+      "r": 0.7
+    },
+    "B0BYNWM4SH": {
+      "c": "White / Ivory",
+      "h": "#FEFEFD",
+      "r": 0.704,
+      "s": "Navy"
+    },
+    "B08R3HJTCG": {
+      "c": "Blue / Denim",
+      "h": "#576C8F",
+      "r": 0.324,
+      "p": 1
+    },
+    "B08765L1HF": {
+      "c": "Olive / Green",
+      "h": "#3D3C2D",
+      "r": 0.64
+    },
+    "B0C567DRZS": {
+      "c": "Black",
+      "h": "#191919",
+      "r": 0.877
+    },
+    "B09DCHM9RX": {
+      "c": "Olive / Green",
+      "h": "#84A179",
+      "r": 0.756
+    },
+    "B07FCJXGBN": {
+      "c": "Blue / Denim",
+      "h": "#787A9B",
+      "r": 0.221,
+      "s": "Burgundy / Red",
+      "p": 1
+    },
+    "B08JMBDQW1": {
+      "c": "Black",
+      "h": "#161213",
+      "r": 0.399
+    },
+    "B07B2T4PJP": {
+      "c": "Beige / Sand",
+      "h": "#DC9D09",
+      "r": 0.96
+    },
+    "B09B29K61W": {
+      "c": "Beige / Sand",
+      "h": "#D8AA7D",
+      "r": 0.322,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B09MC3NGG8": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.287,
+      "s": "Charcoal / Gray"
+    },
+    "B0BV2969K1": {
+      "c": "Charcoal / Gray",
+      "h": "#737371",
+      "r": 0.576,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B09GP5HK11": {
+      "c": "Blue / Denim",
+      "h": "#2C349D",
+      "r": 0.724
+    },
+    "B08MC5FQDK": {
+      "c": "Charcoal / Gray",
+      "h": "#A8A699",
+      "r": 0.333,
+      "s": "Beige / Sand"
+    },
+    "B09HC324ML": {
+      "c": "Charcoal / Gray",
+      "h": "#9B9B9B",
+      "r": 0.83
+    },
+    "B09M5KG2ZC": {
+      "c": "Navy",
+      "h": "#1F243F",
+      "r": 0.407,
+      "s": "White / Ivory"
+    },
+    "B09KC5TS48": {
+      "c": "White / Ivory",
+      "h": "#FAFBFB",
+      "r": 0.338,
+      "s": "Charcoal / Gray"
+    },
+    "B08YY5BW7B": {
+      "c": "Black",
+      "h": "#1F1F1F",
+      "r": 0.824
+    },
+    "B0C2PYSK1Q": {
+      "c": "Charcoal / Gray",
+      "h": "#C9C8CE",
+      "r": 0.738,
+      "s": "White / Ivory"
+    },
+    "B07X43KZ8D": {
+      "c": "Charcoal / Gray",
+      "h": "#797882",
+      "r": 0.739,
+      "p": 1
+    },
+    "B08TZJR7WR": {
+      "c": "White / Ivory",
+      "h": "#FDFDFD",
+      "r": 0.787,
+      "p": 1
+    },
+    "B09RZFNWNG": {
+      "c": "Charcoal / Gray",
+      "h": "#ADA7A8",
+      "r": 0.455,
+      "p": 1
+    },
+    "B07P81435W": {
+      "c": "Olive / Green",
+      "h": "#375C49",
+      "r": 0.661,
+      "p": 1
+    },
+    "B07R6R8XYD": {
+      "c": "Mustard / Gold",
+      "h": "#CAE24C",
+      "r": 0.425,
+      "s": "Burgundy / Red"
+    },
+    "B09TJRM344": {
+      "c": "Charcoal / Gray",
+      "h": "#7C7F7F",
+      "r": 0.355,
+      "s": "Blue / Denim"
+    },
+    "B08J84TR3R": {
+      "c": "White / Ivory",
+      "h": "#E1E1E2",
+      "r": 0.648,
+      "s": "Charcoal / Gray"
+    },
+    "B07YXXCVJ3": {
+      "c": "Terracotta / Orange",
+      "h": "#A16A2E",
+      "r": 0.357,
+      "s": "Beige / Sand",
+      "p": 1
+    },
+    "B07QLP6RGH": {
+      "c": "Brown / Earth",
+      "h": "#4E4436",
+      "r": 0.469,
+      "s": "Black"
+    },
+    "B084RN7ZFF": {
+      "c": "Black",
+      "h": "#212123",
+      "r": 0.778
+    },
+    "B08L5MCL3C": {
+      "c": "Blue / Denim",
+      "h": "#2D8ED2",
+      "r": 0.972,
+      "p": 1
+    },
+    "B08J2SVZFJ": {
+      "c": "Blue / Denim",
+      "h": "#797CBC",
+      "r": 0.815
+    },
+    "B07Y7T1RFC": {
+      "c": "Olive / Green",
+      "h": "#B0CD60",
+      "r": 0.476,
+      "s": "White / Ivory"
+    },
+    "B01FXFY3BS": {
+      "c": "Black",
+      "h": "#232226",
+      "r": 0.734
+    },
+    "B0B24FPLBX": {
+      "c": "Blue / Denim",
+      "h": "#0F4AA4",
+      "r": 0.539,
+      "s": "White / Ivory"
+    },
+    "B08B7ZP2NV": {
+      "c": "Brown / Earth",
+      "h": "#685037",
+      "r": 0.396,
+      "s": "Beige / Sand",
+      "p": 1
+    },
+    "B09SGYPW3M": {
+      "c": "Charcoal / Gray",
+      "h": "#878788",
+      "r": 0.52,
+      "s": "White / Ivory"
+    },
+    "B0913874P6": {
+      "c": "White / Ivory",
+      "h": "#FEFEFD",
+      "r": 0.7,
+      "s": "Terracotta / Orange"
+    },
+    "B06XX6N79V": {
+      "c": "Olive / Green",
+      "h": "#413C24",
+      "r": 0.406
+    },
+    "B076YB9RL1": {
+      "c": "Charcoal / Gray",
+      "h": "#D0BCB6",
+      "r": 0.327
+    },
+    "B09MFXW8SQ": {
+      "c": "Burgundy / Red",
+      "h": "#9E2A33",
+      "r": 0.272
+    },
+    "B09FF3YBG1": {
+      "c": "Charcoal / Gray",
+      "h": "#C5C5C2",
+      "r": 0.506,
+      "s": "White / Ivory"
+    },
+    "B0BXSFZGDH": {
+      "c": "Charcoal / Gray",
+      "h": "#63636B",
+      "r": 0.944,
+      "p": 1
+    },
+    "B083GJ4WKK": {
+      "c": "Charcoal / Gray",
+      "h": "#ADA8AE",
+      "r": 0.277,
+      "p": 1
+    },
+    "B089S3T3Y6": {
+      "c": "Beige / Sand",
+      "h": "#C29A79",
+      "r": 0.652,
+      "s": "White / Ivory"
+    },
+    "B08B4PY3XY": {
+      "c": "Burgundy / Red",
+      "h": "#996467",
+      "r": 0.565,
+      "s": "White / Ivory"
+    },
+    "B09J8P91GM": {
+      "c": "Rose / Pink",
+      "h": "#DF8FA6",
+      "r": 0.293
+    },
+    "B0BNTQZSDT": {
+      "c": "White / Ivory",
+      "h": "#EEE9F3",
+      "r": 0.738
+    },
+    "B07FWXBZGG": {
+      "c": "Charcoal / Gray",
+      "h": "#837F7F",
+      "r": 0.63,
+      "s": "Black",
+      "p": 1
+    },
+    "B08V94SQ2H": {
+      "c": "Rose / Pink",
+      "h": "#F7ACB6",
+      "r": 0.304,
+      "s": "Beige / Sand"
+    },
+    "B07CLFYTD2": {
+      "c": "Charcoal / Gray",
+      "h": "#464147",
+      "r": 0.646,
+      "s": "Black"
+    },
+    "B089YJ8P6X": {
+      "c": "Charcoal / Gray",
+      "h": "#68606A",
+      "r": 0.475,
+      "s": "White / Ivory"
+    },
+    "B0BNTTSH2R": {
+      "c": "Blue / Denim",
+      "h": "#8C9FB6",
+      "r": 0.891
+    },
+    "B07ZZKSFDW": {
+      "c": "Black",
+      "h": "#181818",
+      "r": 0.88
+    },
+    "B09SYZXGQZ": {
+      "c": "White / Ivory",
+      "h": "#E3E2EA",
+      "r": 0.559,
+      "s": "Charcoal / Gray"
+    },
+    "B08PB9FXR9": {
+      "c": "Burgundy / Red",
+      "h": "#90343F",
+      "r": 0.333,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B09Q5M8KP9": {
+      "c": "White / Ivory",
+      "h": "#FDFDFD",
+      "r": 0.562
+    },
+    "B08XJLHN3K": {
+      "c": "Brown / Earth",
+      "h": "#531D0B",
+      "r": 0.286,
+      "s": "Terracotta / Orange",
+      "p": 1
+    },
+    "B071L8V81N": {
+      "c": "Charcoal / Gray",
+      "h": "#9797A0",
+      "r": 0.947
+    },
+    "B08DD1NQPX": {
+      "c": "Rose / Pink",
+      "h": "#8A1A5C",
+      "r": 0.66,
+      "s": "Burgundy / Red",
+      "p": 1
+    },
+    "B07RM12SH4": {
+      "c": "Burgundy / Red",
+      "h": "#7D1927",
+      "r": 0.919,
+      "p": 1
+    },
+    "B07RBCD48D": {
+      "c": "Beige / Sand",
+      "h": "#BB937F",
+      "r": 0.371,
+      "s": "Navy",
+      "p": 1
+    },
+    "B07BXP79GT": {
+      "c": "White / Ivory",
+      "h": "#E3E7F0",
+      "r": 0.92
+    },
+    "B09S6KHBZ6": {
+      "c": "Navy",
+      "h": "#393B47",
+      "r": 0.411,
+      "s": "White / Ivory"
+    },
+    "B07GBPWXK5": {
+      "c": "Navy",
+      "h": "#2D2A46",
+      "r": 0.41
+    },
+    "B08QXSNY29": {
+      "c": "Black",
+      "h": "#232227",
+      "r": 0.718,
+      "s": "White / Ivory"
+    },
+    "B08P565SXK": {
+      "c": "White / Ivory",
+      "h": "#ECEBED",
+      "r": 0.722,
+      "s": "Charcoal / Gray"
+    },
+    "B0C4FG17NQ": {
+      "c": "Black",
+      "h": "#222222",
+      "r": 0.511,
+      "s": "Charcoal / Gray"
+    },
+    "B07KB42KN6": {
+      "c": "Brown / Earth",
+      "h": "#756359",
+      "r": 0.371,
+      "s": "Beige / Sand",
+      "p": 1
+    },
+    "B09M712JFP": {
+      "c": "Burgundy / Red",
+      "h": "#7C363D",
+      "r": 0.799
+    },
+    "B07D8G5P8M": {
+      "c": "Blue / Denim",
+      "h": "#272AA8",
+      "r": 0.37,
+      "s": "Burgundy / Red",
+      "p": 1
+    },
+    "B07QMVN5QX": {
+      "c": "Navy",
+      "h": "#242B49",
+      "r": 0.397,
+      "s": "White / Ivory"
+    },
+    "B0976KY29K": {
+      "c": "Rose / Pink",
+      "h": "#C48C8A",
+      "r": 0.711,
+      "s": "Burgundy / Red"
+    },
+    "B07Q17VNBX": {
+      "c": "Burgundy / Red",
+      "h": "#D52B3A",
+      "r": 0.767
+    },
+    "B088DDL8QK": {
+      "c": "Blue / Denim",
+      "h": "#366184",
+      "r": 0.541,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B091DRC6N5": {
+      "c": "Plum / Lavender",
+      "h": "#5F4363",
+      "r": 0.527,
+      "s": "White / Ivory"
+    },
+    "B09SY69T5S": {
+      "c": "Olive / Green",
+      "h": "#3B4329",
+      "r": 0.318
+    },
+    "B0C56Q4BRX": {
+      "c": "White / Ivory",
+      "h": "#E4E4E4",
+      "r": 0.516,
+      "s": "Charcoal / Gray"
+    },
+    "B08FZZDMM6": {
+      "c": "Burgundy / Red",
+      "h": "#AC1A28",
+      "r": 0.56,
+      "s": "White / Ivory"
+    },
+    "B01JTZK39O": {
+      "c": "Terracotta / Orange",
+      "h": "#FC3F08",
+      "r": 0.692,
+      "s": "White / Ivory"
+    },
+    "B0B795LKWT": {
+      "c": "Charcoal / Gray",
+      "h": "#85878C",
+      "r": 0.503,
+      "s": "White / Ivory"
+    },
+    "B08M9WVHNQ": {
+      "c": "Blue / Denim",
+      "h": "#3157A9",
+      "r": 0.902
+    },
+    "B09RWR1CB4": {
+      "c": "Black",
+      "h": "#1D1D1D",
+      "r": 0.729,
+      "s": "White / Ivory"
+    },
+    "B07RJM9PDR": {
+      "c": "Burgundy / Red",
+      "h": "#CC1F24",
+      "r": 0.966
+    },
+    "B09MKCLN2K": {
+      "c": "Charcoal / Gray",
+      "h": "#787C83",
+      "r": 0.736,
+      "s": "White / Ivory"
+    },
+    "B08CGL9WQ6": {
+      "c": "Charcoal / Gray",
+      "h": "#908A90",
+      "r": 0.405
+    },
+    "B09PYKL9HR": {
+      "c": "Blue / Denim",
+      "h": "#6C8AC0",
+      "r": 0.93,
+      "p": 1
+    },
+    "B08GS83QFP": {
+      "c": "Rose / Pink",
+      "h": "#B55A9F",
+      "r": 0.608,
+      "s": "White / Ivory"
+    },
+    "B07DN5Y2FM": {
+      "c": "Blue / Denim",
+      "h": "#5DA9CF",
+      "r": 0.574,
+      "s": "Olive / Green",
+      "p": 1
+    },
+    "B09PG3XST5": {
+      "c": "Rose / Pink",
+      "h": "#E8BABB",
+      "r": 0.753,
+      "p": 1
+    },
+    "B09DCPQ6F9": {
+      "c": "Olive / Green",
+      "h": "#89C2B7",
+      "r": 0.46,
+      "s": "Blue / Denim"
+    },
+    "B09BVCJYWC": {
+      "c": "Black",
+      "h": "#29282C",
+      "r": 0.697,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B0C63QFSXX": {
+      "c": "Blue / Denim",
+      "h": "#0FA0AC",
+      "r": 0.487,
+      "s": "Brown / Earth"
+    },
+    "B0B18BJD99": {
+      "c": "Blue / Denim",
+      "h": "#5466A8",
+      "r": 0.711
+    },
+    "B002GYVFS4": {
+      "c": "Black",
+      "h": "#1F1C20",
+      "r": 0.859
+    },
+    "B07QJWY38G": {
+      "c": "Charcoal / Gray",
+      "h": "#8C8D8C",
+      "r": 0.537,
+      "p": 1
+    },
+    "B09Q8YK6VQ": {
+      "c": "Beige / Sand",
+      "h": "#CDA08F",
+      "r": 0.518,
+      "s": "Rose / Pink"
+    },
+    "B014JQQU9A": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.728
+    },
+    "B08TYPFM84": {
+      "c": "Brown / Earth",
+      "h": "#855643",
+      "r": 0.304,
+      "s": "Charcoal / Gray"
+    },
+    "B0BJD8K974": {
+      "c": "Navy",
+      "h": "#282C5A",
+      "r": 0.574,
+      "s": "White / Ivory"
+    },
+    "B095GRCJBJ": {
+      "c": "Beige / Sand",
+      "h": "#E8BE8D",
+      "r": 0.886,
+      "p": 1
+    },
+    "B0823X7KSN": {
+      "c": "Black",
+      "h": "#252525",
+      "r": 0.834
+    },
+    "B08NBGSTMW": {
+      "c": "Navy",
+      "h": "#233756",
+      "r": 0.266,
+      "p": 1
+    },
+    "B09X9479H4": {
+      "c": "Charcoal / Gray",
+      "h": "#B8BDC1",
+      "r": 0.451
+    },
+    "B09F6CC3GW": {
+      "c": "Charcoal / Gray",
+      "h": "#4E494C",
+      "r": 0.689,
+      "s": "White / Ivory"
+    },
+    "B076CW5YWV": {
+      "c": "Charcoal / Gray",
+      "h": "#838181",
+      "r": 0.436
+    },
+    "B096KKN5QH": {
+      "c": "White / Ivory",
+      "h": "#FCFCFD",
+      "r": 0.377,
+      "s": "Beige / Sand",
+      "p": 1
+    },
+    "B076MCPML5": {
+      "c": "Black",
+      "h": "#19191A",
+      "r": 0.664,
+      "s": "White / Ivory"
+    },
+    "B08CPDWQSF": {
+      "c": "White / Ivory",
+      "h": "#E4E4E8",
+      "r": 0.823
+    },
+    "B09J14VG1F": {
+      "c": "Black",
+      "h": "#2C2C2C",
+      "r": 0.621,
+      "s": "Charcoal / Gray"
+    },
+    "B084MCXWCS": {
+      "c": "Black",
+      "h": "#242423",
+      "r": 0.513,
+      "s": "White / Ivory"
+    },
+    "B077TQJ4YY": {
+      "c": "Terracotta / Orange",
+      "h": "#C28F4A",
+      "r": 0.532,
+      "s": "Beige / Sand"
+    },
+    "B088KK5ML8": {
+      "c": "Burgundy / Red",
+      "h": "#AB382D",
+      "r": 0.565,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B074WLRY71": {
+      "c": "Burgundy / Red",
+      "h": "#8E1D36",
+      "r": 0.41
+    },
+    "B07C6V1BZ8": {
+      "c": "Blue / Denim",
+      "h": "#99C9EE",
+      "r": 0.379,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B08LZCS9Z7": {
+      "c": "Charcoal / Gray",
+      "h": "#948E90",
+      "r": 0.31,
+      "p": 1
+    },
+    "B081Q22R88": {
+      "c": "Navy",
+      "h": "#1B253E",
+      "r": 0.629,
+      "s": "Black"
+    },
+    "B07MZW5Y4C": {
+      "c": "Blue / Denim",
+      "h": "#4C5FA3",
+      "r": 0.94
+    },
+    "B074N22FB2": {
+      "c": "Black",
+      "h": "#0D0D0D",
+      "r": 0.716,
+      "s": "White / Ivory"
+    },
+    "B07V37TXP5": {
+      "c": "Blue / Denim",
+      "h": "#A4B4D7",
+      "r": 0.95
+    },
+    "B07BYRH9G5": {
+      "c": "Black",
+      "h": "#1D1D22",
+      "r": 0.59
+    },
+    "B09RK4ZV2V": {
+      "c": "Charcoal / Gray",
+      "h": "#939292",
+      "r": 0.303,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B06X91864Z": {
+      "c": "White / Ivory",
+      "h": "#F3ECED",
+      "r": 0.734
+    },
+    "B0921KSGQJ": {
+      "c": "Blue / Denim",
+      "h": "#4A798A",
+      "r": 0.631,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B09V3H73N3": {
+      "c": "Black",
+      "h": "#1B1C1D",
+      "r": 0.942
+    },
+    "B07CH9DBSS": {
+      "c": "Rose / Pink",
+      "h": "#89133C",
+      "r": 0.547,
+      "s": "Burgundy / Red"
+    },
+    "B08L7BNQS4": {
+      "c": "Black",
+      "h": "#262626",
+      "r": 0.832
+    },
+    "B09XXCGZ5G": {
+      "c": "Black",
+      "h": "#26272A",
+      "r": 0.723
+    },
+    "B07GQ4TYFQ": {
+      "c": "Charcoal / Gray",
+      "h": "#AEB7AE",
+      "r": 0.579,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B08HW5DW8Q": {
+      "c": "Plum / Lavender",
+      "h": "#432F65",
+      "r": 0.218,
+      "s": "Burgundy / Red",
+      "p": 1
+    },
+    "B07D217RMM": {
+      "c": "White / Ivory",
+      "h": "#FDFBFB",
+      "r": 0.554
+    },
+    "B09PV9ZM92": {
+      "c": "Navy",
+      "h": "#31334E",
+      "r": 0.792
+    },
+    "B01JO44G16": {
+      "c": "Burgundy / Red",
+      "h": "#992025",
+      "r": 0.437,
+      "s": "White / Ivory"
+    },
+    "B086GNGWVY": {
+      "c": "Charcoal / Gray",
+      "h": "#98979D",
+      "r": 0.494,
+      "s": "Blue / Denim"
+    },
+    "B07RRYV78M": {
+      "c": "Beige / Sand",
+      "h": "#8E9470",
+      "r": 0.391
+    },
+    "B01K1YRHP0": {
+      "c": "Charcoal / Gray",
+      "h": "#706F73",
+      "r": 0.691
+    },
+    "B08RHF9HD9": {
+      "c": "Mustard / Gold",
+      "h": "#B5C139",
+      "r": 0.931
+    },
+    "B079SQYH3W": {
+      "c": "Burgundy / Red",
+      "h": "#7C2D3A",
+      "r": 0.878
+    },
+    "B09CXK3HQS": {
+      "c": "Navy",
+      "h": "#032630",
+      "r": 0.459,
+      "s": "Black"
+    },
+    "B0B197LLLK": {
+      "c": "Brown / Earth",
+      "h": "#776E62",
+      "r": 0.419,
+      "s": "Charcoal / Gray"
+    },
+    "B07QKRT46F": {
+      "c": "Black",
+      "h": "#211F23",
+      "r": 0.521,
+      "s": "White / Ivory"
+    },
+    "B07BV7NC3P": {
+      "c": "White / Ivory",
+      "h": "#E0DDE0",
+      "r": 0.571,
+      "s": "Charcoal / Gray"
+    },
+    "B0B2136GP3": {
+      "c": "Burgundy / Red",
+      "h": "#6D0408",
+      "r": 0.346
+    },
+    "B07NRF3YGM": {
+      "c": "Black",
+      "h": "#111117",
+      "r": 0.262,
+      "s": "Navy",
+      "p": 1
+    },
+    "B07Z7PLPTY": {
+      "c": "Black",
+      "h": "#262429",
+      "r": 0.844
+    },
+    "B09968DSKN": {
+      "c": "Plum / Lavender",
+      "h": "#A48EBA",
+      "r": 0.451,
+      "s": "White / Ivory"
+    },
+    "B0B5R34R79": {
+      "c": "Blue / Denim",
+      "h": "#161B93",
+      "r": 0.833
+    },
+    "B08G8V6PBZ": {
+      "c": "Beige / Sand",
+      "h": "#D2B493",
+      "r": 0.394,
+      "p": 1
+    },
+    "B07QDT6QVH": {
+      "c": "Black",
+      "h": "#120F16",
+      "r": 0.469,
+      "s": "Navy"
+    },
+    "B08SVV766C": {
+      "c": "Burgundy / Red",
+      "h": "#591A21",
+      "r": 0.519,
+      "s": "White / Ivory"
+    },
+    "B09VT7DYHR": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.621,
+      "s": "Black"
+    },
+    "B0912DTMF7": {
+      "c": "Black",
+      "h": "#110F14",
+      "r": 0.386
+    },
+    "B0B1DSZ9VG": {
+      "c": "Blue / Denim",
+      "h": "#7588A6",
+      "r": 0.911
+    },
+    "B07WHQ7MBT": {
+      "c": "Beige / Sand",
+      "h": "#E0CBB6",
+      "r": 0.799,
+      "s": "White / Ivory"
+    },
+    "B075DFHSN5": {
+      "c": "Blue / Denim",
+      "h": "#BFCBEC",
+      "r": 0.819
+    },
+    "B0BJKTG272": {
+      "c": "Charcoal / Gray",
+      "h": "#787774",
+      "r": 0.371,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B088LPPF4T": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.591,
+      "s": "Rose / Pink"
+    },
+    "B08H4SG2S4": {
+      "c": "Black",
+      "h": "#1A1A1A",
+      "r": 0.272,
+      "p": 1
+    },
+    "B08V4N9VPW": {
+      "c": "Blue / Denim",
+      "h": "#186966",
+      "r": 0.655,
+      "s": "White / Ivory"
+    },
+    "B09PBTT8GK": {
+      "c": "Black",
+      "h": "#212121",
+      "r": 0.926
+    },
+    "B07MJQ9RM8": {
+      "c": "Charcoal / Gray",
+      "h": "#BEBFBA",
+      "r": 0.479,
+      "s": "White / Ivory"
+    },
+    "B073XJZXVT": {
+      "c": "Black",
+      "h": "#1E1E1F",
+      "r": 0.788
+    },
+    "B074FFCYKG": {
+      "c": "Burgundy / Red",
+      "h": "#C91737",
+      "r": 0.567,
+      "s": "White / Ivory"
+    },
+    "B09RDS943H": {
+      "c": "White / Ivory",
+      "h": "#F4F3F6",
+      "r": 0.903
+    },
+    "B0947XK3NJ": {
+      "c": "Black",
+      "h": "#2D2B2D",
+      "r": 0.283,
+      "s": "Charcoal / Gray"
+    },
+    "B09WZJJG8T": {
+      "c": "Navy",
+      "h": "#3D3F5A",
+      "r": 0.597,
+      "s": "Blue / Denim"
+    },
+    "B07L892S7M": {
+      "c": "White / Ivory",
+      "h": "#F7F7F7",
+      "r": 0.827,
+      "p": 1
+    },
+    "B07H5CZ8SZ": {
+      "c": "Charcoal / Gray",
+      "h": "#9D9CA1",
+      "r": 0.837,
+      "p": 1
+    },
+    "B09WMN1GMK": {
+      "c": "Black",
+      "h": "#2E2A29",
+      "r": 0.464
+    },
+    "B09KZGDGPF": {
+      "c": "Charcoal / Gray",
+      "h": "#636268",
+      "r": 0.339,
+      "s": "Black"
+    },
+    "B077XSSNN8": {
+      "c": "Burgundy / Red",
+      "h": "#5E2136",
+      "r": 0.422
+    },
+    "B09TGDVHHC": {
+      "c": "White / Ivory",
+      "h": "#E7E6E7",
+      "r": 0.835
+    },
+    "B01M8IGWT5": {
+      "c": "Black",
+      "h": "#060506",
+      "r": 0.382,
+      "s": "Olive / Green",
+      "p": 1
+    },
+    "B08R1DQR92": {
+      "c": "Charcoal / Gray",
+      "h": "#504F54",
+      "r": 0.691,
+      "p": 1
+    },
+    "B01MT5X4FA": {
+      "c": "Black",
+      "h": "#1F201D",
+      "r": 0.564,
+      "s": "Charcoal / Gray"
+    },
+    "B08LVP9RRF": {
+      "c": "Navy",
+      "h": "#131035",
+      "r": 0.789
+    },
+    "B08N4S6K1Q": {
+      "c": "White / Ivory",
+      "h": "#FDFDFD",
+      "r": 0.412,
+      "s": "Blue / Denim"
+    },
+    "B08DYC1TVY": {
+      "c": "Navy",
+      "h": "#244255",
+      "r": 0.485,
+      "s": "White / Ivory"
+    },
+    "B08GCMCLZF": {
+      "c": "Blue / Denim",
+      "h": "#437DBD",
+      "r": 0.691,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B07BJ82YMH": {
+      "c": "Plum / Lavender",
+      "h": "#4C2E68",
+      "r": 0.979
+    },
+    "B0B8R7GBHL": {
+      "c": "Navy",
+      "h": "#052F45",
+      "r": 0.263,
+      "s": "Blue / Denim"
+    },
+    "B08FWRWBVR": {
+      "c": "Burgundy / Red",
+      "h": "#632946",
+      "r": 0.304,
+      "s": "Rose / Pink"
+    },
+    "B07PXKCC89": {
+      "c": "Rose / Pink",
+      "h": "#F6C9D1",
+      "r": 0.493,
+      "s": "White / Ivory"
+    },
+    "B0C2K4FN92": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.721,
+      "s": "Navy"
+    },
+    "B0BL6WLBVV": {
+      "c": "White / Ivory",
+      "h": "#F9F9F9",
+      "r": 0.372,
+      "s": "Charcoal / Gray"
+    },
+    "B08Z78MN41": {
+      "c": "Navy",
+      "h": "#33355B",
+      "r": 0.394,
+      "s": "Blue / Denim",
+      "p": 1
+    },
+    "B07DTM568P": {
+      "c": "Charcoal / Gray",
+      "h": "#969695",
+      "r": 0.871
+    },
+    "B0BN3NW2T6": {
+      "c": "Beige / Sand",
+      "h": "#D6B1A1",
+      "r": 0.304
+    },
+    "B0B1L42279": {
+      "c": "Mustard / Gold",
+      "h": "#CEB03C",
+      "r": 0.308,
+      "p": 1
+    },
+    "B0BDLKRNZW": {
+      "c": "Blue / Denim",
+      "h": "#B8CFE7",
+      "r": 0.958
+    },
+    "B0BGSVGLJW": {
+      "c": "White / Ivory",
+      "h": "#DFDFE3",
+      "r": 0.876
+    },
+    "B095WTXSN7": {
+      "c": "Black",
+      "h": "#282826",
+      "r": 0.249,
+      "s": "Navy"
+    },
+    "B0BNT6BF7R": {
+      "c": "Blue / Denim",
+      "h": "#2243A4",
+      "r": 0.879
+    },
+    "B095HJ59HJ": {
+      "c": "Blue / Denim",
+      "h": "#575F82",
+      "r": 0.261,
+      "s": "Navy",
+      "p": 1
+    },
+    "B087RM65CB": {
+      "c": "White / Ivory",
+      "h": "#FEFEFD",
+      "r": 0.446,
+      "p": 1
+    },
+    "B0BTDF24Q4": {
+      "c": "Olive / Green",
+      "h": "#107546",
+      "r": 0.762,
+      "s": "White / Ivory"
+    },
+    "B07SSY5ST6": {
+      "c": "Black",
+      "h": "#1B1B1B",
+      "r": 0.764
+    },
+    "B08PYX1N7R": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.622
+    },
+    "B09K6TG67L": {
+      "c": "Black",
+      "h": "#1B1A1F",
+      "r": 0.876
+    },
+    "B09RS37W63": {
+      "c": "Rose / Pink",
+      "h": "#C9887F",
+      "r": 0.34,
+      "s": "Black"
+    },
+    "B07THXR5HD": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.608,
+      "s": "Black"
+    },
+    "B0811VCTZ7": {
+      "c": "Plum / Lavender",
+      "h": "#4D3563",
+      "r": 0.8
+    },
+    "B07NCML3GS": {
+      "c": "Black",
+      "h": "#2D2D2D",
+      "r": 0.563,
+      "s": "Charcoal / Gray"
+    },
+    "B09XWDZ1X2": {
+      "c": "Burgundy / Red",
+      "h": "#E93C14",
+      "r": 0.313,
+      "s": "Black"
+    },
+    "B0BQ5F8ZLK": {
+      "c": "Olive / Green",
+      "h": "#8ABFA6",
+      "r": 0.843
+    },
+    "B09Q19YM2W": {
+      "c": "White / Ivory",
+      "h": "#ECF1F4",
+      "r": 0.595,
+      "s": "Charcoal / Gray"
+    },
+    "B09BQ1RFWF": {
+      "c": "Burgundy / Red",
+      "h": "#997B7C",
+      "r": 0.394,
+      "s": "White / Ivory"
+    },
+    "B08YWXZNRC": {
+      "c": "Navy",
+      "h": "#293652",
+      "r": 0.506,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B0B11MFSH9": {
+      "c": "Blue / Denim",
+      "h": "#938EB2",
+      "r": 0.457,
+      "s": "White / Ivory"
+    },
+    "B086HTBYMS": {
+      "c": "Blue / Denim",
+      "h": "#3588A2",
+      "r": 0.438,
+      "s": "Black"
+    },
+    "B07Q4K796T": {
+      "c": "Navy",
+      "h": "#233443",
+      "r": 0.446,
+      "s": "Blue / Denim"
+    },
+    "B094MKP6V6": {
+      "c": "Black",
+      "h": "#1C1C1C",
+      "r": 0.531,
+      "s": "White / Ivory"
+    },
+    "B07F3XKHJK": {
+      "c": "Beige / Sand",
+      "h": "#D1AC9D",
+      "r": 0.33,
+      "s": "White / Ivory"
+    },
+    "B01H4ME01G": {
+      "c": "White / Ivory",
+      "h": "#FAF9FA",
+      "r": 0.822,
+      "p": 1
+    },
+    "B09GVTPBT2": {
+      "c": "White / Ivory",
+      "h": "#C9CADF",
+      "r": 0.466,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B082P9R2X9": {
+      "c": "Black",
+      "h": "#181920",
+      "r": 0.363
+    },
+    "B08GXCJB2B": {
+      "c": "Blue / Denim",
+      "h": "#808FB3",
+      "r": 0.527,
+      "s": "White / Ivory"
+    },
+    "B0923SBGK8": {
+      "c": "White / Ivory",
+      "h": "#F8F8F8",
+      "r": 0.885
+    },
+    "B09Z6PCZ65": {
+      "c": "Black",
+      "h": "#0E0E0E",
+      "r": 0.394
+    },
+    "B0BM3W4JHC": {
+      "c": "White / Ivory",
+      "h": "#FFFEFE",
+      "r": 0.589,
+      "s": "Black",
+      "p": 1
+    },
+    "B07YGTXXVP": {
+      "c": "Navy",
+      "h": "#424A5F",
+      "r": 0.582,
+      "s": "Blue / Denim"
+    },
+    "B09TYLH3HW": {
+      "c": "Blue / Denim",
+      "h": "#516D95",
+      "r": 0.61,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B08CZJCYW7": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.67,
+      "s": "Burgundy / Red",
+      "p": 1
+    },
+    "B0B5TFDJXY": {
+      "c": "Blue / Denim",
+      "h": "#637598",
+      "r": 0.302,
+      "p": 1
+    },
+    "B0BP6PP2BK": {
+      "c": "Burgundy / Red",
+      "h": "#8F3A2D",
+      "r": 0.915
+    },
+    "B0B1ZVNK8K": {
+      "c": "White / Ivory",
+      "h": "#FDFCFC",
+      "r": 0.782,
+      "s": "Beige / Sand"
+    },
+    "B09MW3CHGM": {
+      "c": "Burgundy / Red",
+      "h": "#401A32",
+      "r": 0.538,
+      "s": "White / Ivory"
+    },
+    "B08JJ1M4BH": {
+      "c": "Brown / Earth",
+      "h": "#69392A",
+      "r": 0.31,
+      "s": "Black"
+    },
+    "B0779LFGS1": {
+      "c": "Navy",
+      "h": "#252F49",
+      "r": 0.387,
+      "s": "White / Ivory"
+    },
+    "B0BN7R2LJ5": {
+      "c": "Terracotta / Orange",
+      "h": "#C87715",
+      "r": 0.321,
+      "s": "Beige / Sand"
+    },
+    "B07SC9RQQB": {
+      "c": "Charcoal / Gray",
+      "h": "#87888C",
+      "r": 0.552,
+      "s": "Black",
+      "p": 1
+    },
+    "B09P7VGGLY": {
+      "c": "Blue / Denim",
+      "h": "#5F6E88",
+      "r": 0.483,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B0B58XBMYM": {
+      "c": "Blue / Denim",
+      "h": "#AFDADC",
+      "r": 0.952
+    },
+    "B0B6MTYSBQ": {
+      "c": "Brown / Earth",
+      "h": "#534838",
+      "r": 0.77
+    },
+    "B07B3XM7D8": {
+      "c": "Charcoal / Gray",
+      "h": "#A3ADB9",
+      "r": 0.516,
+      "s": "White / Ivory"
+    },
+    "B09BF22DVL": {
+      "c": "Charcoal / Gray",
+      "h": "#958F84",
+      "r": 0.623,
+      "s": "Brown / Earth"
+    },
+    "B01N1F484X": {
+      "c": "Blue / Denim",
+      "h": "#189CA2",
+      "r": 0.975
+    },
+    "B0BRSRPXHV": {
+      "c": "Blue / Denim",
+      "h": "#404D85",
+      "r": 0.332
+    },
+    "B0BZC2Q2MH": {
+      "c": "Burgundy / Red",
+      "h": "#621829",
+      "r": 0.816
+    },
+    "B07CV3Z77C": {
+      "c": "Rose / Pink",
+      "h": "#CD7FA3",
+      "r": 0.948
+    },
+    "B0BQHJPFDX": {
+      "c": "Blue / Denim",
+      "h": "#1B827F",
+      "r": 0.863
+    },
+    "B07BTVQQR1": {
+      "c": "Navy",
+      "h": "#1C3D3B",
+      "r": 0.348,
+      "s": "Black"
+    },
+    "B09PC38LT3": {
+      "c": "Black",
+      "h": "#181818",
+      "r": 0.794
+    },
+    "B09VZXDKTX": {
+      "c": "Blue / Denim",
+      "h": "#AFDDD9",
+      "r": 0.5,
+      "s": "White / Ivory"
+    },
+    "B0BJKR5B7M": {
+      "c": "Olive / Green",
+      "h": "#525A40",
+      "r": 0.584,
+      "s": "Charcoal / Gray"
+    },
+    "B0BYRXLTHM": {
+      "c": "Navy",
+      "h": "#424C50",
+      "r": 0.366,
+      "s": "Charcoal / Gray"
+    },
+    "B0BQWN7JPG": {
+      "c": "Black",
+      "h": "#232324",
+      "r": 0.402
+    },
+    "B0BB2GP688": {
+      "c": "Rose / Pink",
+      "h": "#E89D9A",
+      "r": 0.305,
+      "s": "Beige / Sand"
+    },
+    "B09NNCJQ3Q": {
+      "c": "Charcoal / Gray",
+      "h": "#575757",
+      "r": 0.497,
+      "s": "Black"
+    },
+    "B0BRN7C9RZ": {
+      "c": "Black",
+      "h": "#222222",
+      "r": 0.321
+    },
+    "B0BR9XZZLC": {
+      "c": "Burgundy / Red",
+      "h": "#98393C",
+      "r": 0.279,
+      "p": 1
+    },
+    "B07KS6WZ5L": {
+      "c": "Black",
+      "h": "#171616",
+      "r": 0.407
+    },
+    "B0B1TMQ56W": {
+      "c": "White / Ivory",
+      "h": "#F1F4F7",
+      "r": 0.608,
+      "s": "Charcoal / Gray"
+    },
+    "B07CWFG458": {
+      "c": "Charcoal / Gray",
+      "h": "#878895",
+      "r": 0.843
+    },
+    "B0BPRNDBTJ": {
+      "c": "Navy",
+      "h": "#213A52",
+      "r": 0.34
+    },
+    "B09SHMHKNP": {
+      "c": "Charcoal / Gray",
+      "h": "#7D9492",
+      "r": 0.502,
+      "s": "Blue / Denim"
+    },
+    "B0BVFT53XR": {
+      "c": "Olive / Green",
+      "h": "#545441",
+      "r": 0.537,
+      "s": "White / Ivory"
+    },
+    "B0B4JQSM7H": {
+      "c": "Charcoal / Gray",
+      "h": "#595859",
+      "r": 0.936
+    },
+    "B0BTBNPWWG": {
+      "c": "Black",
+      "h": "#1F1E1E",
+      "r": 0.334,
+      "s": "White / Ivory"
+    },
+    "B0BNMDDYSW": {
+      "c": "Black",
+      "h": "#222128",
+      "r": 0.711
+    },
+    "B0921MK9FG": {
+      "c": "Mustard / Gold",
+      "h": "#D2E458",
+      "r": 0.407,
+      "s": "Charcoal / Gray"
+    },
+    "B0BNNDFTNP": {
+      "c": "Olive / Green",
+      "h": "#176542",
+      "r": 0.481,
+      "s": "White / Ivory"
+    },
+    "B09Q35HQBV": {
+      "c": "White / Ivory",
+      "h": "#E4E4E0",
+      "r": 0.858
+    },
+    "B07TF7G6LD": {
+      "c": "Rose / Pink",
+      "h": "#DAA8AA",
+      "r": 0.661
+    },
+    "B07C5HVNP6": {
+      "c": "Rose / Pink",
+      "h": "#E53F7D",
+      "r": 0.846
+    },
+    "B0BYMQ5RZW": {
+      "c": "Black",
+      "h": "#181818",
+      "r": 0.507,
+      "s": "White / Ivory"
+    },
+    "B0BVW4C92F": {
+      "c": "Beige / Sand",
+      "h": "#DDD0B1",
+      "r": 0.942
+    },
+    "B0B3J54DBN": {
+      "c": "Plum / Lavender",
+      "h": "#756088",
+      "r": 0.766
+    },
+    "B08NQVSD47": {
+      "c": "Charcoal / Gray",
+      "h": "#555459",
+      "r": 0.937
+    },
+    "B0BPPPTWRD": {
+      "c": "Beige / Sand",
+      "h": "#C5B8A9",
+      "r": 0.414
+    },
+    "B0BR5DGWTT": {
+      "c": "Charcoal / Gray",
+      "h": "#B0B0B1",
+      "r": 0.35,
+      "s": "Black"
+    },
+    "B091NGCMGK": {
+      "c": "White / Ivory",
+      "h": "#F9EEDF",
+      "r": 0.832
+    },
+    "B09TK9S14L": {
+      "c": "Charcoal / Gray",
+      "h": "#B5B8BE",
+      "r": 0.464,
+      "s": "White / Ivory"
+    },
+    "B0B5Q7R829": {
+      "c": "Olive / Green",
+      "h": "#44412A",
+      "r": 0.658,
+      "p": 1
+    },
+    "B08N686CL4": {
+      "c": "Black",
+      "h": "#202024",
+      "r": 0.871
+    },
+    "B09XCZSX72": {
+      "c": "Burgundy / Red",
+      "h": "#D9462D",
+      "r": 0.474,
+      "p": 1
+    },
+    "B0BGXKQ3SV": {
+      "c": "Olive / Green",
+      "h": "#2F4736",
+      "r": 0.837
+    },
+    "B09CQ8TYSG": {
+      "c": "Black",
+      "h": "#20201F",
+      "r": 0.843
+    },
+    "B08DKSXGB6": {
+      "c": "Burgundy / Red",
+      "h": "#770207",
+      "r": 0.696,
+      "s": "White / Ivory"
+    },
+    "B0BP6YY1QW": {
+      "c": "Beige / Sand",
+      "h": "#E5D2AF",
+      "r": 0.599,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B0BCHL66FT": {
+      "c": "Blue / Denim",
+      "h": "#4F4E97",
+      "r": 0.739,
+      "s": "White / Ivory"
+    },
+    "B09H9L5R6F": {
+      "c": "Black",
+      "h": "#1A1B27",
+      "r": 0.471
+    },
+    "B0B122757B": {
+      "c": "Navy",
+      "h": "#3B404E",
+      "r": 0.559
+    },
+    "B00Y5T5DNQ": {
+      "c": "Blue / Denim",
+      "h": "#3E678D",
+      "r": 0.298
+    },
+    "B0BFZPB9YF": {
+      "c": "Black",
+      "h": "#181921",
+      "r": 0.498,
+      "s": "Navy"
+    },
+    "B0B7K3V3GX": {
+      "c": "Black",
+      "h": "#1A191B",
+      "r": 0.327
+    },
+    "B0BGRHX51N": {
+      "c": "Blue / Denim",
+      "h": "#71889C",
+      "r": 0.716
+    },
+    "B07C465GDQ": {
+      "c": "Black",
+      "h": "#161616",
+      "r": 0.852
+    },
+    "B09XXVKK3R": {
+      "c": "White / Ivory",
+      "h": "#DFE2DF",
+      "r": 0.596,
+      "s": "Charcoal / Gray"
+    },
+    "B096GNTW4P": {
+      "c": "Brown / Earth",
+      "h": "#584E3B",
+      "r": 0.403
+    },
+    "B09PDX1CRV": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.444,
+      "p": 1
+    },
+    "B09QT3J1S7": {
+      "c": "Blue / Denim",
+      "h": "#637FA0",
+      "r": 0.378
+    },
+    "B07QQQFFR4": {
+      "c": "Black",
+      "h": "#151515",
+      "r": 0.278
+    },
+    "B07BJL5XPL": {
+      "c": "Charcoal / Gray",
+      "h": "#C7C5C5",
+      "r": 0.91
+    },
+    "B0829R9M5G": {
+      "c": "Navy",
+      "h": "#1F2A3B",
+      "r": 0.585
+    },
+    "B00BDNIV4U": {
+      "c": "Brown / Earth",
+      "h": "#75614B",
+      "r": 0.797
+    },
+    "B09QT4Y2MX": {
+      "c": "White / Ivory",
+      "h": "#FEFEFD",
+      "r": 0.861
+    },
+    "B083DLC1X5": {
+      "c": "White / Ivory",
+      "h": "#E5E4E9",
+      "r": 0.875
+    },
+    "B06X9C3161": {
+      "c": "Beige / Sand",
+      "h": "#B59C8F",
+      "r": 0.765,
+      "s": "White / Ivory"
+    },
+    "B09TTLFKMY": {
+      "c": "Charcoal / Gray",
+      "h": "#646467",
+      "r": 0.701,
+      "s": "White / Ivory"
+    },
+    "B00FF5ZF5A": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.978
+    },
+    "B01BNSKFHU": {
+      "c": "Beige / Sand",
+      "h": "#AE957E",
+      "r": 0.855
+    },
+    "B0BW1YJ38R": {
+      "c": "Black",
+      "h": "#222020",
+      "r": 0.784
+    },
+    "B07XF544DL": {
+      "c": "Brown / Earth",
+      "h": "#6C5036",
+      "r": 0.536,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B07C4PH7V3": {
+      "c": "White / Ivory",
+      "h": "#FAF9F8",
+      "r": 0.59
+    },
+    "B07BJT272W": {
+      "c": "Black",
+      "h": "#1C1D20",
+      "r": 0.302
+    },
+    "B0041T42NC": {
+      "c": "Navy",
+      "h": "#263150",
+      "r": 0.301
+    },
+    "B07XMYCNXB": {
+      "c": "White / Ivory",
+      "h": "#FEFEFD",
+      "r": 0.768,
+      "s": "Charcoal / Gray"
+    },
+    "B0921B19YC": {
+      "c": "White / Ivory",
+      "h": "#F8F8F8",
+      "r": 0.789,
+      "s": "Charcoal / Gray"
+    },
+    "B079D2JPVR": {
+      "c": "Charcoal / Gray",
+      "h": "#C2C4C6",
+      "r": 0.295
+    },
+    "B0C51KLTS6": {
+      "c": "Burgundy / Red",
+      "h": "#740C18",
+      "r": 0.969
+    },
+    "B071R2LXYL": {
+      "c": "White / Ivory",
+      "h": "#E4E3EE",
+      "r": 0.3,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B07VK9JQ3R": {
+      "c": "Navy",
+      "h": "#191B34",
+      "r": 0.622,
+      "s": "Black"
+    },
+    "B09M5LMQD5": {
+      "c": "Black",
+      "h": "#232323",
+      "r": 0.89
+    },
+    "B086Z7CFJ7": {
+      "c": "Charcoal / Gray",
+      "h": "#B9B8B8",
+      "r": 0.923
+    },
+    "B079396RPB": {
+      "c": "Black",
+      "h": "#1F1E24",
+      "r": 0.347
+    },
+    "B09H7HYCBL": {
+      "c": "Navy",
+      "h": "#303348",
+      "r": 0.888
+    },
+    "B0BXLRPTDB": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.6,
+      "s": "Black"
+    },
+    "B08M76V3M3": {
+      "c": "Blue / Denim",
+      "h": "#506E8C",
+      "r": 0.507,
+      "s": "Navy"
+    },
+    "B09QQWGJHL": {
+      "c": "Charcoal / Gray",
+      "h": "#949091",
+      "r": 0.882
+    },
+    "B09ZKMD1C5": {
+      "c": "Blue / Denim",
+      "h": "#627189",
+      "r": 0.312
+    },
+    "B005YXN3N4": {
+      "c": "Brown / Earth",
+      "h": "#5D3E2A",
+      "r": 0.786
+    },
+    "B0BVMJJQH2": {
+      "c": "White / Ivory",
+      "h": "#E6E1DA",
+      "r": 0.442,
+      "s": "Beige / Sand",
+      "p": 1
+    },
+    "B09M9W5B86": {
+      "c": "Black",
+      "h": "#141414",
+      "r": 0.517,
+      "s": "White / Ivory"
+    },
+    "B07NZ2R7C9": {
+      "c": "Charcoal / Gray",
+      "h": "#747175",
+      "r": 0.933
+    },
+    "B08KR19G7S": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.721,
+      "s": "Black"
+    },
+    "B0BTTM7NG5": {
+      "c": "Charcoal / Gray",
+      "h": "#615D60",
+      "r": 0.855
+    },
+    "B09QQ7BGT4": {
+      "c": "White / Ivory",
+      "h": "#FCFBFA",
+      "r": 0.781,
+      "s": "Beige / Sand"
+    },
+    "B0B1H34P7K": {
+      "c": "Black",
+      "h": "#212225",
+      "r": 0.321,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B0C2J9ND1K": {
+      "c": "Brown / Earth",
+      "h": "#433535",
+      "r": 0.507,
+      "s": "Black"
+    },
+    "B0886B31N5": {
+      "c": "Charcoal / Gray",
+      "h": "#8F8F93",
+      "r": 0.279
+    },
+    "B0C1VN8L36": {
+      "c": "Burgundy / Red",
+      "h": "#8D2836",
+      "r": 0.904
+    },
+    "B0BZDR77SG": {
+      "c": "Beige / Sand",
+      "h": "#E2BFA9",
+      "r": 0.616,
+      "s": "White / Ivory"
+    },
+    "B09SDW4HL4": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.606,
+      "s": "Navy"
+    },
+    "B07C9YCSBP": {
+      "c": "Blue / Denim",
+      "h": "#637799",
+      "r": 0.764,
+      "p": 1
+    },
+    "B07QL4656H": {
+      "c": "Burgundy / Red",
+      "h": "#7C3138",
+      "r": 0.826
+    },
+    "B087XYMG1W": {
+      "c": "Brown / Earth",
+      "h": "#926951",
+      "r": 0.497,
+      "s": "White / Ivory"
+    },
+    "B0743DYPTB": {
+      "c": "Blue / Denim",
+      "h": "#3B7295",
+      "r": 0.805
+    },
+    "B09Y58QYPP": {
+      "c": "Charcoal / Gray",
+      "h": "#868684",
+      "r": 0.525,
+      "s": "White / Ivory"
+    },
+    "B09VKZLRR5": {
+      "c": "Charcoal / Gray",
+      "h": "#AFAAAD",
+      "r": 0.637,
+      "s": "White / Ivory"
+    },
+    "B09TB747X8": {
+      "c": "Beige / Sand",
+      "h": "#DCA985",
+      "r": 0.503,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B07BS7B3G3": {
+      "c": "Black",
+      "h": "#212426",
+      "r": 0.789
+    },
+    "B016DYFXFS": {
+      "c": "Navy",
+      "h": "#2F313E",
+      "r": 0.248,
+      "s": "Black"
+    },
+    "B07RYPFTYL": {
+      "c": "White / Ivory",
+      "h": "#FEFEFD",
+      "r": 0.941
+    },
+    "B07BNBNMHP": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.56,
+      "s": "Charcoal / Gray"
+    },
+    "B0BX47J8JQ": {
+      "c": "Navy",
+      "h": "#2A3744",
+      "r": 0.273
+    },
+    "B07L73LT8N": {
+      "c": "Charcoal / Gray",
+      "h": "#767C7D",
+      "r": 0.521,
+      "s": "Black",
+      "p": 1
+    },
+    "B07V5879NW": {
+      "c": "Charcoal / Gray",
+      "h": "#C3C1C4",
+      "r": 0.563,
+      "s": "White / Ivory"
+    },
+    "B07XJBD9G4": {
+      "c": "White / Ivory",
+      "h": "#F1EDE6",
+      "r": 0.994
+    },
+    "B07JL8WMGN": {
+      "c": "Burgundy / Red",
+      "h": "#793638",
+      "r": 0.564,
+      "s": "White / Ivory"
+    },
+    "B089DN61PL": {
+      "c": "Charcoal / Gray",
+      "h": "#5E5E58",
+      "r": 0.401,
+      "s": "White / Ivory"
+    },
+    "B00U8V0R4A": {
+      "c": "Charcoal / Gray",
+      "h": "#8A7E7F",
+      "r": 0.483,
+      "s": "Black"
+    },
+    "B08VT6ZCC9": {
+      "c": "Navy",
+      "h": "#2D3D57",
+      "r": 0.335,
+      "s": "Blue / Denim"
+    },
+    "B09SDXBB3J": {
+      "c": "Navy",
+      "h": "#25283B",
+      "r": 0.27
+    },
+    "B07BKZL4DW": {
+      "c": "Blue / Denim",
+      "h": "#435D80",
+      "r": 0.761
+    },
+    "B00JSAUMTW": {
+      "c": "Burgundy / Red",
+      "h": "#A32942",
+      "r": 0.878
+    },
+    "B0BLPB2JBF": {
+      "c": "Beige / Sand",
+      "h": "#C7A285",
+      "r": 0.9
+    },
+    "B07DML1HBP": {
+      "c": "Black",
+      "h": "#201F1D",
+      "r": 0.542
+    },
+    "B0BJDBVDDF": {
+      "c": "Blue / Denim",
+      "h": "#2D4196",
+      "r": 0.381
+    },
+    "B07PZ7GP3L": {
+      "c": "White / Ivory",
+      "h": "#FBFBFA",
+      "r": 0.779
+    },
+    "B0146BPAXK": {
+      "c": "Brown / Earth",
+      "h": "#342319",
+      "r": 0.67,
+      "s": "Black"
+    },
+    "B07DVD2LDC": {
+      "c": "Black",
+      "h": "#1D1C1D",
+      "r": 0.831
+    },
+    "B09153KP1B": {
+      "c": "White / Ivory",
+      "h": "#E4E1D0",
+      "r": 0.541,
+      "s": "Beige / Sand"
+    },
+    "B09DSRC8LL": {
+      "c": "Olive / Green",
+      "h": "#1F5947",
+      "r": 0.665
+    },
+    "B09FWWS612": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.873
+    },
+    "B07KB24J7C": {
+      "c": "White / Ivory",
+      "h": "#FFFFFF",
+      "r": 0.664,
+      "s": "Black"
+    },
+    "B07Y1B1N1Q": {
+      "c": "Blue / Denim",
+      "h": "#475373",
+      "r": 0.32,
+      "s": "Navy"
+    },
+    "B0B46PB7TX": {
+      "c": "Black",
+      "h": "#1F2024",
+      "r": 0.302
+    },
+    "B08V8CXHKT": {
+      "c": "Charcoal / Gray",
+      "h": "#5F5E63",
+      "r": 0.617,
+      "s": "Black"
+    },
+    "B07339X7QQ": {
+      "c": "Charcoal / Gray",
+      "h": "#969698",
+      "r": 0.891
+    },
+    "B085B1488D": {
+      "c": "Olive / Green",
+      "h": "#28443F",
+      "r": 0.555,
+      "s": "Navy"
+    },
+    "B0B5H1BL5X": {
+      "c": "Black",
+      "h": "#272726",
+      "r": 0.812,
+      "s": "Charcoal / Gray"
+    },
+    "B08KWP7HVY": {
+      "c": "Blue / Denim",
+      "h": "#6B7F92",
+      "r": 0.746
+    },
+    "B07BNZKDRJ": {
+      "c": "Burgundy / Red",
+      "h": "#C51215",
+      "r": 0.903
+    },
+    "B09QT6P6MQ": {
+      "c": "Charcoal / Gray",
+      "h": "#505356",
+      "r": 0.408
+    },
+    "B0B9C3WP9C": {
+      "c": "Blue / Denim",
+      "h": "#607E9F",
+      "r": 0.748,
+      "p": 1
+    },
+    "B0C5D4S8MN": {
+      "c": "Blue / Denim",
+      "h": "#73859F",
+      "r": 0.651
+    },
+    "B09GK4RW14": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.568,
+      "s": "Blue / Denim"
+    },
+    "B09J17WJC4": {
+      "c": "Navy",
+      "h": "#0E2A52",
+      "r": 0.566,
+      "s": "Blue / Denim"
+    },
+    "B09QSZWFK7": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.684,
+      "s": "Blue / Denim"
+    },
+    "B07JML6Q1D": {
+      "c": "Black",
+      "h": "#29272C",
+      "r": 0.504,
+      "s": "Charcoal / Gray"
+    },
+    "B00550T0VU": {
+      "c": "Black",
+      "h": "#241A17",
+      "r": 0.583,
+      "s": "White / Ivory"
+    },
+    "B085KVZ4NW": {
+      "c": "Black",
+      "h": "#13171A",
+      "r": 0.51,
+      "s": "White / Ivory"
+    },
+    "B08G2FPTLB": {
+      "c": "Charcoal / Gray",
+      "h": "#575453",
+      "r": 0.524,
+      "s": "Black"
+    },
+    "B0B2RDBRB5": {
+      "c": "Black",
+      "h": "#0B0A0C",
+      "r": 0.467
+    },
+    "B09R7B8DS1": {
+      "c": "Brown / Earth",
+      "h": "#604330",
+      "r": 0.915
+    },
+    "B08DFVL5BN": {
+      "c": "Black",
+      "h": "#262626",
+      "r": 0.935
+    },
+    "B07BYY965Q": {
+      "c": "Navy",
+      "h": "#282F3D",
+      "r": 0.594,
+      "s": "Black"
+    },
+    "B0BZRPZJPD": {
+      "c": "Blue / Denim",
+      "h": "#7D94BC",
+      "r": 0.771
+    },
+    "B00FZHC6TQ": {
+      "c": "Black",
+      "h": "#222127",
+      "r": 0.772
+    },
+    "B07C77HYWG": {
+      "c": "White / Ivory",
+      "h": "#FEFDFD",
+      "r": 0.345,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B086VX89C5": {
+      "c": "Charcoal / Gray",
+      "h": "#898584",
+      "r": 0.32,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B07W57FNBH": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.376,
+      "s": "Black",
+      "p": 1
+    },
+    "B0B42CS7ML": {
+      "c": "Black",
+      "h": "#101114",
+      "r": 0.87
+    },
+    "B08PR8T4N2": {
+      "c": "Black",
+      "h": "#322E2F",
+      "r": 0.45,
+      "s": "Charcoal / Gray"
+    },
+    "B09MJ31YHQ": {
+      "c": "Black",
+      "h": "#212025",
+      "r": 0.77
+    },
+    "B082PXC89C": {
+      "c": "Black",
+      "h": "#1B1B1A",
+      "r": 0.34
+    },
+    "B078Z1T6VB": {
+      "c": "Black",
+      "h": "#27282B",
+      "r": 0.268
+    },
+    "B07D4DKCMP": {
+      "c": "Olive / Green",
+      "h": "#79B7A7",
+      "r": 0.859
+    },
+    "B09ZNZMV1B": {
+      "c": "White / Ivory",
+      "h": "#F8F5EF",
+      "r": 0.897
+    },
+    "B07HQ9Y9NS": {
+      "c": "Navy",
+      "h": "#2B2445",
+      "r": 0.643,
+      "s": "Black"
+    },
+    "B07NDR8G19": {
+      "c": "Brown / Earth",
+      "h": "#352A24",
+      "r": 0.385,
+      "s": "Black"
+    },
+    "B08M8RYGC7": {
+      "c": "Black",
+      "h": "#11100E",
+      "r": 0.262
+    },
+    "B0B6VTCMJC": {
+      "c": "Blue / Denim",
+      "h": "#57708D",
+      "r": 0.795
+    },
+    "B016UKL8OU": {
+      "c": "Black",
+      "h": "#131417",
+      "r": 0.909
+    },
+    "B09DCNKHWT": {
+      "c": "Charcoal / Gray",
+      "h": "#98A2A2",
+      "r": 0.355
+    },
+    "B07JDMY3BM": {
+      "c": "Blue / Denim",
+      "h": "#4A68A1",
+      "r": 0.641
+    },
+    "B07NQGBS5B": {
+      "c": "Charcoal / Gray",
+      "h": "#868283",
+      "r": 0.356,
+      "p": 1
+    },
+    "B09L8GYLYS": {
+      "c": "Blue / Denim",
+      "h": "#3D668C",
+      "r": 0.311
+    },
+    "B09GV39HZ2": {
+      "c": "Black",
+      "h": "#181810",
+      "r": 0.418,
+      "s": "Olive / Green",
+      "p": 1
+    },
+    "B0C65XQJCN": {
+      "c": "Navy",
+      "h": "#141E34",
+      "r": 0.562,
+      "s": "Black"
+    },
+    "B07F2552MK": {
+      "c": "White / Ivory",
+      "h": "#FDFDFD",
+      "r": 0.744,
+      "s": "Blue / Denim"
+    },
+    "B0B63LK5WC": {
+      "c": "Charcoal / Gray",
+      "h": "#7F8078",
+      "r": 0.952
+    },
+    "B077G8TQ5Y": {
+      "c": "Black",
+      "h": "#1A191D",
+      "r": 0.617,
+      "s": "Charcoal / Gray"
+    },
+    "B0B4NR2Y6J": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.55
+    },
+    "B09Z982MMK": {
+      "c": "Navy",
+      "h": "#202C41",
+      "r": 0.534,
+      "s": "White / Ivory"
+    },
+    "B09WDZ1HMP": {
+      "c": "Charcoal / Gray",
+      "h": "#7A7C82",
+      "r": 0.612,
+      "s": "Black"
+    },
+    "B09NMBGRD8": {
+      "c": "Black",
+      "h": "#0E0D0E",
+      "r": 0.279,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B08C9HCVR4": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.624,
+      "s": "Navy"
+    },
+    "B0B38DYQBJ": {
+      "c": "Black",
+      "h": "#1B1B1D",
+      "r": 0.868
+    },
+    "B0B2VR5YPT": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.556
+    },
+    "B086BPR4J5": {
+      "c": "Black",
+      "h": "#12130D",
+      "r": 0.876
+    },
+    "B07BMSVQ22": {
+      "c": "Black",
+      "h": "#1A1A1C",
+      "r": 0.66,
+      "s": "White / Ivory"
+    },
+    "B0BNQ14KQY": {
+      "c": "Navy",
+      "h": "#182B4B",
+      "r": 0.442,
+      "p": 1
+    },
+    "B07CQ4MNSV": {
+      "c": "Navy",
+      "h": "#2A2938",
+      "r": 0.793
+    },
+    "B0BS6GJMLM": {
+      "c": "Black",
+      "h": "#1A1A1A",
+      "r": 0.413
+    },
+    "B097DWBK8D": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.781,
+      "s": "Brown / Earth"
+    },
+    "B07N1K7M2W": {
+      "c": "Black",
+      "h": "#181718",
+      "r": 0.811
+    },
+    "B07MGGXJ3X": {
+      "c": "Beige / Sand",
+      "h": "#D9A37C",
+      "r": 0.396,
+      "s": "Terracotta / Orange"
+    },
+    "B0BV695G74": {
+      "c": "Navy",
+      "h": "#22243B",
+      "r": 0.711
+    },
+    "B00RE7ZYDA": {
+      "c": "Burgundy / Red",
+      "h": "#DA3424",
+      "r": 0.882
+    },
+    "B09K73YLPN": {
+      "c": "Beige / Sand",
+      "h": "#B19586",
+      "r": 0.638,
+      "s": "Charcoal / Gray"
+    },
+    "B084Q7FSQC": {
+      "c": "Beige / Sand",
+      "h": "#DFB18E",
+      "r": 0.422
+    },
+    "B09XSR39Y5": {
+      "c": "Charcoal / Gray",
+      "h": "#AAADB0",
+      "r": 0.608,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B09XHTQ26Z": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.83
+    },
+    "B09TP37XGR": {
+      "c": "Beige / Sand",
+      "h": "#E4AF1F",
+      "r": 0.306
+    },
+    "B08T62PMPG": {
+      "c": "Beige / Sand",
+      "h": "#EDC7B0",
+      "r": 0.504,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B0B9WZDZRL": {
+      "c": "Black",
+      "h": "#181818",
+      "r": 0.579,
+      "s": "White / Ivory"
+    },
+    "B0B3RGKG95": {
+      "c": "Blue / Denim",
+      "h": "#70809A",
+      "r": 0.485,
+      "s": "White / Ivory"
+    },
+    "B08J2T2GTM": {
+      "c": "Black",
+      "h": "#17181B",
+      "r": 0.964
+    },
+    "B0921JG37B": {
+      "c": "Black",
+      "h": "#181915",
+      "r": 0.394,
+      "s": "Charcoal / Gray"
+    },
+    "B08FD8BSMB": {
+      "c": "Plum / Lavender",
+      "h": "#9378A5",
+      "r": 0.464,
+      "s": "White / Ivory"
+    },
+    "B01CSC6OJI": {
+      "c": "Burgundy / Red",
+      "h": "#72122A",
+      "r": 0.669,
+      "s": "White / Ivory"
+    },
+    "B09JNQY98F": {
+      "c": "Black",
+      "h": "#181818",
+      "r": 0.951
+    },
+    "B077MX1WY1": {
+      "c": "Black",
+      "h": "#272528",
+      "r": 0.8,
+      "s": "Charcoal / Gray"
+    },
+    "B0964JQRP6": {
+      "c": "Black",
+      "h": "#161617",
+      "r": 0.374
+    },
+    "B0899PP752": {
+      "c": "Blue / Denim",
+      "h": "#A7C8E4",
+      "r": 0.912
+    },
+    "B0BHS1DNPF": {
+      "c": "Black",
+      "h": "#1C1C1C",
+      "r": 0.789
+    },
+    "B07J9PVJL6": {
+      "c": "Charcoal / Gray",
+      "h": "#7E7E7F",
+      "r": 0.721
+    },
+    "B07RG32J9T": {
+      "c": "Navy",
+      "h": "#1C2D3F",
+      "r": 0.525,
+      "s": "Black"
+    },
+    "B07HRM1R8F": {
+      "c": "Rose / Pink",
+      "h": "#D29595",
+      "r": 0.301
+    },
+    "B09LKNT3H7": {
+      "c": "Blue / Denim",
+      "h": "#899CBB",
+      "r": 0.818
+    },
+    "B08HQ2XCLG": {
+      "c": "Charcoal / Gray",
+      "h": "#4F4E53",
+      "r": 0.63,
+      "s": "Black"
+    },
+    "B0BCKNM33Q": {
+      "c": "Brown / Earth",
+      "h": "#6F624F",
+      "r": 0.955
+    },
+    "B07QQR5YBH": {
+      "c": "Terracotta / Orange",
+      "h": "#CF521E",
+      "r": 0.844,
+      "p": 1
+    },
+    "B01F71M2OS": {
+      "c": "Navy",
+      "h": "#182041",
+      "r": 0.73
+    },
+    "B097NZF2X1": {
+      "c": "Black",
+      "h": "#060707",
+      "r": 0.418
+    },
+    "B09H3ZWV3S": {
+      "c": "Beige / Sand",
+      "h": "#C8B3A7",
+      "r": 0.547,
+      "s": "White / Ivory"
+    },
+    "B010BTEY6A": {
+      "c": "Black",
+      "h": "#23222A",
+      "r": 0.355,
+      "s": "Navy"
+    },
+    "B07X9LNJ7T": {
+      "c": "White / Ivory",
+      "h": "#FBFAF9",
+      "r": 0.455,
+      "s": "Beige / Sand"
+    },
+    "B08M92WG59": {
+      "c": "Charcoal / Gray",
+      "h": "#6C767C",
+      "r": 0.344,
+      "s": "Navy",
+      "p": 1
+    },
+    "B095PDS5L1": {
+      "c": "Rose / Pink",
+      "h": "#884F73",
+      "r": 0.365
+    },
+    "B09M8QN7HR": {
+      "c": "Charcoal / Gray",
+      "h": "#9C9AA2",
+      "r": 0.684
+    },
+    "B07KJX2MTV": {
+      "c": "Brown / Earth",
+      "h": "#4F3D34",
+      "r": 0.296
+    },
+    "B07N8323XY": {
+      "c": "Beige / Sand",
+      "h": "#B29286",
+      "r": 0.748
+    },
+    "B0184YPMAG": {
+      "c": "Navy",
+      "h": "#171C30",
+      "r": 0.51,
+      "s": "White / Ivory"
+    },
+    "B07L5YLKNR": {
+      "c": "Blue / Denim",
+      "h": "#8EB9DA",
+      "r": 0.819
+    },
+    "B0BZ44XC7B": {
+      "c": "Charcoal / Gray",
+      "h": "#51524C",
+      "r": 0.549,
+      "s": "White / Ivory"
+    },
+    "B08CKX79MK": {
+      "c": "Black",
+      "h": "#1C1C1C",
+      "r": 0.523,
+      "s": "White / Ivory"
+    },
+    "B00RGE0ZN0": {
+      "c": "Beige / Sand",
+      "h": "#D8C7A8",
+      "r": 0.908
+    },
+    "B07WYJ9TCG": {
+      "c": "Beige / Sand",
+      "h": "#CFC4B9",
+      "r": 0.862
+    },
+    "B07WR8L5J7": {
+      "c": "White / Ivory",
+      "h": "#ECEDF1",
+      "r": 0.554,
+      "s": "Charcoal / Gray"
+    },
+    "B0833R3YJV": {
+      "c": "Charcoal / Gray",
+      "h": "#90968C",
+      "r": 0.567,
+      "s": "Olive / Green",
+      "p": 1
+    },
+    "B07PZ8TBCK": {
+      "c": "Burgundy / Red",
+      "h": "#4C2542",
+      "r": 0.4,
+      "s": "White / Ivory"
+    },
+    "B074WBHSGM": {
+      "c": "Black",
+      "h": "#141722",
+      "r": 0.296
+    },
+    "B095HJG2J2": {
+      "c": "Beige / Sand",
+      "h": "#B29475",
+      "r": 0.446,
+      "s": "White / Ivory"
+    },
+    "B07VD1SS66": {
+      "c": "White / Ivory",
+      "h": "#FCFBFA",
+      "r": 0.515,
+      "p": 1
+    },
+    "B00KOLV3WE": {
+      "c": "Black",
+      "h": "#0D0E10",
+      "r": 0.648,
+      "s": "White / Ivory"
+    },
+    "B07X5JN6X5": {
+      "c": "Burgundy / Red",
+      "h": "#662521",
+      "r": 0.613,
+      "s": "White / Ivory"
+    },
+    "B096X2KVJP": {
+      "c": "Olive / Green",
+      "h": "#738757",
+      "r": 0.497,
+      "s": "White / Ivory"
+    },
+    "B09C5N3XMT": {
+      "c": "Rose / Pink",
+      "h": "#B14C7D",
+      "r": 0.439
+    },
+    "B097Y8Y4JX": {
+      "c": "Rose / Pink",
+      "h": "#B797AE",
+      "r": 0.438
+    },
+    "B08P1WZ8KR": {
+      "c": "Charcoal / Gray",
+      "h": "#504F54",
+      "r": 0.754,
+      "s": "Black"
+    },
+    "B07YVMCKL6": {
+      "c": "Black",
+      "h": "#1A1719",
+      "r": 0.519,
+      "s": "White / Ivory"
+    },
+    "B075L52JFK": {
+      "c": "Rose / Pink",
+      "h": "#893477",
+      "r": 0.568,
+      "s": "Plum / Lavender"
+    },
+    "B097TF4SCM": {
+      "c": "Black",
+      "h": "#262629",
+      "r": 0.403
+    },
+    "B09YYHYSSB": {
+      "c": "Blue / Denim",
+      "h": "#375DA3",
+      "r": 0.549,
+      "s": "White / Ivory"
+    },
+    "B0837RXWJZ": {
+      "c": "Brown / Earth",
+      "h": "#4C3A32",
+      "r": 0.619,
+      "s": "White / Ivory"
+    },
+    "B0BPGB7W1T": {
+      "c": "Burgundy / Red",
+      "h": "#8D1D28",
+      "r": 0.592,
+      "s": "White / Ivory"
+    },
+    "B096NZWWMN": {
+      "c": "Black",
+      "h": "#181515",
+      "r": 0.647,
+      "s": "White / Ivory"
+    },
+    "B083K2FJCW": {
+      "c": "Mustard / Gold",
+      "h": "#E6C229",
+      "r": 0.27,
+      "p": 1
+    },
+    "B07ZTD22L4": {
+      "c": "White / Ivory",
+      "h": "#FAF8F6",
+      "r": 0.729,
+      "s": "Blue / Denim"
+    },
+    "B08BWXZN1H": {
+      "c": "Rose / Pink",
+      "h": "#E9B6C3",
+      "r": 0.527,
+      "s": "White / Ivory"
+    },
+    "B07KCV2LMX": {
+      "c": "Charcoal / Gray",
+      "h": "#605C5D",
+      "r": 0.846,
+      "p": 1
+    },
+    "B07H7ZHC96": {
+      "c": "Olive / Green",
+      "h": "#6E745D",
+      "r": 0.39
+    },
+    "B08M5R49VS": {
+      "c": "Black",
+      "h": "#191818",
+      "r": 0.722,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B09BC2HT2D": {
+      "c": "Beige / Sand",
+      "h": "#BA987C",
+      "r": 0.385,
+      "s": "Brown / Earth"
+    },
+    "B07H1RX66J": {
+      "c": "Charcoal / Gray",
+      "h": "#8A8989",
+      "r": 0.368
+    },
+    "B07TBM4FSM": {
+      "c": "Blue / Denim",
+      "h": "#7592B1",
+      "r": 0.793
+    },
+    "B00JB8ORTW": {
+      "c": "Charcoal / Gray",
+      "h": "#656160",
+      "r": 0.599,
+      "s": "Black"
+    },
+    "B08GSFLX6M": {
+      "c": "Navy",
+      "h": "#2C303F",
+      "r": 0.368,
+      "s": "Black"
+    },
+    "B01JO431H6": {
+      "c": "White / Ivory",
+      "h": "#FEFEFE",
+      "r": 0.556,
+      "s": "Navy"
+    },
+    "B07BZQZCT8": {
+      "c": "Brown / Earth",
+      "h": "#573F2C",
+      "r": 0.652,
+      "s": "Charcoal / Gray"
+    },
+    "B09ZB6X82D": {
+      "c": "White / Ivory",
+      "h": "#D9DAE6",
+      "r": 0.519,
+      "s": "Charcoal / Gray"
+    },
+    "B07C2J61ZV": {
+      "c": "White / Ivory",
+      "h": "#FBFAFA",
+      "r": 0.785
+    },
+    "B01IFBMVUM": {
+      "c": "Blue / Denim",
+      "h": "#2D3081",
+      "r": 0.537,
+      "s": "Navy"
+    },
+    "B09LHQNSM6": {
+      "c": "Charcoal / Gray",
+      "h": "#8D8C8C",
+      "r": 0.472,
+      "s": "White / Ivory"
+    },
+    "B01F367I28": {
+      "c": "Black",
+      "h": "#1F2124",
+      "r": 0.725
+    },
+    "B08L7V69SX": {
+      "c": "White / Ivory",
+      "h": "#ECE7E1",
+      "r": 0.654,
+      "s": "Beige / Sand"
+    },
+    "B0B4JH8X63": {
+      "c": "Mustard / Gold",
+      "h": "#AC973C",
+      "r": 0.919
+    },
+    "B08LHLGZSW": {
+      "c": "Blue / Denim",
+      "h": "#AEC2DD",
+      "r": 0.783
+    },
+    "B09MQHW1QM": {
+      "c": "Blue / Denim",
+      "h": "#A0AED2",
+      "r": 0.774
+    },
+    "B0B4DHKZ7L": {
+      "c": "Beige / Sand",
+      "h": "#C19C83",
+      "r": 0.444,
+      "s": "White / Ivory"
+    },
+    "B07KJ7VPZN": {
+      "c": "Charcoal / Gray",
+      "h": "#989699",
+      "r": 0.898,
+      "p": 1
+    },
+    "B0BDF23DK8": {
+      "c": "Olive / Green",
+      "h": "#354224",
+      "r": 0.465,
+      "s": "White / Ivory"
+    },
+    "B075R6CK87": {
+      "c": "Charcoal / Gray",
+      "h": "#9A999A",
+      "r": 0.254
+    },
+    "B01NBBBKH9": {
+      "c": "Charcoal / Gray",
+      "h": "#8F9092",
+      "r": 0.294,
+      "s": "Burgundy / Red",
+      "p": 1
+    },
+    "B09GXJ39X3": {
+      "c": "Charcoal / Gray",
+      "h": "#4B4B4B",
+      "r": 0.416,
+      "s": "Black",
+      "p": 1
+    },
+    "B07BZZN7GZ": {
+      "c": "Burgundy / Red",
+      "h": "#62373D",
+      "r": 0.905
+    },
+    "B07M7C7VRY": {
+      "c": "Charcoal / Gray",
+      "h": "#767371",
+      "r": 0.41,
+      "s": "Black",
+      "p": 1
+    },
+    "B073XLDZH8": {
+      "c": "Brown / Earth",
+      "h": "#735641",
+      "r": 0.687,
+      "s": "Beige / Sand"
+    },
+    "B08F4XWQY1": {
+      "c": "Black",
+      "h": "#1B191C",
+      "r": 0.489,
+      "s": "White / Ivory"
+    },
+    "B07QV18N59": {
+      "c": "Black",
+      "h": "#2C2A26",
+      "r": 0.356
+    },
+    "B08JLBN9HH": {
+      "c": "White / Ivory",
+      "h": "#F7F7F8",
+      "r": 0.505,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B095JS2K2C": {
+      "c": "Black",
+      "h": "#181817",
+      "r": 0.895
+    },
+    "B08XXFZKWT": {
+      "c": "White / Ivory",
+      "h": "#F4F4F5",
+      "r": 0.695,
+      "p": 1
+    },
+    "B08LDFBTPF": {
+      "c": "White / Ivory",
+      "h": "#F7F4F4",
+      "r": 0.329,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B0B77J1THJ": {
+      "c": "Rose / Pink",
+      "h": "#ED7FA7",
+      "r": 0.966
+    },
+    "B08H49BFJ1": {
+      "c": "Black",
+      "h": "#1D1412",
+      "r": 0.281,
+      "s": "Charcoal / Gray"
+    },
+    "B09B9ZWQ38": {
+      "c": "Terracotta / Orange",
+      "h": "#A26133",
+      "r": 0.283,
+      "p": 1
+    },
+    "B09SYC5QHL": {
+      "c": "Rose / Pink",
+      "h": "#C44189",
+      "r": 0.852
+    },
+    "B08HLXZ6WW": {
+      "c": "Burgundy / Red",
+      "h": "#8E3E3B",
+      "r": 0.335
+    },
+    "B06XVKFP4T": {
+      "c": "Black",
+      "h": "#201F28",
+      "r": 0.624,
+      "s": "Navy"
+    },
+    "B08NCXCK4X": {
+      "c": "Black",
+      "h": "#26292D",
+      "r": 0.516,
+      "s": "White / Ivory"
+    },
+    "B0BGP3WZN8": {
+      "c": "Black",
+      "h": "#121212",
+      "r": 0.571,
+      "s": "White / Ivory"
+    },
+    "B0B6SS678V": {
+      "c": "Charcoal / Gray",
+      "h": "#99999E",
+      "r": 0.36,
+      "p": 1
+    },
+    "B09CPF2P8G": {
+      "c": "Beige / Sand",
+      "h": "#E09009",
+      "r": 0.805
+    },
+    "B0757JB5RY": {
+      "c": "White / Ivory",
+      "h": "#FAF9FC",
+      "r": 0.489
+    },
+    "B079VP19Y5": {
+      "c": "Black",
+      "h": "#171418",
+      "r": 0.446,
+      "p": 1
+    },
+    "B099WQ1NLH": {
+      "c": "White / Ivory",
+      "h": "#F9F9F9",
+      "r": 0.601,
+      "s": "Charcoal / Gray"
+    },
+    "B0BJ23HKSJ": {
+      "c": "Mustard / Gold",
+      "h": "#DEBE38",
+      "r": 0.34
+    },
+    "B0813QCQTH": {
+      "c": "Blue / Denim",
+      "h": "#5A737F",
+      "r": 0.275,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B0B4NG7LKG": {
+      "c": "Black",
+      "h": "#10111C",
+      "r": 0.35
+    },
+    "B01I0XXRH6": {
+      "c": "Rose / Pink",
+      "h": "#DA9AB0",
+      "r": 0.67,
+      "s": "White / Ivory"
+    },
+    "B076YNS5KP": {
+      "c": "Black",
+      "h": "#161518",
+      "r": 0.422
+    },
+    "B07Y2TNSTC": {
+      "c": "Black",
+      "h": "#242424",
+      "r": 0.681,
+      "s": "Charcoal / Gray"
+    },
+    "B09KNLDYR2": {
+      "c": "Rose / Pink",
+      "h": "#A9385E",
+      "r": 0.497,
+      "s": "White / Ivory"
+    },
+    "B08RNNMZ2B": {
+      "c": "Beige / Sand",
+      "h": "#D5CDB4",
+      "r": 0.602,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B08GZ91TC6": {
+      "c": "White / Ivory",
+      "h": "#FEFDFC",
+      "r": 0.583,
+      "s": "Beige / Sand"
+    },
+    "B0BPCDYP4Y": {
+      "c": "Black",
+      "h": "#1C1C1C",
+      "r": 0.864
+    },
+    "B08QZ5S6LY": {
+      "c": "Rose / Pink",
+      "h": "#C89191",
+      "r": 0.622
+    },
+    "B07P4PMPJH": {
+      "c": "Navy",
+      "h": "#1C2033",
+      "r": 0.534,
+      "s": "White / Ivory"
+    },
+    "B07HYL29NY": {
+      "c": "Black",
+      "h": "#1C1C1D",
+      "r": 0.848
+    },
+    "B0BGBZ4K1Z": {
+      "c": "Beige / Sand",
+      "h": "#AFA292",
+      "r": 0.609,
+      "s": "White / Ivory"
+    },
+    "B00UWY26TW": {
+      "c": "Charcoal / Gray",
+      "h": "#A8A5A3",
+      "r": 0.833
+    },
+    "B0BHRWN5DC": {
+      "c": "Beige / Sand",
+      "h": "#C19D7D",
+      "r": 0.452
+    },
+    "B07CWDNLRC": {
+      "c": "Black",
+      "h": "#1C181C",
+      "r": 0.939
+    },
+    "B075TPQNNQ": {
+      "c": "Charcoal / Gray",
+      "h": "#ACA2AC",
+      "r": 0.566,
+      "s": "White / Ivory"
+    },
+    "B08PNVK36X": {
+      "c": "Beige / Sand",
+      "h": "#D6B3A4",
+      "r": 0.473,
+      "s": "White / Ivory"
+    },
+    "B07CJVQVSY": {
+      "c": "Black",
+      "h": "#242329",
+      "r": 0.638,
+      "s": "Burgundy / Red",
+      "p": 1
+    },
+    "B08SM34YTZ": {
+      "c": "White / Ivory",
+      "h": "#F4F5F4",
+      "r": 0.684,
+      "p": 1
+    },
+    "B0BG737BQ3": {
+      "c": "Burgundy / Red",
+      "h": "#7D2532",
+      "r": 0.894
+    },
+    "B0B38XX47L": {
+      "c": "White / Ivory",
+      "h": "#F6F4F0",
+      "r": 0.662,
+      "s": "Beige / Sand"
+    },
+    "B07H7JXDNC": {
+      "c": "White / Ivory",
+      "h": "#FBFBFA",
+      "r": 0.708
+    },
+    "B07572XX6B": {
+      "c": "Black",
+      "h": "#27272C",
+      "r": 0.337
+    },
+    "B0B9GTM2ZQ": {
+      "c": "Brown / Earth",
+      "h": "#47382C",
+      "r": 0.706
+    },
+    "B008FLJOV2": {
+      "c": "Burgundy / Red",
+      "h": "#B61223",
+      "r": 0.45
+    },
+    "B09DZ45YCZ": {
+      "c": "Black",
+      "h": "#201F28",
+      "r": 0.579,
+      "s": "Navy"
+    },
+    "B0B7F8F994": {
+      "c": "Beige / Sand",
+      "h": "#D0AB9E",
+      "r": 0.379
+    },
+    "B076BRN7C1": {
+      "c": "Black",
+      "h": "#262528",
+      "r": 0.51,
+      "s": "Charcoal / Gray"
+    },
+    "B08DTP7TYY": {
+      "c": "Black",
+      "h": "#212121",
+      "r": 0.884
+    },
+    "B0B5GT3WYW": {
+      "c": "Navy",
+      "h": "#2D3043",
+      "r": 0.343,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B00VGVMC0S": {
+      "c": "Beige / Sand",
+      "h": "#C9B380",
+      "r": 0.753
+    },
+    "B0991QH6FS": {
+      "c": "Brown / Earth",
+      "h": "#513123",
+      "r": 0.911,
+      "p": 1
+    },
+    "B0BDYRPPTB": {
+      "c": "Burgundy / Red",
+      "h": "#BD222C",
+      "r": 0.564,
+      "s": "White / Ivory"
+    },
+    "B0C1T2G1PY": {
+      "c": "White / Ivory",
+      "h": "#EBECF2",
+      "r": 0.775
+    },
+    "B0B95NMWSV": {
+      "c": "Burgundy / Red",
+      "h": "#AE1627",
+      "r": 0.904,
+      "p": 1
+    },
+    "B0B3RN3133": {
+      "c": "White / Ivory",
+      "h": "#FBFAFA",
+      "r": 0.531,
+      "s": "Blue / Denim",
+      "p": 1
+    },
+    "B0BP67PXH5": {
+      "c": "Beige / Sand",
+      "h": "#AB8C6F",
+      "r": 0.798
+    },
+    "B07G3J5GRS": {
+      "c": "White / Ivory",
+      "h": "#FBFBFC",
+      "r": 0.492
+    },
+    "B0BB1TPPBP": {
+      "c": "Olive / Green",
+      "h": "#51543F",
+      "r": 0.441,
+      "s": "White / Ivory"
+    },
+    "B0BGKZ9KBJ": {
+      "c": "Black",
+      "h": "#262626",
+      "r": 0.697
+    },
+    "B0BTLMHJ8J": {
+      "c": "Charcoal / Gray",
+      "h": "#8A8A92",
+      "r": 0.384,
+      "s": "Black",
+      "p": 1
+    },
+    "B0952H4SF5": {
+      "c": "Black",
+      "h": "#140F16",
+      "r": 0.778,
+      "s": "Charcoal / Gray"
+    },
+    "B09N2F47ZM": {
+      "c": "Burgundy / Red",
+      "h": "#DD262D",
+      "r": 0.924
+    },
+    "B0B7KCSSNP": {
+      "c": "White / Ivory",
+      "h": "#FCFBFB",
+      "r": 0.538,
+      "s": "Charcoal / Gray"
+    },
+    "B07K7FBSMX": {
+      "c": "White / Ivory",
+      "h": "#E2E3E4",
+      "r": 0.857
+    },
+    "B0BG2T4B2L": {
+      "c": "Beige / Sand",
+      "h": "#C3A98D",
+      "r": 0.492,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B07C1BTQKZ": {
+      "c": "Charcoal / Gray",
+      "h": "#757678",
+      "r": 0.941
+    },
+    "B08TRHL8ZB": {
+      "c": "White / Ivory",
+      "h": "#E0D5CB",
+      "r": 0.582,
+      "s": "Beige / Sand"
+    },
+    "B0B9RWVFHZ": {
+      "c": "Charcoal / Gray",
+      "h": "#B6B1C8",
+      "r": 0.321,
+      "s": "White / Ivory"
+    },
+    "B09X98517T": {
+      "c": "White / Ivory",
+      "h": "#F3F1E8",
+      "r": 0.822
+    },
+    "B076PPDC45": {
+      "c": "Charcoal / Gray",
+      "h": "#595F4F",
+      "r": 0.579,
+      "s": "Olive / Green"
+    },
+    "B09HC3SK3Y": {
+      "c": "White / Ivory",
+      "h": "#FDFCFC",
+      "r": 0.583,
+      "p": 1
+    },
+    "B0B8H19K3K": {
+      "c": "Rose / Pink",
+      "h": "#583C48",
+      "r": 0.279,
+      "s": "Black",
+      "p": 1
+    },
+    "B00WELR7FE": {
+      "c": "Burgundy / Red",
+      "h": "#831F28",
+      "r": 0.567
+    },
+    "B0BMGDR87N": {
+      "c": "Navy",
+      "h": "#1E3C4E",
+      "r": 0.426,
+      "s": "White / Ivory"
+    },
+    "B09LQRHK1R": {
+      "c": "Blue / Denim",
+      "h": "#819AB7",
+      "r": 0.359
+    },
+    "B0BKGJQ93P": {
+      "c": "White / Ivory",
+      "h": "#F1EFED",
+      "r": 0.667
+    },
+    "B00ENLGEI4": {
+      "c": "Beige / Sand",
+      "h": "#9C9682",
+      "r": 0.303,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B099XMJC79": {
+      "c": "Black",
+      "h": "#2C2828",
+      "r": 0.334,
+      "s": "Charcoal / Gray"
+    },
+    "B09BVMD3DM": {
+      "c": "Blue / Denim",
+      "h": "#72A1D1",
+      "r": 0.614
+    },
+    "B0BC4N5G7W": {
+      "c": "Charcoal / Gray",
+      "h": "#B0B1B6",
+      "r": 0.938
+    },
+    "B0B6KJWK4Y": {
+      "c": "Charcoal / Gray",
+      "h": "#95938E",
+      "r": 0.34
+    },
+    "B0921ZV7QH": {
+      "c": "Black",
+      "h": "#212121",
+      "r": 0.591,
+      "s": "Charcoal / Gray"
+    },
+    "B07FS9NXCD": {
+      "c": "Rose / Pink",
+      "h": "#D5ABA6",
+      "r": 0.661
+    },
+    "B07MFBJF1T": {
+      "c": "Black",
+      "h": "#1F1E1C",
+      "r": 0.98
+    },
+    "B071XSYCHB": {
+      "c": "Charcoal / Gray",
+      "h": "#68696D",
+      "r": 0.94
+    },
+    "B0BHSGTC41": {
+      "c": "Black",
+      "h": "#1A1B20",
+      "r": 0.635,
+      "s": "Charcoal / Gray"
+    },
+    "B08H5Q3GQG": {
+      "c": "Charcoal / Gray",
+      "h": "#918789",
+      "r": 0.654,
+      "s": "White / Ivory",
+      "p": 1
+    },
+    "B07TVF64L9": {
+      "c": "Charcoal / Gray",
+      "h": "#828081",
+      "r": 0.416
+    },
+    "B0BLMM8KPW": {
+      "c": "Black",
+      "h": "#232323",
+      "r": 0.461,
+      "s": "White / Ivory"
+    },
+    "B0B1Q3MZ86": {
+      "c": "Charcoal / Gray",
+      "h": "#9A9596",
+      "r": 0.874
+    },
+    "B09JFXGNHT": {
+      "c": "Beige / Sand",
+      "h": "#C4A58D",
+      "r": 0.465,
+      "s": "White / Ivory"
+    },
+    "B0BKQX3BPB": {
+      "c": "Black",
+      "h": "#252525",
+      "r": 0.607,
+      "s": "White / Ivory"
+    },
+    "B08BFTNG8F": {
+      "c": "Blue / Denim",
+      "h": "#69CECE",
+      "r": 0.912
+    },
+    "B09P65M64Z": {
+      "c": "Black",
+      "h": "#1D1D21",
+      "r": 0.822
+    },
+    "B07QBZV95Z": {
+      "c": "White / Ivory",
+      "h": "#FDFDFD",
+      "r": 0.276,
+      "s": "Blue / Denim"
+    },
+    "B093QNR84N": {
+      "c": "Black",
+      "h": "#202125",
+      "r": 0.689
+    },
+    "B07PJJMD45": {
+      "c": "Rose / Pink",
+      "h": "#C58D8C",
+      "r": 0.481,
+      "s": "Burgundy / Red"
+    },
+    "B0BLVNPJTJ": {
+      "c": "Burgundy / Red",
+      "h": "#972B22",
+      "r": 0.481,
+      "s": "Black"
+    },
+    "B01D4ERLA0": {
+      "c": "Charcoal / Gray",
+      "h": "#A0A1AC",
+      "r": 0.307,
+      "s": "Navy"
+    },
+    "B0BYMB3JMJ": {
+      "c": "Blue / Denim",
+      "h": "#617798",
+      "r": 0.483,
+      "s": "Navy"
+    },
+    "B09M74TRNM": {
+      "c": "Navy",
+      "h": "#373648",
+      "r": 0.514,
+      "s": "Charcoal / Gray"
+    },
+    "B07CNTN21B": {
+      "c": "Charcoal / Gray",
+      "h": "#A8A8A5",
+      "r": 0.762
+    },
+    "B07MM2D6YP": {
+      "c": "Charcoal / Gray",
+      "h": "#555555",
+      "r": 0.315,
+      "s": "Black"
+    },
+    "B076JJ8N5F": {
+      "c": "Beige / Sand",
+      "h": "#C7B19A",
+      "r": 0.574,
+      "s": "Brown / Earth"
+    },
+    "B09Q1DRZ84": {
+      "c": "Black",
+      "h": "#252628",
+      "r": 0.801
+    },
+    "B09YK6XZFZ": {
+      "c": "Black",
+      "h": "#2B2C31",
+      "r": 0.661,
+      "s": "Charcoal / Gray"
+    },
+    "B097RFZQGY": {
+      "c": "Brown / Earth",
+      "h": "#523B2C",
+      "r": 0.659,
+      "s": "Black"
+    },
+    "B07PZY9YVG": {
+      "c": "Black",
+      "h": "#242426",
+      "r": 0.535,
+      "s": "Charcoal / Gray"
+    },
+    "B01N6HBJEB": {
+      "c": "White / Ivory",
+      "h": "#EDEDEB",
+      "r": 0.39,
+      "s": "Black"
+    },
+    "B07T5WLMR9": {
+      "c": "Black",
+      "h": "#171716",
+      "r": 0.843
+    },
+    "B088WLX84Y": {
+      "c": "White / Ivory",
+      "h": "#FEFEFD",
+      "r": 0.814
+    },
+    "B0BXDVHX48": {
+      "c": "Brown / Earth",
+      "h": "#5F5548",
+      "r": 0.675
+    },
+    "B08JXVHYFV": {
+      "c": "Charcoal / Gray",
+      "h": "#B8B6BF",
+      "r": 0.97
+    },
+    "B0BXRQ6M84": {
+      "c": "Black",
+      "h": "#191B21",
+      "r": 0.754,
+      "s": "Charcoal / Gray"
+    },
+    "B088WD9WNM": {
+      "c": "White / Ivory",
+      "h": "#E9E9E8",
+      "r": 0.81
+    },
+    "B08176RC34": {
+      "c": "Burgundy / Red",
+      "h": "#A3303F",
+      "r": 0.616,
+      "s": "White / Ivory"
+    },
+    "B0BXH6QTDN": {
+      "c": "Charcoal / Gray",
+      "h": "#656464",
+      "r": 0.633
+    },
+    "B081PK22PT": {
+      "c": "Charcoal / Gray",
+      "h": "#C5C2C0",
+      "r": 0.377,
+      "s": "Burgundy / Red"
+    },
+    "B014K5ZLOA": {
+      "c": "Charcoal / Gray",
+      "h": "#717478",
+      "r": 0.497,
+      "s": "Olive / Green"
+    },
+    "B0BYDTRHCF": {
+      "c": "Beige / Sand",
+      "h": "#E0C5A0",
+      "r": 0.797,
+      "s": "White / Ivory"
+    },
+    "B01G2MV044": {
+      "c": "Plum / Lavender",
+      "h": "#70647C",
+      "r": 0.698
+    },
+    "B07DNFLYFD": {
+      "c": "Black",
+      "h": "#222121",
+      "r": 0.862
+    },
+    "B0859JCSVG": {
+      "c": "Charcoal / Gray",
+      "h": "#696A6C",
+      "r": 0.548,
+      "s": "Black"
+    },
+    "B06XPFG2HK": {
+      "c": "Black",
+      "h": "#171819",
+      "r": 0.937
+    },
+    "B07TGF2MXC": {
+      "c": "Charcoal / Gray",
+      "h": "#707970",
+      "r": 0.26,
+      "s": "Olive / Green"
+    },
+    "B07QY9WXQQ": {
+      "c": "White / Ivory",
+      "h": "#DBDBE2",
+      "r": 0.456,
+      "s": "Charcoal / Gray"
+    },
+    "B0BTYYYQSK": {
+      "c": "Navy",
+      "h": "#3B3B47",
+      "r": 0.422,
+      "s": "Black"
+    },
+    "B0C1SBKK3H": {
+      "c": "Burgundy / Red",
+      "h": "#824C49",
+      "r": 0.435,
+      "s": "Beige / Sand"
+    },
+    "B07NQ9KZMK": {
+      "c": "Charcoal / Gray",
+      "h": "#76706F",
+      "r": 0.582,
+      "s": "Black"
+    },
+    "B07XKYL5ZM": {
+      "c": "Black",
+      "h": "#211F1D",
+      "r": 0.611,
+      "s": "White / Ivory"
+    },
+    "B07NW7SS21": {
+      "c": "White / Ivory",
+      "h": "#D7DEE2",
+      "r": 0.52,
+      "s": "Charcoal / Gray"
+    },
+    "B0BHJLVXGN": {
+      "c": "Black",
+      "h": "#1B1A1D",
+      "r": 0.786,
+      "s": "Charcoal / Gray"
+    },
+    "B08KYKRP4S": {
+      "c": "Charcoal / Gray",
+      "h": "#A9A8A9",
+      "r": 0.767,
+      "s": "White / Ivory"
+    },
+    "B07QY9N5LP": {
+      "c": "Charcoal / Gray",
+      "h": "#7A7779",
+      "r": 0.356,
+      "s": "White / Ivory"
+    },
+    "B0BW2TBVV6": {
+      "c": "Navy",
+      "h": "#394354",
+      "r": 0.581
+    },
+    "B07RDP32W8": {
+      "c": "Black",
+      "h": "#2B292A",
+      "r": 0.638,
+      "s": "Charcoal / Gray"
+    },
+    "B07VSW6GQB": {
+      "c": "Charcoal / Gray",
+      "h": "#939392",
+      "r": 0.751
+    },
+    "B007HIPFTO": {
+      "c": "Charcoal / Gray",
+      "h": "#9A9A9C",
+      "r": 0.696,
+      "s": "White / Ivory"
+    },
+    "B08MLJJY6L": {
+      "c": "Charcoal / Gray",
+      "h": "#86878B",
+      "r": 0.462,
+      "s": "Black"
+    },
+    "B0C63FXR2W": {
+      "c": "Black",
+      "h": "#222124",
+      "r": 0.534,
+      "s": "Charcoal / Gray"
+    },
+    "B07FCB334F": {
+      "c": "Black",
+      "h": "#28272B",
+      "r": 0.551,
+      "s": "Charcoal / Gray"
+    },
+    "B09QVFTFFJ": {
+      "c": "Black",
+      "h": "#1C1918",
+      "r": 0.499,
+      "s": "Charcoal / Gray"
+    },
+    "B003UHUM5S": {
+      "c": "Beige / Sand",
+      "h": "#DBD1A8",
+      "r": 0.96
+    },
+    "B08CDGSKJH": {
+      "c": "Black",
+      "h": "#1F1F1E",
+      "r": 0.753,
+      "s": "Charcoal / Gray",
+      "p": 1
+    },
+    "B07L9GSDTV": {
+      "c": "Black",
+      "h": "#222224",
+      "r": 0.734
+    },
+    "B0B2HJZ8J8": {
+      "c": "Black",
+      "h": "#1B191A",
+      "r": 0.919
+    },
+    "B08FJPCFKK": {
+      "c": "Burgundy / Red",
+      "h": "#E86658",
+      "r": 0.467,
+      "s": "White / Ivory"
+    },
+    "B076VSSNNM": {
+      "c": "Blue / Denim",
+      "h": "#21499C",
+      "r": 0.823
+    },
+    "B09KMYW8S8": {
+      "c": "Navy",
+      "h": "#343544",
+      "r": 0.548,
+      "s": "Charcoal / Gray"
+    },
+    "B07ZTPF2M4": {
+      "c": "Beige / Sand",
+      "h": "#C9B9A1",
+      "r": 0.646,
+      "s": "White / Ivory"
+    },
+    "B07VNQDWLQ": {
+      "c": "Navy",
+      "h": "#3D424F",
+      "r": 0.409,
+      "s": "Charcoal / Gray"
+    },
+    "B079HTF5SN": {
+      "c": "Black",
+      "h": "#1D1C21",
+      "r": 0.678,
+      "s": "Charcoal / Gray"
+    },
+    "B0B3J2DJM8": {
+      "c": "Charcoal / Gray",
+      "h": "#6B6E72",
+      "r": 0.738,
+      "s": "Black"
+    },
+    "B006MDNK9C": {
+      "c": "Black",
+      "h": "#222426",
+      "r": 0.804,
+      "s": "Charcoal / Gray"
+    },
+    "B08SQ6QTRM": {
+      "c": "Plum / Lavender",
+      "h": "#873A87",
+      "r": 0.628,
+      "s": "White / Ivory"
+    },
+    "B07Z4619N8": {
+      "c": "Black",
+      "h": "#2B2A2D",
+      "r": 0.506,
+      "s": "Charcoal / Gray"
+    },
+    "B07CLT9PLQ": {
+      "c": "Black",
+      "h": "#1E1E1F",
+      "r": 0.64,
+      "s": "Charcoal / Gray"
+    },
+    "B08HDVZR4S": {
+      "c": "Charcoal / Gray",
+      "h": "#6F706F",
+      "r": 0.367,
+      "s": "Black"
+    },
+    "B08RY23BJ3": {
+      "c": "Black",
+      "h": "#1C1817",
+      "r": 0.433,
+      "s": "Charcoal / Gray"
+    },
+    "B08B4J86CH": {
+      "c": "Navy",
+      "h": "#222D49",
+      "r": 0.504,
+      "s": "Blue / Denim"
+    },
+    "B09G37882P": {
+      "c": "Burgundy / Red",
+      "h": "#452E31",
+      "r": 0.373,
+      "s": "Black"
+    },
+    "B087NW5SFW": {
+      "c": "Black",
+      "h": "#262624",
+      "r": 0.875
+    },
+    "B013J9XJ38": {
+      "c": "Navy",
+      "h": "#304156",
+      "r": 0.478,
+      "s": "Blue / Denim"
+    },
+    "B08V13PVM8": {
+      "c": "Olive / Green",
+      "h": "#6B7558",
+      "r": 0.88
+    },
+    "B0B2HD7G9P": {
+      "c": "Burgundy / Red",
+      "h": "#673E3E",
+      "r": 0.387,
+      "s": "Beige / Sand"
+    },
+    "B0BMW6NV7M": {
+      "c": "Beige / Sand",
+      "h": "#C1A493",
+      "r": 0.729
+    },
+    "B004LWZQES": {
+      "c": "Black",
+      "h": "#1B1C1E",
+      "r": 0.94
+    },
+    "B07MJ4Z475": {
+      "c": "Beige / Sand",
+      "h": "#D2B69E",
+      "r": 0.895
+    },
+    "B07B7GRVN7": {
+      "c": "White / Ivory",
+      "h": "#E0E3EA",
+      "r": 0.662,
+      "s": "Charcoal / Gray"
+    },
+    "B07L172ZHF": {
+      "c": "Blue / Denim",
+      "h": "#5381AB",
+      "r": 0.516,
+      "s": "Charcoal / Gray"
+    },
+    "B07ZQWLXTL": {
+      "c": "Charcoal / Gray",
+      "h": "#6F7581",
+      "r": 0.472,
+      "s": "Navy"
+    },
+    "B07N15QTKC": {
+      "c": "Black",
+      "h": "#2B2A2A",
+      "r": 0.834
+    },
+    "B086ZT8413": {
+      "c": "Beige / Sand",
+      "h": "#C5BCAC",
+      "r": 0.713
+    },
+    "B09MNRVM79": {
+      "c": "Rose / Pink",
+      "h": "#E53A9F",
+      "r": 0.79
+    },
+    "B015J4G9II": {
+      "c": "Black",
+      "h": "#232222",
+      "r": 0.665,
+      "s": "Charcoal / Gray"
+    },
+    "B093QSSNW3": {
+      "c": "Black",
+      "h": "#272727",
+      "r": 0.707,
+      "s": "Charcoal / Gray"
+    },
+    "B00SXYMA0S": {
+      "c": "Charcoal / Gray",
+      "h": "#575556",
+      "r": 0.678,
+      "s": "Black"
+    },
+    "B0BKB5576K": {
+      "c": "Black",
+      "h": "#29292F",
+      "r": 0.508,
+      "s": "Charcoal / Gray"
+    },
+    "B093R2QKS6": {
+      "c": "Black",
+      "h": "#2D2C2C",
+      "r": 0.519,
+      "s": "Charcoal / Gray"
+    },
+    "B07BRXRSL9": {
+      "c": "Black",
+      "h": "#1A1B19",
+      "r": 0.763,
+      "s": "Charcoal / Gray"
+    },
+    "B01IB0KNHA": {
+      "c": "Rose / Pink",
+      "h": "#883D72",
+      "r": 0.397,
+      "s": "Charcoal / Gray"
+    },
+    "B0749P3XX5": {
+      "c": "Black",
+      "h": "#242423",
+      "r": 0.728,
+      "s": "Charcoal / Gray"
+    },
+    "B0C1XNDT59": {
+      "c": "White / Ivory",
+      "h": "#EEEDE9",
+      "r": 0.896
+    },
+    "B01KLC625I": {
+      "c": "Black",
+      "h": "#2D2929",
+      "r": 0.474
+    },
+    "B08BGKC4YN": {
+      "c": "Charcoal / Gray",
+      "h": "#4C4C50",
+      "r": 0.574,
+      "s": "Black"
+    },
+    "B0992VY1SQ": {
+      "c": "Black",
+      "h": "#17151B",
+      "r": 0.833
+    },
+    "B00828VKFQ": {
+      "c": "Black",
+      "h": "#323234",
+      "r": 0.515,
+      "s": "Charcoal / Gray"
+    },
+    "B07F2JMNWJ": {
+      "c": "Beige / Sand",
+      "h": "#AA8A74",
+      "r": 0.315,
+      "s": "Burgundy / Red"
+    },
+    "B07L1NC91Z": {
+      "c": "Charcoal / Gray",
+      "h": "#8A8886",
+      "r": 0.952
+    },
+    "B09LMFXYCW": {
+      "c": "Black",
+      "h": "#262221",
+      "r": 0.564,
+      "s": "Charcoal / Gray"
+    },
+    "B07C8BCKTV": {
+      "c": "Charcoal / Gray",
+      "h": "#756C6F",
+      "r": 0.349,
+      "s": "Black"
+    },
+    "B006VMQA6O": {
+      "c": "Charcoal / Gray",
+      "h": "#8D8781",
+      "r": 0.591,
+      "s": "Beige / Sand"
+    },
+    "B06X6GJY19": {
+      "c": "Brown / Earth",
+      "h": "#4C3C33",
+      "r": 0.288,
+      "s": "Blue / Denim"
+    },
+    "B08HCWXLKF": {
+      "c": "Black",
+      "h": "#1C1B1C",
+      "r": 0.703,
+      "s": "Charcoal / Gray"
+    },
+    "B00HRO8I5G": {
+      "c": "Brown / Earth",
+      "h": "#5B2D1E",
+      "r": 0.566
+    },
+    "B08MXSQB2M": {
+      "c": "Beige / Sand",
+      "h": "#B2836E",
+      "r": 0.446,
+      "s": "Brown / Earth"
+    },
+    "B084PRML29": {
+      "c": "Brown / Earth",
+      "h": "#735840",
+      "r": 0.676,
+      "s": "Beige / Sand"
+    },
+    "B0773GBCK4": {
+      "c": "Black",
+      "h": "#222020",
+      "r": 0.536,
+      "s": "Charcoal / Gray"
+    },
+    "B007T9N3IQ": {
+      "c": "Beige / Sand",
+      "h": "#D1BB96",
+      "r": 0.628,
+      "s": "White / Ivory"
+    },
+    "B00EID18L0": {
+      "c": "Black",
+      "h": "#171818",
+      "r": 0.925
+    },
+    "B082DP239R": {
+      "c": "Black",
+      "h": "#181818",
+      "r": 0.726,
+      "s": "White / Ivory"
+    },
+    "B07YV94JZ6": {
+      "c": "Charcoal / Gray",
+      "h": "#989597",
+      "r": 0.857
+    },
+    "B07DLGPQDR": {
+      "c": "Black",
+      "h": "#262625",
+      "r": 0.589,
+      "s": "Charcoal / Gray"
+    },
+    "B09ZFYJRW7": {
+      "c": "Beige / Sand",
+      "h": "#B88571",
+      "r": 0.349,
+      "s": "White / Ivory"
+    },
+    "B00V3ML6Q6": {
+      "c": "White / Ivory",
+      "h": "#DCDDE3",
+      "r": 0.628,
+      "s": "Charcoal / Gray"
+    },
+    "B01G5YAU6I": {
+      "c": "Brown / Earth",
+      "h": "#534642",
+      "r": 0.354,
+      "s": "Black"
+    },
+    "B09P1D7D9Y": {
+      "c": "Charcoal / Gray",
+      "h": "#5B5B5B",
+      "r": 0.567,
+      "s": "Black"
+    },
+    "B096J7RP31": {
+      "c": "Charcoal / Gray",
+      "h": "#605A59",
+      "r": 0.385,
+      "s": "Black"
+    },
+    "B005A1DJBG": {
+      "c": "Navy",
+      "h": "#202536",
+      "r": 0.566,
+      "s": "Black"
+    },
+    "B09R1WZDNK": {
+      "c": "Charcoal / Gray",
+      "h": "#717171",
+      "r": 0.686,
+      "s": "White / Ivory"
+    },
+    "B009SNOONY": {
+      "c": "Beige / Sand",
+      "h": "#BA917B",
+      "r": 0.451,
+      "s": "Brown / Earth"
+    },
+    "B07WFRMGGD": {
+      "c": "Terracotta / Orange",
+      "h": "#C68D44",
+      "r": 0.536,
+      "s": "Beige / Sand"
+    },
+    "B07CNVXXZS": {
+      "c": "White / Ivory",
+      "h": "#E5E8EE",
+      "r": 0.736
+    },
+    "B00GN6L2MK": {
+      "c": "Black",
+      "h": "#222123",
+      "r": 0.632
+    },
+    "B075GJMNZZ": {
+      "c": "Brown / Earth",
+      "h": "#4B352C",
+      "r": 0.888
+    },
+    "B095T2D3J4": {
+      "c": "Black",
+      "h": "#2B292A",
+      "r": 0.527,
+      "s": "Charcoal / Gray"
+    },
+    "B0BQFFJ43N": {
+      "c": "Brown / Earth",
+      "h": "#684432",
+      "r": 0.38,
+      "s": "Terracotta / Orange"
+    },
+    "B00PY064TW": {
+      "c": "Charcoal / Gray",
+      "h": "#959393",
+      "r": 0.719
+    },
+    "B07V4GN1XT": {
+      "c": "Burgundy / Red",
+      "h": "#58342D",
+      "r": 0.412,
+      "s": "Black"
+    },
+    "B00KYPPIE4": {
+      "c": "Charcoal / Gray",
+      "h": "#AFB1B1",
+      "r": 0.824
+    },
+    "B08CB7N35S": {
+      "c": "White / Ivory",
+      "h": "#E4E1E3",
+      "r": 0.811,
+      "s": "Charcoal / Gray"
+    },
+    "B09MNM6GM2": {
+      "c": "Burgundy / Red",
+      "h": "#E04A58",
+      "r": 0.783
+    },
+    "B0C48XCJ76": {
+      "c": "Rose / Pink",
+      "h": "#C6A2A8",
+      "r": 0.553,
+      "s": "Charcoal / Gray"
+    },
+    "B08Y1RTXTR": {
+      "c": "Charcoal / Gray",
+      "h": "#B3B5B9",
+      "r": 0.752,
+      "s": "White / Ivory"
+    },
+    "B0989TVRK7": {
+      "c": "Charcoal / Gray",
+      "h": "#B3B0AE",
+      "r": 0.36,
+      "s": "Brown / Earth"
+    },
+    "B081TDFD7G": {
+      "c": "Charcoal / Gray",
+      "h": "#757476",
+      "r": 0.641,
+      "s": "White / Ivory"
+    },
+    "B011KZEXC4": {
+      "c": "Black",
+      "h": "#2C2B30",
+      "r": 0.561,
+      "s": "Charcoal / Gray"
+    },
+    "B09424RC9K": {
+      "c": "Charcoal / Gray",
+      "h": "#989AA0",
+      "r": 0.354,
+      "s": "Navy"
+    },
+    "B09W1JRXS2": {
+      "c": "Black",
+      "h": "#131212",
+      "r": 0.655
+    },
+    "B0BWMQ9KP2": {
+      "c": "Charcoal / Gray",
+      "h": "#837F86",
+      "r": 0.733
+    },
+    "B01FY9JJHG": {
+      "c": "Charcoal / Gray",
+      "h": "#717276",
+      "r": 0.796
+    },
+    "B086QXKLYL": {
+      "c": "Charcoal / Gray",
+      "h": "#4D4748",
+      "r": 0.336,
+      "s": "Black"
+    },
+    "B08VQ537CV": {
+      "c": "Brown / Earth",
+      "h": "#474137",
+      "r": 0.545
+    },
+    "B099XBMF9C": {
+      "c": "Charcoal / Gray",
+      "h": "#A5A4A3",
+      "r": 0.633,
+      "s": "White / Ivory"
+    },
+    "B07B6B9RMT": {
+      "c": "Brown / Earth",
+      "h": "#4B4133",
+      "r": 0.527,
+      "s": "Charcoal / Gray"
+    },
+    "B083NYTB9C": {
+      "c": "Charcoal / Gray",
+      "h": "#818084",
+      "r": 0.688
+    },
+    "B00BHDI69Q": {
+      "c": "Black",
+      "h": "#1E1D1D",
+      "r": 0.912
+    },
+    "B0119D7OVE": {
+      "c": "Charcoal / Gray",
+      "h": "#99999A",
+      "r": 0.316,
+      "s": "Black"
+    },
+    "B07KX8HHWR": {
+      "c": "Blue / Denim",
+      "h": "#8390A4",
+      "r": 0.43,
+      "s": "Charcoal / Gray"
+    },
+    "B088JVFS2C": {
+      "c": "Brown / Earth",
+      "h": "#714A3A",
+      "r": 0.367,
+      "s": "Burgundy / Red"
+    },
+    "B08P39SP11": {
+      "c": "Charcoal / Gray",
+      "h": "#737072",
+      "r": 0.452,
+      "s": "Black"
+    },
+    "B00BNSQ32W": {
+      "c": "Black",
+      "h": "#242428",
+      "r": 0.526,
+      "s": "Charcoal / Gray"
+    },
+    "B00R9L1LO2": {
+      "c": "Charcoal / Gray",
+      "h": "#A6A6A8",
+      "r": 0.551,
+      "s": "Blue / Denim"
+    },
+    "B08LRP6WB4": {
+      "c": "Charcoal / Gray",
+      "h": "#645A5B",
+      "r": 0.772
+    },
+    "B09MCN392R": {
+      "c": "Blue / Denim",
+      "h": "#3F506E",
+      "r": 0.426,
+      "s": "Navy"
+    },
+    "B096Y9ZC9H": {
+      "c": "Black",
+      "h": "#2E2B29",
+      "r": 0.486,
+      "s": "Charcoal / Gray"
+    },
+    "B000GPVTYA": {
+      "c": "Burgundy / Red",
+      "h": "#603B38",
+      "r": 0.558,
+      "s": "Charcoal / Gray"
+    },
+    "B07DTHTN74": {
+      "c": "Black",
+      "h": "#252424",
+      "r": 0.711,
+      "s": "Charcoal / Gray"
+    },
+    "B086ZBJ1ZM": {
+      "c": "Charcoal / Gray",
+      "h": "#5C5B5C",
+      "r": 0.58,
+      "s": "Black"
+    },
+    "B09YP3WKMZ": {
+      "c": "Black",
+      "h": "#191A1A",
+      "r": 0.92
+    },
+    "B0984SXPS2": {
+      "c": "Charcoal / Gray",
+      "h": "#6C6E70",
+      "r": 0.833
+    },
+    "B098KLVGKL": {
+      "c": "Olive / Green",
+      "h": "#605D3D",
+      "r": 0.434,
+      "s": "Beige / Sand"
+    },
+    "B0946PHYBG": {
+      "c": "Blue / Denim",
+      "h": "#405F94",
+      "r": 0.564,
+      "s": "Navy"
+    },
+    "B0C136FR32": {
+      "c": "White / Ivory",
+      "h": "#E3E3E7",
+      "r": 0.701,
+      "s": "Charcoal / Gray"
+    },
+    "B00DPG6H3K": {
+      "c": "Navy",
+      "h": "#29344E",
+      "r": 0.48,
+      "s": "Charcoal / Gray"
+    },
+    "B08B2WBFMF": {
+      "c": "Blue / Denim",
+      "h": "#4A6A9E",
+      "r": 0.234,
+      "s": "Black"
+    },
+    "B077Z9H72C": {
+      "c": "Black",
+      "h": "#272626",
+      "r": 0.584,
+      "s": "White / Ivory"
+    },
+    "B08YD1L24C": {
+      "c": "Charcoal / Gray",
+      "h": "#6F7073",
+      "r": 0.712,
+      "s": "White / Ivory"
+    },
+    "B08WKVYVFF": {
+      "c": "Black",
+      "h": "#1E1D1E",
+      "r": 0.849
+    },
+    "B07P5PGWC9": {
+      "c": "Beige / Sand",
+      "h": "#A9A28F",
+      "r": 0.533,
+      "s": "Brown / Earth"
+    },
+    "B09LM8FM86": {
+      "c": "Black",
+      "h": "#1C1918",
+      "r": 0.713,
+      "s": "Charcoal / Gray"
+    },
+    "B08CVVG5FX": {
+      "c": "Charcoal / Gray",
+      "h": "#9499A0",
+      "r": 0.762
+    },
+    "B0BFKXQYFF": {
+      "c": "Black",
+      "h": "#232222",
+      "r": 0.749
+    },
+    "B07VP1ZJ41": {
+      "c": "Charcoal / Gray",
+      "h": "#A1A4A8",
+      "r": 0.507,
+      "s": "Blue / Denim"
+    },
+    "B09NHRXST1": {
+      "c": "Charcoal / Gray",
+      "h": "#5B5959",
+      "r": 0.564,
+      "s": "Black"
+    },
+    "B0BHJPNBWQ": {
+      "c": "Beige / Sand",
+      "h": "#BAB09E",
+      "r": 0.681,
+      "s": "White / Ivory"
+    },
+    "B08MKLHTDV": {
+      "c": "Navy",
+      "h": "#152E44",
+      "r": 0.394,
+      "s": "Blue / Denim"
+    },
+    "B07T313SV6": {
+      "c": "Black",
+      "h": "#212020",
+      "r": 0.548,
+      "s": "Charcoal / Gray"
+    },
+    "B08HSJ8J2C": {
+      "c": "White / Ivory",
+      "h": "#E6E5E9",
+      "r": 0.858
+    },
+    "B015IST21G": {
+      "c": "Navy",
+      "h": "#343746",
+      "r": 0.568,
+      "s": "Charcoal / Gray"
+    },
+    "B07DQ9KK7W": {
+      "c": "Black",
+      "h": "#2A2A2A",
+      "r": 0.575,
+      "s": "Charcoal / Gray"
+    },
+    "B09R979627": {
+      "c": "Charcoal / Gray",
+      "h": "#B9BBBC",
+      "r": 0.464,
+      "s": "White / Ivory"
+    },
+    "B005BW8DXI": {
+      "c": "Charcoal / Gray",
+      "h": "#7A797A",
+      "r": 0.352,
+      "s": "Black"
+    },
+    "B0964WVZJL": {
+      "c": "Black",
+      "h": "#2F2E2E",
+      "r": 0.504,
+      "s": "Charcoal / Gray"
+    },
+    "B0BHW6152P": {
+      "c": "White / Ivory",
+      "h": "#E5E6EB",
+      "r": 0.896
+    },
+    "B01B9UA07C": {
+      "c": "Brown / Earth",
+      "h": "#44322B",
+      "r": 0.535,
+      "s": "Black"
+    },
+    "B08Y6G1TR5": {
+      "c": "Beige / Sand",
+      "h": "#AE987D",
+      "r": 0.69
+    },
+    "B0772YTDR1": {
+      "c": "Brown / Earth",
+      "h": "#815B4A",
+      "r": 0.507,
+      "s": "Beige / Sand"
+    },
+    "B0B27YH5MH": {
+      "c": "Charcoal / Gray",
+      "h": "#5A5958",
+      "r": 0.546,
+      "s": "Black"
+    },
+    "B0848FC3MF": {
+      "c": "Black",
+      "h": "#1A1A1D",
+      "r": 0.371,
+      "s": "Charcoal / Gray"
+    },
+    "B084KP8D25": {
+      "c": "Charcoal / Gray",
+      "h": "#949082",
+      "r": 0.436,
+      "s": "Black"
+    },
+    "B08NX889DJ": {
+      "c": "Charcoal / Gray",
+      "h": "#696566",
+      "r": 0.487,
+      "s": "Black"
+    },
+    "B08WR5PSVW": {
+      "c": "Charcoal / Gray",
+      "h": "#948B91",
+      "r": 0.94
+    },
+    "B00QLQ33OM": {
+      "c": "Brown / Earth",
+      "h": "#775549",
+      "r": 0.314,
+      "s": "Burgundy / Red"
+    },
+    "B07C6VF1KN": {
+      "c": "Charcoal / Gray",
+      "h": "#6C6C67",
+      "r": 0.796
+    },
+    "B013KA7L30": {
+      "c": "Beige / Sand",
+      "h": "#B18E75",
+      "r": 0.613,
+      "s": "Black"
+    },
+    "B08W2CCD7T": {
+      "c": "Black",
+      "h": "#28282C",
+      "r": 0.383,
+      "s": "Charcoal / Gray"
+    },
+    "B00ISOZ078": {
+      "c": "Brown / Earth",
+      "h": "#554640",
+      "r": 0.565,
+      "s": "Charcoal / Gray"
+    },
+    "B01ETKEN04": {
+      "c": "Black",
+      "h": "#22211E",
+      "r": 0.581,
+      "s": "Charcoal / Gray"
+    },
+    "B01DZQ9UCO": {
+      "c": "Charcoal / Gray",
+      "h": "#404043",
+      "r": 0.526,
+      "s": "Black"
+    },
+    "B09F1JWBYB": {
+      "c": "Brown / Earth",
+      "h": "#59493A",
+      "r": 0.335,
+      "s": "Olive / Green"
+    },
+    "B0B3NGVJXD": {
+      "c": "White / Ivory",
+      "h": "#E6DDE0",
+      "r": 0.892
+    },
+    "B0BW6DG6B2": {
+      "c": "Charcoal / Gray",
+      "h": "#666563",
+      "r": 0.415,
+      "s": "Black"
+    },
+    "B09RT4SZN6": {
+      "c": "White / Ivory",
+      "h": "#F1EBE3",
+      "r": 0.932
+    },
+    "B096NRT9Y4": {
+      "c": "White / Ivory",
+      "h": "#E1DFE0",
+      "r": 0.839
+    },
+    "B08GGZVDL2": {
+      "c": "Black",
+      "h": "#292728",
+      "r": 0.489,
+      "s": "Charcoal / Gray"
+    },
+    "B0B2LS5KJ2": {
+      "c": "Beige / Sand",
+      "h": "#CCBEB5",
+      "r": 0.578,
+      "s": "White / Ivory"
+    },
+    "B0C6816GHZ": {
+      "c": "Beige / Sand",
+      "h": "#C69E79",
+      "r": 0.303,
+      "s": "Brown / Earth"
+    },
+    "B00PLSHDUQ": {
+      "c": "Charcoal / Gray",
+      "h": "#ADACB8",
+      "r": 0.404,
+      "s": "White / Ivory"
+    },
+    "B08HDLMTQ8": {
+      "c": "Beige / Sand",
+      "h": "#EBB39B",
+      "r": 0.931
+    },
+    "B01G2HK108": {
+      "c": "Black",
+      "h": "#2D2C2F",
+      "r": 0.702,
+      "s": "Charcoal / Gray"
+    },
+    "B09CDB1949": {
+      "c": "Charcoal / Gray",
+      "h": "#717474",
+      "r": 0.82
+    },
+    "B09QBV9JKT": {
+      "c": "Beige / Sand",
+      "h": "#C6BDB2",
+      "r": 0.464,
+      "s": "Black"
+    },
+    "B087NL35S1": {
+      "c": "Burgundy / Red",
+      "h": "#5C3832",
+      "r": 0.466,
+      "s": "Brown / Earth"
+    },
+    "B0BXCKP25Z": {
+      "c": "Brown / Earth",
+      "h": "#514141",
+      "r": 0.398,
+      "s": "Black"
+    },
+    "B093SDMMD6": {
+      "c": "Brown / Earth",
+      "h": "#7C6241",
+      "r": 0.414,
+      "s": "Beige / Sand"
+    },
+    "B0BZQS8PKW": {
+      "c": "Brown / Earth",
+      "h": "#6C5139",
+      "r": 0.789
+    },
+    "B010UT7TDG": {
+      "c": "Blue / Denim",
+      "h": "#51587F",
+      "r": 0.514
+    },
+    "B0B71J1DXJ": {
+      "c": "Burgundy / Red",
+      "h": "#D5142A",
+      "r": 0.689
+    },
+    "B09CCDZBRD": {
+      "c": "Charcoal / Gray",
+      "h": "#797472",
+      "r": 0.774
+    },
+    "B01APXGNRU": {
+      "c": "Charcoal / Gray",
+      "h": "#626163",
+      "r": 0.618,
+      "s": "White / Ivory"
+    },
+    "B0BRCRTKRX": {
+      "c": "Beige / Sand",
+      "h": "#D0A795",
+      "r": 0.698
+    },
+    "B096WNPGCK": {
+      "c": "White / Ivory",
+      "h": "#E1E1E1",
+      "r": 0.773,
+      "s": "Charcoal / Gray"
+    },
+    "B075KY3928": {
+      "c": "Black",
+      "h": "#281F1F",
+      "r": 0.327,
+      "s": "Charcoal / Gray"
+    },
+    "B01184J3C2": {
+      "c": "Black",
+      "h": "#201D1F",
+      "r": 0.423,
+      "s": "White / Ivory"
+    },
+    "B08TB4JGWB": {
+      "c": "Charcoal / Gray",
+      "h": "#B3ADB3",
+      "r": 0.684,
+      "s": "White / Ivory"
+    },
+    "B09VBXPD8J": {
+      "c": "Black",
+      "h": "#1C1A1D",
+      "r": 0.587
+    },
+    "B09KJGHCJD": {
+      "c": "Black",
+      "h": "#2D2C2D",
+      "r": 0.581,
+      "s": "Charcoal / Gray"
+    },
+    "B00PFF2GNY": {
+      "c": "White / Ivory",
+      "h": "#E3E5E7",
+      "r": 0.489,
+      "s": "Charcoal / Gray"
+    },
+    "B0B198R87X": {
+      "c": "Brown / Earth",
+      "h": "#70563F",
+      "r": 0.683
+    },
+    "B0BK437FL6": {
+      "c": "Black",
+      "h": "#1C1B1B",
+      "r": 0.596,
+      "s": "Charcoal / Gray"
+    },
+    "B00MVVLG2C": {
+      "c": "Charcoal / Gray",
+      "h": "#646364",
+      "r": 0.485,
+      "s": "Black"
+    },
+    "B00PLQLLQA": {
+      "c": "Black",
+      "h": "#231F1E",
+      "r": 0.287,
+      "s": "Charcoal / Gray"
+    },
+    "B072C96LV1": {
+      "c": "Brown / Earth",
+      "h": "#5A3C2E",
+      "r": 0.523,
+      "s": "Charcoal / Gray"
+    },
+    "B09QXT2BJF": {
+      "c": "Black",
+      "h": "#312F30",
+      "r": 0.436,
+      "s": "Charcoal / Gray"
+    },
+    "B09PZQPCZ2": {
+      "c": "Charcoal / Gray",
+      "h": "#676266",
+      "r": 0.513,
+      "s": "Black"
+    },
+    "B0BCFN47SD": {
+      "c": "Black",
+      "h": "#242426",
+      "r": 0.396,
+      "s": "White / Ivory"
+    },
+    "B09STFD75G": {
+      "c": "Brown / Earth",
+      "h": "#78563A",
+      "r": 0.469,
+      "s": "Beige / Sand"
+    },
+    "B08KNDVCSH": {
+      "c": "Charcoal / Gray",
+      "h": "#B9B7B6",
+      "r": 0.599,
+      "s": "White / Ivory"
+    },
+    "B002GWUT9W": {
+      "c": "Terracotta / Orange",
+      "h": "#C56F4C",
+      "r": 0.844
+    },
+    "B08W5ZMZ46": {
+      "c": "Charcoal / Gray",
+      "h": "#BCB7B8",
+      "r": 0.648,
+      "s": "White / Ivory"
+    },
+    "B09NLMWHTF": {
+      "c": "Burgundy / Red",
+      "h": "#3C201D",
+      "r": 0.86
+    },
+    "B0957VYTW1": {
+      "c": "White / Ivory",
+      "h": "#EAE7E4",
+      "r": 0.832
+    },
+    "B08HB2D77Y": {
+      "c": "Black",
+      "h": "#1F1D1E",
+      "r": 0.777
+    },
+    "B06XRT8FMC": {
+      "c": "Charcoal / Gray",
+      "h": "#5B585A",
+      "r": 0.444,
+      "s": "Black"
+    },
+    "B0B7LZHGXP": {
+      "c": "Charcoal / Gray",
+      "h": "#4D4C4B",
+      "r": 0.483,
+      "s": "Black"
+    },
+    "B094GTZFT3": {
+      "c": "Black",
+      "h": "#221E1F",
+      "r": 0.368,
+      "s": "White / Ivory"
+    },
+    "B0964BV9GB": {
+      "c": "Brown / Earth",
+      "h": "#3E2D20",
+      "r": 0.545,
+      "s": "Black"
+    },
+    "B000BW1DXU": {
+      "c": "Black",
+      "h": "#222122",
+      "r": 0.909
+    },
+    "B09BP6DNWN": {
+      "c": "Black",
+      "h": "#161616",
+      "r": 0.848
+    },
+    "B09NMNXCJJ": {
+      "c": "White / Ivory",
+      "h": "#D9DBDD",
+      "r": 0.495,
+      "s": "Charcoal / Gray"
+    },
+    "B0BBSBNPZ6": {
+      "c": "Black",
+      "h": "#242425",
+      "r": 0.73
+    },
+    "B09BZ2WLW6": {
+      "c": "Beige / Sand",
+      "h": "#E1B38B",
+      "r": 0.719
+    },
+    "B09X2SNVGF": {
+      "c": "Charcoal / Gray",
+      "h": "#B2B1B0",
+      "r": 0.43
+    },
+    "B0B37W361K": {
+      "c": "Black",
+      "h": "#161312",
+      "r": 0.724
+    }
+  }
+}

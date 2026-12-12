@@ -147,6 +147,21 @@ export interface RagSlotCandidates {
   aksesoris: RagScoredSku[];
 }
 
+export interface RagUserTasteProfile {
+  preferredColors?: string[];
+  preferredFormality?: 0 | 1 | 2 | 3 | null;
+  preferredPriceTier?: "budget" | "mid" | "premium" | null;
+  likedBrands?: string[];
+  dislikedSkuIds?: string[];
+  interactionCount?: number;
+}
+
+export interface RagClarifyingOption {
+  label: string;
+  prompt: string;
+  dimension: "gender" | "occasion" | "budget" | "color" | "expand";
+}
+
 export interface RagTelemetry {
   mode: "supabase_pgvector" | "hybrid_in_memory_vector" | "hybrid_bm25_fallback";
   catalogSize: number;
@@ -163,6 +178,11 @@ export interface RagTelemetry {
   coherenceScore?: number;
   domainGuardClass?: string;
   unavailableNoticeActive?: boolean;
+  cacheHit?: boolean;
+  visualColorMatchedCount?: number;
+  patternClashesPrevented?: number;
+  personalizationApplied?: boolean;
+  clarificationSuggested?: boolean;
 }
 
 export interface RagIngestReport {

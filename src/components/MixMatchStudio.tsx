@@ -22,6 +22,11 @@ import {
   getCanonicalHonestColor,
   inferEffectiveGender,
 } from "@/lib/outfit-compatibility";
+import {
+  getUserTasteSummary,
+  recordSavedOutfitTaste,
+  recordStudioPickTaste,
+} from "@/lib/user-taste-profile";
 
 interface MixMatchStudioProps {
   onSaveOutfit?: (outfit: OOTDRecommendation) => void;
@@ -264,6 +269,7 @@ export default function MixMatchStudio({
             maxBudgetRp: targetBudget > 0 ? targetBudget : null,
             lockedSlots: lockedIdMap,
             excludeSkuIds,
+            userTasteProfile: getUserTasteSummary(),
           }),
         });
         if (!res.ok) return;
@@ -429,6 +435,13 @@ export default function MixMatchStudio({
     setLockedSlots((prev) => ({ ...prev, [sku.category]: true }));
 
     const pickedProfile = classifyGarmentProfile(sku);
+    recordStudioPickTaste({
+      id: sku.id,
+      brand: sku.brand,
+      color: pickedProfile.honestColor.canonical || pickedProfile.honestColor.label,
+      priceRp: sku.priceRp,
+      formality: pickedProfile.formality,
+    });
     if (sku.category === "atasan" && pickedProfile.layerRole === "dress_onepiece") {
       setActiveSlots(["atasan", "outer_hijab", "sepatu", "aksesoris"]);
     } else if (sku.category === "bawahan" && !activeSlots.includes("bawahan")) {
@@ -586,6 +599,17 @@ export default function MixMatchStudio({
       localStorage.setItem("looku_saved_outfits", JSON.stringify([outfit, ...prev].slice(0, 40)));
       window.dispatchEvent(new Event("looku_saved_outfits_updated"));
       window.dispatchEvent(new Event("looku_saved_updated"));
+      recordSavedOutfitTaste(
+        activeOrderedSkus.map((s) => {
+          const p = classifyGarmentProfile(s);
+          return {
+            brand: s.brand,
+            color: p.honestColor.canonical || p.honestColor.label,
+            priceRp: s.priceRp,
+            formality: p.formality,
+          };
+        })
+      );
       setSavedFlag(true);
       onSaveOutfit?.(outfit);
       onNotify?.({

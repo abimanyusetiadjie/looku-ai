@@ -1,4 +1,21 @@
 import type { RagCatalogSku } from "./rag-types";
+import { getVisualColorEntry } from "./visual-color-map";
+
+const CANONICAL_TO_ID_LABEL: Record<string, string> = {
+  "Burgundy / Red": "Merah / Burgundy",
+  Black: "Hitam",
+  "White / Ivory": "Putih / Ivory",
+  Navy: "Navy",
+  "Blue / Denim": "Biru / Denim",
+  "Olive / Green": "Hijau / Olive",
+  "Beige / Sand": "Krem / Beige",
+  "Brown / Earth": "Cokelat",
+  "Charcoal / Gray": "Abu-abu",
+  "Rose / Pink": "Pink / Rose",
+  "Terracotta / Orange": "Oranye / Terracotta",
+  "Mustard / Gold": "Kuning / Mustard",
+  "Plum / Lavender": "Ungu / Plum",
+};
 
 export interface HonestColorInfo {
   label: string;
@@ -89,6 +106,15 @@ const TITLE_COLOR_RULES: Array<{ re: RegExp; label: string; hex: string }> = [
 ];
 
 export function resolveHonestColor(sku: RagCatalogSku): HonestColorInfo {
+  // P1: Pixel-verified dominant color directly from actual product photo takes highest priority!
+  const visual = getVisualColorEntry(sku.id);
+  if (visual && visual.c && visual.r >= 0.25) {
+    return {
+      label: CANONICAL_TO_ID_LABEL[visual.c] || visual.c,
+      hex: visual.h || sku.colorHex || null,
+      isFallback: false,
+    };
+  }
   const raw = (sku.colorName || "").trim();
   if (raw && !GENERIC_COLORS.has(raw.toLowerCase())) {
     return {

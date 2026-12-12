@@ -28,8 +28,11 @@ execSync(
   { cwd: ROOT, stdio: "inherit" }
 );
 
-const compat = require(path.join(OUT_DIR, "outfit-compatibility.js"));
-const rag = require(path.join(OUT_DIR, "rag-engine.js"));
+const libBase = fs.existsSync(path.join(OUT_DIR, "src", "lib", "rag-engine.js"))
+  ? path.join(OUT_DIR, "src", "lib")
+  : OUT_DIR;
+const compat = require(path.join(libBase, "outfit-compatibility.js"));
+const rag = require(path.join(libBase, "rag-engine.js"));
 
 const skus = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "rag-catalog.json"), "utf8"));
 if (skus.length !== 1000) {

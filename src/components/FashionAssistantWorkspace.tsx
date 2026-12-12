@@ -31,12 +31,19 @@ import ChatMarkdown from "@/components/ChatMarkdown";
 import type { ChatOutfitCard, OutfitItem, OOTDRecommendation } from "@/lib/types";
 import type {
   RagCatalogSku,
+  RagClarifyingOption,
   RagConversationTurn,
   RagSessionContext,
   RagSkuCategory,
   RagTelemetry,
 } from "@/lib/rag-types";
 import { trackAffiliateClick } from "@/lib/affiliate";
+import {
+  getUserTasteSummary,
+  recordSavedOutfitTaste,
+  recordSwapTaste,
+  resetUserTasteProfile,
+} from "@/lib/user-taste-profile";
 
 interface VisionAnalysisPayload {
   mode: "garment" | "undertone";
@@ -64,6 +71,7 @@ interface AssistantMessage {
   activeItems?: OutfitItem[];
   slotCursor?: Record<string, number>;
   followUps?: string[];
+  clarifyingOptions?: RagClarifyingOption[];
   ragTelemetry?: RagTelemetry;
   visionAnalysis?: VisionAnalysisPayload | null;
   intentGender?: "pria" | "wanita" | "hijab" | "any";
@@ -534,6 +542,7 @@ export default function FashionAssistantWorkspace({
             imageBase64: imageToSend || undefined,
             history: historyPayload,
             sessionContext,
+            userTasteProfile: getUserTasteSummary(),
             stream: true,
           }),
         });
@@ -640,6 +649,9 @@ export default function FashionAssistantWorkspace({
                 activeItems: Array.isArray(card?.items) ? [...card.items] : m.activeItems,
                 slotCursor: Array.isArray(card?.items) ? initialCursor : m.slotCursor,
                 followUps: Array.isArray(payload.followUps) ? payload.followUps : [],
+                clarifyingOptions: Array.isArray(payload.clarifyingOptions)
+                  ? payload.clarifyingOptions
+                  : [],
                 ragTelemetry: payload.ragTelemetry ?? m.ragTelemetry,
                 visionAnalysis: payload.visionAnalysis ?? m.visionAnalysis ?? null,
                 intentGender: payload.intent?.gender || m.intentGender || "any",
@@ -716,6 +728,7 @@ export default function FashionAssistantWorkspace({
           activeItems: Array.isArray(card?.items) ? [...card.items] : undefined,
           slotCursor: initialCursor,
           followUps: Array.isArray(data.followUps) ? data.followUps : [],
+          clarifyingOptions: Array.isArray(data.clarifyingOptions) ? data.clarifyingOptions : [],
           ragTelemetry: data.ragTelemetry,
           visionAnalysis: data.visionAnalysis || null,
           intentGender: data.intent?.gender || "any",
@@ -821,6 +834,17 @@ export default function FashionAssistantWorkspace({
         const nextItems = [...m.activeItems];
         nextItems[itemIdx] = alts[nextIdx];
 
+        // P3: Privacy-safe implicit feedback (learns user's color/brand taste locally on swap)
+        recordSwapTaste(
+          { skuId: currentItem.skuId, brand: currentItem.brand, color: currentItem.color },
+          {
+            skuId: alts[nextIdx].skuId,
+            brand: alts[nextIdx].brand,
+            color: alts[nextIdx].color,
+            priceRp: parsePriceRp(alts[nextIdx].estimatedPrice),
+          }
+        );
+
         return {
           ...m,
           activeItems: nextItems,
@@ -857,6 +881,15 @@ export default function FashionAssistantWorkspace({
       const deduped = [rec, ...existing.filter((x) => x.id !== rec.id)].slice(0, 40);
       localStorage.setItem("looku_saved_outfits", JSON.stringify(deduped));
       window.dispatchEvent(new Event("looku_saved_updated"));
+      recordSavedOutfitTaste(
+        msg.activeItems
+          .filter((i) => !i.isOwnedItem)
+          .map((i) => ({
+            brand: i.brand,
+            color: i.color,
+            priceRp: parsePriceRp(i.estimatedPrice),
+          }))
+      );
       setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...m, saved: true } : m)));
       onNotify?.({
         title: "Tersimpan di Lemari!",
@@ -920,7 +953,10 @@ export default function FashionAssistantWorkspace({
           </div>
           <button
             type="button"
-            onClick={() => setSessionContext(null)}
+            onClick={() => {
+              setSessionContext(null);
+              resetUserTasteProfile();
+            }}
             className="text-[11px] text-[#8E8A84] hover:text-[#111111] underline underline-offset-2 cursor-pointer"
           >
             Reset
@@ -2356,7 +2392,12 @@ export default function FashionAssistantWorkspace({
                                 .filter((i) => !i.isOwnedItem && Boolean(i.skuId))
                                 .map((i) => i.skuId as string);
                               if (!isSingleList && ids.length > 1) {
-                                const g = msg.intentGender === "pria" ? "&gender=pria" : "";
+                                const g =
+                                  msg.intentGender === "pria"
+                                    ? "&gender=pria"
+                                    : msg.intentGender === "hijab"
+                                    ? "&gender=hijab"
+                                    : "";
                                 return `/studio?skus=${encodeURIComponent(ids.join(","))}${g}`;
                               }
                               return ids[0]
@@ -2442,6 +2483,28 @@ export default function FashionAssistantWorkspace({
                         <span className="font-mono text-[10px] text-[#9A9186]">{msg.timestamp}</span>
                       </div>
                     )}
+
+                    {/* P6: Smart Interactive Clarifier Chips (for broad/underspecified queries like "rekomen baju merah") */}
+                    {!msg.isStreaming &&
+                      isLatestAssistant &&
+                      msg.clarifyingOptions &&
+                      msg.clarifyingOptions.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          <span className="text-[10.5px] font-medium uppercase tracking-[0.1em] text-[#8A7A68] mr-1">
+                            Persempit cepat:
+                          </span>
+                          {msg.clarifyingOptions.map((opt, idx) => (
+                            <button
+                              key={`${opt.dimension}_${idx}`}
+                              type="button"
+                              onClick={() => void sendMessage(opt.prompt, null)}
+                              className="px-3 py-1 rounded-full bg-[#FBF4EC] hover:bg-[#B8542F] text-[#863E21] hover:text-white border border-[#E7CFC0] hover:border-[#B8542F] text-[11.5px] font-medium transition-colors cursor-pointer"
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
 
                     {/* Contextual Follow-Up Suggestion Chips */}
                     {!msg.isStreaming && msg.followUps && msg.followUps.length > 0 && (

@@ -7,9 +7,10 @@ import {
   isEditorialForOccasion,
   pairHonestColorCompatibility,
   passesStrictGender,
+  scorePairwiseCompatibility,
   validateOutfitCombination,
 } from "@/lib/outfit-compatibility";
-import type { RagCatalogSku, RagColorFamily, RagSkuCategory } from "@/lib/rag-types";
+import type { RagCatalogSku, RagColorFamily, RagSkuCategory, RagUserTasteProfile } from "@/lib/rag-types";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ interface ShuffleRequestBody {
   lockedSlots?: Partial<Record<RagSkuCategory, string>>;
   excludeSkuIds?: string[];
   preferredColorFamily?: RagColorFamily | null;
+  userTasteProfile?: RagUserTasteProfile | null;
 }
 
 const SLOT_BUDGET_WEIGHTS: Record<RagSkuCategory, number> = {
@@ -42,6 +44,7 @@ export async function POST(req: NextRequest) {
       typeof body.maxBudgetRp === "number" && body.maxBudgetRp > 0 ? body.maxBudgetRp : null;
     const lockedSlots = body.lockedSlots || {};
     const excludeSet = new Set(Array.isArray(body.excludeSkuIds) ? body.excludeSkuIds : []);
+    const userTaste = body.userTasteProfile && typeof body.userTasteProfile === "object" ? body.userTasteProfile : null;
 
     const store = loadRagStore();
 
@@ -190,11 +193,16 @@ export async function POST(req: NextRequest) {
           score += 0.14;
         }
 
-        // 3. Cross-slot Honest Color Harmony & Formality Tightness
+        // 3. Cross-slot Honest Visual Color Harmony, Formality Tightness & P2 Pairwise Silhouette/Pattern/Texture Synergy
         if (anchors.length > 0) {
           const avgCompat =
             anchors.reduce((acc, a) => acc + pairHonestColorCompatibility(sku, a), 0) / anchors.length;
           score += avgCompat * 0.36;
+
+          const avgPairwise =
+            anchors.reduce((acc, a) => acc + scorePairwiseCompatibility(sku, a, { hijabRequired }).delta, 0) /
+            anchors.length;
+          score += avgPairwise;
 
           const avgSpread =
             anchors.reduce((acc, a) => acc + Math.abs(p.formality - classifyGarmentProfile(a).formality), 0) /
@@ -208,6 +216,21 @@ export async function POST(req: NextRequest) {
           }
         } else if (sku.colorFamily === "neutral" || sku.colorFamily === "earth" || sku.colorFamily === "dark") {
           score += 0.12;
+        }
+
+        // 3b. P3 Gentle User Taste Personalization
+        if (userTaste && (userTaste.interactionCount || 0) > 0) {
+          if (userTaste.dislikedSkuIds?.includes(sku.id)) score -= 0.22;
+          if (userTaste.likedBrands?.some((lb) => lb.toLowerCase() === (sku.brand || "").toLowerCase())) {
+            score += 0.06;
+          }
+          if (
+            userTaste.preferredColors?.length &&
+            p.honestColor.canonical &&
+            userTaste.preferredColors.some((tc) => tc.toLowerCase().includes(p.honestColor.canonical!.toLowerCase()))
+          ) {
+            score += 0.06;
+          }
         }
 
         // 4. Budget-Aware & Rating Quality scoring

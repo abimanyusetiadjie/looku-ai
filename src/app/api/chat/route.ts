@@ -26,6 +26,7 @@ import type {
   RagSessionContext,
   RagSessionSkuSnapshot,
   RagSkuCategory,
+  RagUserTasteProfile,
 } from "@/lib/rag-types";
 import type { ChatOutfitCard, OutfitItem } from "@/lib/types";
 
@@ -732,6 +733,11 @@ export async function POST(req: NextRequest) {
         ? (body.sessionContext as RagSessionContext)
         : null;
 
+    const userTasteProfile: RagUserTasteProfile | null =
+      body.userTasteProfile && typeof body.userTasteProfile === "object"
+        ? (body.userTasteProfile as RagUserTasteProfile)
+        : null;
+
     if (!message && !imageBase64) {
       return NextResponse.json({ error: "Pesan atau foto tidak boleh kosong." }, { status: 400 });
     }
@@ -1042,6 +1048,7 @@ export async function POST(req: NextRequest) {
                 apiKey,
                 vision: visionSignal,
                 previousContext: sessionContext,
+                userTaste: userTasteProfile,
                 topKPerSlot: 4,
               }
             );
@@ -1168,6 +1175,7 @@ export async function POST(req: NextRequest) {
                 reply: finalReply,
                 outfitMatch: card,
                 followUps: finalFollowUps,
+                clarifyingOptions: rag.clarifyingOptions || [],
                 intent: rag.intent,
                 sessionContext: nextSessionContext,
                 visionAnalysis: visionSignal,
@@ -1216,6 +1224,7 @@ export async function POST(req: NextRequest) {
         apiKey,
         vision: visionSignal,
         previousContext: sessionContext,
+        userTaste: userTasteProfile,
         topKPerSlot: 4,
       }
     );
@@ -1305,6 +1314,7 @@ export async function POST(req: NextRequest) {
       reply: stylistReply,
       outfitMatch: card,
       followUps,
+      clarifyingOptions: rag.clarifyingOptions || [],
       intent: rag.intent,
       sessionContext: nextSessionContext,
       visionAnalysis: visionSignal,
