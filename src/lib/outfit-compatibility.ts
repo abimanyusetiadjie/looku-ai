@@ -138,7 +138,7 @@ const TWO_PIECE_OR_DRESS_IN_OUTER_RE =
   /\b(2\s*piece|two\s*piece|crop\s+tube|tube\s+crop|bodycon\s+skirt|one\s+shoulder\s+smocked|tracksuit|jumpsuits?|rompers?|sweater\s+dress|mini\s+dress|midi\s+dress|maxi\s+dress|bodycon\s+dress)\b/i;
 
 const UNIVERSAL_NON_WEARABLE_OR_NOVELTY_RE =
-  /\b(socks?|smartwool|darn\s*tough|vitalsox|foxriver|yuedge|paplus|mirmaru|full\s+cushion\s+crew|light\s+cushion\s+crew|targeted\s+cushion|hike.*crew|cushion.*crew|no-?show.*cushion|underwear|boxers?|briefs?|panties|pantyhose|lingerie|thong|shapewear|hosiery|stockings?|garter|insoles?|shoelaces?|pajamas?|sleepwear|nightgowns?|bathrobes?|slippers?|house\s*shoes?|sleeping\s+cap|balaclava|neck\s*gaiter|neck\s*warmer|face\s*cover|face_?mask|disposable.*mask|ski\s*(?:mask|gloves?)|winter\s+gloves?|touchscreen.*gloves?|sheepskin.*gloves?|lambskin.*gloves?|cashmere.*gloves?|leather\s+gloves?|mittens?|earmuffs?|arm\s*sleeves?|wristbands?|skull\s+cap|belly\s*dance|hip\s*scarf|hood\s*trim|chemo|cancer\s+hats?|underscrubs?|scrub\s+tops?|choir\s*robes?|confirmation\s*robe|graduation\s*gown|costumes?|cosplay|halloween|pumpkin|ugly\s+christmas|merry\s+christmas|christmas\s+funny|xmas\s+hat|santa|thanksgiving|bunny\s*ear|fuzzy\s*rabbit|dinosaur\s+printed|galaxy\s+animal|3d\s+print|sarcastic|funny\s+(?:graphic|cute|leopard|hen|tee|shirt|sweatshirt|saying)|chicken\s+mom|mama\s+life|holding\s+a\s+beer|the\s+hell\s+i\s+won'?t|disney|mickey\s+mouse|pixar|heated\s+(?:vest|jacket)|usb\s+electric|battery\s+pack|zero\s+layer\s+heat|plantar\s*fasciitis|orthopedic|orthotic|diabetic|stability\s*x\s*strap|utility\s+shoe|non[- ]?slip\s*work|steel\s*toe|fluffy\s+feather|clear\s+high\s+heels?|funkymonkey|sequins?\s+(?:driving|bell\s*bottom)|punk\s+(?:moon|leather|rock)|body\s+chain\s+harness|goth\s+rave|steampunk|victorian|gothic|rockabilly|disco\s+retro|cut\s*out\s+leg\s+capri|compression\s*(?:shirt|top|baselayer|short|pant|tight)|baselayer|rash\s*guard|built\s*in\s*bra|workout\s*sets?|apron|maternity|pregnancy|postpartum|booty|butt\s*lift|scrunch|tummy\s+control|through[- ]?through|see[- ]?through)\b/i;
+  /\b(socks?|smartwool|darn\s*tough|vitalsox|foxriver|yuedge|paplus|mirmaru|full\s+cushion\s+crew|light\s+cushion\s+crew|targeted\s+cushion|hike.*crew|cushion.*crew|no-?show.*cushion|underwear|boxers?|briefs?|panties|pantyhose|lingerie|thong|shapewear|hosiery|stockings?|garter|insoles?|shoelaces?|pajamas?|sleepwear|nightgowns?|bathrobes?|slippers?|house\s*shoes?|sleeping\s+cap|balaclava|neck\s*gaiter|neck\s*warmer|face\s*cover|face_?mask|disposable.*mask|ski\s*(?:mask|gloves?)|winter\s+gloves?|touchscreen.*gloves?|sheepskin.*gloves?|lambskin.*gloves?|cashmere.*gloves?|leather\s+gloves?|mittens?|earmuffs?|arm\s*sleeves?|wristbands?|skull\s+cap|belly\s*dance|hip\s*scarf|hood\s*trim|chemo|cancer\s+hats?|underscrubs?|scrub\s+tops?|choir\s*robes?|confirmation\s*robe|graduation\s*gown|costumes?|cosplay|halloween|pumpkin|ugly\s+christmas|merry\s+christmas|christmas\s+funny|xmas\s+hat|santa|thanksgiving|4th\s+of\s+july|patriotic|bunny\s*ear|fuzzy\s*rabbit|dinosaur\s+printed|galaxy\s+animal|3d\s+print|sarcastic|funny\s+(?:graphic|cute|leopard|hen|tee|shirt|sweatshirt|saying)|chicken\s+mom|mama\s+life|holding\s+a\s+beer|the\s+hell\s+i\s+won'?t|toy\s*story|buzz\s*lightyear|wwe\b|finn\s*balor|superman|disney|mickey\s+mouse|pixar|1920s?\s+(?:gastby|gatsby)|flapper|fringe\s+1920|granny\s+jo|fleece\s+cape|multipack\s+\d+|bulk\s+t-?shirts?|make\s+your\s+own\s+color|hook\s+and\s+loop|tactical\s+belt|military\s+style\s+heavy\s+duty|webbing\s+edc|heated\s+(?:vest|jacket)|usb\s+electric|battery\s+pack|zero\s+layer\s+heat|plantar\s*fasciitis|orthopedic|orthotic|diabetic|stability\s*x\s*strap|utility\s+shoe|non[- ]?slip\s*work|steel\s*toe|fluffy\s+feather|clear\s+high\s+heels?|funkymonkey|sequins?\s+(?:driving|bell\s*bottom)|punk\s+(?:moon|leather|rock)|body\s+chain\s+harness|goth\s+rave|steampunk|victorian|gothic|rockabilly|disco\s+retro|cut\s*out\s+leg\s+capri|compression\s*(?:shirt|top|baselayer|short|pant|tight)|baselayer|rash\s*guard|built\s*in\s*bra|workout\s*sets?|apron|maternity|pregnancy|postpartum|booty|butt\s*lift|scrunch|tummy\s+control|through[- ]?through|see[- ]?through)\b/i;
 
 const BEACH_SWIM_RE =
   /\b(swimsuits?|bikinis?|swimwear|swim\s+trunks|boardshorts?|water\s+shorts?|water\s+shoes?|aqua\s+shoes?|barefoot.*swim|beach\s+water|beach\s+pant|oceanside(?:\s+high\s+waisted)?(?:\s+beach)?\s+pant)\b/i;
@@ -265,6 +265,9 @@ export function classifyGarmentProfile(sku: RagCatalogSku): GarmentProfile {
       if (/\bskirts?\b/i.test(name)) layerRole = "bottom_skirt";
       else if (/\bshorts?\b(?!\s*(?:sleeve|dress))/i.test(name) || /\bbermuda\b/i.test(name)) layerRole = "bottom_short";
       else layerRole = "bottom_long";
+    } else if (/\b(jackets?|outerwear|full\s+zip\s+hood|hoodies?|windbreaker)\b/i.test(name)) {
+      isMisclassifiedSlot = true;
+      layerRole = /\bhoodies?\b/i.test(name) && !/\bzip\b/i.test(name) ? "pullover_outer" : "open_outer";
     } else if (
       sku.subCategory === "dress" ||
       ONE_PIECE_DRESS_RE.test(name) ||
@@ -309,6 +312,13 @@ export function classifyGarmentProfile(sku: RagCatalogSku): GarmentProfile {
       isMisclassifiedSlot = true;
       layerRole = "dress_onepiece";
     } else if (
+      /\bshort\s+sleeve\b/i.test(name) &&
+      /\b(shirt|top|crewneck|tee)\b/i.test(name) &&
+      !/\b(shrug|bolero|cardigan|blazer|jacket|coat|vest)\b/i.test(name)
+    ) {
+      isMisclassifiedSlot = true;
+      layerRole = "base_tee";
+    } else if (
       (sku.subCategory === "hijab" || HIJAB_SCARF_RE.test(name)) &&
       !OPEN_OUTER_RE.test(name)
     ) {
@@ -323,7 +333,7 @@ export function classifyGarmentProfile(sku: RagCatalogSku): GarmentProfile {
     }
   } else if (sku.category === "sepatu") {
     const isFormalHeeledSandal =
-      /\b(stiletto|pump|high\s+heels?|heeled\s+sandals?|strappy\s+heels?|dress\s+sandals?|block\s+heel|wedge\s+sandal)\b/i.test(
+      /\b(stiletto|pumps?|high\s+heels?|chunky\s+heels?|block\s+heels?|heeled\s+sandals?|strappy\s+heels?|dress\s+sandals?|wedge\s+sandals?|wedge\s+heel|ankle\s+strap\s+pumps?)\b/i.test(
         name
       ) && !/\b(fluffy\s+feather|clear\s+high\s+heels?|slippers?)\b/i.test(name);
     const isFlatSandalOrClogOrWater =
@@ -542,12 +552,17 @@ export function isEditorialForOccasion(
       }
     } else if (sku.category === "atasan") {
       if (p.formality === 0) return false;
-      if (/\b(t-?shirt|tee\b|tank\s?top|spaghetti\s+strap|hawaiian|tropical|beach|camo|camouflage|gym|workout|athletic|running|hoodie|graphic|sleeveless\s+crop|halter|tube\s+top|tie[- ]?dye|leopard|flannel|plaid)\b/i.test(name)) {
+      if (
+        p.layerRole !== "dress_onepiece" &&
+        /\b(polo|golf|henley|dashiki|western|cowboy|t-?shirts?|tees?\b|tank\s?tops?|sleeveless|spaghetti\s+strap|hawaiian|tropical|beach|camo|camouflage|gym|workout|athletic|running|hoodies?|graphic|halter|tube\s+top|tie[- ]?dye|leopard|snake\s+print|flannel|plaid|corduroy|workwear|rainbow|multicolor)\b/i.test(
+          name
+        )
+      ) {
         return false;
       }
     } else if (sku.category === "outer_hijab") {
       if (p.formality === 0) return false;
-      if (/\b(hoodie|sweatshirt|fleece|ski|snow|rain\s+jacket|windbreaker|moto\s+biker|camouflage|camo|puffer|parka|tactical|bomber|trucker|denim\s+jacket|flannel)\b/i.test(name)) {
+      if (/\b(hoodies?|sweatshirts?|fleece|faux\s+leather|leather\s+jacket|ski|snow|rain\s+jacket|raincoat|windbreaker|moto|biker|motorcycle|camouflage|camo|puffer|parka|tactical|bomber|trucker|denim\s+jacket|flannel|leopard|poncho|cape)\b/i.test(name)) {
         return false;
       }
     }
@@ -589,7 +604,13 @@ export function isEditorialForOccasion(
       }
     } else if (sku.category === "sepatu") {
       if (p.layerRole === "shoe_sandal" && reqSub !== "sandals") return false;
-      if (/\b(stiletto|evening|prom|bridal|clear\s+heel|hiking|snow|rain|cleats?|golf|water\s+shoe|slippers?)\b/i.test(name)) {
+      if (
+        reqSub !== "sandals" &&
+        reqSub !== "heels" &&
+        /\b(stiletto|high\s+heeled\s+sandal|two\s+strap\s+heeled|heeled\s+sandals?|wedge\s+sandal|open\s+toe|evening|prom|bridal|clear\s+heel|hiking|snow|rain|cleats?|golf|water\s+shoe|slippers?)\b/i.test(
+          name
+        )
+      ) {
         return false;
       }
     } else if (sku.category === "atasan") {
@@ -716,6 +737,12 @@ export function validateOutfitCombination(
     if (outerEntry.p.layerRole === "suit_set") {
       if (topEntry.p.layerRole !== "base_shirt" || /\bpolo\b/i.test(topEntry.sku.name)) {
         reasons.push("non_dress_shirt_under_suit");
+      }
+    }
+    // Never wear a polo shirt or graphic tee under a formal suit vest / waistcoat!
+    if (/\b(suit\s+vest|waistcoat|tuxedo)\b/i.test(outerEntry.sku.name)) {
+      if (topEntry.p.layerRole === "base_tee" || /\b(polo|golf|henley)\b/i.test(topEntry.sku.name)) {
+        reasons.push("polo_or_tee_under_waistcoat");
       }
     }
     // Never put a dress inside outer_hijab over another top
@@ -920,14 +947,25 @@ function determineSlotsForAnchor(anchor: RagCatalogSku, profile: GarmentProfile)
   ) {
     return ["atasan", "outer_hijab", "sepatu", "aksesoris"];
   }
-  // 3. Misclassified dress or 3-piece suit set sitting in `outer_hijab`:
-  //    - Dress in outer_hijab -> skip `bawahan` AND `atasan`? No, Studio needs 3-4 clean items; for a dress in `outer_hijab`, pair with `sepatu` + `aksesoris` (3 items total, zero clashes!).
+  // 2b. Misclassified jacket/hoodie sitting in `atasan`: skip `outer_hijab` so the board never shows TWO jackets!
+  if (
+    anchor.category === "atasan" &&
+    (profile.layerRole === "open_outer" || profile.layerRole === "pullover_outer")
+  ) {
+    return ["atasan", "bawahan", "sepatu", "aksesoris"];
+  }
+  // 3. Misclassified dress, 3-piece suit set, or tee sitting in `outer_hijab`:
+  //    - Dress in outer_hijab -> pair with `sepatu` + `aksesoris` (3 items total, zero clashes!).
   //    - 3-piece Suit Set in outer_hijab -> already includes pants! Pair with crisp formal dress shirt (`atasan`) + formal dress shoes (`sepatu`) + formal belt/bag (`aksesoris`), skipping `bawahan`!
+  //    - Short-sleeve tee misclassified in outer_hijab -> skip `atasan`, pair with `bawahan` + `sepatu` + `aksesoris`!
   if (anchor.category === "outer_hijab" && profile.layerRole === "dress_onepiece") {
     return ["outer_hijab", "sepatu", "aksesoris"];
   }
   if (anchor.category === "outer_hijab" && profile.layerRole === "suit_set") {
     return ["atasan", "outer_hijab", "sepatu", "aksesoris"];
+  }
+  if (anchor.category === "outer_hijab" && profile.layerRole === "base_tee") {
+    return ["outer_hijab", "bawahan", "sepatu", "aksesoris"];
   }
   // 4. Misclassified top sitting in `bawahan`: skip `atasan`, pair with `outer_hijab` + `sepatu` + `aksesoris`
   if (anchor.category === "bawahan" && profile.isMisclassifiedSlot) {
