@@ -1851,6 +1851,16 @@ function computeMetadataScore(
     if (honest.canonical && intent.preferredColors.includes(honest.canonical)) {
       const visualPurityBoost = honest.isVisuallyVerified ? Math.min(0.12, (honest.visualRatio || 0.5) * 0.14) : 0;
       score += 0.30 + visualPurityBoost;
+      // Strict monochrome visual purity: penalize garments whose photo has a loud contrasting secondary accent or busy pattern (e.g. red paisley vest under black coat)
+      if (intent.monochromeRequested) {
+        const sec = honest.secondaryCanonical;
+        const isContrastingChromaticSecondary =
+          Boolean(sec) &&
+          !intent.preferredColors.includes(sec!) &&
+          !["Black", "Charcoal / Gray", "White / Ivory"].includes(sec!);
+        if (isContrastingChromaticSecondary) score -= 0.24;
+        if (profile.isPatterned) score -= 0.12;
+      }
     } else if (honest.secondaryCanonical && intent.preferredColors.includes(honest.secondaryCanonical)) {
       score += 0.12;
     } else if (

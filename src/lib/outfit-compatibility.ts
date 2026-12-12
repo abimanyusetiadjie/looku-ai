@@ -597,7 +597,7 @@ export function isEditorialForOccasion(
     if (p.isSportOrActivewear || p.layerRole === "bottom_short" || p.layerRole === "shoe_sandal" || p.layerRole === "shoe_sport") {
       return false;
     }
-    if (/\b(hoodie|sweatshirt|fleece|flannel|plaid|graphic|ripped|distressed|cargo|jogger|sneaker|puffer|parka|windbreaker|bomber|workwear|utility|cordura|carpenter|tool\s+pockets|denim|jeans?)\b/i.test(name)) {
+    if (/\b(hoodie|sweatshirt|fleece|flannel|plaid|graphic|ripped|distressed|cargo|jogger|sneaker|puffer|parka|windbreaker|bomber|workwear|utility|cordura|carpenter|tool\s+pockets|denim|jeans?|paisley|jacquard|tuxedo|prom|wedding|neck\s*tie\s+set|floral|sequin)\b/i.test(name)) {
       return false;
     }
     return true;
