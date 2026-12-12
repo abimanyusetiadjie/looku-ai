@@ -438,7 +438,7 @@ export function classifyGarmentProfile(sku: RagCatalogSku): GarmentProfile {
     climate = "tropical_light";
   }
 
-  // 5. Strict Hijab-Safe evaluation (0% short-sleeve, 0% crop/sleeveless/sheer/mini/leggings/pria!)
+  // 5. Strict Hijab-Safe evaluation (0% short-sleeve, 0% crop/sleeveless/sheer/mini/skinny/leggings/pria!)
   const isStrictHijabSafe =
     effectiveGender !== "pria" &&
     sku.gender !== "pria" &&
@@ -447,7 +447,8 @@ export function classifyGarmentProfile(sku: RagCatalogSku): GarmentProfile {
     !HIJAB_UNSAFE_RE.test(name) &&
     !(sku.category === "atasan" && SHORT_OR_34_SLEEVE_RE.test(name)) &&
     !(sku.category === "atasan" && /\bpuff\s+sleeve\b/i.test(name) && !/\blong\s+(?:puff\s+)?sleeve\b/i.test(name)) &&
-    !(sku.category === "bawahan" && /\b(leggings?|jeggings?|tights|capri|cropped\s+above)\b/i.test(name)) &&
+    !(layerRole === "dress_onepiece" && !/\blong\s+(?:puff\s+)?sleeve\b/i.test(name)) &&
+    !(sku.category === "bawahan" && /\b(leggings?|jeggings?|tights|capri|cropped\s+above|skinny|tight\s+fit)\b/i.test(name)) &&
     !(sku.category === "outer_hijab" && /\b(short[- ]?sleeve|sleeveless|crop|bolero)\b/i.test(name)) &&
     layerRole !== "bottom_short";
 

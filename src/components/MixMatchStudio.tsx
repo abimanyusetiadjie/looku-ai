@@ -146,7 +146,7 @@ function FlatLaySlotTile({
 
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-[#141414] truncate">
-            {sku ? sku.name : "Pilih di kanan"}
+            {sku ? sku.name : "Pilih produk"}
           </span>
           {sku && (
             <div
@@ -633,7 +633,7 @@ export default function MixMatchStudio({
           </h1>
 
           {/* Clean Underline Gender Tabs */}
-          <div className="flex items-center gap-5 border-l border-[#E8DFD1] pl-6">
+          <div className="flex items-center gap-5 sm:border-l sm:border-[#E8DFD1] sm:pl-6">
             {(
               [
                 { id: "wanita", label: "Wanita" },
@@ -933,22 +933,22 @@ export default function MixMatchStudio({
                 </Link>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-xl bg-white border border-black/[0.06] p-3">
-                  <div className="text-[11px] text-[#66635E]">Estimasi Harga (USD)</div>
-                  <div className="font-semibold text-base text-[#111111] tabular-nums mt-0.5">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                <div className="rounded-xl bg-white border border-black/[0.06] p-2.5 sm:p-3 flex flex-col justify-between">
+                  <div className="text-[11px] leading-snug text-[#66635E]">Estimasi Harga (USD)</div>
+                  <div className="font-semibold text-sm sm:text-base text-[#111111] tabular-nums whitespace-nowrap mt-1">
                     ${b2bBundleMetrics.totalUsd.toFixed(2)}
                   </div>
                 </div>
-                <div className="rounded-xl bg-white border border-black/[0.06] p-3">
-                  <div className="text-[11px] text-[#66635E]">Rata-Rata Rating</div>
-                  <div className="font-semibold text-base text-[#111111] tabular-nums mt-0.5">
+                <div className="rounded-xl bg-white border border-black/[0.06] p-2.5 sm:p-3 flex flex-col justify-between">
+                  <div className="text-[11px] leading-snug text-[#66635E]">Rata-Rata Rating</div>
+                  <div className="font-semibold text-sm sm:text-base text-[#111111] tabular-nums whitespace-nowrap mt-1">
                     ★ {b2bBundleMetrics.avgRating.toFixed(2)}
                   </div>
                 </div>
-                <div className="rounded-xl bg-white border border-black/[0.06] p-3">
-                  <div className="text-[11px] text-[#66635E]">Kelengkapan Slot</div>
-                  <div className="font-semibold text-base text-[#1F5E3B] tabular-nums mt-0.5">
+                <div className="rounded-xl bg-white border border-black/[0.06] p-2.5 sm:p-3 flex flex-col justify-between">
+                  <div className="text-[11px] leading-snug text-[#66635E]">Kelengkapan Slot</div>
+                  <div className="font-semibold text-sm sm:text-base text-[#1F5E3B] tabular-nums whitespace-nowrap mt-1">
                     {activeOrderedSkus.length} / 4 Item
                   </div>
                 </div>

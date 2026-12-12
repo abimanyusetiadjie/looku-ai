@@ -210,7 +210,9 @@ export async function POST(req: NextRequest) {
           score += 0.12;
         }
 
-        // 4. Budget-Aware scoring
+        // 4. Budget-Aware & Rating Quality scoring
+        score += Math.max(0, ((sku.rating || 4.0) - 4.1) * 0.14);
+        if ((sku.rating || 4.0) < 3.8) score -= 0.20;
         if (remainingBudget !== null) {
           if (sku.priceRp <= remainingBudget && (!targetSlotCap || sku.priceRp <= targetSlotCap * 1.15)) {
             score += 0.45;
